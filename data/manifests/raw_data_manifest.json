@@ -44,6 +44,13 @@
       "file": "data\\raw\\cbioportal_luad_molecular.json",
       "sha256": "f5c8b95d98690541c1095688aec59552ee332c1d2c22425d0bf4860603c60018",
       "record_count": 1840
+    },
+    {
+      "name": "NCI_GDC_REAL_WSI_FULLRES_TILES_PNG",
+      "endpoint": "https://api.gdc.cancer.gov/tile/{file_id}?level={max_level}&x={tx}&y={ty}",
+      "file": "data\\\\manifests\\\\wsi_fullres_tiles_manifest.json",
+      "sha256": "f7e34beb489cac65c73784407b17a4912c071682c28dde065e94739069c863a1",
+      "record_count": 224
     }
   ]
 }

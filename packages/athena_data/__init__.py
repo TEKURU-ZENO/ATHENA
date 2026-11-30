@@ -250,3 +250,29 @@ def treatment_episodes(cohort_df: pd.DataFrame) -> pd.DataFrame:
                                  "agents": t.get("therapeutic_agents"), "treatment_or_therapy": t.get("treatment_or_therapy"),
                                  "days_start": _num(t.get("days_to_treatment_start")), "days_end": _num(t.get("days_to_treatment_end"))})
     return pd.DataFrame(rows)
+
+
+def verify_wsi_tiles_integrity() -> dict[str, Any]:
+    """Verify every full-resolution WSI tile on disk against its SHA-256 hash and dimensions."""
+    from PIL import Image
+
+    m_path = MANIFEST_DIR / "wsi_fullres_tiles_manifest.json"
+    recs = [r for r in json.loads(m_path.read_text(encoding="utf-8")) if "error" not in r]
+    verified, missing, mismatched = 0, 0, 0
+    for r in recs:
+        p = ROOT / r["tile_path"]
+        if not p.exists():
+            missing += 1
+            continue
+        digest = hashlib.sha256(p.read_bytes()).hexdigest()
+        w, h = Image.open(p).size
+        if digest != r["sha256"] or w <= 0 or h <= 0:
+            mismatched += 1
+        else:
+            verified += 1
+    return {
+        "manifest_tiles": len(recs),
+        "verified_on_disk": verified,
+        "missing_on_disk": missing,
+        "hash_or_dim_mismatch": mismatched,
+    }

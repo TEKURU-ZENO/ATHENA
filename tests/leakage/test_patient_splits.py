@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 import pandas as pd
-from athena_data import PROCESSED_DIR, ROOT, build_harmonized_real_cohorts, patient_folds
+from athena_data import PROCESSED_DIR, ROOT, build_harmonized_real_cohorts, patient_folds, verify_wsi_tiles_integrity
 
 
 def test_real_external_manifest_and_strict_luad_cohort() -> None:
@@ -13,6 +13,8 @@ def test_real_external_manifest_and_strict_luad_cohort() -> None:
     assert manifest_path.exists()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["synthetic_data_used"] is False
+    src_names = {s["name"] for s in manifest["external_sources"]}
+    assert "NCI_GDC_REAL_WSI_FULLRES_TILES_PNG" in src_names
     assert not (ROOT / "data" / "raw" / "uci_wdbc_real_cellular_morphometry.csv").exists()
     assert not (PROCESSED_DIR / "real_longitudinal_trajectories.csv").exists()
 
@@ -24,8 +26,22 @@ def test_real_external_manifest_and_strict_luad_cohort() -> None:
     assert df["pack_years"].isna().sum() > 50
     assert df["age_years"].isna().sum() > 0
 
+    # Verify WSI-matched patient & event counts directly match the benchmark report
+    wsi_sub = df[(df["omics_profiled"] == 1) & (df["has_wsi_features"] == 1)]
+    rep_path = ROOT / "artifacts" / "ablation_benchmark_report.json"
+    if rep_path.exists():
+        rep = json.loads(rep_path.read_text(encoding="utf-8"))
+        t0_wsi = rep["survival_benchmarks_matched_real_wsi"]["tiers"][0]
+        assert t0_wsi["n_patients"] == len(wsi_sub)
+        assert t0_wsi["n_events"] == int(wsi_sub["os_event"].sum())
+
 
 def test_real_wsi_graphs_derived_from_observed_pixels() -> None:
+    integrity = verify_wsi_tiles_integrity()
+    assert integrity["manifest_tiles"] == 224
+    assert integrity["missing_on_disk"] == 0
+    assert integrity["hash_or_dim_mismatch"] == 0
+
     wsi_csv = PROCESSED_DIR / "wsi_nuclei_features.csv"
     assert wsi_csv.exists()
     wsi_df = pd.read_csv(wsi_csv)

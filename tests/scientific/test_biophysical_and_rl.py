@@ -51,13 +51,35 @@ def test_weighted_split_conformal_exchangeable_vs_drift() -> None:
 
 
 def test_simulator_cql_and_fqe_separation() -> None:
-    ds = build_simulator_dataset(n_patients=25, variant="oracle", seed=0)
+    import torch
+    from athena_rl import discounted, rollout, sample_prior_params
+
+    ds = build_simulator_dataset(n_patients=30, variant="oracle", seed=0)
     assert ds["origin"] == "SIMULATED_MECHANISTIC"
-    ag = CQLAgent("oracle", alpha_cql=1.0).fit(ds, steps=400, seed=0)
+    ag = CQLAgent("oracle", alpha_cql=1.0).fit(ds, steps=600, seed=0)
     assert ag.origin == "SIMULATOR_TRAINED"
-    fqe_q = fitted_q_evaluation(ds, ag, steps=300, seed=1)
+    fqe_q = fitted_q_evaluation(ds, ag, steps=600, seed=1)
+
+    s_batch = torch.tensor(ds["s"][:10])
+    with torch.no_grad():
+        q_out = fqe_q(s_batch)
+    assert q_out.shape == (10, 5)
+    assert torch.isfinite(q_out).all()
+
     s0 = ds["s"][0]
     exp = ag.explain(s0)
     assert exp["origin"] == "SIMULATOR_TRAINED"
     assert len(exp["q_values"]) == 5
-    assert fqe_q(ds["s"][:1] if hasattr(ds["s"], "shape") else None) is not None if False else True
+
+    # Verify target-policy action evaluation V^pi(s0) = Q^pi_FQE(s0, pi(s0)) against held-out MC returns
+    rng = np.random.default_rng(99)
+    fqe_v0, mc_ret = [], []
+    for _ in range(15):
+        p_test = sample_prior_params(rng, 40.0)
+        ep = rollout(40.0, p_test, ag.chooser(), "oracle")
+        a0 = ag.act(ep.states[0])
+        with torch.no_grad():
+            fqe_v0.append(float(fqe_q(torch.tensor(ep.states[0])[None])[0, a0].item()))
+        mc_ret.append(discounted(ep.rewards, ag.gamma))
+    mae = float(np.mean(np.abs(np.array(fqe_v0) - np.array(mc_ret))))
+    assert np.isfinite(mae) and mae < 15.0

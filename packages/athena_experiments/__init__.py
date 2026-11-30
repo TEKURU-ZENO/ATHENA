@@ -427,8 +427,9 @@ def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
         for p in eval_out["params"][:40]:
             ep = rollout(40.0, p, agent.chooser(), variant)
             s0 = torch.tensor(ep.states[0])[None]
+            a0 = agent.act(ep.states[0])
             with torch.no_grad():
-                fqe_vals.append(float(fqe_q(s0).max().item()))
+                fqe_vals.append(float(fqe_q(s0)[0, a0].item()))
             mc_vals.append(discounted(ep.rewards, agent.gamma))
         return {
             "fqe_mean_predicted_v0": round(float(np.mean(fqe_vals)), 3),
