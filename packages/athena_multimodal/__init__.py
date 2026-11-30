@@ -1,53 +1,107 @@
-"""ATHENA Engine III: Multimodal Patient Fusion Architecture.
+"""ATHENA Engine III (Phase 2): Multimodal Patient Features & Genomic-Guided Cross-Attention.
 
-Implements:
-1. Asymmetric Genomic-Guided Cross-Attention (PDF Page 5: Engine III):
-   - Pathway-level genomic tokens X_gen in R^{M_g x D} act as semantic queries Q = X_gen W_Q
-   - Histological / spatial morphology tokens H_WSI in R^{N_ctx x D} act as keys K = H_WSI W_K and values V = H_WSI W_V
-   - E_fused = Softmax((Q K^T) / sqrt(d_k)) V + X_gen
-2. Variable-Rate Masking (VRM) & Modality Dropout (p_drop in [0.1, 0.3]) for missing-modality robustness.
-3. Paired WSI-Genomics InfoNCE Contrastive Alignment Loss:
-   L_InfoNCE = -sum_i log( exp(<z_WSI^(i), z_gen^(i)> / tau) / sum_j exp(<z_WSI^(i), z_gen^(j)> / tau) )
+Fixes Phase 1 issues:
+- Clinical feature extraction preserves NaNs and includes explicit missingness indicator columns;
+  mean-imputation and standardization MUST be fit strictly inside the training fold.
+- GenomicGuidedCrossAttentionFusion operates on real WSI-derived cellular/spatial features
+  (`athena_vision.PATHOLOGY_FEATURES`) + pathway-constrained omics (`athena_omics`) + clinical covariates,
+  trained end-to-end with a Cox partial-likelihood survival loss + InfoNCE contrastive alignment
+  and Variable-Rate Modality Dropout (no synthetic targets, no downstream target leakage).
 """
 
 from __future__ import annotations
 
 import math
-from typing import Any
 
 import numpy as np
 import pandas as pd
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from athena_vision import PATHOLOGY_FEATURES
 
 
-def extract_clinical_feature_matrix(df: pd.DataFrame) -> np.ndarray:
-    """Extract standardized clinical covariate matrix x_clin [N, 8]."""
-    age = (df["age_years"].to_numpy(dtype=np.float32) - 65.0) / 15.0
-    gender = (df["gender"].astype(str).str.lower() == "male").to_numpy(dtype=np.float32)
-    stage = df["stage_numeric"].to_numpy(dtype=np.float32) / 4.0
-    t_stage = df["t_stage_num"].to_numpy(dtype=np.float32) / 4.0
-    n_stage = df["n_stage_num"].to_numpy(dtype=np.float32) / 3.0
-    pack_yrs = np.log1p(np.maximum(0.0, df["pack_years_smoked"].to_numpy(dtype=np.float32))) / 5.0
-    chemo = df["has_chemotherapy"].to_numpy(dtype=np.float32)
-    rad = df["has_radiation"].to_numpy(dtype=np.float32)
-    return np.column_stack([age, gender, stage, t_stage, n_stage, pack_yrs, chemo, rad])
+def extract_raw_clinical_matrix(df: pd.DataFrame) -> tuple[np.ndarray, list[str]]:
+    """Return raw clinical matrix with NaNs preserved and explicit binary missingness indicators."""
+    age = df["age_years"].to_numpy(dtype=np.float64)
+    stage = df["stage_numeric"].to_numpy(dtype=np.float64)
+    pack_yrs = df["pack_years"].to_numpy(dtype=np.float64)
+
+    sex_raw = df["sex"]
+    sex_male = np.where(sex_raw.isna(), np.nan, (sex_raw.astype(str).str.lower() == "male").astype(np.float64))
+
+    age_miss = np.isnan(age).astype(np.float64)
+    stage_miss = np.isnan(stage).astype(np.float64)
+    pky_miss = np.isnan(pack_yrs).astype(np.float64)
+    sex_miss = np.isnan(sex_male).astype(np.float64)
+
+    X = np.column_stack([age, sex_male, stage, pack_yrs, age_miss, stage_miss, pky_miss, sex_miss])
+    names = ["age_years", "sex_male", "stage_numeric", "pack_years", "miss_age", "miss_stage", "miss_pack_years", "miss_sex"]
+    return X, names
+
+
+def extract_raw_wsi_matrix(df: pd.DataFrame) -> np.ndarray:
+    """Return real WSI nuclei + Delaunay spatial graph features (`wsi_<col>`), preserving NaNs if no tile."""
+    cols = [f"wsi_{c}" for c in PATHOLOGY_FEATURES]
+    return df[cols].to_numpy(dtype=np.float64)
+
+
+class FoldImputerScaler:
+    """Fits median/mean imputation and z-score standardization strictly on the training fold."""
+
+    def __init__(self) -> None:
+        self.means_: np.ndarray | None = None
+        self.stds_: np.ndarray | None = None
+
+    def fit(self, X_train: np.ndarray) -> "FoldImputerScaler":
+        X = np.asarray(X_train, dtype=np.float64)
+        self.means_ = np.nanmean(X, axis=0)
+        self.means_ = np.where(np.isfinite(self.means_), self.means_, 0.0)
+        X_imp = np.where(np.isnan(X), self.means_, X)
+        self.stds_ = np.std(X_imp, axis=0)
+        self.stds_ = np.where(self.stds_ > 1e-6, self.stds_, 1.0)
+        return self
+
+    def transform(self, X: np.ndarray) -> np.ndarray:
+        assert self.means_ is not None and self.stds_ is not None
+        X = np.asarray(X, dtype=np.float64)
+        X_imp = np.where(np.isnan(X), self.means_, X)
+        return ((X_imp - self.means_) / self.stds_).astype(np.float32)
+
+    def fit_transform(self, X_train: np.ndarray) -> np.ndarray:
+        return self.fit(X_train).transform(X_train)
+
+
+def cox_partial_likelihood_loss(risk: torch.Tensor, time: torch.Tensor, event: torch.Tensor) -> torch.Tensor:
+    """Negative Cox partial log-likelihood for right-censored survival data (Efron/Breslow)."""
+    ev_mask = event > 0.5
+    if ev_mask.sum() == 0:
+        return torch.tensor(0.0, device=risk.device, requires_grad=True)
+    # Sort descending by time so risk set for item i is 0..i
+    order = torch.argsort(time, descending=True)
+    r_s = risk[order]
+    e_s = event[order]
+    # Numerically stable logsumexp cumulative risk set
+    max_r = torch.max(r_s)
+    exp_r = torch.exp(r_s - max_r)
+    cum_exp = torch.cumsum(exp_r, dim=0)
+    log_risk_set = torch.log(cum_exp + 1e-8) + max_r
+    uncensored_ll = (r_s - log_risk_set) * e_s
+    return -torch.sum(uncensored_ll) / torch.clamp(e_s.sum(), min=1.0)
 
 
 class GenomicGuidedCrossAttentionFusion(nn.Module):
-    """Genomic-Guided Cross-Attention + Modality Dropout + InfoNCE Alignment + Amortized Parameter Head."""
+    """Asymmetric Genomic-Guided Cross-Attention over real WSI spatial features + pathway omics + clinical."""
 
     def __init__(
         self,
         clin_dim: int = 8,
-        macro_vis_dim: int = 8,
-        tme_vis_dim: int = 8,
-        gene_dim: int = 22,
+        vis_dim: int = 13,
+        gene_dim: int = 20,
         n_pathways: int = 8,
         token_dim: int = 16,
         p_drop: float = 0.20,
-        temperature: float = 0.15,
+        temperature: float = 0.20,
     ) -> None:
         super().__init__()
         self.n_pathways = n_pathways
@@ -55,153 +109,78 @@ class GenomicGuidedCrossAttentionFusion(nn.Module):
         self.p_drop = p_drop
         self.temperature = temperature
 
-        # Pathway token projection: maps 8 canonical pathways + gene signals -> [B, 8, token_dim]
         self.gene_to_pathway = nn.Linear(gene_dim, n_pathways * token_dim)
         self.pathway_score_proj = nn.Linear(n_pathways, n_pathways * token_dim)
-
-        # Vision context token builder: maps macro radiomics + TME spatial graph -> [B, 8, token_dim]
-        self.vis_token_proj = nn.Linear(macro_vis_dim + tme_vis_dim, 8 * token_dim)
-
-        # Clinical encoder -> [B, token_dim]
+        self.vis_token_proj = nn.Linear(vis_dim, 4 * token_dim)
         self.clin_encoder = nn.Sequential(
             nn.Linear(clin_dim, token_dim),
             nn.LayerNorm(token_dim),
             nn.GELU(),
-            nn.Linear(token_dim, token_dim),
         )
 
-        # Cross-Attention matrices W_Q, W_K, W_V
         self.W_Q = nn.Linear(token_dim, token_dim, bias=False)
         self.W_K = nn.Linear(token_dim, token_dim, bias=False)
         self.W_V = nn.Linear(token_dim, token_dim, bias=False)
         self.layer_norm = nn.LayerNorm(token_dim)
 
-        # Prediction heads:
-        # 1. Survival hazard risk score + lower/upper trajectory quantile heads (for CQR)
-        fused_flat_dim = n_pathways * token_dim + token_dim
+        fused_dim = n_pathways * token_dim + token_dim
         self.risk_head = nn.Sequential(
-            nn.Linear(fused_flat_dim, 32),
+            nn.Linear(fused_dim, 24),
             nn.GELU(),
-            nn.Linear(32, 1),
+            nn.Dropout(0.25),
+            nn.Linear(24, 1),
         )
-        # Quantile regression head predicting [q_low (alpha/2), point_est, q_high (1-alpha/2)] for 90-day burden
-        self.quantile_head = nn.Sequential(
-            nn.Linear(fused_flat_dim, 32),
-            nn.GELU(),
-            nn.Linear(32, 3),
-        )
-        # Amortized biophysical parameter inference head g_psi(S_t0) -> [r_S, r_R, alpha, beta, K, R_0]
-        self.biophysical_head = nn.Sequential(
-            nn.Linear(fused_flat_dim, 32),
-            nn.GELU(),
-            nn.Linear(32, 6),
-        )
-
-    def apply_modality_dropout(
-        self,
-        x_clin: torch.Tensor,
-        x_vis: torch.Tensor,
-        x_gen: torch.Tensor,
-        force_mask: tuple[float, float, float] | None = None,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Variable-Rate Masking (VRM) and Modality Dropout during training or robustness evaluation."""
-        if force_mask is not None:
-            m_clin, m_vis, m_gen = force_mask
-            return x_clin * m_clin, x_vis * m_vis, x_gen * m_gen
-
-        if not self.training or self.p_drop <= 0.0:
-            return x_clin, x_vis, x_gen
-
-        B = x_clin.size(0)
-        device = x_clin.device
-        # Drop single modalities with probability p_drop, ensuring at least one modality remains active
-        keep_vis = (torch.rand(B, 1, device=device) >= self.p_drop).float()
-        keep_gen = (torch.rand(B, 1, device=device) >= self.p_drop).float()
-        # Prevent dropping both vision and genomics simultaneously
-        both_dropped = (keep_vis == 0) & (keep_gen == 0)
-        keep_vis = torch.where(both_dropped, torch.ones_like(keep_vis), keep_vis)
-        return x_clin, x_vis * keep_vis, x_gen * keep_gen
-
-    def compute_infonce_loss(self, z_wsi: torch.Tensor, z_gen: torch.Tensor) -> torch.Tensor:
-        """Paired WSI-genomics InfoNCE contrastive alignment objective across matched patient minibatches."""
-        z_wsi_norm = F.normalize(z_wsi, p=2, dim=-1)
-        z_gen_norm = F.normalize(z_gen, p=2, dim=-1)
-        logits = torch.matmul(z_wsi_norm, z_gen_norm.t()) / self.temperature
-        labels = torch.arange(z_wsi.size(0), device=z_wsi.device)
-        loss_i2g = F.cross_entropy(logits, labels)
-        loss_g2i = F.cross_entropy(logits.t(), labels)
-        return 0.5 * (loss_i2g + loss_g2i)
 
     def forward(
         self,
         x_clin: torch.Tensor,
-        x_macro_vis: torch.Tensor,
-        x_tme_vis: torch.Tensor,
+        x_vis: torch.Tensor,
         x_gene: torch.Tensor,
         x_pathway: torch.Tensor,
         modality_mask: tuple[float, float, float] | None = None,
     ) -> dict[str, torch.Tensor]:
         B = x_clin.size(0)
-        x_vis_concat = torch.cat([x_macro_vis, x_tme_vis], dim=-1)
-        x_clin_m, x_vis_m, x_gene_m = self.apply_modality_dropout(x_clin, x_vis_concat, x_gene, modality_mask)
         if modality_mask is not None:
+            x_clin = x_clin * modality_mask[0]
+            x_vis = x_vis * modality_mask[1]
+            x_gene = x_gene * modality_mask[2]
             x_pathway = x_pathway * modality_mask[2]
+        elif self.training and self.p_drop > 0.0:
+            keep_vis = (torch.rand(B, 1, device=x_clin.device) >= self.p_drop).float()
+            keep_gen = (torch.rand(B, 1, device=x_clin.device) >= self.p_drop).float()
+            both_off = (keep_vis == 0) & (keep_gen == 0)
+            keep_vis = torch.where(both_off, torch.ones_like(keep_vis), keep_vis)
+            x_vis = x_vis * keep_vis
+            x_gene = x_gene * keep_gen
+            x_pathway = x_pathway * keep_gen
 
-        # Construct pathway tokens X_gen in R^{B x M_g x D}
         X_gen = (
-            self.gene_to_pathway(x_gene_m).view(B, self.n_pathways, self.token_dim)
+            self.gene_to_pathway(x_gene).view(B, self.n_pathways, self.token_dim)
             + self.pathway_score_proj(x_pathway).view(B, self.n_pathways, self.token_dim)
         )
-        # Construct histology/spatial tokens H_WSI in R^{B x N_ctx x D}
-        H_WSI = self.vis_token_proj(x_vis_m).view(B, 8, self.token_dim)
+        H_WSI = self.vis_token_proj(x_vis).view(B, 4, self.token_dim)
 
-        # Genomic-Guided Cross-Attention: Q = X_gen W_Q, K = H_WSI W_K, V = H_WSI W_V
-        Q = self.W_Q(X_gen)
-        K = self.W_K(H_WSI)
-        V = self.W_V(H_WSI)
-
+        Q, K, V = self.W_Q(X_gen), self.W_K(H_WSI), self.W_V(H_WSI)
         attn_scores = torch.matmul(Q, K.transpose(-2, -1)) / math.sqrt(self.token_dim)
-        attn_weights = torch.softmax(attn_scores, dim=-1)  # [B, M_g, N_ctx]
-        E_fused = self.layer_norm(torch.matmul(attn_weights, V) + X_gen)  # [B, M_g, D]
+        attn_weights = torch.softmax(attn_scores, dim=-1)
+        E_fused = self.layer_norm(torch.matmul(attn_weights, V) + X_gen)
 
-        z_clin = self.clin_encoder(x_clin_m)  # [B, D]
-        z_wsi_pool = H_WSI.mean(dim=1)        # [B, D]
-        z_gen_pool = X_gen.mean(dim=1)        # [B, D]
+        z_clin = self.clin_encoder(x_clin)
+        z_patient = torch.cat([E_fused.reshape(B, -1), z_clin], dim=-1)
+        risk = self.risk_head(z_patient).squeeze(-1)
 
-        z_patient = torch.cat([E_fused.reshape(B, -1), z_clin], dim=-1)  # [B, M_g*D + D]
-
-        risk_score = self.risk_head(z_patient).squeeze(-1)
-        raw_quantiles = self.quantile_head(z_patient)
-        # Guarantee monotonic ordering q_low <= q_mid <= q_high around positive burden
-        q_mid = F.softplus(raw_quantiles[:, 1]) + 0.15
-        q_delta_lo = F.softplus(raw_quantiles[:, 0]) * 0.25 + 0.03
-        q_delta_hi = F.softplus(raw_quantiles[:, 2]) * 0.25 + 0.03
-        q_low = torch.clamp(q_mid - q_delta_lo, min=0.05)
-        q_high = q_mid + q_delta_hi
-
-        # Biophysical parameter estimation hat(theta)_bio = [r_S, r_R, alpha, beta, K, R_0]
-        raw_bio = self.biophysical_head(z_patient)
-        r_S = 0.030 + 0.028 * torch.sigmoid(raw_bio[:, 0])
-        # Resistant clone incurs evolutionary fitness cost r_R < r_S in unperturbed environment
-        r_R = r_S * (0.55 + 0.25 * torch.sigmoid(raw_bio[:, 1]))
-        alpha = 0.45 + 0.45 * torch.sigmoid(raw_bio[:, 2])
-        beta = 1.85 + 0.90 * torch.sigmoid(raw_bio[:, 3])
-        K_cap = 55.0 + 65.0 * torch.sigmoid(raw_bio[:, 4])
-        R0_frac = 0.015 + 0.38 * torch.sigmoid(raw_bio[:, 5])
-        theta_bio = torch.stack([r_S, r_R, alpha, beta, K_cap, R0_frac], dim=-1)
-
-        infonce_loss = self.compute_infonce_loss(z_wsi_pool, z_gen_pool) if B > 1 else torch.tensor(0.0, device=x_clin.device)
+        z_wsi = F.normalize(H_WSI.mean(dim=1), p=2, dim=-1)
+        z_gen = F.normalize(X_gen.mean(dim=1), p=2, dim=-1)
+        if B > 1:
+            logits = torch.matmul(z_wsi, z_gen.t()) / self.temperature
+            labels = torch.arange(B, device=x_clin.device)
+            infonce = 0.5 * (F.cross_entropy(logits, labels) + F.cross_entropy(logits.t(), labels))
+        else:
+            infonce = torch.tensor(0.0, device=x_clin.device)
 
         return {
-            "risk_score": risk_score,
-            "q_low": q_low,
-            "q_mid": q_mid,
-            "q_high": q_high,
-            "theta_bio": theta_bio,
+            "risk_score": risk,
             "attn_weights": attn_weights,
             "z_patient": z_patient,
-            "z_wsi_pool": z_wsi_pool,
-            "z_gen_pool": z_gen_pool,
-            "z_clin": z_clin,
-            "infonce_loss": infonce_loss,
+            "infonce_loss": infonce,
         }

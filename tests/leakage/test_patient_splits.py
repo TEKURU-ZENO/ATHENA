@@ -1,29 +1,51 @@
-"""Leakage and Real External Provenance Tests for ATHENA."""
+"""Phase 2 Data Integrity, Strict Crosswalk, and Zero-Leakage Tests (ATHENA-101 / ATHENA-102)."""
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
-from athena_data import ROOT, build_harmonized_real_cohorts, verify_no_patient_leakage
+import pandas as pd
+from athena_data import PROCESSED_DIR, ROOT, build_harmonized_real_cohorts, patient_folds
 
 
-def test_real_external_manifest_and_zero_synthetic_flag() -> None:
+def test_real_external_manifest_and_strict_luad_cohort() -> None:
     manifest_path = ROOT / "data" / "manifests" / "raw_data_manifest.json"
-    assert manifest_path.exists(), "Raw external data manifest must exist"
+    assert manifest_path.exists()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert manifest["synthetic_data_used"] is False, "Framework validation must not use synthetic data"
-    assert len(manifest["external_sources"]) >= 5
-    for src in manifest["external_sources"]:
-        assert len(src["sha256"]) == 64
-        assert src["record_count"] > 0
+    assert manifest["synthetic_data_used"] is False
+    assert not (ROOT / "data" / "raw" / "uci_wdbc_real_cellular_morphometry.csv").exists()
+    assert not (PROCESSED_DIR / "real_longitudinal_trajectories.csv").exists()
+
+    df = build_harmonized_real_cohorts(write=False)
+    assert df["patient_key"].is_unique
+    assert df["submitter_id"].is_unique
+    assert set(df["cohort"].unique()) == {"TCGA-LUAD", "CPTAC-LUAD"}
+    # Missing covariates must stay NaN (not silently filled with defaults like age=65 or pack_years=20)
+    assert df["pack_years"].isna().sum() > 50
+    assert df["age_years"].isna().sum() > 0
 
 
-def test_strict_patient_level_split_zero_leakage() -> None:
-    df = build_harmonized_real_cohorts()
-    audit = verify_no_patient_leakage(df)
-    assert audit["leakage_detected"] is False
-    assert audit["train_count"] > 100
-    assert audit["calibration_count"] > 20
-    assert audit["test_count"] > 30
-    assert df["submitter_id"].nunique() == len(df), "Every row in harmonized cohort must be a unique patient"
+def test_real_wsi_graphs_derived_from_observed_pixels() -> None:
+    wsi_csv = PROCESSED_DIR / "wsi_nuclei_features.csv"
+    assert wsi_csv.exists()
+    wsi_df = pd.read_csv(wsi_csv)
+    assert len(wsi_df) >= 70
+    assert (wsi_df["n_nuclei"] >= 100).all()
+
+    first_id = str(wsi_df.iloc[0]["submitter_id"])
+    g_path = PROCESSED_DIR / "wsi_graphs" / f"{first_id}.json"
+    assert g_path.exists()
+    g_data = json.loads(g_path.read_text(encoding="utf-8"))
+    assert g_data["origin"] == "DERIVED_FROM_OBSERVED"
+    assert len(g_data["tiles"][0]["nodes"]) > 20
+    assert len(g_data["tiles"][0]["edges"]) > 20
+
+
+def test_patient_level_cv_folds_no_overlap() -> None:
+    df = build_harmonized_real_cohorts(write=False)
+    folds = patient_folds(df, k=5, seed=42)
+    assert len(folds) == len(df)
+    for k in range(5):
+        train_ids = set(df.loc[folds != k, "submitter_id"])
+        test_ids = set(df.loc[folds == k, "submitter_id"])
+        assert len(train_ids & test_ids) == 0

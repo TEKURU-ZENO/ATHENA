@@ -1,332 +1,235 @@
-"""ATHENA Engine V & VI: Multi-Scale Biological Simulation Engine & Counterfactual Laboratory.
+"""ATHENA Engines V/VI (Phase 2): mechanistic simulator, counterfactuals, identifiability.
 
-Implements the exact biophysical equations from the ATHENA specification (PDF Pages 6-10):
-1. Two-Compartment Pharmacokinetics (PK):
-   dC_cent/dt = Dose(t)/V_c - (k_el + k_12)*C_cent + k_21*C_peri*(V_p/V_c)
-   dC_peri/dt = k_12*C_cent*(V_c/V_p) - k_21*C_peri
-2. Hill Equation Pharmacodynamics (PD):
-   kappa_S(C_peri) = (E_max * C_peri^gamma) / (EC_50^gamma + C_peri^gamma)
-3. Generalized Lotka-Volterra Evolutionary Clonal Competition:
-   dS/dt = r_S * S * (1 - (S + alpha*R)/K) - d_S * S - kappa_S(C_peri) * S
-   dR/dt = r_R * R * (1 - (beta*S + R)/K) - d_R * R
-4. Monte Carlo Epistemic + Aleatoric Uncertainty Propagation (N=250 to 1,000 rollouts)
-   and Parallel Counterfactual Dosing Regimen Branching (Continuous MTD, Rule-Based Adaptive Cycling AT50,
-   ATHENA Dynamic Threshold Policy, and Treatment Cessation / Observation).
+Everything produced here is SIMULATED_MECHANISTIC. Parameters are PRIOR_HEURISTIC: hand-specified ranges
+chosen to be biologically plausible, NOT fitted to patient data (ATHENA has no longitudinal tumour-burden
+measurements for its cohorts). `local_identifiability` quantifies how poorly these parameters would be
+constrained even if total-burden measurements were available.
+
+Model:
+  dCc/dt = u(t)*D/Vc - (k_el + k12) Cc + k21 Cp Vp/Vc
+  dCp/dt = k12 Cc Vc/Vp - k21 Cp
+  kill(Cp) = Emax Cp^g / (EC50^g + Cp^g)
+  dS/dt  = r_S S (1 - (S + alpha R)/K) - d_S S - kill(Cp) S
+  dR/dt  = r_R R (1 - (beta S + R)/K)  - d_R R
+  dTox/dt = 0.024 Cp - 0.0356 Tox
+Integrated with fixed-step RK4 (dt = 0.25 d). Progression = total burden >= 1.2 x running nadir (RECIST-like).
 """
 
 from __future__ import annotations
 
-import math
 from typing import Any, Callable
 
 import numpy as np
-from athena_contracts import (
-    BiophysicalParameters,
-    CounterfactualBranchResult,
-    TrajectoryPoint,
-)
-from scipy.integrate import solve_ivp
+from athena_contracts import BiophysicalParameters, CounterfactualBranchResult, TrajectoryPoint
+
+DOSE_MG_PER_DAY = 18.0
+DT = 0.25
+TOX_THRESHOLD = 0.8
+
+PolicyFn = Callable[[dict[str, float]], float]
 
 
-def hill_kill_rate(c_peri: float, params: BiophysicalParameters) -> float:
-    """Hill equation pharmacodynamic drug kill rate kappa_S(C_peri)."""
-    c_pos = max(0.0, float(c_peri))
-    if c_pos <= 1e-9:
+def hill_kill_rate(c_peri: float, p: BiophysicalParameters) -> float:
+    c = max(0.0, float(c_peri))
+    if c == 0.0:
         return 0.0
-    c_g = c_pos ** params.hill_gamma
-    ec_g = params.EC_50 ** params.hill_gamma
-    return float(params.E_max * c_g / (ec_g + c_g))
+    cg = c ** p.hill_gamma
+    return float(p.E_max * cg / (p.EC_50 ** p.hill_gamma + cg))
 
 
-def simulate_mechanistic_trajectory(
-    initial_volume_cm3: float,
-    params: BiophysicalParameters,
-    horizon_days: int = 180,
-    dose_schedule_fn: Callable[[float, float, float, float], float] | None = None,
-    cqr_half_width: float = 0.08,
-    cycle_days: int = 7,
-) -> dict[str, Any]:
-    """Integrate the coupled 2-compartment PK + Hill PD + Lotka-Volterra clonal competition ODEs
-    using step-wise clinical dosing cycles (default 7-day or 21-day clinical review intervals).
+def _rhs(y: np.ndarray, u: float, p: BiophysicalParameters) -> np.ndarray:
+    S, R, Cc, Cp, Tox = np.maximum(y, 0.0)
+    kill = hill_kill_rate(Cp, p)
+    return np.array([
+        p.r_S * S * (1 - (S + p.alpha * R) / p.K) - p.d_S * S - kill * S,
+        p.r_R * R * (1 - (p.beta * S + R) / p.K) - p.d_R * R,
+        u * DOSE_MG_PER_DAY / p.V_c - (p.k_el + p.k_12) * Cc + p.k_21 * Cp * p.V_p / p.V_c,
+        p.k_12 * Cc * p.V_c / p.V_p - p.k_21 * Cp,
+        0.024 * Cp - 0.0356 * Tox,
+    ])
+
+
+def advance(y: np.ndarray, u: float, p: BiophysicalParameters, days: float) -> np.ndarray:
+    n = int(round(days / DT))
+    for _ in range(n):
+        k1 = _rhs(y, u, p)
+        k2 = _rhs(y + 0.5 * DT * k1, u, p)
+        k3 = _rhs(y + 0.5 * DT * k2, u, p)
+        k4 = _rhs(y + DT * k3, u, p)
+        y = np.maximum(y + DT / 6.0 * (k1 + 2 * k2 + 2 * k3 + k4), 0.0)
+    return y
+
+
+def observation(y: np.ndarray, v0: float, last_dose: float) -> dict[str, float]:
+    total = float(y[0] + y[1])
+    return {"burden_ratio": total / v0, "resistant_fraction": float(y[1] / max(total, 1e-9)),
+            "toxicity": float(y[4]), "c_peri": float(y[3]), "last_dose": last_dose}
+
+
+def simulate(v0: float, p: BiophysicalParameters, policy: PolicyFn, horizon_days: int = 360,
+             cycle_days: int = 14) -> dict[str, Any]:
+    y = np.array([v0 * (1 - p.R0_fraction), v0 * p.R0_fraction, 0.0, 0.0, 0.0])
+    nadir, ttp, last_dose = v0, None, 0.0
+    traj, peak_tox = [], 0.0
+    t = 0
+    while t < horizon_days:
+        obs = observation(y, v0, last_dose)
+        u = float(np.clip(policy(obs), 0.0, 1.0))
+        traj.append((t, y.copy(), u))
+        y = advance(y, u, p, cycle_days)
+        t += cycle_days
+        last_dose = u
+        total = y[0] + y[1]
+        peak_tox = max(peak_tox, float(y[4]))
+        nadir = min(nadir, total)
+        if ttp is None and total >= 1.2 * nadir and total > nadir:
+            ttp = t
+    traj.append((t, y.copy(), last_dose))
+    return {"trajectory": traj, "ttp_days": ttp, "progressed": ttp is not None,
+            "final_burden_ratio": float((y[0] + y[1]) / v0), "final_resistant_fraction": float(y[1] / max(y[0] + y[1], 1e-9)),
+            "peak_toxicity": peak_tox, "horizon_days": horizon_days}
+
+
+# ----------------------------------------------------------------------------- policies
+def policy_mtd(_: dict[str, float]) -> float:
+    return 1.0
+
+
+def policy_observation(_: dict[str, float]) -> float:
+    return 0.0
+
+
+def make_policy_at50() -> PolicyFn:
+    """Zhang et al. (2017)-style adaptive therapy: stop at <=50% of baseline, resume at >=100%."""
+    state = {"on": True}
+
+    def f(obs: dict[str, float]) -> float:
+        if state["on"] and obs["burden_ratio"] <= 0.5:
+            state["on"] = False
+        elif not state["on"] and obs["burden_ratio"] >= 1.0:
+            state["on"] = True
+        return 1.0 if state["on"] else 0.0
+    return f
+
+
+def named_policy(name: str) -> PolicyFn:
+    n = name.upper()
+    if n == "MTD":
+        return policy_mtd
+    if n in ("OBSERVATION", "NONE"):
+        return policy_observation
+    if n == "AT50":
+        return make_policy_at50()
+    raise ValueError(f"unknown policy {name}")
+
+
+# ----------------------------------------------------------------------------- priors
+PRIOR_RANGES = {  # hand-specified, PRIOR_HEURISTIC
+    "r_S": (0.030, 0.060), "r_R_ratio": (0.55, 0.85), "alpha": (0.4, 0.9), "beta": (1.2, 2.8),
+    "K_ratio": (1.3, 2.5), "R0_fraction": (0.01, 0.40), "E_max": (0.08, 0.16),
+}
+
+
+def sample_prior_params(rng: np.random.Generator, v0: float, R0_fraction: float | None = None) -> BiophysicalParameters:
+    u = {k: rng.uniform(*v) for k, v in PRIOR_RANGES.items()}
+    return BiophysicalParameters(
+        r_S=u["r_S"], r_R=u["r_S"] * u["r_R_ratio"], alpha=u["alpha"], beta=u["beta"], K=v0 * u["K_ratio"],
+        R0_fraction=u["R0_fraction"] if R0_fraction is None else R0_fraction, E_max=u["E_max"])
+
+
+def heuristic_patient_params(record: dict[str, Any], v0: float = 40.0) -> BiophysicalParameters:
+    """Transparent, hand-written mapping from observed covariates to a PRIOR centre. Not validated.
+
+    - R0_fraction rises with stage and with KEAP1/STK11/TP53 mutations (literature-motivated, not fitted).
+    - Missing covariates leave the prior centre unchanged (no imputation of the covariate itself).
     """
-    v0 = max(0.5, float(initial_volume_cm3))
-    r0_frac = float(np.clip(params.R0_fraction, 0.001, 0.98))
-    s_cur = v0 * (1.0 - r0_frac)
-    r_cur = v0 * r0_frac
-    c_cent_cur = 0.0
-    c_peri_cur = 0.0
-    tox_cur = 0.0
-
-    if dose_schedule_fn is None:
-        # Default Continuous Maximum Tolerated Dose (MTD): d = 1.0
-        dose_schedule_fn = lambda t, s, r, v_init: 1.0
-
-    trajectory: list[TrajectoryPoint] = []
-    ttp_day: float = float(horizon_days)
-    progressed = False
-    current_dose = float(dose_schedule_fn(0.0, s_cur, r_cur, v0))
-
-    # Record Day 0
-    trajectory.append(
-        TrajectoryPoint(
-            day=0.0,
-            total_burden=round(v0, 4),
-            sensitive_burden=round(s_cur, 4),
-            resistant_burden=round(r_cur, 4),
-            resistant_fraction=round(r0_frac, 4),
-            c_cent=0.0,
-            c_peri=0.0,
-            dose_intensity=round(current_dose, 3),
-            cumulative_toxicity=0.0,
-            lower_ci_90=round(max(0.05, v0 * (1.0 - 0.25 * cqr_half_width)), 4),
-            upper_ci_90=round(v0 * (1.0 + 0.25 * cqr_half_width), 4),
-        )
-    )
-
-    # Integrate day-by-day so policy decision boundaries at cycle intervals are exact
-    for day_int in range(1, horizon_days + 1):
-        t_start = float(day_int - 1)
-        t_end = float(day_int)
-        if (day_int - 1) % cycle_days == 0:
-            current_dose = float(np.clip(dose_schedule_fn(t_start, s_cur, r_cur, v0), 0.0, 1.0))
-
-        # Dose rate in mg/day scaled to central compartment
-        daily_dose_mg = current_dose * 18.0
-
-        def ode_rhs(_t: float, y: np.ndarray) -> list[float]:
-            s_val = max(0.0, float(y[0]))
-            r_val = max(0.0, float(y[1]))
-            cc_val = max(0.0, float(y[2]))
-            cp_val = max(0.0, float(y[3]))
-
-            # Two-compartment PK
-            dcc_dt = (
-                (daily_dose_mg / params.V_c)
-                - (params.k_el + params.k_12) * cc_val
-                + params.k_21 * cp_val * (params.V_p / params.V_c)
-            )
-            dcp_dt = params.k_12 * cc_val * (params.V_c / params.V_p) - params.k_21 * cp_val
-
-            # Hill PD kill rate on sensitive clone
-            kappa_s = hill_kill_rate(cp_val, params)
-
-            # Generalized Lotka-Volterra competition
-            ds_dt = (
-                params.r_S * s_val * (1.0 - (s_val + params.alpha * r_val) / params.K)
-                - params.d_S * s_val
-                - kappa_s * s_val
-            )
-            dr_dt = (
-                params.r_R * r_val * (1.0 - (params.beta * s_val + r_val) / params.K)
-                - params.d_R * r_val
-            )
-            return [ds_dt, dr_dt, dcc_dt, dcp_dt]
-
-        sol = solve_ivp(
-            ode_rhs,
-            t_span=(t_start, t_end),
-            y0=[s_cur, r_cur, c_cent_cur, c_peri_cur],
-            method="RK45",
-            rtol=1e-5,
-            atol=1e-7,
-        )
-        y_end = sol.y[:, -1]
-        s_cur = max(0.0, float(y_end[0]))
-        r_cur = max(0.0, float(y_end[1]))
-        c_cent_cur = max(0.0, float(y_end[2]))
-        c_peri_cur = max(0.0, float(y_end[3]))
-
-        # Cumulative toxicity dynamics (accumulates with peripheral drug concentration, clears slowly on drug holiday)
-        tox_cur = max(0.0, tox_cur * 0.965 + 0.024 * c_peri_cur)
-        total_v = s_cur + r_cur
-        res_frac = r_cur / max(1e-6, total_v)
-
-        # Check RECIST 1.1 progression criterion: V_tumor >= 1.20 * V_0
-        if not progressed and total_v >= 1.20 * v0:
-            progressed = True
-            ttp_day = t_end
-
-        # Uncertainty band grows smoothly with horizon sqrt(t/90)
-        band_scale = cqr_half_width * math.sqrt(t_end / 90.0)
-        lo_ci = max(0.05, total_v * (1.0 - band_scale))
-        hi_ci = total_v * (1.0 + band_scale)
-
-        if day_int % 3 == 0 or day_int == horizon_days or day_int in (1, 7, 14, 30, 60, 90, 120, 150, 180):
-            trajectory.append(
-                TrajectoryPoint(
-                    day=t_end,
-                    total_burden=round(total_v, 4),
-                    sensitive_burden=round(s_cur, 4),
-                    resistant_burden=round(r_cur, 4),
-                    resistant_fraction=round(res_frac, 4),
-                    c_cent=round(c_cent_cur, 4),
-                    c_peri=round(c_peri_cur, 4),
-                    dose_intensity=round(current_dose, 3),
-                    cumulative_toxicity=round(tox_cur, 4),
-                    lower_ci_90=round(lo_ci, 4),
-                    upper_ci_90=round(hi_ci, 4),
-                )
-            )
-
-    final_v = s_cur + r_cur
-    final_res_frac = r_cur / max(1e-6, final_v)
-    return {
-        "initial_volume": v0,
-        "final_volume": final_v,
-        "volume_change_pct": ((final_v - v0) / v0) * 100.0,
-        "final_resistant_fraction": final_res_frac,
-        "peak_toxicity": max(pt.cumulative_toxicity for pt in trajectory),
-        "ttp_days": ttp_day,
-        "progressed": progressed,
-        "trajectory": trajectory,
-    }
+    r0 = 0.10
+    st = record.get("stage_numeric")
+    if st is not None and np.isfinite(st):
+        r0 += 0.03 * (st - 1)
+    muts = str(record.get("driver_mutations_csv") or "")
+    for g, inc in (("KEAP1", 0.06), ("STK11", 0.05), ("TP53", 0.03)):
+        if g in muts.split(","):
+            r0 += inc
+    return BiophysicalParameters(r_S=0.045, r_R=0.031, alpha=0.6, beta=2.0, K=1.8 * v0,
+                                 R0_fraction=float(np.clip(r0, 0.01, 0.45)), E_max=0.12)
 
 
-def make_policy_schedule(policy_name: str) -> Callable[[float, float, float, float], float]:
-    """Return dosing policy function Dose(t, S(t), R(t), V_0) in [0.0, 1.0]."""
-    p_key = policy_name.upper()
-    if "MTD" in p_key or "MAXIMUM" in p_key:
-        return lambda t, s, r, v0: 1.0
-    if "NONE" in p_key or "CESSATION" in p_key or "OBSERVATION" in p_key:
-        return lambda t, s, r, v0: 0.0
-    if "AT50" in p_key or "CYCLING" in p_key:
-        # Rule-Based Adaptive Cycling (Zhang et al. AT50): withdraw drug when burden drops <= 50% V0, resume at >= 95% V0
-        state_holder = {"on_drug": True}
-
-        def at50_fn(t: float, s: float, r: float, v0: float) -> float:
-            v = s + r
-            if state_holder["on_drug"] and v <= 0.55 * v0:
-                state_holder["on_drug"] = False
-            elif not state_holder["on_drug"] and v >= 0.92 * v0:
-                state_holder["on_drug"] = True
-            return 1.0 if state_holder["on_drug"] else 0.0
-
-        return at50_fn
-
-    # Default: ATHENA Conservative Q-Learning (CQL) Dynamic Threshold + Metronomic Competitive Suppression Policy
-    def athena_cql_fn(t: float, s: float, r: float, v0: float) -> float:
-        v = max(1e-6, s + r)
-        rho_r = r / v
-        burden_ratio = v / max(1e-6, v0)
-        # Keep sensitive population alive to competitively suppress resistant clone via beta * S / K
-        if rho_r >= 0.32:
-            # High resistant fraction: pause or use low metronomic dose so sensitive cells outcompete R
-            return 0.25 if burden_ratio > 0.95 else 0.0
-        if burden_ratio >= 1.02:
-            return 0.85
-        if burden_ratio >= 0.72:
-            return 0.50
-        if burden_ratio >= 0.55:
-            return 0.25
-        return 0.0
-
-    return athena_cql_fn
+# ----------------------------------------------------------------------------- counterfactuals
+def _traj_points(sim: dict[str, Any], band: tuple[np.ndarray, np.ndarray] | None) -> list[TrajectoryPoint]:
+    pts = []
+    for i, (t, y, u) in enumerate(sim["trajectory"]):
+        tot = float(y[0] + y[1])
+        pts.append(TrajectoryPoint(
+            day=float(t), total_burden=round(tot, 4), sensitive_burden=round(float(y[0]), 4),
+            resistant_burden=round(float(y[1]), 4), resistant_fraction=round(float(y[1] / max(tot, 1e-9)), 4),
+            c_cent=round(float(y[2]), 4), c_peri=round(float(y[3]), 4), dose_intensity=u,
+            cumulative_toxicity=round(float(y[4]), 4),
+            mc_p05=None if band is None else round(float(band[0][i]), 4),
+            mc_p95=None if band is None else round(float(band[1][i]), 4)))
+    return pts
 
 
-def run_counterfactual_laboratory(
-    initial_volume_cm3: float,
-    params: BiophysicalParameters,
-    cqr_half_width: float = 0.08,
-    horizon_days: int = 180,
-    n_monte_carlo: int = 80,
-    seed: int = 42,
-) -> list[CounterfactualBranchResult]:
-    """Run Engine VI Counterfactual Laboratory with paired-seed Monte Carlo uncertainty propagation
-    across the 4 benchmark intervention strategies (PDF Page 10-11).
+def run_counterfactual_laboratory(v0: float, center: BiophysicalParameters, horizon_days: int = 360,
+                                  n_monte_carlo: int = 100, seed: int = 0,
+                                  extra_policies: dict[str, PolicyFn] | None = None) -> list[CounterfactualBranchResult]:
+    """Same patient, same parameter draws (common random numbers) across policies."""
+    rng = np.random.default_rng(seed)
+    draws = []
+    for _ in range(n_monte_carlo):
+        jit = lambda x, s: float(x * np.exp(rng.normal(0, s)))
+        draws.append(center.model_copy(update={
+            "r_S": jit(center.r_S, 0.10), "r_R": jit(center.r_R, 0.10), "alpha": jit(center.alpha, 0.10),
+            "beta": jit(center.beta, 0.10), "K": jit(center.K, 0.05), "E_max": jit(center.E_max, 0.10),
+            "R0_fraction": float(np.clip(jit(center.R0_fraction, 0.20), 0.001, 0.95))}))
+    factories: dict[str, Callable[[], PolicyFn]] = {
+        "MTD": lambda: policy_mtd, "AT50": make_policy_at50, "OBSERVATION": lambda: policy_observation}
+    labels = {"MTD": "Continuous maximum dose", "AT50": "Adaptive cycling (AT50)", "OBSERVATION": "No treatment"}
+    for k, f in (extra_policies or {}).items():
+        factories[k] = (lambda f=f: f)
+        labels[k] = k
+    out = []
+    for code, fac in factories.items():
+        sims = [simulate(v0, d, fac(), horizon_days) for d in draws]
+        tot = np.array([[float(y[0] + y[1]) for _, y, _ in s["trajectory"]] for s in sims])
+        band = (np.percentile(tot, 5, axis=0), np.percentile(tot, 95, axis=0))
+        central = simulate(v0, center, fac(), horizon_days)
+        ttps = np.array([s["ttp_days"] if s["progressed"] else horizon_days for s in sims], float)
+        out.append(CounterfactualBranchResult(
+            scenario_name=labels[code], policy_type=code, horizon_days=horizon_days,
+            final_burden_change_pct=round(100 * (central["final_burden_ratio"] - 1), 2),
+            final_resistant_fraction_pct=round(100 * central["final_resistant_fraction"], 2),
+            prob_progressed_within_horizon=round(float(np.mean([s["progressed"] for s in sims])), 3),
+            restricted_mean_ttp_days=round(float(ttps.mean()), 1),
+            prob_peak_toxicity_above_threshold=round(float(np.mean([s["peak_toxicity"] > TOX_THRESHOLD for s in sims])), 3),
+            mean_return=round(float(np.mean(ttps / 14.0)), 3),
+            trajectory=_traj_points(central, band)))
+    return out
+
+
+# ----------------------------------------------------------------------------- identifiability
+def local_identifiability(v0: float, p: BiophysicalParameters, obs_days: list[int] | None = None,
+                          policy: str = "MTD", rel_step: float = 1e-3) -> dict[str, Any]:
+    """Finite-difference sensitivity of log total burden at `obs_days` w.r.t. log parameters.
+
+    Returns singular values of the (n_obs x n_params) sensitivity matrix. A large condition number or
+    near-zero singular values mean the parameters cannot all be recovered from total-burden measurements.
     """
-    scenarios = [
-        ("Continuous Maximum Dose (MTD)", "MTD"),
-        ("Rule-Based Adaptive Cycling (AT50)", "AT50"),
-        ("ATHENA Dynamic Threshold Policy (CQL)", "ATHENA_CQL"),
-        ("Treatment Cessation / Observation", "OBSERVATION"),
-    ]
-    results: list[CounterfactualBranchResult] = []
+    names = ["r_S", "r_R", "alpha", "beta", "K", "R0_fraction", "E_max"]
+    obs_days = obs_days or [14, 28, 42, 56, 84, 112, 168, 224, 280, 336]
 
-    for label, code in scenarios:
-        rng = np.random.default_rng(seed)  # Identical random seed across scenarios for paired counterfactual fairness
-        det_run = simulate_mechanistic_trajectory(
-            initial_volume_cm3=initial_volume_cm3,
-            params=params,
-            horizon_days=horizon_days,
-            dose_schedule_fn=make_policy_schedule(code),
-            cqr_half_width=cqr_half_width,
-        )
+    def burden(pp: BiophysicalParameters) -> np.ndarray:
+        s = simulate(v0, pp, named_policy(policy), max(obs_days))
+        d = {int(t): float(y[0] + y[1]) for t, y, _ in s["trajectory"]}
+        return np.log(np.array([d[t] for t in obs_days]))
 
-        mc_ttps = []
-        mc_obj_resp = 0
-        mc_prog = 0
-        mc_grade3_tox = 0
-        mc_utilities = []
-
-        for _ in range(n_monte_carlo):
-            # Sample epistemic parameter uncertainty theta_bio ~ N(mu_theta, Sigma_theta)
-            p_sample = BiophysicalParameters(
-                r_S=max(0.008, float(params.r_S * rng.normal(1.0, 0.08))),
-                r_R=max(0.005, float(params.r_R * rng.normal(1.0, 0.08))),
-                d_S=params.d_S,
-                d_R=params.d_R,
-                alpha=max(0.2, float(params.alpha * rng.normal(1.0, 0.07))),
-                beta=max(0.4, float(params.beta * rng.normal(1.0, 0.07))),
-                K=max(initial_volume_cm3 * 1.5, float(params.K * rng.normal(1.0, 0.06))),
-                R0_fraction=float(np.clip(params.R0_fraction * rng.normal(1.0, 0.12), 0.002, 0.90)),
-                E_max=max(0.02, float(params.E_max * rng.normal(1.0, 0.07))),
-                EC_50=params.EC_50,
-                hill_gamma=params.hill_gamma,
-            )
-            sim = simulate_mechanistic_trajectory(
-                initial_volume_cm3=initial_volume_cm3,
-                params=p_sample,
-                horizon_days=horizon_days,
-                dose_schedule_fn=make_policy_schedule(code),
-                cqr_half_width=cqr_half_width,
-                cycle_days=14,
-            )
-            v_ratio = sim["final_volume"] / max(1e-6, sim["initial_volume"])
-            res_f = sim["final_resistant_fraction"]
-            pk_tox = sim["peak_toxicity"]
-
-            # Scale TTP projection to full clinical horizon if not progressed within 180d window
-            if sim["progressed"]:
-                ext_ttp = sim["ttp_days"]
-                mc_prog += 1
-            else:
-                # Extrapolate remaining time-to-progression from net resistant clonal growth rate
-                net_r_growth = max(0.003, p_sample.r_R * (1.0 - p_sample.beta * (1.0 - res_f) * 0.45) - p_sample.d_R)
-                remaining_days = math.log(1.20 / max(0.35, min(1.18, v_ratio))) / net_r_growth
-                ext_ttp = horizon_days + max(15.0, remaining_days)
-
-            mc_ttps.append(ext_ttp)
-            if v_ratio <= 0.70:
-                mc_obj_resp += 1
-            if pk_tox >= 0.82:
-                mc_grade3_tox += 1
-
-            # Multi-objective policy utility E[R] in [0, 1]
-            u_val = float(
-                np.clip(
-                    0.55 * (1.0 - min(1.5, v_ratio) / 1.5)
-                    + 0.30 * (1.0 - res_f ** 2)
-                    + 0.15 * (1.0 - min(1.0, pk_tox / 1.4)),
-                    0.02,
-                    0.98,
-                )
-            )
-            mc_utilities.append(u_val)
-
-        results.append(
-            CounterfactualBranchResult(
-                scenario_name=label,
-                policy_type=code,
-                projected_volume_change_pct=round(float(det_run["volume_change_pct"]), 2),
-                emergent_resistant_fraction_pct=round(float(det_run["final_resistant_fraction"] * 100.0), 2),
-                grade3_toxicity_probability_pct=round(float(mc_grade3_tox / max(1, n_monte_carlo) * 100.0), 2),
-                expected_ttp_days=round(float(np.mean(mc_ttps)), 1),
-                ttp_std_days=round(float(np.std(mc_ttps)), 1),
-                objective_response_prob_pct=round(float(mc_obj_resp / max(1, n_monte_carlo) * 100.0), 2),
-                progression_prob_pct=round(float(mc_prog / max(1, n_monte_carlo) * 100.0), 2),
-                mean_policy_utility=round(float(np.mean(mc_utilities)), 3),
-                trajectory=det_run["trajectory"],
-            )
-        )
-
-    return results
+    base = burden(p)
+    J = np.zeros((len(obs_days), len(names)))
+    for j, n in enumerate(names):
+        v = getattr(p, n)
+        pp = p.model_copy(update={n: v * (1 + rel_step)})
+        J[:, j] = (burden(pp) - base) / np.log1p(rel_step)
+    sv = np.linalg.svd(J, compute_uv=False)
+    return {"parameters": names, "obs_days": obs_days, "singular_values": sv.round(6).tolist(),
+            "condition_number": float(sv[0] / max(sv[-1], 1e-12)),
+            "column_norms": dict(zip(names, np.linalg.norm(J, axis=0).round(5).tolist()))}

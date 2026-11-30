@@ -1,9 +1,10 @@
-"""ATHENA Engine IV: The Dynamic Patient Twin State Space & Neural-Mechanistic Parameter Coupling.
+"""ATHENA Engine IV (Phase 2): Patient Record Assembly & Prior-Heuristic Simulator Twin Setup.
 
-Constructs complete `DynamicPatientState` instances from real external patient records
-(CPTAC-LUAD and TCGA-LUAD), mapping clinical covariates, spatial TME pathology graphs,
-pathway-constrained omics vectors, biophysical ODE parameters hat(theta)_bio = g_psi(S_t0),
-and non-exchangeable Conformalized Quantile Regression (CQR) intervals.
+Strictly separates:
+1. Observed external patient attributes (`PatientRecord`, `None` when missing in external sources).
+2. Derived real-pixel WSI morphology & Delaunay graph features (`DERIVED_FROM_OBSERVED`).
+3. Prior-heuristic simulator parameters (`heuristic_patient_params`, `PRIOR_HEURISTIC`) — explicitly
+   marked as hand-specified priors, not fitted to longitudinal patient trajectories.
 """
 
 from __future__ import annotations
@@ -14,147 +15,86 @@ import numpy as np
 import pandas as pd
 from athena_contracts import (
     BiophysicalParameters,
-    ConformalPredictionInterval,
-    DynamicPatientState,
     ModalityAvailability,
+    PatientRecord,
     ProvenanceOrigin,
     ProvenanceRecord,
 )
 from athena_data import load_raw_manifest_sha256
-from athena_knowledge import BIOMEDICAL_KNOWLEDGE_SUBSTRATE
-from athena_omics import compute_patient_pathway_activations
+from athena_simulation import heuristic_patient_params
+from athena_vision import PATHOLOGY_FEATURES
 
 
-def estimate_patient_biophysical_parameters(
-    row: pd.Series | dict[str, Any],
-    neural_theta_override: np.ndarray | None = None,
-) -> BiophysicalParameters:
-    """Amortized biophysical parameter estimator hat(theta)_bio = [r_S, r_R, alpha, beta, K, R_0].
-
-    Combines patient-specific somatic mutations (KEAP1, STK11, TP53, KRAS, EGFR, ALK),
-    TMB, WSI cellular density, and TIL lymphocyte infiltration to infer clonal proliferation,
-    carrying capacity, and baseline resistant fraction R_0/(S_0 + R_0).
-    """
-    vol0 = float(row.get("lesion_volume_cm3", 28.0))
-    stage_num = float(row.get("stage_numeric", 2.0))
-    pct_tumor = float(row.get("percent_tumor_cells", 60.0)) / 100.0
-    pct_lymph = float(row.get("percent_lymphocyte_infiltration", 15.0)) / 100.0
-
-    mut_csv = str(row.get("driver_mutations_csv", ""))
-    muts = [m.strip() for m in mut_csv.split(",") if m.strip()]
-
-    # Calculate molecular resistance prior and drug sensitivity from PrimeKG/OncoKB substrate
-    res_priors = [
-        BIOMEDICAL_KNOWLEDGE_SUBSTRATE[m]["baseline_resistance_prior"]
-        for m in muts
-        if m in BIOMEDICAL_KNOWLEDGE_SUBSTRATE
-    ]
-    sens_boosts = [
-        BIOMEDICAL_KNOWLEDGE_SUBSTRATE[m]["drug_sensitivity_boost"]
-        for m in muts
-        if m in BIOMEDICAL_KNOWLEDGE_SUBSTRATE
-    ]
-
-    base_r0 = float(np.mean(res_priors)) if res_priors else 0.08
-    # Modulate baseline resistance fraction by stage and TMB
-    tmb = float(row.get("tmb_nonsynonymous", 5.0))
-    r0_est = float(np.clip(base_r0 + 0.025 * (stage_num - 1.5) + 0.003 * min(tmb, 30.0), 0.015, 0.45))
-
-    if neural_theta_override is not None and len(neural_theta_override) >= 6:
-        r_S = float(neural_theta_override[0])
-        r_R = float(neural_theta_override[1])
-        alpha = float(neural_theta_override[2])
-        beta = float(neural_theta_override[3])
-        K_cap = max(vol0 * 1.4, float(neural_theta_override[4]))
-        r0_est = float(np.clip(0.5 * r0_est + 0.5 * float(neural_theta_override[5]), 0.015, 0.48))
-    else:
-        r_S = float(np.clip(0.036 + 0.014 * pct_tumor + 0.003 * stage_num, 0.028, 0.062))
-        # Evolutionary fitness cost of resistance in unperturbed environment: r_R < r_S
-        r_R = float(np.clip(r_S * (0.62 + 0.18 * r0_est), 0.018, r_S * 0.85))
-        alpha = float(np.clip(0.55 + 0.20 * r0_est, 0.40, 0.95))
-        # Competitive suppression beta: sensitive cells & TIL infiltration strongly suppress resistant clone expansion
-        beta = float(np.clip(2.05 + 0.85 * pct_lymph - 0.25 * r0_est, 1.75, 2.85))
-        # Local anatomical niche carrying capacity K anchored near initial tumor ecosystem equilibrium
-        K_cap = float(max(vol0 * 1.65, 55.0 + 10.0 * stage_num))
-
-    e_max_scale = float(np.mean(sens_boosts)) if sens_boosts else 1.0
-    e_max = float(np.clip(0.115 * e_max_scale, 0.075, 0.175))
-
-    return BiophysicalParameters(
-        r_S=round(r_S, 5),
-        r_R=round(r_R, 5),
-        d_S=round(0.010 + 0.012 * pct_lymph, 5),
-        d_R=round(0.008 + 0.006 * pct_lymph, 5),
-        alpha=round(alpha, 4),
-        beta=round(beta, 4),
-        K=round(K_cap, 2),
-        R0_fraction=round(r0_est, 4),
-        E_max=round(e_max, 5),
-    )
+def _opt_float(v: Any) -> float | None:
+    if v is None:
+        return None
+    try:
+        f = float(v)
+        return f if np.isfinite(f) else None
+    except (TypeError, ValueError):
+        return None
 
 
-def build_dynamic_patient_state(
-    row: pd.Series | dict[str, Any],
-    cqr_interval: ConformalPredictionInterval | None = None,
-    neural_theta: np.ndarray | None = None,
-    z_fused: list[float] | None = None,
-) -> DynamicPatientState:
-    """Reconstruct complete DynamicPatientState S_t for an external patient case."""
-    theta = estimate_patient_biophysical_parameters(row, neural_theta)
-    vol = float(row.get("lesion_volume_cm3", 28.0))
-    r_frac = theta.R0_fraction
-    s_frac = 1.0 - r_frac
+def _opt_str(v: Any) -> str | None:
+    if v is None or (isinstance(v, float) and np.isnan(v)):
+        return None
+    s = str(v).strip()
+    return s if s and s.lower() != "nan" else None
 
-    mut_csv = str(row.get("driver_mutations_csv", ""))
-    muts = [m.strip() for m in mut_csv.split(",") if m.strip()]
-    pathways = compute_patient_pathway_activations(row)
 
-    if cqr_interval is None:
-        cqr_interval = ConformalPredictionInterval(
-            alpha=0.10,
-            lower_bound=round(max(0.05, vol * 0.84), 3),
-            point_estimate=round(vol, 3),
-            upper_bound=round(vol * 1.16, 3),
-            interval_width=round(vol * 0.32, 3),
-            exceeds_safety_threshold=False,
-        )
-
-    manifest_hash = load_raw_manifest_sha256()
+def build_patient_record(row: pd.Series | dict[str, Any]) -> PatientRecord:
+    """Build a strictly provenance-tracked `PatientRecord` from a harmonized cohort row."""
     cohort = str(row.get("cohort", "TCGA-LUAD"))
+    sub_id = str(row.get("submitter_id", ""))
+    omics_prof = int(row.get("omics_profiled", 0)) == 1
+    has_wsi = int(row.get("has_wsi_features", 0)) == 1
 
-    return DynamicPatientState(
-        patient_key=str(row.get("patient_key")),
-        submitter_id=str(row.get("submitter_id")),
+    muts: list[str] | None = None
+    if omics_prof:
+        raw_m = _opt_str(row.get("driver_mutations_csv"))
+        muts = [m.strip() for m in raw_m.split(",") if m.strip()] if raw_m else []
+
+    path_feats: dict[str, float] | None = None
+    n_tiles = 0
+    if has_wsi:
+        path_feats = {}
+        for col in PATHOLOGY_FEATURES:
+            val = _opt_float(row.get(f"wsi_{col}"))
+            if val is not None:
+                path_feats[col] = round(val, 4)
+        n_tiles_val = _opt_float(row.get("wsi_n_tiles"))
+        n_tiles = int(n_tiles_val) if n_tiles_val is not None else 0
+
+    return PatientRecord(
+        patient_key=str(row.get("patient_key", f"{cohort}:{sub_id}")),
+        submitter_id=sub_id,
         cohort=cohort,
-        time_days=0.0,
-        disease_burden_volume_cm3=round(vol, 3),
-        normalized_burden=round(vol / theta.K, 4),
-        sensitive_fraction=round(s_frac, 4),
-        resistant_fraction=round(r_frac, 4),
-        lymphocyte_infiltration=round(float(row.get("percent_lymphocyte_infiltration", 15.0)) / 100.0, 4),
-        stromal_fraction=round(float(row.get("percent_stromal_cells", 20.0)) / 100.0, 4),
-        necrotic_fraction=round(float(row.get("percent_necrosis", 5.0)) / 100.0, 4),
-        age_years=float(row.get("age_years", 65.0)),
-        stage=str(row.get("stage_label", "Stage IIA")),
-        vital_status=str(row.get("vital_status", "Alive")),
-        observed_time_days=float(row.get("observed_time_days", 365.0)),
-        event_occurred=bool(int(row.get("event_occurred", 0)) == 1),
+        age_years=_opt_float(row.get("age_years")),
+        sex=_opt_str(row.get("sex")),
+        stage_numeric=_opt_float(row.get("stage_numeric")),
+        stage_label=_opt_str(row.get("stage_label")),
+        pack_years=_opt_float(row.get("pack_years")),
+        os_time_days=float(row.get("os_time_days")),
+        os_event=bool(int(row.get("os_event", 0)) == 1),
+        survival_source=str(row.get("survival_source", "unknown")),
         driver_mutations=muts,
-        pathway_activations=pathways,
-        z_fused=z_fused or [],
-        theta_bio=theta,
-        uncertainty_cqr=cqr_interval,
+        pathology_features=path_feats,
         modality_availability=ModalityAvailability(
-            clinical_ehr=True,
-            pathology_wsi=True,
-            molecular_omics=True,
-            longitudinal_followup=int(row.get("longitudinal_followup_count", 0)) > 0,
+            clinical=True,
+            survival=True,
+            omics_profiled=omics_prof,
+            wsi_fullres_tiles=n_tiles,
         ),
         provenance=ProvenanceRecord(
             source_dataset=f"NCI-GDC-{cohort} + cBioPortal",
-            source_entity_id=str(row.get("case_id") or row.get("submitter_id")),
+            source_entity_id=str(row.get("case_id") or sub_id),
             origin_type=ProvenanceOrigin.OBSERVED_EXTERNAL,
-            manifest_sha256=manifest_hash,
-            synthetic_data=False,
+            manifest_sha256=load_raw_manifest_sha256(),
+            note="Real external patient observations; missing fields preserved as null.",
         ),
     )
+
+
+def get_prior_simulator_params(row: pd.Series | dict[str, Any], v0: float = 40.0) -> BiophysicalParameters:
+    """Return hand-specified PRIOR_HEURISTIC Lotka-Volterra + PK/PD center for exploratory simulation."""
+    return heuristic_patient_params(dict(row), v0=v0)

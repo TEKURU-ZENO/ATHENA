@@ -9867,7 +9867,1678 @@
       "data_type": "Slide Image",
       "experimental_strategy": "Tissue Slide",
       "file_size": 38051623
+    },
+    {
+      "id": "297a61fc-35fb-4f9d-abfb-bf33bf5525a7",
+      "cases": [
+        {
+          "case_id": "0ea4920f-f4c8-4590-84b3-eb419824e144",
+          "submitter_id": "TCGA-38-4625",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 5.0,
+                      "percent_stromal_cells": 2.0,
+                      "percent_normal_cells": 20.0,
+                      "percent_tumor_cells": 73.0,
+                      "percent_tumor_nuclei": 75.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 2.0,
+                      "percent_stromal_cells": 2.0,
+                      "percent_normal_cells": 2.0,
+                      "percent_tumor_cells": 92.0,
+                      "percent_tumor_nuclei": 85.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-38-4625-01A-01-BS1.41ab814e-649f-4086-b676-fd0d2782ea87.svs",
+      "md5sum": "1806b5f2eaf59dfcdb4995727da7a0a9",
+      "file_id": "297a61fc-35fb-4f9d-abfb-bf33bf5525a7",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 116036785
+    },
+    {
+      "id": "50fc035e-d7f2-4b96-b48b-ddd597c8d381",
+      "cases": [
+        {
+          "case_id": "0fe909ea-d52c-4b71-816f-57f62d4a5744",
+          "submitter_id": "TCGA-86-8054",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 4.0,
+                      "percent_necrosis": 15.0,
+                      "percent_stromal_cells": 5.0,
+                      "percent_normal_cells": 12.0,
+                      "percent_tumor_cells": 68.0,
+                      "percent_tumor_nuclei": 80.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 20.0,
+                      "percent_stromal_cells": 5.0,
+                      "percent_normal_cells": 5.0,
+                      "percent_tumor_cells": 70.0,
+                      "percent_tumor_nuclei": 85.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-86-8054-01A-01-TS1.1ea30d7b-fce1-4660-baeb-2eba417800b4.svs",
+      "md5sum": "f66e5ea464a61df83bf31bedbd4571ac",
+      "file_id": "50fc035e-d7f2-4b96-b48b-ddd597c8d381",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 1195829753
+    },
+    {
+      "id": "8ea88498-b673-4e60-a708-82134b855feb",
+      "cases": [
+        {
+          "case_id": "12ccd581-a921-41bc-bcee-4e9be54532cc",
+          "submitter_id": "TCGA-50-5931",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 10.0,
+                      "percent_necrosis": 5.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 85.0,
+                      "percent_tumor_nuclei": 80.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": 10.0,
+                      "percent_necrosis": 5.0,
+                      "percent_stromal_cells": 5.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 90.0,
+                      "percent_tumor_nuclei": 80.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-50-5931-01A-01-TS1.ae13ba18-bb6a-4e32-9148-471932f055cf.svs",
+      "md5sum": "bb49ef444571b404e8ba525768c84d8e",
+      "file_id": "8ea88498-b673-4e60-a708-82134b855feb",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 200966101
+    },
+    {
+      "id": "aaa0b402-76a9-4131-91e1-09860d0f9216",
+      "cases": [
+        {
+          "case_id": "12ccd581-a921-41bc-bcee-4e9be54532cc",
+          "submitter_id": "TCGA-50-5931",
+          "samples": [
+            {
+              "sample_type": "Solid Tissue Normal",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": null,
+                      "percent_stromal_cells": null,
+                      "percent_normal_cells": null,
+                      "percent_tumor_cells": null,
+                      "percent_tumor_nuclei": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-50-5931-11A-01-TS1.75eecd0b-4759-4b3d-9768-10be7d38bf61.svs",
+      "md5sum": "e0a27f46f384087f3f488c0b79ffc516",
+      "file_id": "aaa0b402-76a9-4131-91e1-09860d0f9216",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 202907375
+    },
+    {
+      "id": "b9c9e1cf-fd52-4910-8676-cabe1523f92e",
+      "cases": [
+        {
+          "case_id": "22302e92-fdfa-462a-9249-efdaa26ee5ed",
+          "submitter_id": "TCGA-44-6144",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 10.0,
+                      "percent_necrosis": 1.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 1.0,
+                      "percent_tumor_cells": 98.0,
+                      "percent_tumor_nuclei": 80.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": 10.0,
+                      "percent_necrosis": 1.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 99.0,
+                      "percent_tumor_nuclei": 70.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-44-6144-01A-01-TS1.0c14abeb-0023-4b75-9f81-3d0cadf37c47.svs",
+      "md5sum": "e4456533e5161f60344343dceb665a14",
+      "file_id": "b9c9e1cf-fd52-4910-8676-cabe1523f92e",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 51183311
+    },
+    {
+      "id": "4e98243c-03e9-4a5f-8c8e-befa318d5bd4",
+      "cases": [
+        {
+          "case_id": "1f0a5312-0590-4230-9da9-fd0cfe693586",
+          "submitter_id": "TCGA-55-7911",
+          "samples": [
+            {
+              "sample_type": "Solid Tissue Normal",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": null,
+                      "percent_stromal_cells": null,
+                      "percent_normal_cells": null,
+                      "percent_tumor_cells": null,
+                      "percent_tumor_nuclei": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-7911-11A-01-TS1.a095ee17-993e-42a4-b1aa-bf44204029fc.svs",
+      "md5sum": "2f0a7bc487a3cc2affdd0dcd63f40899",
+      "file_id": "4e98243c-03e9-4a5f-8c8e-befa318d5bd4",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 133360811
+    },
+    {
+      "id": "f11ab9a7-438a-4d39-818a-8ef5346ae6e3",
+      "cases": [
+        {
+          "case_id": "2db08267-d346-4d42-aac0-b76831903253",
+          "submitter_id": "TCGA-75-6211",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-75-6211-01Z-00-DX1.3E7B5948-521E-48EE-9204-80F5713ECD25.svs",
+      "md5sum": "a1a8e05d719ccd061d1cce58066fd73a",
+      "file_id": "f11ab9a7-438a-4d39-818a-8ef5346ae6e3",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 71373724
+    },
+    {
+      "id": "b376083e-f47f-4bcb-b513-14a34097afbb",
+      "cases": [
+        {
+          "case_id": "2de1ba51-eae1-4a54-b7cd-d6d739fdc39d",
+          "submitter_id": "TCGA-78-7149",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-78-7149-01Z-00-DX1.1b83dbcb-0c9f-4e50-bb98-bf9a157052cf.svs",
+      "md5sum": "bce6c5a0feb8cdc4d1dfb7b71d8d7b66",
+      "file_id": "b376083e-f47f-4bcb-b513-14a34097afbb",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 1248823107
+    },
+    {
+      "id": "99bcfcd3-5b50-4e0b-abd0-28ecb6adb50a",
+      "cases": [
+        {
+          "case_id": "27fceec1-3298-4cdd-a4e6-8f5cf34604f0",
+          "submitter_id": "TCGA-44-5643",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 5.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 5.0,
+                      "percent_tumor_cells": 80.0,
+                      "percent_tumor_nuclei": 75.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 5.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 8.0,
+                      "percent_tumor_cells": 77.0,
+                      "percent_tumor_nuclei": 75.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-44-5643-01A-01-TS1.d7358c4a-6ea9-44f1-b97a-1cb050dd2435.svs",
+      "md5sum": "6cc4f5612630f1caf75d0bcf8b8a9908",
+      "file_id": "99bcfcd3-5b50-4e0b-abd0-28ecb6adb50a",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 128975095
+    },
+    {
+      "id": "451ec693-f54c-4a32-90f5-e06d35d15243",
+      "cases": [
+        {
+          "case_id": "243c6fd6-5516-46e5-bcef-292d93d7b7d3",
+          "submitter_id": "TCGA-69-7764",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-69-7764-01Z-00-DX1.be9fec48-68eb-4c27-a028-5315d7e368e0.svs",
+      "md5sum": "a86f5a5764066ca4f666788fd6759446",
+      "file_id": "451ec693-f54c-4a32-90f5-e06d35d15243",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 646364985
+    },
+    {
+      "id": "556ef8d9-e545-4007-9d4a-69ce56ea465d",
+      "cases": [
+        {
+          "case_id": "2efc156c-464a-4c2f-a854-39fefe32081c",
+          "submitter_id": "TCGA-55-6987",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 1.0,
+                      "percent_stromal_cells": 1.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 98.0,
+                      "percent_tumor_nuclei": 65.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-6987-01A-01-TS1.af7f2077-daf4-47c8-b1b5-2c32f0eae9a7.svs",
+      "md5sum": "2e7244a3a1a9631a4e163eb8ab665e92",
+      "file_id": "556ef8d9-e545-4007-9d4a-69ce56ea465d",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 60315017
+    },
+    {
+      "id": "09c87555-a3e0-45e9-99b1-c612f8b40b4f",
+      "cases": [
+        {
+          "case_id": "2f0710f4-827b-45b2-9b7e-c27385b481a7",
+          "submitter_id": "TCGA-55-6980",
+          "samples": [
+            {
+              "sample_type": "Solid Tissue Normal",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": null,
+                      "percent_stromal_cells": null,
+                      "percent_normal_cells": null,
+                      "percent_tumor_cells": null,
+                      "percent_tumor_nuclei": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-6980-11A-01-TS1.7d9af225-8aea-4609-9e58-fb190f63f13f.svs",
+      "md5sum": "11981a69cc1d83350803df7b4bfb4d93",
+      "file_id": "09c87555-a3e0-45e9-99b1-c612f8b40b4f",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 77137045
+    },
+    {
+      "id": "d4660669-3f19-493c-8712-dca4c8b87c02",
+      "cases": [
+        {
+          "case_id": "2f09479f-87fc-4c34-8e2c-333e970a3681",
+          "submitter_id": "TCGA-91-6835",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 20.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 70.0,
+                      "percent_tumor_nuclei": 75.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 5.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 95.0,
+                      "percent_tumor_nuclei": 65.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-91-6835-01A-01-TS1.eaee91a3-e27c-4479-906d-4f07d8017895.svs",
+      "md5sum": "2233cdba6fce9803e1b4850d3484efb1",
+      "file_id": "d4660669-3f19-493c-8712-dca4c8b87c02",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 235612585
+    },
+    {
+      "id": "79f0e52e-82dd-493b-9585-d39422fd8e67",
+      "cases": [
+        {
+          "case_id": "32592562-11fa-435a-b40b-2b242bae53aa",
+          "submitter_id": "TCGA-75-6214",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-75-6214-01Z-00-DX1.00424C13-65B8-4872-81EB-EE207AB3F78C.svs",
+      "md5sum": "164724cb35eaaf4097a7539d68929f93",
+      "file_id": "79f0e52e-82dd-493b-9585-d39422fd8e67",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 120477454
+    },
+    {
+      "id": "915dfbfe-2bf1-4da0-9cab-05756b54973b",
+      "cases": [
+        {
+          "case_id": "31458638-e19c-43e5-ab13-9c64b3b3681d",
+          "submitter_id": "TCGA-S2-AA1A",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-S2-AA1A-01Z-00-DX1.4B5D5FAE-8305-4D2D-B245-584589352886.svs",
+      "md5sum": "f9c9a212ef55c5b208dedc0c256459c5",
+      "file_id": "915dfbfe-2bf1-4da0-9cab-05756b54973b",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 1952998257
+    },
+    {
+      "id": "fa83283f-77e3-434b-9f40-6965ca43f17f",
+      "cases": [
+        {
+          "case_id": "32a7b827-c3f9-4607-ae63-dae8caa2bc97",
+          "submitter_id": "TCGA-L4-A4E5",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-L4-A4E5-01Z-00-DX1.C2A5EF71-1F40-4E34-AC30-58D7121C1338.svs",
+      "md5sum": "e49572b91e4322c71c0caa93058f273b",
+      "file_id": "fa83283f-77e3-434b-9f40-6965ca43f17f",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 1714962765
+    },
+    {
+      "id": "f92a28f1-7228-43f8-a0bc-8cfe737d0278",
+      "cases": [
+        {
+          "case_id": "349e6f38-2c67-4a69-a777-b9173a2a27cf",
+          "submitter_id": "TCGA-44-6777",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 30.0,
+                      "percent_necrosis": 20.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 5.0,
+                      "percent_tumor_cells": 75.0,
+                      "percent_tumor_nuclei": 61.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": 20.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": null,
+                      "percent_normal_cells": null,
+                      "percent_tumor_cells": null,
+                      "percent_tumor_nuclei": 65.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-44-6777-01A-01-TS1.5ab793ed-3c0a-45d5-8774-64de0fa7684c.svs",
+      "md5sum": "4d04bf09bfe849e8cdb961f01ff13511",
+      "file_id": "f92a28f1-7228-43f8-a0bc-8cfe737d0278",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 336091865
+    },
+    {
+      "id": "9aa6ce98-7ea7-4c21-a18a-8e6aacf45bad",
+      "cases": [
+        {
+          "case_id": "37884d39-64e8-4242-b6bd-4c0a1daa21cd",
+          "submitter_id": "TCGA-71-8520",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-71-8520-01Z-00-DX1.EAE99132-A397-4B4D-8B09-CBB774A7B62F.svs",
+      "md5sum": "440d5bdd7f98b001d84be2e97f0c3eae",
+      "file_id": "9aa6ce98-7ea7-4c21-a18a-8e6aacf45bad",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 1110681957
+    },
+    {
+      "id": "2f9acd02-6e70-482f-a1fb-9f72a3cdcc28",
+      "cases": [
+        {
+          "case_id": "362000e4-cf7c-48fc-93cc-8f5994b442ea",
+          "submitter_id": "TCGA-55-A4DF",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 0.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 100.0,
+                      "percent_tumor_nuclei": 65.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-A4DF-01A-01-TS1.2FFEFF28-381E-4855-8FF0-6EFBC055DBBE.svs",
+      "md5sum": "aaa957d64259d4dab84a89535456c70e",
+      "file_id": "2f9acd02-6e70-482f-a1fb-9f72a3cdcc28",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 395054247
+    },
+    {
+      "id": "4ddafc79-fa79-4d70-9322-f210751c7f39",
+      "cases": [
+        {
+          "case_id": "33c71ead-4c2a-476d-85ef-885dbbfc2cbd",
+          "submitter_id": "TCGA-44-6774",
+          "samples": [
+            {
+              "sample_type": "Solid Tissue Normal",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": null,
+                      "percent_stromal_cells": null,
+                      "percent_normal_cells": null,
+                      "percent_tumor_cells": null,
+                      "percent_tumor_nuclei": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-44-6774-11A-01-TS1.448f11c5-ba05-4730-baa0-7ef69b19aa29.svs",
+      "md5sum": "429a3f8ef306b4c05925eaff323eb789",
+      "file_id": "4ddafc79-fa79-4d70-9322-f210751c7f39",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 144700193
+    },
+    {
+      "id": "6a547832-dd90-4857-a0a9-7136f2d9cb34",
+      "cases": [
+        {
+          "case_id": "36470b30-a3b3-4d28-851b-918a7ff88011",
+          "submitter_id": "TCGA-55-8096",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-8096-01Z-00-DX1.c833417d-10c1-4430-a241-d6f5496e1cd9.svs",
+      "md5sum": "06dfe055314658f2590c066bc945aa7f",
+      "file_id": "6a547832-dd90-4857-a0a9-7136f2d9cb34",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 137229883
+    },
+    {
+      "id": "48d82369-fac8-4794-9a13-cf39629a1548",
+      "cases": [
+        {
+          "case_id": "33e3f736-7990-4f7a-ac35-863247566541",
+          "submitter_id": "TCGA-05-5423",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 18.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 90.0,
+                      "percent_tumor_nuclei": 70.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": 15.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 100.0,
+                      "percent_tumor_nuclei": 80.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-05-5423-01A-01-BS1.8bc9274f-19c8-4ffe-a789-7c1570d3b24e.svs",
+      "md5sum": "2cd1d9fe19d8806018e678a910d96a3e",
+      "file_id": "48d82369-fac8-4794-9a13-cf39629a1548",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 187055379
+    },
+    {
+      "id": "f03ad72b-0e5f-49b3-8a36-e47ef3710ec2",
+      "cases": [
+        {
+          "case_id": "36470b30-a3b3-4d28-851b-918a7ff88011",
+          "submitter_id": "TCGA-55-8096",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 5.0,
+                      "percent_stromal_cells": 40.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 55.0,
+                      "percent_tumor_nuclei": 65.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-8096-01A-01-TS1.d924d0f6-690d-4d72-87e3-6c7d14ef4cb7.svs",
+      "md5sum": "a3ee13f93595c3a107f74aca4addcc08",
+      "file_id": "f03ad72b-0e5f-49b3-8a36-e47ef3710ec2",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 85476651
+    },
+    {
+      "id": "fe7f5164-dedf-4352-8dc2-1b6e1dc873da",
+      "cases": [
+        {
+          "case_id": "33e3f736-7990-4f7a-ac35-863247566541",
+          "submitter_id": "TCGA-05-5423",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 18.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 90.0,
+                      "percent_tumor_nuclei": 70.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": 15.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 100.0,
+                      "percent_tumor_nuclei": 80.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-05-5423-01A-01-TS1.85de7d55-2f36-4a67-86d0-d534bd19f659.svs",
+      "md5sum": "de989619f5447079bc2478a936507240",
+      "file_id": "fe7f5164-dedf-4352-8dc2-1b6e1dc873da",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 121146221
+    },
+    {
+      "id": "72d16e18-2b02-4b2b-a3b5-dab89f2a980c",
+      "cases": [
+        {
+          "case_id": "3c4ff061-d214-4d1c-8d2e-3034f207c252",
+          "submitter_id": "TCGA-44-6775",
+          "samples": [
+            {
+              "sample_type": "Solid Tissue Normal",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": null,
+                      "percent_stromal_cells": null,
+                      "percent_normal_cells": null,
+                      "percent_tumor_cells": null,
+                      "percent_tumor_nuclei": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-44-6775-11A-01-TS1.46b2bdf7-c9e5-4389-a939-97ea0e2ccb93.svs",
+      "md5sum": "f76ddf1b7476d2322724ccab153dab98",
+      "file_id": "72d16e18-2b02-4b2b-a3b5-dab89f2a980c",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 171199341
+    },
+    {
+      "id": "2911f945-af08-4509-8e58-5d03aa84736b",
+      "cases": [
+        {
+          "case_id": "3afa5045-a1ee-4a07-8aad-2e252b2f7d7a",
+          "submitter_id": "TCGA-49-AAR0",
+          "samples": [
+            {
+              "sample_type": "Solid Tissue Normal",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 4.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 100.0,
+                      "percent_tumor_cells": 0.0,
+                      "percent_tumor_nuclei": 0.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-49-AAR0-11A-01-TSA.0B0F6078-45B9-4BAC-91E3-560F55D5EBF0.svs",
+      "md5sum": "dfa11b4a535146f12a447f2df353492a",
+      "file_id": "2911f945-af08-4509-8e58-5d03aa84736b",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 51919707
+    },
+    {
+      "id": "df036cc6-18f9-46fb-bc3f-dda6f3d0620c",
+      "cases": [
+        {
+          "case_id": "3d2aa654-1b5f-4eb4-a1c2-af31f5760069",
+          "submitter_id": "TCGA-05-4420",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 15.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 85.0,
+                      "percent_tumor_nuclei": 80.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 20.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 80.0,
+                      "percent_tumor_nuclei": 75.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-05-4420-01A-01-TS1.ca743cbe-1c69-4096-97d6-1b83489d1b79.svs",
+      "md5sum": "cbd56dc9332267b6b7c860ae0b592e11",
+      "file_id": "df036cc6-18f9-46fb-bc3f-dda6f3d0620c",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 52634443
+    },
+    {
+      "id": "b2617491-c84b-498d-9fdb-6721e78c626b",
+      "cases": [
+        {
+          "case_id": "397d3f69-1453-4057-b177-8723eec923d1",
+          "submitter_id": "TCGA-97-8171",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-97-8171-01Z-00-DX1.a55cbfd1-6674-4206-b3e0-2a4f12a74e5d.svs",
+      "md5sum": "18da72faace29fd96bc1787bb650c77c",
+      "file_id": "b2617491-c84b-498d-9fdb-6721e78c626b",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 1448685394
+    },
+    {
+      "id": "d931fdac-3667-4758-a084-8df37407fe71",
+      "cases": [
+        {
+          "case_id": "3daebe75-c6df-478e-8a4c-11186fd5ead9",
+          "submitter_id": "TCGA-93-A4JO",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-93-A4JO-01Z-00-DX1.314C53B6-603C-402B-8CF7-E3CE851A0A0F.svs",
+      "md5sum": "2a9436c1b37d31c19faf1d19376ceac4",
+      "file_id": "d931fdac-3667-4758-a084-8df37407fe71",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 1175592069
+    },
+    {
+      "id": "a9dfa94e-1a21-4860-9ece-df0796050d0c",
+      "cases": [
+        {
+          "case_id": "3bd6badb-27ff-4d8d-b206-4d28dc264862",
+          "submitter_id": "TCGA-44-3396",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-44-3396-01Z-00-DX1.187b0a68-ad51-4fcd-819c-b74a8599dbe9.svs",
+      "md5sum": "fce20690666f8d58384b43a9883087f2",
+      "file_id": "a9dfa94e-1a21-4860-9ece-df0796050d0c",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 333529711
+    },
+    {
+      "id": "768e9b1d-46cc-46f9-86fe-1ee5ec0171e8",
+      "cases": [
+        {
+          "case_id": "3e34c7d9-90fa-41e2-ba6b-4bbc332adc4e",
+          "submitter_id": "TCGA-55-A4DG",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 0.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 30.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 70.0,
+                      "percent_tumor_nuclei": 65.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-A4DG-01A-01-TS1.46EE5396-8010-4DF4-A997-67726F34B55F.svs",
+      "md5sum": "fc6cc40a42b79fd40e3b0527f0468784",
+      "file_id": "768e9b1d-46cc-46f9-86fe-1ee5ec0171e8",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 116743588
+    },
+    {
+      "id": "af4c685f-8141-477b-a84e-89ed3008b42d",
+      "cases": [
+        {
+          "case_id": "41c4c704-825e-49f5-9d54-dbd7d30725e0",
+          "submitter_id": "TCGA-64-5781",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 15.0,
+                      "percent_necrosis": 1.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 90.0,
+                      "percent_tumor_nuclei": 75.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": 15.0,
+                      "percent_necrosis": 2.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 90.0,
+                      "percent_tumor_nuclei": 75.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-64-5781-01A-01-TS1.21393a9e-867d-457b-853d-9dae2ae1cfbb.svs",
+      "md5sum": "7bda732c6d57a72e5a2b1e81642d5906",
+      "file_id": "af4c685f-8141-477b-a84e-89ed3008b42d",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 116422269
+    },
+    {
+      "id": "8ab6bf13-21d4-43f7-83e6-a0cd30767bac",
+      "cases": [
+        {
+          "case_id": "3e635902-5310-4406-8b4d-a238ce382639",
+          "submitter_id": "TCGA-67-4679",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 15.0,
+                      "percent_normal_cells": 5.0,
+                      "percent_tumor_cells": 80.0,
+                      "percent_tumor_nuclei": 75.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 15.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 85.0,
+                      "percent_tumor_nuclei": 75.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-67-4679-01B-01-TS1.dad8f383-a3e6-4c49-b460-c9497efc48f4.svs",
+      "md5sum": "4d42468de759340ea212517dbc45f121",
+      "file_id": "8ab6bf13-21d4-43f7-83e6-a0cd30767bac",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 19346303
+    },
+    {
+      "id": "193cc528-3328-4ba7-b285-3adb8a0f7586",
+      "cases": [
+        {
+          "case_id": "ebb33753-9d38-4368-9033-3e55f129d00d",
+          "submitter_id": "TCGA-44-7671",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-44-7671-01Z-00-DX1.00297baa-00e7-4894-a7b8-c9ac2a9d42d8.svs",
+      "md5sum": "21acab6a433f90cbea81e0ecc645f802",
+      "file_id": "193cc528-3328-4ba7-b285-3adb8a0f7586",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 120251743
+    },
+    {
+      "id": "37885959-e972-4fdc-8410-d06a4d48185b",
+      "cases": [
+        {
+          "case_id": "42259aa6-c9f5-4309-a956-dbf930312f44",
+          "submitter_id": "TCGA-NJ-A4YP",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-NJ-A4YP-01Z-00-DX1.148BFF66-4DC7-468C-8783-97F27C2E1245.svs",
+      "md5sum": "80942c6fa4e017a8ec4178075e76b75c",
+      "file_id": "37885959-e972-4fdc-8410-d06a4d48185b",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 1209444945
+    },
+    {
+      "id": "00a14f0a-c372-4de2-aac3-1fd241d33f7a",
+      "cases": [
+        {
+          "case_id": "3ed05070-6633-4de5-9f72-090f93aa2e4d",
+          "submitter_id": "TCGA-55-8506",
+          "samples": [
+            {
+              "sample_type": "Solid Tissue Normal",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": null,
+                      "percent_stromal_cells": null,
+                      "percent_normal_cells": null,
+                      "percent_tumor_cells": null,
+                      "percent_tumor_nuclei": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-8506-11A-01-TS1.c6cdd40c-bca8-4fc6-916e-72fb9048bb52.svs",
+      "md5sum": "58d74aa70d392d2de59cd72018bb6d9b",
+      "file_id": "00a14f0a-c372-4de2-aac3-1fd241d33f7a",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 156279803
+    },
+    {
+      "id": "61b37ab0-3d69-4af3-b725-74a26633cbe9",
+      "cases": [
+        {
+          "case_id": "44adf4cb-2829-4153-80fd-a8b7ee0e654a",
+          "submitter_id": "TCGA-35-4122",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 3.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 3.0,
+                      "percent_tumor_cells": 84.0,
+                      "percent_tumor_nuclei": 75.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 5.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 5.0,
+                      "percent_tumor_cells": 80.0,
+                      "percent_tumor_nuclei": 75.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-35-4122-01A-01-TS1.b29fc81a-d40b-484e-a19f-f08ac326ae57.svs",
+      "md5sum": "c8eef52b800b1bc56b32d70081362b69",
+      "file_id": "61b37ab0-3d69-4af3-b725-74a26633cbe9",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 145006145
+    },
+    {
+      "id": "87932c2d-3056-438c-a2ee-f5e6160966fc",
+      "cases": [
+        {
+          "case_id": "3fe8f8e4-5396-4362-82f5-366e2fb69db2",
+          "submitter_id": "TCGA-05-5428",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 7.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 20.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 80.0,
+                      "percent_tumor_nuclei": 85.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": 17.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 30.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 70.0,
+                      "percent_tumor_nuclei": 75.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-05-5428-01A-01-TS1.e65a4519-45c7-45b7-a85f-8e8c9a440cfe.svs",
+      "md5sum": "255166734812394bdc9acca71b96f1b4",
+      "file_id": "87932c2d-3056-438c-a2ee-f5e6160966fc",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 120760133
+    },
+    {
+      "id": "0ca883bc-46d0-4bb8-8a69-131755cd647c",
+      "cases": [
+        {
+          "case_id": "474b86d9-d897-467d-85d4-51dfa26ea107",
+          "submitter_id": "TCGA-55-6642",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 30.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 70.0,
+                      "percent_tumor_nuclei": 80.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 25.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 75.0,
+                      "percent_tumor_nuclei": 80.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-6642-01A-01-BS1.0bb8918b-b267-4a16-994c-91274398ae61.svs",
+      "md5sum": "cb41d78a085a47dccc91fc0ce7366f39",
+      "file_id": "0ca883bc-46d0-4bb8-8a69-131755cd647c",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 95967005
+    },
+    {
+      "id": "894d0c77-399c-4ed3-82b2-26fcd59d5d55",
+      "cases": [
+        {
+          "case_id": "474b86d9-d897-467d-85d4-51dfa26ea107",
+          "submitter_id": "TCGA-55-6642",
+          "samples": [
+            {
+              "sample_type": "Solid Tissue Normal",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": null,
+                      "percent_stromal_cells": null,
+                      "percent_normal_cells": null,
+                      "percent_tumor_cells": null,
+                      "percent_tumor_nuclei": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-6642-11A-01-TS1.e8d49a8e-def9-4a07-bee2-0f5a5a9db090.svs",
+      "md5sum": "952ec16cbb169297f62f22218e6dfba3",
+      "file_id": "894d0c77-399c-4ed3-82b2-26fcd59d5d55",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 20481501
+    },
+    {
+      "id": "c98ee938-e171-4dcc-8046-c466dedd2745",
+      "cases": [
+        {
+          "case_id": "474b86d9-d897-467d-85d4-51dfa26ea107",
+          "submitter_id": "TCGA-55-6642",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor"
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-6642-01Z-00-DX1.0487cfc6-8216-4da3-aae1-a35452e9e4f6.svs",
+      "md5sum": "2efd53982452cda04793e927b998406e",
+      "file_id": "c98ee938-e171-4dcc-8046-c466dedd2745",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Diagnostic Slide",
+      "file_size": 160917245
+    },
+    {
+      "id": "708fb1ad-01ba-480c-86e9-42abc22ce921",
+      "cases": [
+        {
+          "case_id": "474b86d9-d897-467d-85d4-51dfa26ea107",
+          "submitter_id": "TCGA-55-6642",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 30.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 70.0,
+                      "percent_tumor_nuclei": 80.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 25.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 75.0,
+                      "percent_tumor_nuclei": 80.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-6642-01A-01-TS1.7451219e-0c43-4268-8c42-15f186f66fa3.svs",
+      "md5sum": "fd226ca097c71c2c1047d73e929d0f4e",
+      "file_id": "708fb1ad-01ba-480c-86e9-42abc22ce921",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 37982727
+    },
+    {
+      "id": "13187e7c-38fa-4cbe-8956-3f933bb0c093",
+      "cases": [
+        {
+          "case_id": "4addf05f-3668-4b3f-a17f-c0227329ca52",
+          "submitter_id": "TCGA-05-4249",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 20.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 80.0,
+                      "percent_tumor_nuclei": 80.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 20.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 80.0,
+                      "percent_tumor_nuclei": 80.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-05-4249-01A-01-TS1.912c8d26-dc9f-4bae-bfcd-559cf234c921.svs",
+      "md5sum": "a67e7f4d9f92f6822d1d9bd0544010e2",
+      "file_id": "13187e7c-38fa-4cbe-8956-3f933bb0c093",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 77288911
+    },
+    {
+      "id": "5ea96269-58c6-4c73-a5c0-66fa13e53ec1",
+      "cases": [
+        {
+          "case_id": "5134c56f-8286-4ec8-8348-237cee7dad5e",
+          "submitter_id": "TCGA-55-6978",
+          "samples": [
+            {
+              "sample_type": "Solid Tissue Normal",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": null,
+                      "percent_stromal_cells": null,
+                      "percent_normal_cells": null,
+                      "percent_tumor_cells": null,
+                      "percent_tumor_nuclei": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-55-6978-11A-01-TS1.6f7fefca-7318-4df5-8aba-28426168b874.svs",
+      "md5sum": "f5c393a947550a78dd13ebb66c565356",
+      "file_id": "5ea96269-58c6-4c73-a5c0-66fa13e53ec1",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 112533959
+    },
+    {
+      "id": "3b7e84be-b7d6-4544-b515-aa4ac4ff1a5b",
+      "cases": [
+        {
+          "case_id": "42ca54fc-c1ae-41cd-bca1-7fe9810db460",
+          "submitter_id": "TCGA-44-2656",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 5.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 50.0,
+                      "percent_tumor_cells": 50.0,
+                      "percent_tumor_nuclei": 50.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-44-2656-01A-01-TS1.ef924493-5568-45e4-aea8-552b5e99f5ae.svs",
+      "md5sum": "eecb4401bc0ec144fcf98a60d9a35b7d",
+      "file_id": "3b7e84be-b7d6-4544-b515-aa4ac4ff1a5b",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 130823385
+    },
+    {
+      "id": "fbdb75d4-3e02-4875-82ab-be877dadcb15",
+      "cases": [
+        {
+          "case_id": "369f14c4-2191-4962-a309-3e23ddc4e5fc",
+          "submitter_id": "TCGA-J2-8192",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 20.0,
+                      "percent_necrosis": 17.0,
+                      "percent_stromal_cells": 15.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 68.0,
+                      "percent_tumor_nuclei": 62.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": 5.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 100.0,
+                      "percent_tumor_nuclei": 85.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-J2-8192-01A-01-BS1.651a26ef-07a0-48cc-80dc-ca1e83076f5b.svs",
+      "md5sum": "a1708c672a426da125c2f77e282a0fb1",
+      "file_id": "fbdb75d4-3e02-4875-82ab-be877dadcb15",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 491407773
+    },
+    {
+      "id": "c5233bc2-9acb-4beb-ad9f-e6eea037329c",
+      "cases": [
+        {
+          "case_id": "482eb2a7-6fed-4e4c-b1b6-14d6d869f855",
+          "submitter_id": "TCGA-86-8074",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 8.0,
+                      "percent_necrosis": 2.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 2.0,
+                      "percent_tumor_cells": 96.0,
+                      "percent_tumor_nuclei": 80.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": 8.0,
+                      "percent_necrosis": 2.0,
+                      "percent_stromal_cells": 0.0,
+                      "percent_normal_cells": 2.0,
+                      "percent_tumor_cells": 96.0,
+                      "percent_tumor_nuclei": 80.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-86-8074-01A-01-TS1.529fc24b-76e2-422c-a4a2-088f832ef994.svs",
+      "md5sum": "bd501eecc6743ff4fdd740325b491790",
+      "file_id": "c5233bc2-9acb-4beb-ad9f-e6eea037329c",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 1357084891
+    },
+    {
+      "id": "7f23a341-a190-4a2a-9bd2-304aee7abb26",
+      "cases": [
+        {
+          "case_id": "4d153600-81f9-44fb-b485-6355ec306d6a",
+          "submitter_id": "TCGA-78-7159",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 15.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 75.0,
+                      "percent_tumor_nuclei": 70.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": 8.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 0.0,
+                      "percent_tumor_cells": 82.0,
+                      "percent_tumor_nuclei": 70.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-78-7159-01A-01-TS1.ae248361-8091-4127-a148-608751a4ac65.svs",
+      "md5sum": "21010dbc8eadc71c64257da542220a44",
+      "file_id": "7f23a341-a190-4a2a-9bd2-304aee7abb26",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 54326455
+    },
+    {
+      "id": "8d2f9c91-6c3b-44ac-926b-cce7a567ada8",
+      "cases": [
+        {
+          "case_id": "4b22ad71-c585-4077-ad3c-c6e026d0c7fa",
+          "submitter_id": "TCGA-44-7669",
+          "samples": [
+            {
+              "sample_type": "Solid Tissue Normal",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": null,
+                      "percent_necrosis": null,
+                      "percent_stromal_cells": null,
+                      "percent_normal_cells": null,
+                      "percent_tumor_cells": null,
+                      "percent_tumor_nuclei": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-44-7669-11A-01-TS1.999186c6-6775-41c9-9c7c-73d46ba6d2ef.svs",
+      "md5sum": "19c4d1ef07fca44fcbe58e4667b0c728",
+      "file_id": "8d2f9c91-6c3b-44ac-926b-cce7a567ada8",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 590485467
+    },
+    {
+      "id": "5fcf7bf6-6fd8-4226-9e1e-b8dbd3b6246e",
+      "cases": [
+        {
+          "case_id": "42ca54fc-c1ae-41cd-bca1-7fe9810db460",
+          "submitter_id": "TCGA-44-2656",
+          "samples": [
+            {
+              "sample_type": "Primary Tumor",
+              "portions": [
+                {
+                  "slides": [
+                    {
+                      "percent_lymphocyte_infiltration": 10.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 12.0,
+                      "percent_normal_cells": 3.0,
+                      "percent_tumor_cells": 85.0,
+                      "percent_tumor_nuclei": 80.0
+                    },
+                    {
+                      "percent_lymphocyte_infiltration": 10.0,
+                      "percent_necrosis": 0.0,
+                      "percent_stromal_cells": 10.0,
+                      "percent_normal_cells": 5.0,
+                      "percent_tumor_cells": 85.0,
+                      "percent_tumor_nuclei": 80.0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "file_name": "TCGA-44-2656-01A-02-BS2.2c768435-cc25-4818-ad32-19933a9a7c67.svs",
+      "md5sum": "4453ddb625fe8e0f21f014afba6e7b66",
+      "file_id": "5fcf7bf6-6fd8-4226-9e1e-b8dbd3b6246e",
+      "data_type": "Slide Image",
+      "experimental_strategy": "Tissue Slide",
+      "file_size": 169324365
     }
-  ],
-  "CPTAC-3": []
+  ]
 }

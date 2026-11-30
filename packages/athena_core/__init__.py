@@ -1,157 +1,150 @@
-"""ATHENA Core Engine: Dynamic Patient State, Timeline Alignment, and Non-Exchangeable Conformal Prediction.
+"""ATHENA Core: survival statistics and conformal prediction.
 
-Implements:
-- Conformalized Quantile Regression (CQR) adapted for non-exchangeable longitudinal clinical series
-  with temporal exponential decay weights w_i = exp(-lambda_temp * |t_current - t_i|)
-  (PDF Page 6: Engine IV).
-- Harrell's Concordance Index (C-Index) and time-dependent survival calibration metrics.
+- `CoxRidge`: L2-penalised Cox proportional-hazards model (Breslow ties), fitted with L-BFGS.
+- `concordance_index`: Harrell's C-index for right-censored data.
+- `bootstrap_ci`: percentile bootstrap for any statistic over patients.
+- `WeightedSplitConformal`: split conformal quantile regression with optional non-exchangeable
+  weights (Barber, Candes, Ramdas & Tibshirani, Ann. Statist. 2023). Coverage guarantee:
+      P(Y in C(X)) >= 1 - alpha - sum_i w~_i * d_TV(Z, Z^i)
+  i.e. exact 1 - alpha only under exchangeability; under drift the gap depends on how far the
+  calibration distribution is from the test distribution. ATHENA has NOT established real-data
+  coverage for any longitudinal oncology endpoint.
 """
 
 from __future__ import annotations
 
 import math
-from typing import Any
+from typing import Callable
 
 import numpy as np
-from athena_contracts import ConformalPredictionInterval
+from scipy.optimize import minimize
 
 
-class NonExchangeableConformalCalibrator:
-    """Conformalized Quantile Regression (CQR) for non-exchangeable longitudinal clinical series.
+# ----------------------------------------------------------------------------- survival
+def _risk_set_sums(time: np.ndarray, values: np.ndarray) -> np.ndarray:
+    """For each i, sum of `values[j]` over j with time[j] >= time[i] (ties included). values: [n] or [n, p]."""
+    order = np.argsort(-time, kind="mergesort")
+    t_sorted = time[order]
+    v_sorted = values[order]
+    cums = np.cumsum(v_sorted, axis=0)
+    # last index of each tie block (descending sort => ties contiguous)
+    _, start, counts = np.unique(-t_sorted, return_index=True, return_counts=True)
+    last = np.empty(len(t_sorted), dtype=np.int64)
+    for s, c in zip(start, counts):
+        last[s:s + c] = s + c - 1
+    sums_sorted = cums[last]
+    out = np.empty_like(sums_sorted)
+    out[order] = sums_sorted
+    return out
 
-    Given lower quantile predictions Q_{alpha/2}(x) and upper quantile predictions Q_{1-alpha/2}(x),
-    computes signed non-conformity scores:
-        s_i = max(Q_{alpha/2}(x_i) - y_i, y_i - Q_{1-alpha/2}(x_i))
-    and weights calibration residuals by temporal distance:
-        w_i = exp(-lambda_temp * |t_current - t_i|)
-    producing exact 1 - alpha marginal coverage under bounded distribution drift.
+
+class CoxRidge:
+    def __init__(self, penalty: float = 1.0) -> None:
+        self.penalty = penalty
+        self.coef_: np.ndarray | None = None
+
+    def _nll_grad(self, beta: np.ndarray, X: np.ndarray, t: np.ndarray, e: np.ndarray) -> tuple[float, np.ndarray]:
+        eta = X @ beta
+        shift = eta.max()
+        w = np.exp(eta - shift)
+        s0 = _risk_set_sums(t, w)
+        s1 = _risk_set_sums(t, w[:, None] * X)
+        ev = e.astype(bool)
+        n_ev = max(1, int(ev.sum()))
+        ll = np.sum(eta[ev] - shift - np.log(s0[ev]))
+        grad_ll = np.sum(X[ev] - s1[ev] / s0[ev, None], axis=0)
+        nll = -ll / n_ev + 0.5 * self.penalty * float(beta @ beta)
+        grad = -grad_ll / n_ev + self.penalty * beta
+        return float(nll), grad
+
+    def fit(self, X: np.ndarray, time: np.ndarray, event: np.ndarray) -> "CoxRidge":
+        X = np.asarray(X, dtype=np.float64)
+        beta0 = np.zeros(X.shape[1])
+        res = minimize(self._nll_grad, beta0, args=(X, np.asarray(time, float), np.asarray(event, int)),
+                       jac=True, method="L-BFGS-B", options={"maxiter": 500})
+        self.coef_ = res.x
+        return self
+
+    def predict_risk(self, X: np.ndarray) -> np.ndarray:
+        assert self.coef_ is not None
+        return np.asarray(X, dtype=np.float64) @ self.coef_
+
+
+def concordance_index(time: np.ndarray, risk: np.ndarray, event: np.ndarray) -> float:
+    """Harrell's C: among comparable pairs (i had event, t_i < t_j), fraction with risk_i > risk_j."""
+    t = np.asarray(time, float)
+    r = np.asarray(risk, float)
+    e = np.asarray(event, bool)
+    comparable = e[:, None] & (t[:, None] < t[None, :])
+    n = comparable.sum()
+    if n == 0:
+        return float("nan")
+    diff = r[:, None] - r[None, :]
+    conc = ((diff > 0) & comparable).sum() + 0.5 * ((diff == 0) & comparable).sum()
+    return float(conc / n)
+
+
+def bootstrap_ci(stat: Callable[[np.ndarray], float], n: int, n_boot: int = 1000, seed: int = 0,
+                 level: float = 0.95) -> tuple[float, float]:
+    rng = np.random.default_rng(seed)
+    vals = []
+    for _ in range(n_boot):
+        idx = rng.integers(0, n, size=n)
+        v = stat(idx)
+        if np.isfinite(v):
+            vals.append(v)
+    lo, hi = np.percentile(vals, [100 * (1 - level) / 2, 100 * (1 + level) / 2])
+    return float(lo), float(hi)
+
+
+# ----------------------------------------------------------------------------- conformal
+class WeightedSplitConformal:
+    """Conformalised quantile regression (Romano et al. 2019) with optional temporal weights.
+
+    Scores: s_i = max(q_lo(x_i) - y_i, y_i - q_hi(x_i)).
+    Unweighted (lambda_temp=0): q_hat = ceil((n+1)(1-alpha))/n empirical quantile.
+    Weighted: w_i = exp(-lambda_temp |t* - t_i|), normalised together with a unit test-point weight at +inf
+    (Barber et al. 2023). If the weighted mass never reaches 1 - alpha, the interval is infinite.
     """
 
-    def __init__(self, alpha: float = 0.10, lambda_temp: float = 0.015, safety_width_threshold: float = 0.65) -> None:
+    def __init__(self, alpha: float = 0.10, lambda_temp: float = 0.0) -> None:
         self.alpha = alpha
         self.lambda_temp = lambda_temp
-        self.safety_width_threshold = safety_width_threshold
-        self.cal_scores: np.ndarray = np.array([], dtype=np.float64)
-        self.cal_times: np.ndarray = np.array([], dtype=np.float64)
-        self.q_hat: float = 0.0
+        self.scores = np.array([])
+        self.times = np.array([])
 
-    def fit_calibration(
-        self,
-        y_true: np.ndarray,
-        q_low: np.ndarray,
-        q_high: np.ndarray,
-        obs_times: np.ndarray | None = None,
-    ) -> float:
-        y_true = np.asarray(y_true, dtype=np.float64)
-        q_low = np.asarray(q_low, dtype=np.float64)
-        q_high = np.asarray(q_high, dtype=np.float64)
+    def fit(self, y: np.ndarray, q_lo: np.ndarray, q_hi: np.ndarray, times: np.ndarray | None = None) -> "WeightedSplitConformal":
+        y, q_lo, q_hi = (np.asarray(a, float) for a in (y, q_lo, q_hi))
+        self.scores = np.maximum(q_lo - y, y - q_hi)
+        self.times = np.zeros_like(self.scores) if times is None else np.asarray(times, float)
+        return self
 
-        scores = np.maximum(q_low - y_true, y_true - q_high)
-        self.cal_scores = scores
-        if obs_times is not None:
-            self.cal_times = np.asarray(obs_times, dtype=np.float64)
-        else:
-            self.cal_times = np.zeros_like(scores)
-
-        n = len(scores)
+    def quantile(self, t_star: float = 0.0) -> float:
+        n = len(self.scores)
         if n == 0:
-            self.q_hat = 0.05
-            return self.q_hat
+            return math.inf
+        if self.lambda_temp <= 0.0:
+            k = math.ceil((n + 1) * (1 - self.alpha))
+            if k > n:
+                return math.inf
+            return float(np.sort(self.scores)[k - 1])
+        w = np.exp(-self.lambda_temp * np.abs(t_star - self.times))
+        w_norm = w / (w.sum() + 1.0)  # test point carries weight 1 at +inf
+        order = np.argsort(self.scores)
+        cum = np.cumsum(w_norm[order])
+        idx = int(np.searchsorted(cum, 1 - self.alpha, side="left"))
+        if idx >= n:
+            return math.inf
+        return float(self.scores[order][idx])
 
-        # Finite-sample conformal quantile level: ceil((n + 1) * (1 - alpha)) / n
-        q_level = min(1.0, math.ceil((n + 1) * (1.0 - self.alpha)) / n)
-        self.q_hat = float(np.quantile(scores, q_level))
-        return self.q_hat
+    def interval(self, q_lo: float, q_hi: float, t_star: float = 0.0) -> tuple[float, float]:
+        q = self.quantile(t_star)
+        return q_lo - q, q_hi + q
 
-    def compute_weighted_q_hat(self, t_current: float) -> float:
-        """Compute exponentially time-weighted conformal quantile for non-exchangeable series."""
-        if len(self.cal_scores) == 0:
-            return self.q_hat
-        raw_weights = np.exp(-self.lambda_temp * np.abs(t_current - self.cal_times))
-        w_sum = float(np.sum(raw_weights))
-        if w_sum <= 1e-12:
-            return self.q_hat
-        norm_weights = raw_weights / w_sum
-        order = np.argsort(self.cal_scores)
-        sorted_scores = self.cal_scores[order]
-        sorted_weights = norm_weights[order]
-        cum_weights = np.cumsum(sorted_weights)
-        target = 1.0 - self.alpha
-        idx = int(np.searchsorted(cum_weights, target, side="left"))
-        idx = min(idx, len(sorted_scores) - 1)
-        return float(max(self.q_hat, sorted_scores[idx]))
-
-    def predict_interval(
-        self,
-        point_est: float,
-        q_low_raw: float,
-        q_high_raw: float,
-        t_current: float = 90.0,
-        min_val: float = 0.0,
-    ) -> ConformalPredictionInterval:
-        q_adj = self.compute_weighted_q_hat(t_current)
-        lo = max(min_val, float(q_low_raw - q_adj))
-        hi = max(lo + 1e-4, float(q_high_raw + q_adj))
-        width = hi - lo
-        return ConformalPredictionInterval(
-            alpha=self.alpha,
-            lower_bound=round(lo, 4),
-            point_estimate=round(float(point_est), 4),
-            upper_bound=round(hi, 4),
-            interval_width=round(width, 4),
-            exceeds_safety_threshold=bool(width > self.safety_width_threshold),
-        )
-
-    def empirical_coverage(
-        self,
-        y_true: np.ndarray,
-        q_low: np.ndarray,
-        q_high: np.ndarray,
-        obs_times: np.ndarray | None = None,
-    ) -> tuple[float, float]:
-        """Return (empirical_coverage_fraction, mean_interval_width)."""
-        y_true = np.asarray(y_true, dtype=np.float64)
-        q_low = np.asarray(q_low, dtype=np.float64)
-        q_high = np.asarray(q_high, dtype=np.float64)
-        covered = 0
-        widths = []
-        for i in range(len(y_true)):
-            t_val = float(obs_times[i]) if obs_times is not None else 90.0
-            iv = self.predict_interval(float((q_low[i] + q_high[i]) / 2.0), float(q_low[i]), float(q_high[i]), t_val)
-            if iv.lower_bound <= y_true[i] <= iv.upper_bound:
-                covered += 1
-            widths.append(iv.interval_width)
-        return float(covered / max(1, len(y_true))), float(np.mean(widths) if widths else 0.0)
-
-
-def compute_concordance_index(
-    event_times: np.ndarray,
-    risk_scores: np.ndarray,
-    event_observed: np.ndarray,
-) -> float:
-    """Compute Harrell's Concordance Index (C-Index) for right-censored survival data.
-
-    Higher `risk_scores` correspond to higher hazard (shorter survival time).
-    """
-    t = np.asarray(event_times, dtype=np.float64)
-    r = np.asarray(risk_scores, dtype=np.float64)
-    e = np.asarray(event_observed, dtype=np.int32)
-
-    concordant = 0.0
-    permissible = 0.0
-    n = len(t)
-    for i in range(n):
-        if e[i] == 0:
-            continue
-        for j in range(n):
-            if i == j:
-                continue
-            if t[j] > t[i]:
-                permissible += 1.0
-                if r[i] > r[j]:
-                    concordant += 1.0
-                elif abs(r[i] - r[j]) <= 1e-8:
-                    concordant += 0.5
-    if permissible == 0.0:
-        return 0.5
-    return float(concordant / permissible)
+    def coverage(self, y: np.ndarray, q_lo: np.ndarray, q_hi: np.ndarray, times: np.ndarray | None = None) -> tuple[float, float]:
+        covered, widths = 0, []
+        for i in range(len(y)):
+            lo, hi = self.interval(float(q_lo[i]), float(q_hi[i]), 0.0 if times is None else float(times[i]))
+            covered += int(lo <= y[i] <= hi)
+            widths.append(hi - lo)
+        return covered / max(1, len(y)), float(np.mean(widths))

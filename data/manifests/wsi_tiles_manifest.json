@@ -1,0 +1,602 @@
+[
+  {
+    "submitter_id": "TCGA-05-4245",
+    "file_id": "18081e12-b7d5-43b4-ab26-7574b94b98f0",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4245_18081e12.png",
+    "sha256": "dab9e1bdb2b5826cd0c9cdeb4652151480c79056a266986842ccd8b9093e7575",
+    "bytes": 36860,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-6147",
+    "file_id": "42f51799-6ea6-4441-8110-7b4739d6fb08",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-6147_42f51799.png",
+    "sha256": "f7273876c7351081499acfb87bce08b2ffe77aebb1d65981cb823298c02e2004",
+    "bytes": 72690,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-38-4631",
+    "file_id": "f28b9a47-68b8-4549-abfd-06e3038dad7b",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-38-4631_f28b9a47.png",
+    "sha256": "05f8045fd18a8f208d681e307711dd4afd16d07cb98f8606942728bc7e6719ba",
+    "bytes": 25369,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-4384",
+    "file_id": "1ad420dd-145d-4fdd-8e1c-ccf176711172",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4384_1ad420dd.png",
+    "sha256": "7c8698efb9ddb18ab0dbba8207ddd84d63a93ff2b59d980ae3e85741696dfbb2",
+    "bytes": 45615,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-73-4670",
+    "file_id": "635a3d68-bea1-4259-afb8-e2edb274aa8b",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-73-4670_635a3d68.png",
+    "sha256": "b142edf4a91dd1079a227c04f7c854fd9b654f526e138f660a2c57ad7b9af00f",
+    "bytes": 36760,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-49-6742",
+    "file_id": "284ce9f3-c904-498e-8b33-778505364e5a",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-49-6742_284ce9f3.png",
+    "sha256": "ef2034862195aaa8e971bd9c3a25aed1f91ec74931a8ddebfba23455d973a8bd",
+    "bytes": 29168,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-95-7948",
+    "file_id": "442f22c3-2eb6-4f62-9ef1-21115f907c6a",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-95-7948_442f22c3.png",
+    "sha256": "753e5fd9002fccd2eb937416e6f7b7caa0b599bb474ba8ba9e5ebdfcb942065f",
+    "bytes": 52926,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-50-6597",
+    "file_id": "0edfc16d-25cc-403d-8862-38ec9c90060a",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-50-6597_0edfc16d.png",
+    "sha256": "29860a526c34f79ca571e263b974977911beb42853428a07b4dff597cbf5f717",
+    "bytes": 44823,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-2659",
+    "file_id": "61b92a3c-9098-4b5f-96c8-fa21f1861095",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-2659_61b92a3c.png",
+    "sha256": "bbc1d52464022a42900f3215266aa98b6bd688b87096702680cdcdd3686e208b",
+    "bytes": 10612,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-73-4676",
+    "file_id": "cd2bf553-ee94-4543-854f-58df09d37173",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-73-4676_cd2bf553.png",
+    "sha256": "4a20731c61e24fe880428360cea63abfd58d577fc1eec099a9eb264e85a1128e",
+    "bytes": 53182,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-6776",
+    "file_id": "f25f059b-43de-4f45-8cde-935f3fddfcd8",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-6776_f25f059b.png",
+    "sha256": "e1b125f11343292d01ecbad522faf472761c06c4894fc2234012870d92f51c8b",
+    "bytes": 27868,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-73-7498",
+    "file_id": "304fc295-f208-40b6-8d66-b5cef921ade0",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-73-7498_304fc295.png",
+    "sha256": "b56bfca4b9d6dea3ac0aa7d4382d9e387eb1760eb80324e41000181d5afe146b",
+    "bytes": 48514,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-97-8172",
+    "file_id": "b4dcc3ef-345a-4cf6-965f-fc6112d1cc81",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-97-8172_b4dcc3ef.png",
+    "sha256": "37a8c7a59a68c85af8b004d88c9d3cb8879cf6bd881a2bf35d235919412fffaa",
+    "bytes": 83117,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-6146",
+    "file_id": "1477f0e5-a5f4-463c-aeae-e43ec4ebffd7",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-6146_1477f0e5.png",
+    "sha256": "6a2d4cc4d0a2238a666bd5ac37f6671ed62054bfd7d476b973fbf7a82e785cc0",
+    "bytes": 38470,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-4396",
+    "file_id": "070defff-1f5d-49e7-85b9-de4508e8a0c9",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4396_070defff.png",
+    "sha256": "38ac8dade8b782e8da8fdea762142bddba8c06c1682de902e82e72f8cf4947c3",
+    "bytes": 17320,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-5420",
+    "file_id": "531d6770-09be-4f68-895f-e1e657313309",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-5420_531d6770.png",
+    "sha256": "77d8763be4d13cd124cd09a6e880502373adc58da572e9e6f822a19e5d49d615",
+    "bytes": 48020,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-38-4629",
+    "file_id": "b28601da-d361-4163-a8ef-1b665fb87480",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-38-4629_b28601da.png",
+    "sha256": "eb181f969b7e46fe69e52648db0f44afad4cf2e4481712162e13e98064538d89",
+    "bytes": 37826,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-64-1677",
+    "file_id": "37a88576-e5e4-4528-a710-931e8693f231",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-64-1677_37a88576.png",
+    "sha256": "3b6e9591fbda812585c7b7a32fe65bba42c6c2fff5fe2b53de9d14ae68b1f4c8",
+    "bytes": 44043,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-55-7573",
+    "file_id": "8fb30fba-fde1-41fe-9b13-51efb7ef2c6c",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-55-7573_8fb30fba.png",
+    "sha256": "2eedd20a01057240096785b950782c9541026978c4c2f5e3aad3f1059912537b",
+    "bytes": 76497,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-3917",
+    "file_id": "116c25dd-1814-4003-8e69-5f9fd7ba2ddc",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-3917_116c25dd.png",
+    "sha256": "edb578da5a14426262f644a585c083a59039e0e36e16ee26146a5fec6e2888b5",
+    "bytes": 38035,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-4410",
+    "file_id": "fc2fbfd5-f8a8-43bf-bde9-1039ac4711a8",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4410_fc2fbfd5.png",
+    "sha256": "63eef501e3555dbc79cad8fc1c136c137358a2edf029fe3a817fcfe3b644b0f5",
+    "bytes": 31769,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-8119",
+    "file_id": "939eae7b-afc7-437a-81e3-1e9615897027",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-8119_939eae7b.png",
+    "sha256": "d01eb08bc131e1c8cbf09fcacfa2df8aed72cfa8f5b0e23f5fb1ab65c59808c0",
+    "bytes": 24807,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-4434",
+    "file_id": "3dfc4d6e-c337-494c-8e59-ffadd137dbeb",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4434_3dfc4d6e.png",
+    "sha256": "7f097cefcc3a1f0168d4cf7d55ddad219acf9ea9c1c75b55ddcc85f75eb10bee",
+    "bytes": 52549,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-55-8203",
+    "file_id": "b822d300-6fec-4aed-82cf-25c049daccdb",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-55-8203_b822d300.png",
+    "sha256": "0721acab3f3bcf50532607db4d1cdce8c80909027c47f58b8b4087dc3234f264",
+    "bytes": 47788,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-55-6986",
+    "file_id": "20303b02-6ba8-4465-b53b-b83bec2187dd",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-55-6986_20303b02.png",
+    "sha256": "e3be9961465150baae0dc458cb13721c70b5cadf90a542afe1a2d0afe85727ea",
+    "bytes": 19689,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-55-8621",
+    "file_id": "336fdd3f-45c7-4c95-938b-2642c74810b8",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-55-8621_336fdd3f.png",
+    "sha256": "fe3778f24041954e8dc7ed0f6c1575a3b0f9c4e67279dfbd381b9f63d5934ebe",
+    "bytes": 45913,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-86-6851",
+    "file_id": "ede8be7b-800e-443c-b9a1-48a2f5ad0e66",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-86-6851_ede8be7b.png",
+    "sha256": "f4110bcff2debc97bdf1ba8c858d7c3b7f1d687be8f8d84cf2959e7f98b939b2",
+    "bytes": 48106,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-7670",
+    "file_id": "c172a90e-c3e9-47ef-ad92-6bd59b0e3bf1",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-7670_c172a90e.png",
+    "sha256": "5e3b3898f0f22bd4be39c6c75a846e4d8df98513f48411fcbc6dcea4f848e60f",
+    "bytes": 121610,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-49-4501",
+    "file_id": "910fdcf7-fb14-4c52-865d-1cee333d5e60",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-49-4501_910fdcf7.png",
+    "sha256": "c91adcf5be686c4644ceebd75a5059f555ca2e680b19e0b4d5424e55ebd6c28d",
+    "bytes": 17900,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-50-5051",
+    "file_id": "bb598194-429b-42ef-b8d7-a37574571eee",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-50-5051_bb598194.png",
+    "sha256": "2a63391236ed0e3baeae723beced83c14da12003d2465b501d05d68199b5e145",
+    "bytes": 86463,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-73-4677",
+    "file_id": "dff91919-efe7-4886-b777-777f1d0c23a1",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-73-4677_dff91919.png",
+    "sha256": "09227fc9cfa4773b0aa681e9b7ee2e97259a55a0631663a0c27f88752a43fc00",
+    "bytes": 32538,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-78-7540",
+    "file_id": "e29d45d4-48e7-4eb0-b712-98c27c33b359",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-78-7540_e29d45d4.png",
+    "sha256": "aecffe01979c08dadd073ff9b6fcb469d70470ffd1e33586930716250cae58ae",
+    "bytes": 59192,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-49-4505",
+    "file_id": "2263e5d9-d2d7-4dce-a4e6-9edef7519e9e",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-49-4505_2263e5d9.png",
+    "sha256": "4f418d060a1d7d889506a2ccd29fcb64a043bec2218287e245ad7001419b8fc1",
+    "bytes": 75142,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-67-3773",
+    "file_id": "22cb9e25-4640-4fe9-b944-ce234da6ea57",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-67-3773_22cb9e25.png",
+    "sha256": "d8b5568c6f7e36c41ef57ce2f30dd9aa0423851556e9e5d456cfb440003aa14d",
+    "bytes": 30687,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-4402",
+    "file_id": "03e2bc97-060e-4575-9510-4d7ec8a9c9e8",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4402_03e2bc97.png",
+    "sha256": "f9a84a3262b8bbca91d8a0705d4919d05196a5bb7f7be14aff664ad5c31e9438",
+    "bytes": 22262,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-86-7954",
+    "file_id": "e1346280-ba31-4418-ae72-464df171a4c7",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-86-7954_e1346280.png",
+    "sha256": "5f0ccefc227224c9a66310bcd12f9890fbee3270aade953d942c5cb38c6922eb",
+    "bytes": 25427,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-50-6590",
+    "file_id": "e83451c7-85c9-420f-9823-0d4042734bec",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-50-6590_e83451c7.png",
+    "sha256": "20ac34675960d0e74939112ea548dc495c2713247ea6ef29821d43e31a9b1a7b",
+    "bytes": 40130,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-50-6592",
+    "file_id": "a5275fd9-477a-4398-a33c-1152d0c40c5b",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-50-6592_a5275fd9.png",
+    "sha256": "64f7181c83ee0f6444f389722a73556bc57796086c7da9fd00b987962641963d",
+    "bytes": 22749,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-91-A4BD",
+    "file_id": "e6fc8997-3441-4a44-bef5-883432fa7fde",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-91-A4BD_e6fc8997.png",
+    "sha256": "2ae27a9d28420986cefdad2550b94039b0500e7c0443e13eec5c55e29ceec87f",
+    "bytes": 12523,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-55-6981",
+    "file_id": "74e02518-3b74-4ba6-b4a5-044e44f8f370",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-55-6981_74e02518.png",
+    "sha256": "e348c00250c6f429d1228ec55676769f01cbdc486f5902dde9c647c791f2708e",
+    "bytes": 32445,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-38-4625",
+    "file_id": "6c7da003-667e-4271-91d5-32248826ad9f",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-38-4625_6c7da003.png",
+    "sha256": "8445782b59d40c331da1c97119b2f8ab783008bcc3de5a388e7909d2120a81dc",
+    "bytes": 130655,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-78-7162",
+    "file_id": "0f75b052-7906-4959-95d9-1eb74f131fb7",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-78-7162_0f75b052.png",
+    "sha256": "ffda8476beeb9e5fec30ba3ff0e08ea130ac383439e6c00c3ca804d1c25e8eae",
+    "bytes": 93474,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-69-7763",
+    "file_id": "acf87f55-3faf-43ad-9ae5-8108431d9fd5",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-69-7763_acf87f55.png",
+    "sha256": "947a56bf59b3f237386252feb14972928cce98af31a8fa69c716f8239bf96506",
+    "bytes": 66208,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-78-8662",
+    "file_id": "95090c2a-e087-40dc-9801-4f0de1481944",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-78-8662_95090c2a.png",
+    "sha256": "c59a0dd313ce213268717da922b1ae25754132c9501a899a1315d6fb29d696c3",
+    "bytes": 73306,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-5644",
+    "file_id": "d230a1d2-5817-405a-995f-ee2453e49d17",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-5644_d230a1d2.png",
+    "sha256": "775765f46cb14e90cc05385c25a484da9ee45aa0f2a2a030846a7464685ba121",
+    "bytes": 41109,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-49-6744",
+    "file_id": "7d790d3d-01a1-4724-a66d-cf82a619a5f5",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-49-6744_7d790d3d.png",
+    "sha256": "5f5cdecef52d1686abba278591582f07dc1f40beb832a5264dae0ed1c01a77d3",
+    "bytes": 20949,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-55-8512",
+    "file_id": "3ee6d0e3-722a-4ec6-8dda-a6c826f46034",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-55-8512_3ee6d0e3.png",
+    "sha256": "5c3e4389c1d7d1beeb0c34ee61df082943f40e69cb147fd2792be8182bb71e7b",
+    "bytes": 46543,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-75-5125",
+    "file_id": "df134c25-bd31-484a-84d6-1584683b3342",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-75-5125_df134c25.png",
+    "sha256": "747fdfdfb25bca69eda46cbccd6c2a3a143718887255a421a507e867553a6ae0",
+    "bytes": 97078,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-38-4626",
+    "file_id": "93f6f658-10e3-4009-b657-77ec02c592ae",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-38-4626_93f6f658.png",
+    "sha256": "c176d36ffc99532f955dab9e04f068458013ed792c790c6f34b034409b5cfc7d",
+    "bytes": 26508,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-64-1680",
+    "file_id": "a59c06a6-fa61-4e63-a8e5-60a4b477d4eb",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-64-1680_a59c06a6.png",
+    "sha256": "0a41b0c9de528478ceb581d1eaedc06954762823092513d8c9a9f1d24da99775",
+    "bytes": 24266,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-L4-A4E6",
+    "file_id": "8f91f24c-b49d-4ca7-96d9-c5a49ec80593",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-L4-A4E6_8f91f24c.png",
+    "sha256": "03bd55cd2a0d93d792ed1692f23ce2e8a755ccb5f3385bdcbab89649db0cfafb",
+    "bytes": 11360,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-97-7552",
+    "file_id": "02420dbc-9e55-4d5e-b5c0-468f77a773a4",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-97-7552_02420dbc.png",
+    "sha256": "1138a11788fd976150d4d9cee8d2a1f2a21df3663fc9f73daa7563005a8739c3",
+    "bytes": 32697,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-5643",
+    "file_id": "8e7f3173-530f-4336-9eb6-39db324548ae",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-5643_8e7f3173.png",
+    "sha256": "34ecb14fb1ab9e8ed8890298979d4770a05d5a6dcffba0612590687293c20168",
+    "bytes": 46049,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-55-7911",
+    "file_id": "a8f4891d-fc86-4aac-9c9c-196c8e3605ff",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-55-7911_a8f4891d.png",
+    "sha256": "3881f42f07fc9ccd509456bbb605b421fa3642cca81b3ac98220e7aeea2ab7c3",
+    "bytes": 33203,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-75-6212",
+    "file_id": "3ece9266-6efc-47f1-a894-bbe0969daa31",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-75-6212_3ece9266.png",
+    "sha256": "9ac5edfb10ceee8f6f5548693268794c7f25c58f1d0ef4f97fd4e1b7931344f1",
+    "bytes": 28680,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-MP-A4T4",
+    "file_id": "68ac5f4c-ef80-4b31-8bb6-a2492fe9cd58",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-MP-A4T4_68ac5f4c.png",
+    "sha256": "ee58a963b618848ca5cc24405da48ad2339c8afc307cfa93396799baa965614b",
+    "bytes": 22167,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-2655",
+    "file_id": "ac97687c-bfb7-4903-b041-78b70e4cc1e3",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-2655_ac97687c.png",
+    "sha256": "316666f9ceaf898b22908a941dbc58213726a0166ba329bc387124855a00c5bc",
+    "bytes": 11321,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-91-6835",
+    "file_id": "a079138d-2bb9-4387-8b83-106bd9be3660",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-91-6835_a079138d.png",
+    "sha256": "238114064908b1891e75aa7cd2bc5cfb60f62d01e563ac12d43f7566dfdb2ab0",
+    "bytes": 34943,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-67-3774",
+    "file_id": "6ff3185f-6cfd-4182-8a0e-4e7e9626140c",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-67-3774_6ff3185f.png",
+    "sha256": "c034bb6076682e8ac9f8c134d7b67a1a139eb4ecbd64fb3380bf800e0e175ba3",
+    "bytes": 68842,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-62-8398",
+    "file_id": "90d0f9cf-19fa-4530-b183-f9312ed3540f",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-62-8398_90d0f9cf.png",
+    "sha256": "12010cdc28b6d5ed1db59b299c0a070ad4c44043c963d62a13fcb0604c7ac198",
+    "bytes": 31820,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-50-5066",
+    "file_id": "fc7d5b9c-5d7a-4e51-b9cd-fdec59bc7dbd",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-50-5066_fc7d5b9c.png",
+    "sha256": "84885ac617d816e76f0e30f7ee5ee7bb905d05c168fdc0034447e726a5e48163",
+    "bytes": 105442,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-4426",
+    "file_id": "1fe5bf84-f13c-46f2-a18d-8bdb74935ab6",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4426_1fe5bf84.png",
+    "sha256": "067e8ce8dd9aa5c1599eed166e60fe36ce1016a98d632623cfef0a24e42bc320",
+    "bytes": 36872,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-71-8520",
+    "file_id": "187c955c-85ad-4750-b534-8829f285f3d0",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-71-8520_187c955c.png",
+    "sha256": "f7487d808b93062adb16c872bbbbe1414a5aae63ce622f8220a4278b87280cf7",
+    "bytes": 63186,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-4398",
+    "file_id": "16bd320e-670a-4d5f-920c-c1039f95b5d4",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4398_16bd320e.png",
+    "sha256": "968a97266a9c1456b950f903b387b96a582307aa9c69d03fd536d021ec51a25b",
+    "bytes": 63080,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-97-7553",
+    "file_id": "9cb06996-ddb5-4280-88e9-9382148ed69d",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-97-7553_9cb06996.png",
+    "sha256": "5fdc54cefac0b00eeee1ed81137773a5f6fdf1e6ba0c3bbe6cacd29b0ccf64fd",
+    "bytes": 62859,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-4430",
+    "file_id": "ba42f5cd-3ce6-43f9-9745-a3c0c5c4a6bd",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4430_ba42f5cd.png",
+    "sha256": "dcbb8c2c603872038f56b65bcc9e5acea4b3104ac795366a80e9a65666bca100",
+    "bytes": 59686,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-MP-A4TD",
+    "file_id": "419389b4-2516-4244-88fa-53a0b688a039",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-MP-A4TD_419389b4.png",
+    "sha256": "15c0ce3c8b6baf12b267819eb85c7f353d180df9591453ef19af21afdf05019f",
+    "bytes": 22520,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-4244",
+    "file_id": "0b3cff7b-bbe2-40ab-aee6-cb0554940eaa",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4244_0b3cff7b.png",
+    "sha256": "49ca475c3e6dccf26fa1acfc5c2ebc1ec5e519b593409d08be3c9435077285d9",
+    "bytes": 34197,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-55-A57B",
+    "file_id": "6ff48f44-29d0-4c79-be38-54444a0f5694",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-55-A57B_6ff48f44.png",
+    "sha256": "71817479b915df2fed57bc626cd1b8f99198ef30cdcab499647970d8dca20ed4",
+    "bytes": 31495,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-95-A4VN",
+    "file_id": "380d5a1b-d99b-4de9-b885-bb4973c37939",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-95-A4VN_380d5a1b.png",
+    "sha256": "d7b77a531d457a602e18766f63ceaccf751e84fbb4ffb98863d03168789ead86",
+    "bytes": 13654,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-50-5930",
+    "file_id": "0cb0dcfd-2a57-4556-89e0-848fb16c6661",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-50-5930_0cb0dcfd.png",
+    "sha256": "b56be6a5e4373f50a87b4049d3951ac8a90bd22ee92dc172370452030b750ce9",
+    "bytes": 55255,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-05-4420",
+    "file_id": "33b1961c-32f8-4019-837c-ffc991e5a6ac",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-05-4420_33b1961c.png",
+    "sha256": "05ba563c1d98450ab431c53170993e7c63128ecf5e20b862fa3f46f420588a84",
+    "bytes": 36989,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-95-7567",
+    "file_id": "bbd559b5-9161-42ad-86f8-0adebb26840b",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-95-7567_bbd559b5.png",
+    "sha256": "688184eddd080aff0131eb2a8ed17b7e3c739c78f07d449e121ea00da0ceb532",
+    "bytes": 60579,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-44-7672",
+    "file_id": "893d8923-5e63-4da7-86a8-0ffdb353d74d",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-44-7672_893d8923.png",
+    "sha256": "033c6f823fef9552600fa92e93f563ddc511864eaa8c465a5872e3ff50c99680",
+    "bytes": 61987,
+    "level": 8
+  },
+  {
+    "submitter_id": "TCGA-55-A492",
+    "file_id": "54e51b84-73f7-43d1-87e8-aa91e44205d9",
+    "tile_path": "data\\raw\\wsi_tiles\\TCGA-55-A492_54e51b84.png",
+    "sha256": "066d96b80265f58acafc05e746409b3975dba7489dfcacb1ead61e49005289bb",
+    "bytes": 41990,
+    "level": 8
+  }
+]

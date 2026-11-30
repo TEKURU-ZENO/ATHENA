@@ -1,37 +1,29 @@
-# ATHENA — Adaptive Therapeutic & Health Intelligence through Evidence, Neurobiology and Autonomous Reasoning
+# ATHENA — Phase 2 Audited Research Platform
 
-ATHENA is a multimodal computational oncology laboratory and digital patient twin platform validated strictly on **real-world external public oncology datasets** (`NCI Genomic Data Commons CPTAC-3`, `NCI GDC TCGA-LUAD`, `cBioPortal LUAD PanCanAtlas/CPTAC somatic mutations`, and `UCI WDBC FNA nuclear morphometry`) with **zero synthetic data** in framework validation.
+**ATHENA** (*Adaptive Therapeutic & Health Intelligence through Evidence, Neurobiology and Autonomous Reasoning*) is a computational oncology research platform built on strictly audited **real external LUAD cohorts** paired with an explicitly labeled **mechanistic simulator & simulator-trained RL sandbox**.
 
-## Architectural Spine (Engines I–VIII)
+> **Important Scientific Scope (Phase 2 Remediation)**
+> - **Observed External Clinical & Survival Outcomes (`OBSERVED_EXTERNAL`)**: Strictly restricted to lung **adenocarcinoma** (`TCGA-LUAD`, `n = 301`; `CPTAC-LUAD`, `n = 207`) from NCI GDC and cBioPortal (`luad_tcga_pan_can_atlas_2018`, `luad_cptac_gdc`, `luad_cptac_2020`). Missing values remain `null`/`NaN` with explicit missingness indicators; imputation/scaling are fitted strictly inside each CV training fold.
+> - **Derived Real Histopathology Spatial Graphs (`DERIVED_FROM_OBSERVED`)**: Nuclei instance segmentation (`rgb2hed` + Otsu + distance-transform watershed) and pruned Delaunay graphs extracted directly from **224 full-resolution 512×512 H&E WSI tiles** downloaded from the NCI GDC Deep Zoom server across 75 slides (`47` survival-matched `TCGA-LUAD` patients). No synthetic cell coordinates or non-lung specimens.
+> - **Mechanistic Simulator & Counterfactuals (`PRIOR_HEURISTIC` / `SIMULATED_MECHANISTIC`)**: Lotka-Volterra + 2-compartment PK/PD ODEs (`RK4`) use hand-specified priors (not fitted to longitudinal tumor burden, which is absent in GDC/cBioPortal). Local SVD Jacobian identifiability checks expose parameter equifinality.
+> - **Offline RL (`SIMULATOR_TRAINED`)**: Discrete CQL(H) (`observable` vs `oracle` states) and Fitted Q-Evaluation (FQE) are trained and audited strictly on **simulator-generated transitions**, because GDC treatment logs contain no per-cycle tumor measurements.
 
-1. **Engine I — Medical Computer Vision & Spatial Pathology (`packages/athena_vision`)**:
-   - Macroscopic volumetric lesion burden & morphological radiomics (`z_anat`).
-   - Microscopic Delaunay Tumor Microenvironment (TME) cellular spatial graphs ($\mathcal{G}_{\text{TME}} = (\mathcal{V}_{\text{cell}}, \mathcal{E}_{\text{spatial}})$, $r \le 50\,\mu\text{m}$) processed with Graph Attention Networks (`GATv2Conv`).
-2. **Engine II — Pathway-Constrained Molecular Omics (`packages/athena_omics` & `packages/athena_knowledge`)**:
-   - Maps 20 somatic driver mutations (`EGFR`, `KRAS`, `TP53`, `STK11`, `KEAP1`, `ALK`, `BRAF`, `PIK3CA`, `MET`, `ERBB2`, `NF1`, `RB1`, `CDKN2A`, `SMARCA4`, `ATM`, `PTEN`, `ARID1A`, `NFE2L2`, `RBM10`, `SETD2`), Tumor Mutational Burden (TMB), and Fraction Genome Altered (FGA) onto 8 canonical Reactome/KEGG signaling pathways and a PrimeKG/OncoKB drug-target substrate.
-3. **Engine III — Genomic-Guided Cross-Attention Fusion (`packages/athena_multimodal`)**:
-   - Pathway-level genomic tokens act as semantic queries $Q = X_{\text{gen}} W_Q$ over spatial histology context tokens $K = H_{\text{WSI}} W_K, V = H_{\text{WSI}} W_V$, regularized by Variable-Rate Modality Dropout ($p_{\text{drop}} \in [0.1, 0.3]$) and paired InfoNCE contrastive alignment.
-4. **Engine IV — Dynamic Patient Twin & Conformal Uncertainty (`packages/athena_twin` & `packages/athena_core`)**:
-   - Formal patient state $\mathcal{S}_t = \langle z_{\text{anat}}(t), z_{\text{mol}}(t), z_{\text{cell}}(t), x_{\text{clin}}(t), \hat{\theta}_{\text{bio}}(t), u_t \rangle$ with Non-Exchangeable Conformalized Quantile Regression (CQR) time-weighted intervals ($1-\alpha = 0.90$).
-5. **Engine V & VI — Multi-Scale Biological Simulator & Counterfactual Lab (`packages/athena_simulation`)**:
-   - Coupled Two-Compartment Pharmacokinetics (PK), Hill Equation Pharmacodynamics (PD), and Generalized Lotka-Volterra competitive clonal evolution ODEs ($\frac{dS}{dt}, \frac{dR}{dt}$) with paired-seed Monte Carlo uncertainty propagation.
-6. **Engine VII — Offline Conservative Q-Learning (`packages/athena_rl`)**:
-   - Conservative Q-Learning (CQL) with quadratic clonal resistance penalty $-[R(t)/(S(t)+R(t))]^2$ and gradient-based state attribution explainability.
-7. **Engine VIII — Research Orchestrator & L0–L6 Ablation Ladder (`packages/athena_experiments`)**:
-   - Automated patient-level split verification, L0–L6 ablation benchmarking, cross-cohort generalization (`TCGA-LUAD` $\rightarrow$ `CPTAC-LUAD`), and the flagship Killer Experiment.
+## Remediation Tickets Implemented (`phase2-remediation`)
+* **`ATHENA-101`**: Replaced synthetic cell graphs & WDBC breast morphometry with genuine H&E WSI nuclei segmentation and Delaunay spatial graphs (`packages/athena_vision`).
+* **`ATHENA-102`**: Rebuilt cohort harmonization (`packages/athena_data`) with strict LUAD histology filtering, exact `submitter_id == patientId` crosswalk (`crosswalk_audit.csv`, `cohort_exclusions.csv`, `missingness_report.csv`), and zero silent default imputation.
+* **`ATHENA-103`**: Redesigned L0–L4 survival benchmarks (`packages/athena_experiments`) around observed overall survival (`os_time_days`, `os_event`), nested 5-fold patient-level CV with fold-internal imputation/scaling, pooled OOF C-index + 95% bootstrap CIs, and external cross-cohort evaluation (`TCGA-LUAD` $\leftrightarrow$ `CPTAC-LUAD`).
+* **`ATHENA-104`**: Separated simulator-trained CQL(H) and FQE (`packages/athena_rl`) from GDC clinical treatment episode metadata, removing hand-written Q-value overrides.
+* **`ATHENA-105`**: Reproduced all benchmarks and verified integrity with `pytest`.
 
-## Quickstart Commands
+## Quickstart
 
 ```powershell
-# 1. Fetch & verify real external datasets (NCI GDC + cBioPortal + UCI WDBC)
-python scripts/fetch_real_external_cohorts.py
-
-# 2. Run the full L0-L6 ablation benchmark & Killer Experiment
+# 1. Run Phase 2 audited L0-L4 survival + identifiability + simulator CQL/FQE benchmarks
 python scripts/run_experiment.py
 
-# 3. Run unit, scientific, leakage, and API integration tests
-pytest
+# 2. Run leakage, scientific, and API integration tests
+python -m pytest -p no:langsmith -p no:logfire -v
 
-# 4. Launch the ATHENA FastAPI Gateway + 3D WebGL Observatory UI
+# 3. Launch the ATHENA FastAPI Gateway + Observatory UI
 python -m uvicorn athena_api.main:app --app-dir apps/api --host 127.0.0.1 --port 8000
 ```

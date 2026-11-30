@@ -1,4 +1,4 @@
-"""Integration Tests for ATHENA FastAPI Gateway Endpoints."""
+"""Integration Tests for Phase 2 ATHENA FastAPI Gateway Endpoints."""
 
 from __future__ import annotations
 
@@ -7,56 +7,53 @@ from athena_api.main import (
     PolicyRecommendRequest,
     SimulationRequest,
     get_experiment_registry,
-    get_patient_multimodal_features,
-    get_patient_twin_state,
+    get_patient_features,
+    get_patient_state,
     health_check,
     list_cohorts,
     list_patients,
-    recommend_cql_policy,
-    run_patient_counterfactuals,
-    run_patient_simulation,
+    recommend_simulator_policy,
+    run_counterfactuals,
+    run_simulation,
     serve_observatory_ui,
 )
 
 
-def test_api_health_and_real_cohort_provenance() -> None:
-    data = health_check()
-    assert data["status"] == "healthy"
-    assert data["synthetic_data"] is False
-    assert data["total_real_patients_loaded"] > 200
+def test_api_health_cohorts_and_patient_missingness() -> None:
+    h = health_check()
+    assert h["status"] == "healthy"
+    assert h["total_luad_patients"] >= 450
+    assert h["real_wsi_matched_patients"] >= 40
 
-    cohorts = list_cohorts()
-    assert cohorts["synthetic_data"] is False
-    assert cohorts["cohort_audit"]["leakage_detected"] is False
+    coh = list_cohorts()
+    assert set(coh["cohorts"].keys()) == {"TCGA-LUAD", "CPTAC-LUAD"}
 
-
-def test_api_patient_twin_state_and_counterfactuals() -> None:
-    pat_resp = list_patients(cohort=None, split_group=None, limit=5)
-    pats = pat_resp["patients"]
-    assert len(pats) == 5
-
+    pats = list_patients(cohort=None, wsi_only=True, limit=5)["patients"]
+    assert len(pats) >= 5
     p_key = pats[0]["patient_key"]
-    st_resp = get_patient_twin_state(p_key)
-    st_data = st_resp["state"]
-    assert st_data["provenance"]["synthetic_data"] is False
-    assert st_data["theta_bio"]["r_S"] > st_data["theta_bio"]["r_R"]
 
-    feat_data = get_patient_multimodal_features(p_key)
-    assert len(feat_data["tme_spatial_graph"]["nodes"]) > 20
-    assert len(feat_data["knowledge_graph"]["nodes"]) > 5
+    st = get_patient_state(p_key)
+    assert st["patient_record"]["provenance"]["origin_type"] == "OBSERVED_EXTERNAL"
+    assert st["simulator_prior_theta"]["origin"] == "PRIOR_HEURISTIC"
 
-    sim_data = run_patient_simulation(SimulationRequest(patient_key=p_key, horizon_days=90, policy_type="ATHENA_CQL"))
-    assert len(sim_data["trajectory"]) > 10
+    feat = get_patient_features(p_key)
+    assert feat["wsi_spatial_graph"] is not None
+    assert feat["wsi_spatial_graph"]["origin"] == "DERIVED_FROM_OBSERVED"
 
-    cf_data = run_patient_counterfactuals(CounterfactualRequest(patient_key=p_key, horizon_days=90, n_monte_carlo=15))
-    assert len(cf_data["branches"]) == 4
+    sim = run_simulation(SimulationRequest(patient_key=p_key, horizon_days=180, policy_type="AT50"))
+    assert sim["origin"] == "SIMULATED_MECHANISTIC"
+    assert len(sim["trajectory"]) >= 10
 
-    pol_data = recommend_cql_policy(PolicyRecommendRequest(patient_key=p_key))
-    assert len(pol_data["action_probabilities"]) == 5
-    assert len(pol_data["feature_attributions"]) == 6
+    cf = run_counterfactuals(CounterfactualRequest(patient_key=p_key, horizon_days=180, n_monte_carlo=15))
+    assert cf["origin"] == "SIMULATED_MECHANISTIC"
+    assert len(cf["branches"]) == 4
 
-    exp_data = get_experiment_registry()
-    assert len(exp_data["ablation_ladder"]) == 7
+    pol = recommend_simulator_policy(PolicyRecommendRequest(burden_ratio=1.0, resistant_fraction=0.35))
+    assert pol["origin"] == "SIMULATOR_TRAINED"
 
-    ui_resp = serve_observatory_ui()
-    assert "ATHENA OBSERVATORY" in ui_resp.body.decode("utf-8")
+    exp = get_experiment_registry()
+    assert exp["experiment_id"] == "EXP-ATHENA-PHASE2-REMEDIATED"
+    assert "survival_benchmarks_full_luad" in exp
+
+    ui = serve_observatory_ui()
+    assert "PHASE 2 AUDITED" in ui.body.decode("utf-8")

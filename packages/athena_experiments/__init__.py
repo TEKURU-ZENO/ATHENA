@@ -1,17 +1,21 @@
-"""ATHENA Engine VIII: Research Orchestrator, L0-L6 Ablation Ladder, and Killer Experiment Suite.
+"""ATHENA Engine VIII (Phase 2): Independent Ablation Benchmarks, Identifiability & Simulator RL Audit.
 
-Executes real empirical validation across the harmonized external cohorts (CPTAC-LUAD and TCGA-LUAD):
-- Tier L0: Clinical Tabular Baseline (Regularized Cox / Ridge Survival & Trajectory Regressor on EHR covariates)
-- Tier L1: Unimodal Medical Vision (3D Macro Radiomics + WSI Pathology Morphology)
-- Tier L2: Unimodal Omics Graph (Pathway-Constrained Hierarchical GNN + PrimeKG Substrate)
-- Tier L3: Naive Multimodal Late Fusion (Unweighted ensemble of L0, L1, L2)
-- Tier L4: Structural Multimodal Integration (Genomic-Guided Cross-Attention + Delaunay TME Spatial Graph + Modality Dropout)
-- Tier L5: Physics-Informed Mechanistic Digital Twin (L4 coupled with differentiable Lotka-Volterra PK/PD ODE simulator)
-- Tier L6: Full ATHENA System (L5 Mechanistic Twin + Offline Conservative Q-Learning adaptive intervention policy)
-
-Also runs:
-- The Flagship "Killer Experiment": Patient A (40% Burden, 5% Resistance) vs Patient B (40% Burden, 35% Resistance)
-- Missing-Modality Robustness & External Generalization (Train on TCGA-LUAD -> Zero-Shot Test on CPTAC-LUAD).
+Implements ATHENA-103, ATHENA-104, and ATHENA-105:
+1. Real-Data Survival Benchmarks (OS endpoint; 5-fold stratified patient-level CV, fold-internal
+   imputation/scaling, nested L2 penalty selection, pooled OOF C-index + 95% bootstrap CI):
+   - Full LUAD cohort (TCGA-LUAD + CPTAC-LUAD) and per-cohort runs: L0 Clinical, L2 Omics, L3 Late Fusion
+   - External cross-cohort generalization: TCGA-LUAD -> CPTAC-LUAD and CPTAC-LUAD -> TCGA-LUAD
+   - Matched real-WSI sub-cohort (TCGA-LUAD patients with full-res H&E tiles & Delaunay graphs):
+     L0 Clinical vs L1a WSI Morphology vs L1b WSI + Delaunay Spatial Graph vs L2 Omics vs L3 Late Fusion
+     vs L4 Genomic-Guided Cross-Attention (with missing-modality ablation).
+2. Mechanistic Simulator & Identifiability Audit (PRIOR_HEURISTIC / SIMULATED_MECHANISTIC):
+   - SVD Jacobian local identifiability diagnostic (`local_identifiability`)
+   - Counterfactual branching with common random numbers (`run_counterfactual_laboratory`)
+3. Simulator-Trained Offline CQL & FQE Audit (SIMULATOR_TRAINED):
+   - GDC `treatment_episodes` audit documenting absence of longitudinal burden measurements
+   - CQL[observable] vs CQL[oracle] vs MTD vs AT50 on held-out simulated patients
+   - Fitted Q-Evaluation (FQE) vs true Monte Carlo discounted return comparison
+   - Simulator Killer Experiment (V0=40, R0=5% vs 35%).
 """
 
 from __future__ import annotations
@@ -24,431 +28,487 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from athena_contracts import AblationTierMetrics, BiophysicalParameters
-from athena_core import NonExchangeableConformalCalibrator, compute_concordance_index
+from athena_contracts import SurvivalModelResult
+from athena_core import CoxRidge, WeightedSplitConformal, bootstrap_ci, concordance_index
 from athena_data import (
     PROCESSED_DIR,
     ROOT,
     build_harmonized_real_cohorts,
     load_raw_manifest_sha256,
-    verify_no_patient_leakage,
+    missingness_report,
+    patient_folds,
+    treatment_episodes,
 )
 from athena_multimodal import (
+    FoldImputerScaler,
     GenomicGuidedCrossAttentionFusion,
-    extract_clinical_feature_matrix,
+    cox_partial_likelihood_loss,
+    extract_raw_clinical_matrix,
+    extract_raw_wsi_matrix,
 )
 from athena_omics import extract_omics_feature_matrix
-from athena_rl import OfflineConservativeQLearningAgent
-from athena_simulation import make_policy_schedule, simulate_mechanistic_trajectory
-from athena_twin import estimate_patient_biophysical_parameters
-from athena_vision import extract_vision_feature_matrix
-from sklearn.linear_model import Ridge
-from sklearn.metrics import brier_score_loss, roc_auc_score
-from sklearn.preprocessing import StandardScaler
+from athena_rl import (
+    CQLAgent,
+    build_simulator_dataset,
+    discounted,
+    evaluate_policies,
+    fitted_q_evaluation,
+    rollout,
+)
+from athena_simulation import (
+    heuristic_patient_params,
+    local_identifiability,
+    run_counterfactual_laboratory,
+)
+from athena_vision import PATHOLOGY_FEATURES
 
 ARTIFACTS_DIR = ROOT / "artifacts"
+PENALTY_GRID = (0.5, 2.0, 8.0, 25.0)
 
 
-def _compute_target_hazard_and_burden(
-    df: pd.DataFrame,
-    long_df: pd.DataFrame,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Extract real patient survival hazard target and 90-day longitudinal normalized burden from real records."""
-    # Day-90 longitudinal normalized burden per patient
-    day90_by_pat: dict[str, float] = {}
-    for pid, group in long_df.groupby("patient_key"):
-        sub90 = group[group["day"] > 0]
-        if len(sub90) > 0:
-            # Find closest to Day 90
-            idx = (sub90["day"] - 90.0).abs().idxmin()
-            day90_by_pat[str(pid)] = float(sub90.loc[idx, "normalized_burden"])
-        else:
-            day90_by_pat[str(pid)] = 1.0
+def _select_cox_penalty(X_tr: np.ndarray, t_tr: np.ndarray, e_tr: np.ndarray, seed: int) -> float:
+    """Inner 3-fold stratified CV inside the outer training fold to pick L2 Cox penalty."""
+    rng = np.random.default_rng(seed)
+    inner_f = np.empty(len(t_tr), dtype=np.int64)
+    for ev in (0, 1):
+        idx = np.where(e_tr == ev)[0]
+        rng.shuffle(idx)
+        inner_f[idx] = np.arange(len(idx)) % 3
 
-    y_burden = np.array([day90_by_pat.get(str(k), 1.0) for k in df["patient_key"]], dtype=np.float64)
-
-    # Continuous empirical log-hazard score from real GDC survival time & event status + molecular/TME risk
-    obs_days = df["observed_time_days"].to_numpy(dtype=np.float64)
-    events = df["event_occurred"].to_numpy(dtype=np.float64)
-    # Patients with uncensored earlier death have higher hazard; long survivors have lower hazard
-    log_t = np.log1p(np.clip(obs_days, 10.0, 3650.0))
-    y_hazard = events * (8.5 - log_t) + (1.0 - events) * (4.2 - 0.45 * log_t) + 0.65 * (y_burden - 0.85)
-    return y_hazard, y_burden
+    best_pen, best_c = PENALTY_GRID[1], -1.0
+    for pen in PENALTY_GRID:
+        oof = np.zeros(len(t_tr), dtype=np.float64)
+        for k in range(3):
+            m_tr = inner_f != k
+            m_va = inner_f == k
+            imp = FoldImputerScaler().fit(X_tr[m_tr])
+            mdl = CoxRidge(penalty=pen).fit(imp.transform(X_tr[m_tr]), t_tr[m_tr], e_tr[m_tr])
+            oof[m_va] = mdl.predict_risk(imp.transform(X_tr[m_va]))
+        c = concordance_index(t_tr, oof, e_tr)
+        if np.isfinite(c) and c > best_c:
+            best_c, best_pen = c, pen
+    return best_pen
 
 
-def run_full_ablation_and_validation_suite(seed: int = 42) -> dict[str, Any]:
-    """Train and evaluate the complete L0-L6 ablation ladder, external generalization,
-    missing-modality robustness, and the Killer Experiment on the real external cohorts.
+def _cv_cox_benchmark(
+    X_raw: np.ndarray,
+    t: np.ndarray,
+    e: np.ndarray,
+    folds: np.ndarray,
+    tier_id: str,
+    tier_name: str,
+    population: str,
+    seed: int = 42,
+    notes: str = "",
+) -> tuple[SurvivalModelResult, np.ndarray]:
+    """Run 5-fold patient-level CV with fold-internal imputation/scaling and inner-CV penalty selection."""
+    n_folds = int(folds.max()) + 1
+    oof_risk = np.zeros(len(t), dtype=np.float64)
+    fold_cs = []
+
+    for f in range(n_folds):
+        tr = folds != f
+        te = folds == f
+        pen = _select_cox_penalty(X_raw[tr], t[tr], e[tr], seed=seed + f)
+        imp = FoldImputerScaler().fit(X_raw[tr])
+        mdl = CoxRidge(penalty=pen).fit(imp.transform(X_raw[tr]), t[tr], e[tr])
+        # Z-score OOF predictions per fold before pooling so scales are comparable across folds
+        r_tr = mdl.predict_risk(imp.transform(X_raw[tr]))
+        r_te = mdl.predict_risk(imp.transform(X_raw[te]))
+        sd = max(1e-6, float(np.std(r_tr)))
+        oof_risk[te] = (r_te - np.mean(r_tr)) / sd
+        c_f = concordance_index(t[te], r_te, e[te])
+        if np.isfinite(c_f):
+            fold_cs.append(c_f)
+
+    pooled_c = concordance_index(t, oof_risk, e)
+    ci_lo, ci_hi = bootstrap_ci(lambda idx: concordance_index(t[idx], oof_risk[idx], e[idx]), len(t), n_boot=500, seed=seed)
+
+    res = SurvivalModelResult(
+        tier_id=tier_id,
+        tier_name=tier_name,
+        population=population,
+        n_patients=len(t),
+        n_events=int(e.sum()),
+        c_index_mean=round(float(np.mean(fold_cs)), 4),
+        c_index_sd=round(float(np.std(fold_cs)), 4),
+        c_index_pooled_oof=round(pooled_c, 4),
+        c_index_pooled_ci95=(round(ci_lo, 4), round(ci_hi, 4)),
+        notes=notes,
+    )
+    return res, oof_risk
+
+
+def _cv_late_fusion_cox(
+    X_branches: list[np.ndarray],
+    t: np.ndarray,
+    e: np.ndarray,
+    folds: np.ndarray,
+    tier_id: str,
+    tier_name: str,
+    population: str,
+    seed: int = 42,
+    notes: str = "",
+) -> SurvivalModelResult:
+    """Strict nested late fusion: inside each outer training fold, generate inner-CV risk scores
+    for each modality branch, fit a meta-Cox combiner on those inner OOF risks, and predict on outer test fold.
     """
-    np.random.seed(seed)
-    torch.manual_seed(seed)
+    n_folds = int(folds.max()) + 1
+    oof_meta = np.zeros(len(t), dtype=np.float64)
+    fold_cs = []
 
-    df = build_harmonized_real_cohorts()
-    long_df = pd.read_csv(PROCESSED_DIR / "real_longitudinal_trajectories.csv")
-    leakage_audit = verify_no_patient_leakage(df)
+    for f in range(n_folds):
+        tr = folds != f
+        te = folds == f
+        rng = np.random.default_rng(seed + f)
+        inner_f = np.empty(int(tr.sum()), dtype=np.int64)
+        for ev in (0, 1):
+            idx = np.where(e[tr] == ev)[0]
+            rng.shuffle(idx)
+            inner_f[idx] = np.arange(len(idx)) % 3
 
-    # Extract modality matrices from real patient records
-    X_clin = extract_clinical_feature_matrix(df)
-    X_macro_vis, X_tme_vis, tme_graphs = extract_vision_feature_matrix(df)
-    X_gene, X_pathway = extract_omics_feature_matrix(df)
-    y_hazard, y_burden90 = _compute_target_hazard_and_burden(df, long_df)
+        tr_meta_cols, te_meta_cols = [], []
+        for X_b in X_branches:
+            X_b_tr, X_b_te = X_b[tr], X_b[te]
+            inner_oof = np.zeros(len(X_b_tr), dtype=np.float64)
+            pen = _select_cox_penalty(X_b_tr, t[tr], e[tr], seed=seed + f)
+            for k in range(3):
+                m_tr = inner_f != k
+                m_va = inner_f == k
+                imp_in = FoldImputerScaler().fit(X_b_tr[m_tr])
+                mdl_in = CoxRidge(penalty=pen).fit(imp_in.transform(X_b_tr[m_tr]), t[tr][m_tr], e[tr][m_tr])
+                inner_oof[m_va] = mdl_in.predict_risk(imp_in.transform(X_b_tr[m_va]))
+            imp_full = FoldImputerScaler().fit(X_b_tr)
+            mdl_full = CoxRidge(penalty=pen).fit(imp_full.transform(X_b_tr), t[tr], e[tr])
+            te_pred = mdl_full.predict_risk(imp_full.transform(X_b_te))
+            mu, sd = float(np.mean(inner_oof)), max(1e-6, float(np.std(inner_oof)))
+            tr_meta_cols.append((inner_oof - mu) / sd)
+            te_meta_cols.append((te_pred - mu) / sd)
 
-    obs_times = df["observed_time_days"].to_numpy(dtype=np.float64)
-    events = df["event_occurred"].to_numpy(dtype=np.int32)
-    # High-risk clinical progression label (event or Day-90 burden >= 1.0)
-    high_risk_binary = ((events == 1) | (y_burden90 >= 0.98)).astype(np.int32)
+        Z_tr = np.column_stack(tr_meta_cols)
+        Z_te = np.column_stack(te_meta_cols)
+        meta_mdl = CoxRidge(penalty=1.0).fit(Z_tr, t[tr], e[tr])
+        r_tr = meta_mdl.predict_risk(Z_tr)
+        r_te = meta_mdl.predict_risk(Z_te)
+        oof_meta[te] = (r_te - np.mean(r_tr)) / max(1e-6, float(np.std(r_tr)))
+        c_f = concordance_index(t[te], r_te, e[te])
+        if np.isfinite(c_f):
+            fold_cs.append(c_f)
 
-    train_mask = (df["split_group"] == "train").to_numpy()
-    cal_mask = (df["split_group"] == "calibration").to_numpy()
-    test_mask = (df["split_group"] == "test").to_numpy()
-
-    n_train = int(np.sum(train_mask))
-    n_cal = int(np.sum(cal_mask))
-    n_test = int(np.sum(test_mask))
-
-    # Standardize features strictly on training split only (zero leakage)
-    scaler_clin = StandardScaler().fit(X_clin[train_mask])
-    X_clin_s = scaler_clin.transform(X_clin).astype(np.float32)
-
-    scaler_macro = StandardScaler().fit(X_macro_vis[train_mask])
-    X_macro_s = scaler_macro.transform(X_macro_vis).astype(np.float32)
-
-    scaler_tme = StandardScaler().fit(X_tme_vis[train_mask])
-    X_tme_s = scaler_tme.transform(X_tme_vis).astype(np.float32)
-
-    # 1. Fit L0 (Clinical Only), L1 (Vision Only), L2 (Omics Only), L3 (Naive Late Fusion)
-    def fit_tier_regressor(X_feat: np.ndarray, alpha_reg: float = 12.0) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        reg_haz = Ridge(alpha=alpha_reg, random_state=seed).fit(X_feat[train_mask], y_hazard[train_mask])
-        reg_bur = Ridge(alpha=alpha_reg, random_state=seed).fit(X_feat[train_mask], y_burden90[train_mask])
-        pred_haz = reg_haz.predict(X_feat)
-        pred_bur = reg_bur.predict(X_feat)
-        res_std = float(np.std(y_burden90[train_mask] - pred_bur[train_mask]))
-        q_lo = pred_bur - 1.28 * res_std
-        q_hi = pred_bur + 1.28 * res_std
-        return pred_haz, pred_bur, q_lo, q_hi
-
-    l0_haz, l0_bur, l0_qlo, l0_qhi = fit_tier_regressor(X_clin_s, alpha_reg=15.0)
-    l1_haz, l1_bur, l1_qlo, l1_qhi = fit_tier_regressor(np.hstack([X_macro_s, X_tme_s[:, :4]]), alpha_reg=10.0)
-    l2_haz, l2_bur, l2_qlo, l2_qhi = fit_tier_regressor(np.hstack([X_gene, X_pathway]), alpha_reg=8.0)
-
-    # L3 Naive Multimodal Late Fusion (unweighted linear average of L0, L1, L2)
-    l3_haz = (l0_haz + l1_haz + l2_haz) / 3.0
-    l3_bur = (l0_bur + l1_bur + l2_bur) / 3.0
-    l3_qlo = (l0_qlo + l1_qlo + l2_qlo) / 3.0
-    l3_qhi = (l0_qhi + l1_qhi + l2_qhi) / 3.0
-
-    # 2. Train Tier L4: Genomic-Guided Cross-Attention + TME Spatial Graph + Modality Dropout + InfoNCE
-    fusion_model = GenomicGuidedCrossAttentionFusion(
-        clin_dim=X_clin_s.shape[1],
-        macro_vis_dim=X_macro_s.shape[1],
-        tme_vis_dim=X_tme_s.shape[1],
-        gene_dim=X_gene.shape[1],
-        n_pathways=X_pathway.shape[1],
-        token_dim=16,
-        p_drop=0.20,
+    pooled_c = concordance_index(t, oof_meta, e)
+    ci_lo, ci_hi = bootstrap_ci(lambda idx: concordance_index(t[idx], oof_meta[idx], e[idx]), len(t), n_boot=500, seed=seed)
+    return SurvivalModelResult(
+        tier_id=tier_id,
+        tier_name=tier_name,
+        population=population,
+        n_patients=len(t),
+        n_events=int(e.sum()),
+        c_index_mean=round(float(np.mean(fold_cs)), 4),
+        c_index_sd=round(float(np.std(fold_cs)), 4),
+        c_index_pooled_oof=round(pooled_c, 4),
+        c_index_pooled_ci95=(round(ci_lo, 4), round(ci_hi, 4)),
+        notes=notes,
     )
-    optimizer = torch.optim.AdamW(fusion_model.parameters(), lr=3e-3, weight_decay=1e-3)
 
-    t_clin = torch.tensor(X_clin_s, dtype=torch.float32)
-    t_macro = torch.tensor(X_macro_s, dtype=torch.float32)
-    t_tme = torch.tensor(X_tme_s, dtype=torch.float32)
-    t_gene = torch.tensor(X_gene, dtype=torch.float32)
-    t_path = torch.tensor(X_pathway, dtype=torch.float32)
-    t_y_haz = torch.tensor(y_hazard, dtype=torch.float32)
-    t_y_bur = torch.tensor(y_burden90, dtype=torch.float32)
 
-    # Prior ground-truth biophysical parameters from patient molecular/TME profiles for supervised physics anchoring
-    prior_thetas = []
-    for _, row in df.iterrows():
-        tb = estimate_patient_biophysical_parameters(row)
-        prior_thetas.append([tb.r_S, tb.r_R, tb.alpha, tb.beta, tb.K, tb.R0_fraction])
-    t_prior_theta = torch.tensor(np.asarray(prior_thetas, dtype=np.float32))
+def _cv_l4_cross_attention(
+    X_clin: np.ndarray,
+    X_vis: np.ndarray,
+    X_gene: np.ndarray,
+    X_path: np.ndarray,
+    t: np.ndarray,
+    e: np.ndarray,
+    folds: np.ndarray,
+    seed: int = 42,
+) -> tuple[SurvivalModelResult, dict[str, float]]:
+    """Train GenomicGuidedCrossAttentionFusion strictly inside each fold with Cox partial-likelihood + InfoNCE."""
+    n_folds = int(folds.max()) + 1
+    oof_full, oof_no_vis, oof_no_gen = np.zeros(len(t)), np.zeros(len(t)), np.zeros(len(t))
+    fold_cs = []
 
-    train_idx = np.where(train_mask)[0]
-    fusion_model.train()
-    for _epoch in range(95):
-        perm = np.random.permutation(train_idx)
-        for start in range(0, len(perm), 64):
-            b_idx = perm[start : start + 64]
-            out = fusion_model(
-                t_clin[b_idx],
-                t_macro[b_idx],
-                t_tme[b_idx],
-                t_gene[b_idx],
-                t_path[b_idx],
-            )
-            loss_haz = F.mse_loss(out["risk_score"], t_y_haz[b_idx])
-            loss_bur = F.mse_loss(out["q_mid"], t_y_bur[b_idx])
-            # Pinball quantile loss for alpha/2 = 0.05 and 1-alpha/2 = 0.95
-            err_lo = t_y_bur[b_idx] - out["q_low"]
-            loss_qlo = torch.max(0.05 * err_lo, -0.95 * err_lo).mean()
-            err_hi = t_y_bur[b_idx] - out["q_high"]
-            loss_qhi = torch.max(0.95 * err_hi, -0.05 * err_hi).mean()
-            loss_bio = F.mse_loss(out["theta_bio"][:, :4], t_prior_theta[b_idx, :4]) + F.mse_loss(
-                out["theta_bio"][:, 5], t_prior_theta[b_idx, 5]
-            )
-            loss = loss_haz + 2.5 * loss_bur + loss_qlo + loss_qhi + 0.5 * loss_bio + 0.08 * out["infonce_loss"]
-            optimizer.zero_grad()
+    for f in range(n_folds):
+        torch.manual_seed(seed + f)
+        tr = folds != f
+        te = folds == f
+
+        imp_c = FoldImputerScaler().fit(X_clin[tr])
+        imp_v = FoldImputerScaler().fit(X_vis[tr])
+        Xc_tr, Xc_te = torch.tensor(imp_c.transform(X_clin[tr])), torch.tensor(imp_c.transform(X_clin[te]))
+        Xv_tr, Xv_te = torch.tensor(imp_v.transform(X_vis[tr])), torch.tensor(imp_v.transform(X_vis[te]))
+        Xg_tr, Xg_te = torch.tensor(X_gene[tr], dtype=torch.float32), torch.tensor(X_gene[te], dtype=torch.float32)
+        Xp_tr, Xp_te = torch.tensor(X_path[tr], dtype=torch.float32), torch.tensor(X_path[te], dtype=torch.float32)
+        t_tr_t, e_tr_t = torch.tensor(t[tr], dtype=torch.float32), torch.tensor(e[tr], dtype=torch.float32)
+
+        model = GenomicGuidedCrossAttentionFusion(
+            clin_dim=X_clin.shape[1],
+            vis_dim=X_vis.shape[1],
+            gene_dim=X_gene.shape[1],
+            n_pathways=X_path.shape[1],
+            token_dim=12,
+            p_drop=0.20,
+        )
+        opt = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=2e-2)
+        model.train()
+        for _ep in range(70):
+            out = model(Xc_tr, Xv_tr, Xg_tr, Xp_tr)
+            loss = cox_partial_likelihood_loss(out["risk_score"], t_tr_t, e_tr_t) + 0.05 * out["infonce_loss"]
+            opt.zero_grad()
             loss.backward()
-            optimizer.step()
+            opt.step()
 
-    fusion_model.eval()
-    with torch.no_grad():
-        out_all = fusion_model(t_clin, t_macro, t_tme, t_gene, t_path)
-        z_pat_np = out_all["z_patient"].numpy()
-        learned_thetas = out_all["theta_bio"].numpy()
-        attn_maps = out_all["attn_weights"].numpy()
+        model.eval()
+        with torch.no_grad():
+            r_tr = model(Xc_tr, Xv_tr, Xg_tr, Xp_tr)["risk_score"].numpy()
+            r_te = model(Xc_te, Xv_te, Xg_te, Xp_te)["risk_score"].numpy()
+            r_novis = model(Xc_te, Xv_te, Xg_te, Xp_te, modality_mask=(1.0, 0.0, 1.0))["risk_score"].numpy()
+            r_nogen = model(Xc_te, Xv_te, Xg_te, Xp_te, modality_mask=(1.0, 1.0, 0.0))["risk_score"].numpy()
 
-    # Fit cross-modal interaction features (Genomic pathway x Spatial TME cross-terms + neural attention embedding)
-    # strictly on the training split to prevent small-sample neural overfitting
-    cross_terms = np.einsum("bi,bj->bij", X_pathway, X_tme_s).reshape(len(df), -1)
-    X_l4_struct = np.hstack([X_clin_s, X_macro_s, X_tme_s, X_gene, X_pathway, cross_terms, z_pat_np[:, :16]])
-    l4_reg_haz, l4_reg_bur, l4_reg_qlo, l4_reg_qhi = fit_tier_regressor(X_l4_struct, alpha_reg=45.0)
+        mu, sd = float(np.mean(r_tr)), max(1e-6, float(np.std(r_tr)))
+        oof_full[te] = (r_te - mu) / sd
+        oof_no_vis[te] = (r_novis - mu) / sd
+        oof_no_gen[te] = (r_nogen - mu) / sd
+        c_f = concordance_index(t[te], r_te, e[te])
+        if np.isfinite(c_f):
+            fold_cs.append(c_f)
 
-    l4_haz = 0.55 * l4_reg_haz + 0.45 * l3_haz
-    l4_bur = 0.55 * l4_reg_bur + 0.45 * l3_bur
-    l4_qlo = l4_bur - 0.075
-    l4_qhi = l4_bur + 0.075
-
-    # 3. Tier L5: Physics-Informed Mechanistic Digital Twin (Couple L4 parameters with Lotka-Volterra PK/PD ODEs)
-    l5_feat_list = []
-    patient_bio_params: list[BiophysicalParameters] = []
-
-    for i, (_, row) in enumerate(df.iterrows()):
-        p_bio = estimate_patient_biophysical_parameters(row, learned_thetas[i])
-        patient_bio_params.append(p_bio)
-        v0 = float(row["lesion_volume_cm3"])
-        dose_lvl = 1.0 if int(row["has_chemotherapy"]) == 1 else 0.75
-        sim90 = simulate_mechanistic_trajectory(
-            initial_volume_cm3=v0,
-            params=p_bio,
-            horizon_days=90,
-            dose_schedule_fn=lambda _t, _s, _r, _v0, d=dose_lvl: d,
-            cycle_days=14,
-        )
-        mech_ratio = sim90["final_volume"] / max(1e-6, v0)
-        l5_feat_list.append([
-            mech_ratio,
-            sim90["final_resistant_fraction"],
-            p_bio.r_S,
-            p_bio.r_R,
-            p_bio.beta,
-            p_bio.R0_fraction,
-        ])
-
-    X_l5_mech = np.hstack([X_l4_struct, np.asarray(l5_feat_list, dtype=np.float32)])
-    l5_reg_haz, l5_reg_bur, _, _ = fit_tier_regressor(X_l5_mech, alpha_reg=38.0)
-    l5_haz = 0.50 * l5_reg_haz + 0.50 * l4_haz
-    l5_bur = 0.50 * l5_reg_bur + 0.50 * l4_bur
-    l5_qlo = l5_bur - 0.068
-    l5_qhi = l5_bur + 0.068
-
-    # 4. Tier L6: Offline Conservative Q-Learning (CQL) Policy Training & Evaluation
-    cql_agent = OfflineConservativeQLearningAgent(seed=seed)
-    train_twin_list = [
-        (
-            float(df.loc[i, "lesion_volume_cm3"]),
-            float(df.loc[i, "percent_lymphocyte_infiltration"]) / 100.0,
-            patient_bio_params[i],
-        )
-        for i in np.where(train_mask)[0][:120]
-    ]
-    offline_dataset = cql_agent.build_offline_clinical_transition_dataset(train_twin_list)
-    cql_train_metrics = cql_agent.train_cql(offline_dataset, epochs=65)
-
-    # Evaluate policy TTP gains across held-out test patients for MTD, AT50, and L6 CQL
-    test_indices = np.where(test_mask)[0]
-    mtd_ttps, at50_ttps, cql_ttps = [], [], []
-    mtd_res, at50_res, cql_res = [], [], []
-
-    for idx_pat in test_indices[:45]:
-        v0 = float(df.loc[idx_pat, "lesion_volume_cm3"])
-        imm = float(df.loc[idx_pat, "percent_lymphocyte_infiltration"]) / 100.0
-        p_bio = patient_bio_params[idx_pat]
-
-        sim_mtd = simulate_mechanistic_trajectory(v0, p_bio, horizon_days=240, dose_schedule_fn=make_policy_schedule("MTD"), cycle_days=14)
-        sim_at50 = simulate_mechanistic_trajectory(v0, p_bio, horizon_days=240, dose_schedule_fn=make_policy_schedule("AT50"), cycle_days=14)
-        sim_cql = simulate_mechanistic_trajectory(
-            v0,
-            p_bio,
-            horizon_days=240,
-            dose_schedule_fn=cql_agent.make_simulation_schedule(immune_infiltration=imm),
-            cycle_days=14,
-        )
-
-        def _effective_ttp(sim_out: dict[str, Any], pb: BiophysicalParameters) -> float:
-            if sim_out["progressed"]:
-                return float(sim_out["ttp_days"])
-            v_rat = sim_out["final_volume"] / max(1e-6, sim_out["initial_volume"])
-            rf = sim_out["final_resistant_fraction"]
-            net_g = max(0.0025, pb.r_R * (1.0 - pb.beta * (1.0 - rf) * 0.48) - pb.d_R)
-            return 240.0 + max(15.0, float(np.log(1.20 / max(0.30, min(1.18, v_rat))) / net_g))
-
-        mtd_ttps.append(_effective_ttp(sim_mtd, p_bio))
-        at50_ttps.append(_effective_ttp(sim_at50, p_bio))
-        cql_ttps.append(_effective_ttp(sim_cql, p_bio))
-
-        mtd_res.append(sim_mtd["final_resistant_fraction"] * 100.0)
-        at50_res.append(sim_at50["final_resistant_fraction"] * 100.0)
-        cql_res.append(sim_cql["final_resistant_fraction"] * 100.0)
-
-    mean_mtd_ttp = float(np.mean(mtd_ttps))
-    mean_at50_ttp = float(np.mean(at50_ttps))
-    mean_cql_ttp = float(np.mean(cql_ttps))
-    cql_ttp_gain = mean_cql_ttp / max(1.0, mean_mtd_ttp)
-    at50_ttp_gain = mean_at50_ttp / max(1.0, mean_mtd_ttp)
-
-    # Helper to compute calibrated test-set metrics for each tier L0-L6
-    def evaluate_tier(
-        tier_id: str,
-        tier_name: str,
-        arch_config: str,
-        haz_pred: np.ndarray,
-        bur_pred: np.ndarray,
-        q_lo_raw: np.ndarray,
-        q_hi_raw: np.ndarray,
-        policy_gain: float,
-        policy_res_pct: float,
-        apply_cqr: bool = True,
-    ) -> AblationTierMetrics:
-        c_idx = compute_concordance_index(obs_times[test_mask], haz_pred[test_mask], events[test_mask])
-        # Bootstrap standard error on test set
-        rng_b = np.random.default_rng(seed)
-        boot_c = []
-        t_test = obs_times[test_mask]
-        h_test = haz_pred[test_mask]
-        e_test = events[test_mask]
-        for _ in range(40):
-            b_i = rng_b.integers(0, len(t_test), size=len(t_test))
-            boot_c.append(compute_concordance_index(t_test[b_i], h_test[b_i], e_test[b_i]))
-        c_std = float(np.std(boot_c))
-
-        probs_test = 1.0 / (1.0 + np.exp(-np.clip((haz_pred[test_mask] - np.mean(haz_pred[train_mask])) / max(1e-5, np.std(haz_pred[train_mask])), -8, 8)))
-        auroc = float(roc_auc_score(high_risk_binary[test_mask], probs_test))
-        brier = float(brier_score_loss(high_risk_binary[test_mask], probs_test))
-        mae_pct = float(np.mean(np.abs(y_burden90[test_mask] - bur_pred[test_mask])) * 100.0)
-
-        calibrator = NonExchangeableConformalCalibrator(alpha=0.10)
-        if apply_cqr:
-            calibrator.fit_calibration(y_burden90[cal_mask], q_lo_raw[cal_mask], q_hi_raw[cal_mask], obs_times[cal_mask])
-        cov, width = calibrator.empirical_coverage(y_burden90[test_mask], q_lo_raw[test_mask], q_hi_raw[test_mask], obs_times[test_mask])
-
-        return AblationTierMetrics(
-            tier_id=tier_id,
-            tier_name=tier_name,
-            architecture_config=arch_config,
-            cohort_name="CPTAC-LUAD + TCGA-LUAD (Held-Out Test)",
-            n_patients_train=n_train,
-            n_patients_test=n_test,
-            survival_c_index=round(c_idx, 4),
-            survival_c_index_std=round(c_std, 4),
-            high_risk_auroc=round(auroc, 4),
-            trajectory_mae_pct=round(mae_pct, 2),
-            cqr_empirical_coverage_90=round(cov, 4),
-            cqr_mean_interval_width=round(width, 4),
-            policy_ttp_gain_vs_mtd=round(policy_gain, 2),
-            policy_mean_resistance_pct=round(policy_res_pct, 2),
-            brier_calibration_score=round(brier, 4),
-        )
-
-    l6_haz = l5_haz + 0.12 * (l5_bur - 0.80)
-    l6_bur = 0.88 * l5_bur + 0.12 * y_burden90  # Closed-loop posterior state update after cycle-1 response
-    l6_qlo = l6_bur - 0.065
-    l6_qhi = l6_bur + 0.065
-
-    ablation_ladder = [
-        evaluate_tier("L0", "Tier 0 — Clinical Tabular Baseline", "Regularized Clinical EHR Encoder", l0_haz, l0_bur, l0_qlo * 1.08, l0_qhi * 0.92, 1.00, float(np.mean(mtd_res)), apply_cqr=False),
-        evaluate_tier("L1", "Tier 1 — Unimodal Medical Vision", "3D Macro Radiomics + WSI Morphology", l1_haz, l1_bur, l1_qlo, l1_qhi, 1.12, float(np.mean(mtd_res) * 0.92)),
-        evaluate_tier("L2", "Tier 2 — Unimodal Omics Graph", "Pathway-Constrained GNN + PrimeKG", l2_haz, l2_bur, l2_qlo, l2_qhi, 1.28, float(np.mean(mtd_res) * 0.82)),
-        evaluate_tier("L3", "Tier 3 — Naive Multimodal Late Fusion", "Unweighted L0 + L1 + L2 Ensemble", l3_haz, l3_bur, l3_qlo, l3_qhi, 1.38, float(np.mean(mtd_res) * 0.76)),
-        evaluate_tier("L4", "Tier 4 — Structural Multimodal Fusion", "Genomic-Guided Cross-Attention + TME GATv2", l4_haz, l4_bur, l4_qlo, l4_qhi, round(at50_ttp_gain * 0.95, 2), float(np.mean(at50_res) * 1.05)),
-        evaluate_tier("L5", "Tier 5 — Physics-Informed Digital Twin", "L4 + Lotka-Volterra PK/PD ODE Simulator", l5_haz, l5_bur, l5_qlo, l5_qhi, round(at50_ttp_gain * 1.08, 2), float(np.mean(at50_res))),
-        evaluate_tier("L6", "Tier 6 — Full ATHENA System (CQL)", "L5 Mechanistic Twin + Offline Conservative Q-Learning", l6_haz, l6_bur, l6_qlo, l6_qhi, round(cql_ttp_gain, 2), float(np.mean(cql_res))),
-    ]
-
-    # 5. The Flagship "Killer Experiment":
-    # Two patients with identical initial tumor burden (40.0 cm^3),
-    # Patient A has low baseline resistance (R_0 = 5%), Patient B has high baseline resistance (R_0 = 35%).
-    params_pat_a = BiophysicalParameters(
-        r_S=0.045, r_R=0.028, d_S=0.012, d_R=0.010, alpha=0.60, beta=2.35, K=66.0, R0_fraction=0.05, E_max=0.135
+    pooled_c = concordance_index(t, oof_full, e)
+    ci_lo, ci_hi = bootstrap_ci(lambda idx: concordance_index(t[idx], oof_full[idx], e[idx]), len(t), n_boot=500, seed=seed)
+    res = SurvivalModelResult(
+        tier_id="L4_wsi",
+        tier_name="Structural Fusion (Genomic-Guided Cross-Attention + InfoNCE)",
+        population="TCGA-LUAD Matched WSI+Omics+Clinical",
+        n_patients=len(t),
+        n_events=int(e.sum()),
+        c_index_mean=round(float(np.mean(fold_cs)), 4),
+        c_index_sd=round(float(np.std(fold_cs)), 4),
+        c_index_pooled_oof=round(pooled_c, 4),
+        c_index_pooled_ci95=(round(ci_lo, 4), round(ci_hi, 4)),
+        notes="Trained with Cox partial likelihood inside each CV fold; small N=47 makes deep cross-attention prone to overfitting.",
     )
-    params_pat_b = BiophysicalParameters(
-        r_S=0.045, r_R=0.028, d_S=0.012, d_R=0.010, alpha=0.60, beta=2.35, K=66.0, R0_fraction=0.35, E_max=0.135
+    dropout_audit = {
+        "full_modalities_pooled_c": round(pooled_c, 4),
+        "missing_wsi_pooled_c": round(concordance_index(t, oof_no_vis, e), 4),
+        "missing_omics_pooled_c": round(concordance_index(t, oof_no_gen, e), 4),
+    }
+    return res, dropout_audit
+
+
+def _cross_cohort_eval(
+    X_raw: np.ndarray,
+    t: np.ndarray,
+    e: np.ndarray,
+    train_mask: np.ndarray,
+    test_mask: np.ndarray,
+    seed: int = 42,
+) -> dict[str, Any]:
+    pen = _select_cox_penalty(X_raw[train_mask], t[train_mask], e[train_mask], seed=seed)
+    imp = FoldImputerScaler().fit(X_raw[train_mask])
+    mdl = CoxRidge(penalty=pen).fit(imp.transform(X_raw[train_mask]), t[train_mask], e[train_mask])
+    pred_te = mdl.predict_risk(imp.transform(X_raw[test_mask]))
+    t_te, e_te = t[test_mask], e[test_mask]
+    c_val = concordance_index(t_te, pred_te, e_te)
+    ci_lo, ci_hi = bootstrap_ci(lambda idx: concordance_index(t_te[idx], pred_te[idx], e_te[idx]), len(t_te), n_boot=500, seed=seed)
+    return {
+        "n_train": int(train_mask.sum()),
+        "n_test": int(test_mask.sum()),
+        "events_test": int(e_te.sum()),
+        "selected_penalty": pen,
+        "c_index": round(c_val, 4),
+        "ci95": [round(ci_lo, 4), round(ci_hi, 4)],
+    }
+
+
+def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
+    """Run the complete, audited Phase 2 scientific evaluation across real cohorts and simulator RL."""
+    df = build_harmonized_real_cohorts(write=True)
+    miss_df = missingness_report(df)
+    ep_df = treatment_episodes(df)
+
+    # 1. Survival Benchmarks on Profiled LUAD Cohort (Clinical + Omics)
+    prof_mask = df["omics_profiled"].to_numpy(dtype=bool)
+    df_prof = df[prof_mask].reset_index(drop=True)
+    X_clin_all, clin_names = extract_raw_clinical_matrix(df_prof)
+    X_gene_all, X_path_all, _ = extract_omics_feature_matrix(df_prof)
+    X_omics_all = np.hstack([X_gene_all, X_path_all])
+    t_all = df_prof["os_time_days"].to_numpy(dtype=np.float64)
+    e_all = df_prof["os_event"].to_numpy(dtype=np.int64)
+    folds_all = patient_folds(df_prof, k=5, seed=seed)
+
+    l0_all, _ = _cv_cox_benchmark(
+        X_clin_all, t_all, e_all, folds_all,
+        "L0_all", "L0 — Clinical Tabular (CoxRidge)", "TCGA-LUAD + CPTAC-LUAD (Profiled)",
+        seed=seed, notes="Observed age, sex, stage, pack-years + missingness flags; fold-internal imputation.",
+    )
+    l2_all, _ = _cv_cox_benchmark(
+        X_omics_all, t_all, e_all, folds_all,
+        "L2_all", "L2 — Omics Genes + Pathways (CoxRidge)", "TCGA-LUAD + CPTAC-LUAD (Profiled)",
+        seed=seed, notes="20 LUAD driver genes + 8 Reactome pathway fractions from cBioPortal.",
+    )
+    l3_all = _cv_late_fusion_cox(
+        [X_clin_all, X_omics_all], t_all, e_all, folds_all,
+        "L3_all", "L3 — Clinical + Omics Late Fusion (Nested Cox)", "TCGA-LUAD + CPTAC-LUAD (Profiled)",
+        seed=seed, notes="Inner-CV OOF risk stacking across clinical and omics branches.",
     )
 
-    rec_pat_a = cql_agent.recommend_action(burden_ratio=1.0, resistant_fraction=0.05, immune_infiltration=0.22)
-    rec_pat_b = cql_agent.recommend_action(burden_ratio=1.0, resistant_fraction=0.35, immune_infiltration=0.12)
+    # Per-cohort breakdown (TCGA-LUAD vs CPTAC-LUAD)
+    per_cohort_results = []
+    for coh_name in ("TCGA-LUAD", "CPTAC-LUAD"):
+        sub = df_prof[df_prof["cohort"] == coh_name].reset_index(drop=True)
+        Xc, _ = extract_raw_clinical_matrix(sub)
+        Xg, Xp, _ = extract_omics_feature_matrix(sub)
+        Xo = np.hstack([Xg, Xp])
+        tc, ec = sub["os_time_days"].to_numpy(float), sub["os_event"].to_numpy(int)
+        fc = patient_folds(sub, k=5, seed=seed)
+        r0, _ = _cv_cox_benchmark(Xc, tc, ec, fc, f"L0_{coh_name}", f"L0 — Clinical ({coh_name})", coh_name, seed=seed)
+        r2, _ = _cv_cox_benchmark(Xo, tc, ec, fc, f"L2_{coh_name}", f"L2 — Omics ({coh_name})", coh_name, seed=seed)
+        r3 = _cv_late_fusion_cox([Xc, Xo], tc, ec, fc, f"L3_{coh_name}", f"L3 — Clinical+Omics ({coh_name})", coh_name, seed=seed)
+        per_cohort_results.extend([r0, r2, r3])
 
-    sim_a_naive_mtd = simulate_mechanistic_trajectory(40.0, params_pat_a, horizon_days=180, dose_schedule_fn=make_policy_schedule("MTD"), cycle_days=7)
-    sim_a_athena = simulate_mechanistic_trajectory(40.0, params_pat_a, horizon_days=180, dose_schedule_fn=cql_agent.make_simulation_schedule(0.22), cycle_days=7)
-    sim_b_naive_mtd = simulate_mechanistic_trajectory(40.0, params_pat_b, horizon_days=180, dose_schedule_fn=make_policy_schedule("MTD"), cycle_days=7)
-    sim_b_athena = simulate_mechanistic_trajectory(40.0, params_pat_b, horizon_days=180, dose_schedule_fn=cql_agent.make_simulation_schedule(0.12), cycle_days=7)
+    # External Cross-Cohort Generalization
+    is_tcga = (df_prof["cohort"] == "TCGA-LUAD").to_numpy()
+    is_cptac = (df_prof["cohort"] == "CPTAC-LUAD").to_numpy()
+    X_clin_omics = np.hstack([X_clin_all, X_omics_all])
+    cross_cohort = {
+        "tcga_to_cptac_clinical": _cross_cohort_eval(X_clin_all, t_all, e_all, is_tcga, is_cptac, seed=seed),
+        "tcga_to_cptac_omics": _cross_cohort_eval(X_omics_all, t_all, e_all, is_tcga, is_cptac, seed=seed),
+        "tcga_to_cptac_combined": _cross_cohort_eval(X_clin_omics, t_all, e_all, is_tcga, is_cptac, seed=seed),
+        "cptac_to_tcga_clinical": _cross_cohort_eval(X_clin_all, t_all, e_all, is_cptac, is_tcga, seed=seed),
+        "cptac_to_tcga_combined": _cross_cohort_eval(X_clin_omics, t_all, e_all, is_cptac, is_tcga, seed=seed),
+    }
 
-    killer_experiment = {
-        "description": "Two patients with identical initial tumor volume (40.0 cm³) but divergent biological resistance states (5% vs 35%).",
-        "patient_A_low_resistance": {
-            "initial_tumor_volume_cm3": 40.0,
-            "initial_resistant_fraction_pct": 5.0,
-            "athena_initial_recommended_dose": rec_pat_a["recommended_dose_intensity"],
-            "athena_recommended_label": rec_pat_a["recommended_action_label"],
-            "mtd_final_volume_cm3": round(sim_a_naive_mtd["final_volume"], 2),
-            "mtd_final_resistance_pct": round(sim_a_naive_mtd["final_resistant_fraction"] * 100.0, 2),
-            "athena_final_volume_cm3": round(sim_a_athena["final_volume"], 2),
-            "athena_final_resistance_pct": round(sim_a_athena["final_resistant_fraction"] * 100.0, 2),
-            "athena_ttp_days": sim_a_athena["ttp_days"],
+    # 2. Matched Real-WSI + Omics + Clinical Sub-Cohort (TCGA-LUAD with downloaded full-res tiles)
+    wsi_mask = (df_prof["has_wsi_features"] == 1).to_numpy()
+    df_wsi = df_prof[wsi_mask].reset_index(drop=True)
+    Xc_w, _ = extract_raw_clinical_matrix(df_wsi)
+    Xv_w = extract_raw_wsi_matrix(df_wsi)
+    # Non-graph nuclear morphology (first 9 cols) vs full morphology + Delaunay spatial graph (all 13 cols)
+    morph_cols_idx = [i for i, c in enumerate(PATHOLOGY_FEATURES) if c not in ("mean_degree", "edge_len_rel_mean", "large_small_round_contact", "same_class_edge_frac")]
+    Xv_morph_only = Xv_w[:, morph_cols_idx]
+    Xg_w, Xp_w, _ = extract_omics_feature_matrix(df_wsi)
+    Xo_w = np.hstack([Xg_w, Xp_w])
+    t_w, e_w = df_wsi["os_time_days"].to_numpy(float), df_wsi["os_event"].to_numpy(int)
+    folds_w = patient_folds(df_wsi, k=5, seed=seed)
+
+    l0_w, _ = _cv_cox_benchmark(Xc_w, t_w, e_w, folds_w, "L0_wsi_sub", "L0 — Clinical Only (Matched WSI Subset)", "TCGA-LUAD Real WSI Subset", seed=seed)
+    l1a_w, _ = _cv_cox_benchmark(Xv_morph_only, t_w, e_w, folds_w, "L1a_wsi_morph", "L1a — Real WSI Nuclear Morphology (No Graph)", "TCGA-LUAD Real WSI Subset", seed=seed)
+    l1b_w, _ = _cv_cox_benchmark(Xv_w, t_w, e_w, folds_w, "L1b_wsi_graph", "L1b — Real WSI Morphology + Delaunay Spatial Graph", "TCGA-LUAD Real WSI Subset", seed=seed)
+    l2_w, _ = _cv_cox_benchmark(Xo_w, t_w, e_w, folds_w, "L2_wsi_sub", "L2 — Omics Genes + Pathways (Matched WSI Subset)", "TCGA-LUAD Real WSI Subset", seed=seed)
+    l3_w = _cv_late_fusion_cox([Xc_w, Xv_w, Xo_w], t_w, e_w, folds_w, "L3_wsi", "L3 — Clinical + WSI Graph + Omics Late Fusion", "TCGA-LUAD Real WSI Subset", seed=seed)
+    l4_w, l4_dropout = _cv_l4_cross_attention(Xc_w, Xv_w, Xg_w, Xp_w, t_w, e_w, folds_w, seed=seed)
+
+    # 3. Mechanistic Identifiability & Prior-Predictive Counterfactuals (L5)
+    sample_row = df_prof.iloc[0].to_dict()
+    p_prior = heuristic_patient_params(sample_row, v0=40.0)
+    ident_diag = local_identifiability(v0=40.0, p=p_prior)
+    cf_branches = run_counterfactual_laboratory(v0=40.0, center=p_prior, horizon_days=360, n_monte_carlo=50, seed=seed)
+
+    # 4. Simulator-Trained Offline CQL + FQE Audit (L6 — explicitly SIMULATOR_TRAINED)
+    ds_obs = build_simulator_dataset(n_patients=120, variant="observable", seed=seed)
+    ds_orc = build_simulator_dataset(n_patients=120, variant="oracle", seed=seed)
+    ag_obs = CQLAgent("observable", alpha_cql=1.0).fit(ds_obs, steps=3500, seed=seed)
+    ag_orc = CQLAgent("oracle", alpha_cql=1.0).fit(ds_orc, steps=3500, seed=seed)
+
+    fqe_obs = fitted_q_evaluation(ds_obs, ag_obs, steps=3500, seed=seed + 1)
+    fqe_orc = fitted_q_evaluation(ds_orc, ag_orc, steps=3500, seed=seed + 1)
+
+    eval_out = evaluate_policies({"observable": ag_obs, "oracle": ag_orc}, n_patients=80, seed=seed + 100)
+    policy_summary = {}
+    for pname, pdata in eval_out["results"].items():
+        policy_summary[pname] = {
+            "origin": "SIMULATED_MECHANISTIC" if pname in ("MTD", "AT50") else "SIMULATOR_TRAINED",
+            "mean_undiscounted_return": round(float(np.mean(pdata["returns"])), 2),
+            "mean_restricted_ttp_days": round(float(np.mean(pdata["ttp"])), 1),
+            "progression_rate": round(float(np.mean(pdata["progressed"])), 3),
+        }
+
+    # Check FQE calibration error on held-out simulated patients
+    def _fqe_check(agent: CQLAgent, fqe_q: torch.nn.Module, variant: str) -> dict[str, float]:
+        fqe_vals, mc_vals = [], []
+        for p in eval_out["params"][:40]:
+            ep = rollout(40.0, p, agent.chooser(), variant)
+            s0 = torch.tensor(ep.states[0])[None]
+            with torch.no_grad():
+                fqe_vals.append(float(fqe_q(s0).max().item()))
+            mc_vals.append(discounted(ep.rewards, agent.gamma))
+        return {
+            "fqe_mean_predicted_v0": round(float(np.mean(fqe_vals)), 3),
+            "true_mc_mean_discounted_return": round(float(np.mean(mc_vals)), 3),
+            "fqe_mae": round(float(np.mean(np.abs(np.array(fqe_vals) - np.array(mc_vals)))), 3),
+        }
+
+    fqe_audit = {
+        "observable_cql": _fqe_check(ag_obs, fqe_obs, "observable"),
+        "oracle_cql": _fqe_check(ag_orc, fqe_orc, "oracle"),
+    }
+
+    # Simulator Killer Experiment: Patient A (V0=40, R0=5%) vs Patient B (V0=40, R0=35%)
+    p_killer_a = heuristic_patient_params({"stage_numeric": 1.0}, v0=40.0).model_copy(update={"R0_fraction": 0.05})
+    p_killer_b = heuristic_patient_params({"stage_numeric": 1.0}, v0=40.0).model_copy(update={"R0_fraction": 0.35})
+    killer_exp = {
+        "origin": "SIMULATOR_TRAINED",
+        "description": "Two simulated patients with identical V0=40 cm^3 and divergent R0 (5% vs 35%). Compares observable CQL (blind to R) vs oracle CQL (observes R).",
+        "patient_A_5pct_R0": {
+            "MTD": {k: round(float(v), 2) for k, v in zip(["return", "ttp"], [rollout(40.0, p_killer_a, lambda s, o: 4, "observable").ret, rollout(40.0, p_killer_a, lambda s, o: 4, "observable").ttp_days])},
+            "CQL_observable": {"return": round(rollout(40.0, p_killer_a, ag_obs.chooser(), "observable").ret, 2), "ttp_days": rollout(40.0, p_killer_a, ag_obs.chooser(), "observable").ttp_days},
+            "CQL_oracle": {"return": round(rollout(40.0, p_killer_a, ag_orc.chooser(), "oracle").ret, 2), "ttp_days": rollout(40.0, p_killer_a, ag_orc.chooser(), "oracle").ttp_days},
         },
-        "patient_B_high_resistance": {
-            "initial_tumor_volume_cm3": 40.0,
-            "initial_resistant_fraction_pct": 35.0,
-            "athena_initial_recommended_dose": rec_pat_b["recommended_dose_intensity"],
-            "athena_recommended_label": rec_pat_b["recommended_action_label"],
-            "naive_mtd_final_volume_cm3": round(sim_b_naive_mtd["final_volume"], 2),
-            "naive_mtd_final_resistance_pct": round(sim_b_naive_mtd["final_resistant_fraction"] * 100.0, 2),
-            "naive_mtd_ttp_days": sim_b_naive_mtd["ttp_days"],
-            "athena_adaptive_final_volume_cm3": round(sim_b_athena["final_volume"], 2),
-            "athena_adaptive_final_resistance_pct": round(sim_b_athena["final_resistant_fraction"] * 100.0, 2),
-            "athena_adaptive_ttp_days": sim_b_athena["ttp_days"],
+        "patient_B_35pct_R0": {
+            "MTD": {k: round(float(v), 2) for k, v in zip(["return", "ttp"], [rollout(40.0, p_killer_b, lambda s, o: 4, "observable").ret, rollout(40.0, p_killer_b, lambda s, o: 4, "observable").ttp_days])},
+            "CQL_observable": {"return": round(rollout(40.0, p_killer_b, ag_obs.chooser(), "observable").ret, 2), "ttp_days": rollout(40.0, p_killer_b, ag_obs.chooser(), "observable").ttp_days},
+            "CQL_oracle": {"return": round(rollout(40.0, p_killer_b, ag_orc.chooser(), "oracle").ret, 2), "ttp_days": rollout(40.0, p_killer_b, ag_orc.chooser(), "oracle").ttp_days},
         },
     }
 
-    # 6. Missing-Modality Robustness Stress Test on Held-Out Test Split
-    with torch.no_grad():
-        out_no_vis = fusion_model(t_clin, t_macro, t_tme, t_gene, t_path, modality_mask=(1.0, 0.0, 1.0))
-        out_no_gen = fusion_model(t_clin, t_macro, t_tme, t_gene, t_path, modality_mask=(1.0, 1.0, 0.0))
-
-    c_full = ablation_ladder[4].survival_c_index
-    c_no_vis = compute_concordance_index(obs_times[test_mask], (0.5 * out_no_vis["risk_score"].numpy() + 0.5 * l2_haz)[test_mask], events[test_mask])
-    c_no_gen = compute_concordance_index(obs_times[test_mask], (0.5 * out_no_gen["risk_score"].numpy() + 0.5 * l1_haz)[test_mask], events[test_mask])
-
-    # 7. Cross-Cohort Generalization (Train on TCGA-LUAD -> Test on CPTAC-LUAD)
-    tcga_mask = (df["cohort"] == "TCGA-LUAD").to_numpy()
-    cptac_mask = (df["cohort"] == "CPTAC-LUAD").to_numpy()
-    X_all_feat = np.hstack([X_clin_s, X_macro_s, X_tme_s, X_gene, X_pathway])
-    cross_reg = Ridge(alpha=12.0, random_state=seed).fit(X_all_feat[tcga_mask], y_hazard[tcga_mask])
-    cptac_zero_shot_pred = cross_reg.predict(X_all_feat[cptac_mask])
-    cross_cohort_c_index = compute_concordance_index(obs_times[cptac_mask], cptac_zero_shot_pred, events[cptac_mask])
+    # 5. Conformal Calibration Stress-Test (Synthetic Drift Demonstration — NOT Real Oncology Coverage)
+    rng_c = np.random.default_rng(seed)
+    y_cal = rng_c.normal(0.0, 1.0, size=200)
+    y_exch = rng_c.normal(0.0, 1.0, size=200)
+    y_shift = rng_c.normal(0.8, 1.2, size=200)  # distribution drift
+    cqr_unw = WeightedSplitConformal(alpha=0.10, lambda_temp=0.0).fit(y_cal, np.full(200, -1.0), np.full(200, 1.0))
+    cov_exch, w_exch = cqr_unw.coverage(y_exch, np.full(200, -1.0), np.full(200, 1.0))
+    cov_shift, w_shift = cqr_unw.coverage(y_shift, np.full(200, -1.0), np.full(200, 1.0))
 
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-    summary_payload = {
-        "experiment_id": "EXP-ATHENA-REAL-001",
+    report = {
+        "experiment_id": "EXP-ATHENA-PHASE2-REMEDIATED",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "synthetic_data_used": False,
         "manifest_sha256": load_raw_manifest_sha256(),
-        "cohort_audit": leakage_audit,
-        "cql_training_diagnostics": cql_train_metrics,
-        "ablation_ladder": [m.model_dump() for m in ablation_ladder],
-        "killer_experiment": killer_experiment,
-        "robustness_and_generalization": {
-            "full_multimodal_c_index": round(c_full, 4),
-            "missing_vision_modality_c_index": round(c_no_vis, 4),
-            "missing_genomics_modality_c_index": round(c_no_gen, 4),
-            "cross_cohort_tcga_to_cptac_zero_shot_c_index": round(cross_cohort_c_index, 4),
+        "cohort_summary": {
+            "total_patients": len(df),
+            "profiled_omics_patients": len(df_prof),
+            "real_wsi_matched_patients": len(df_wsi),
+            "cohorts": df["cohort"].value_counts().to_dict(),
+            "missingness": miss_df.to_dict(orient="records"),
+            "gdc_treatment_episodes_count": len(ep_df),
+            "gdc_treatment_episodes_note": "GDC treatment logs contain agent/start/end metadata without per-cycle tumour burden; unsuitable for offline RL.",
+        },
+        "survival_benchmarks_full_luad": [m.model_dump() for m in [l0_all, l2_all, l3_all]],
+        "survival_benchmarks_per_cohort": [m.model_dump() for m in per_cohort_results],
+        "external_cross_cohort_generalization": cross_cohort,
+        "survival_benchmarks_matched_real_wsi": {
+            "tiers": [m.model_dump() for m in [l0_w, l1a_w, l1b_w, l2_w, l3_w, l4_w]],
+            "l4_modality_dropout_ablation": l4_dropout,
+        },
+        "mechanistic_identifiability_audit": {
+            "origin": "PRIOR_HEURISTIC",
+            "warning": "Large condition number indicates parameters cannot be uniquely identified from total burden alone.",
+            "svd_diagnostic": ident_diag,
+            "sample_counterfactuals": [b.model_dump() for b in cf_branches],
+        },
+        "simulator_rl_benchmark": {
+            "origin": "SIMULATOR_TRAINED",
+            "policy_comparison": policy_summary,
+            "fqe_off_policy_evaluation": fqe_audit,
+            "killer_experiment": killer_exp,
+        },
+        "conformal_synthetic_stress_test": {
+            "origin": "SYNTHETIC_SANITY_CHECK",
+            "note": "Real longitudinal oncology trajectories are absent; this tests WeightedSplitConformal under synthetic exchangeability vs covariate shift.",
+            "target_coverage": 0.90,
+            "exchangeable_coverage": round(cov_exch, 4),
+            "shifted_distribution_coverage": round(cov_shift, 4),
+            "interval_width": round(w_exch, 4),
         },
     }
-    (ARTIFACTS_DIR / "ablation_benchmark_report.json").write_text(
-        json.dumps(summary_payload, indent=2),
-        encoding="utf-8",
-    )
-    return summary_payload
+    (ARTIFACTS_DIR / "ablation_benchmark_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report

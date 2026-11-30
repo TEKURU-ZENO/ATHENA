@@ -1,175 +1,1621 @@
 {
-  "experiment_id": "EXP-ATHENA-REAL-001",
-  "timestamp_utc": "2026-11-30T10:48:24Z",
-  "synthetic_data_used": false,
-  "manifest_sha256": "7ff7324f4cab05ef8a7d2412933846e88b948e1290faf6d42c05777a7e2cb1c2",
-  "cohort_audit": {
-    "total_patients": 486,
-    "train_count": 318,
-    "calibration_count": 76,
-    "test_count": 92,
-    "leakage_detected": false,
+  "experiment_id": "EXP-ATHENA-PHASE2-REMEDIATED",
+  "timestamp_utc": "2026-11-30T19:36:23Z",
+  "manifest_sha256": "1416e6efde13b10df78faba720bd464b6b2cfa110ca3105f1b4df02e6eea72ef",
+  "cohort_summary": {
+    "total_patients": 508,
+    "profiled_omics_patients": 507,
+    "real_wsi_matched_patients": 47,
     "cohorts": {
-      "TCGA-LUAD": 262,
-      "CPTAC-LUAD": 224
-    }
+      "TCGA-LUAD": 301,
+      "CPTAC-LUAD": 207
+    },
+    "missingness": [
+      {
+        "cohort": "CPTAC-LUAD",
+        "field": "age_years",
+        "n": 207,
+        "n_missing": 0,
+        "pct_missing": 0.0
+      },
+      {
+        "cohort": "CPTAC-LUAD",
+        "field": "sex",
+        "n": 207,
+        "n_missing": 0,
+        "pct_missing": 0.0
+      },
+      {
+        "cohort": "CPTAC-LUAD",
+        "field": "stage_numeric",
+        "n": 207,
+        "n_missing": 2,
+        "pct_missing": 1.0
+      },
+      {
+        "cohort": "CPTAC-LUAD",
+        "field": "pack_years",
+        "n": 207,
+        "n_missing": 107,
+        "pct_missing": 51.7
+      },
+      {
+        "cohort": "CPTAC-LUAD",
+        "field": "n_driver_mutations",
+        "n": 207,
+        "n_missing": 1,
+        "pct_missing": 0.5
+      },
+      {
+        "cohort": "CPTAC-LUAD",
+        "field": "has_wsi_features",
+        "n": 207,
+        "n_missing": 207,
+        "pct_missing": 100.0
+      },
+      {
+        "cohort": "TCGA-LUAD",
+        "field": "age_years",
+        "n": 301,
+        "n_missing": 4,
+        "pct_missing": 1.3
+      },
+      {
+        "cohort": "TCGA-LUAD",
+        "field": "sex",
+        "n": 301,
+        "n_missing": 0,
+        "pct_missing": 0.0
+      },
+      {
+        "cohort": "TCGA-LUAD",
+        "field": "stage_numeric",
+        "n": 301,
+        "n_missing": 0,
+        "pct_missing": 0.0
+      },
+      {
+        "cohort": "TCGA-LUAD",
+        "field": "pack_years",
+        "n": 301,
+        "n_missing": 93,
+        "pct_missing": 30.9
+      },
+      {
+        "cohort": "TCGA-LUAD",
+        "field": "n_driver_mutations",
+        "n": 301,
+        "n_missing": 0,
+        "pct_missing": 0.0
+      },
+      {
+        "cohort": "TCGA-LUAD",
+        "field": "has_wsi_features",
+        "n": 301,
+        "n_missing": 254,
+        "pct_missing": 84.4
+      }
+    ],
+    "gdc_treatment_episodes_count": 1530,
+    "gdc_treatment_episodes_note": "GDC treatment logs contain agent/start/end metadata without per-cycle tumour burden; unsuitable for offline RL."
   },
-  "cql_training_diagnostics": {
-    "final_bellman_loss": 0.08145,
-    "final_cql_regularizer": 0.71865,
-    "n_offline_transitions": 2991
-  },
-  "ablation_ladder": [
+  "survival_benchmarks_full_luad": [
     {
-      "tier_id": "L0",
-      "tier_name": "Tier 0 \u2014 Clinical Tabular Baseline",
-      "architecture_config": "Regularized Clinical EHR Encoder",
-      "cohort_name": "CPTAC-LUAD + TCGA-LUAD (Held-Out Test)",
-      "n_patients_train": 318,
-      "n_patients_test": 92,
-      "survival_c_index": 0.6648,
-      "survival_c_index_std": 0.0474,
-      "high_risk_auroc": 0.7346,
-      "trajectory_mae_pct": 11.75,
-      "cqr_empirical_coverage_90": 0.8261,
-      "cqr_mean_interval_width": 0.3832,
-      "policy_ttp_gain_vs_mtd": 1.0,
-      "policy_mean_resistance_pct": 100.0,
-      "brier_calibration_score": 0.2054
+      "tier_id": "L0_all",
+      "tier_name": "L0 \u2014 Clinical Tabular (CoxRidge)",
+      "population": "TCGA-LUAD + CPTAC-LUAD (Profiled)",
+      "n_patients": 507,
+      "n_events": 162,
+      "c_index_mean": 0.6919,
+      "c_index_sd": 0.0343,
+      "c_index_pooled_oof": 0.6875,
+      "c_index_pooled_ci95": [
+        0.6429,
+        0.7282
+      ],
+      "notes": "Observed age, sex, stage, pack-years + missingness flags; fold-internal imputation."
     },
     {
-      "tier_id": "L1",
-      "tier_name": "Tier 1 \u2014 Unimodal Medical Vision",
-      "architecture_config": "3D Macro Radiomics + WSI Morphology",
-      "cohort_name": "CPTAC-LUAD + TCGA-LUAD (Held-Out Test)",
-      "n_patients_train": 318,
-      "n_patients_test": 92,
-      "survival_c_index": 0.6228,
-      "survival_c_index_std": 0.0588,
-      "high_risk_auroc": 0.6096,
-      "trajectory_mae_pct": 11.44,
-      "cqr_empirical_coverage_90": 0.9891,
-      "cqr_mean_interval_width": 1.4056,
-      "policy_ttp_gain_vs_mtd": 1.12,
-      "policy_mean_resistance_pct": 92.0,
-      "brier_calibration_score": 0.2609
+      "tier_id": "L2_all",
+      "tier_name": "L2 \u2014 Omics Genes + Pathways (CoxRidge)",
+      "population": "TCGA-LUAD + CPTAC-LUAD (Profiled)",
+      "n_patients": 507,
+      "n_events": 162,
+      "c_index_mean": 0.558,
+      "c_index_sd": 0.0526,
+      "c_index_pooled_oof": 0.5577,
+      "c_index_pooled_ci95": [
+        0.5111,
+        0.6076
+      ],
+      "notes": "20 LUAD driver genes + 8 Reactome pathway fractions from cBioPortal."
     },
     {
-      "tier_id": "L2",
-      "tier_name": "Tier 2 \u2014 Unimodal Omics Graph",
-      "architecture_config": "Pathway-Constrained GNN + PrimeKG",
-      "cohort_name": "CPTAC-LUAD + TCGA-LUAD (Held-Out Test)",
-      "n_patients_train": 318,
-      "n_patients_test": 92,
-      "survival_c_index": 0.6239,
-      "survival_c_index_std": 0.0574,
-      "high_risk_auroc": 0.659,
-      "trajectory_mae_pct": 11.84,
-      "cqr_empirical_coverage_90": 0.9891,
-      "cqr_mean_interval_width": 1.4028,
-      "policy_ttp_gain_vs_mtd": 1.28,
-      "policy_mean_resistance_pct": 82.0,
-      "brier_calibration_score": 0.2328
-    },
-    {
-      "tier_id": "L3",
-      "tier_name": "Tier 3 \u2014 Naive Multimodal Late Fusion",
-      "architecture_config": "Unweighted L0 + L1 + L2 Ensemble",
-      "cohort_name": "CPTAC-LUAD + TCGA-LUAD (Held-Out Test)",
-      "n_patients_train": 318,
-      "n_patients_test": 92,
-      "survival_c_index": 0.6914,
-      "survival_c_index_std": 0.0419,
-      "high_risk_auroc": 0.7341,
-      "trajectory_mae_pct": 10.7,
-      "cqr_empirical_coverage_90": 0.9783,
-      "cqr_mean_interval_width": 1.2811,
-      "policy_ttp_gain_vs_mtd": 1.38,
-      "policy_mean_resistance_pct": 76.0,
-      "brier_calibration_score": 0.2109
-    },
-    {
-      "tier_id": "L4",
-      "tier_name": "Tier 4 \u2014 Structural Multimodal Fusion",
-      "architecture_config": "Genomic-Guided Cross-Attention + TME GATv2",
-      "cohort_name": "CPTAC-LUAD + TCGA-LUAD (Held-Out Test)",
-      "n_patients_train": 318,
-      "n_patients_test": 92,
-      "survival_c_index": 0.6621,
-      "survival_c_index_std": 0.0436,
-      "high_risk_auroc": 0.686,
-      "trajectory_mae_pct": 11.07,
-      "cqr_empirical_coverage_90": 0.9783,
-      "cqr_mean_interval_width": 1.2907,
-      "policy_ttp_gain_vs_mtd": 1.06,
-      "policy_mean_resistance_pct": 98.57,
-      "brier_calibration_score": 0.2243
-    },
-    {
-      "tier_id": "L5",
-      "tier_name": "Tier 5 \u2014 Physics-Informed Digital Twin",
-      "architecture_config": "L4 + Lotka-Volterra PK/PD ODE Simulator",
-      "cohort_name": "CPTAC-LUAD + TCGA-LUAD (Held-Out Test)",
-      "n_patients_train": 318,
-      "n_patients_test": 92,
-      "survival_c_index": 0.6615,
-      "survival_c_index_std": 0.0418,
-      "high_risk_auroc": 0.6786,
-      "trajectory_mae_pct": 11.86,
-      "cqr_empirical_coverage_90": 0.9783,
-      "cqr_mean_interval_width": 1.2952,
-      "policy_ttp_gain_vs_mtd": 1.2,
-      "policy_mean_resistance_pct": 93.88,
-      "brier_calibration_score": 0.228
-    },
-    {
-      "tier_id": "L6",
-      "tier_name": "Tier 6 \u2014 Full ATHENA System (CQL)",
-      "architecture_config": "L5 Mechanistic Twin + Offline Conservative Q-Learning",
-      "cohort_name": "CPTAC-LUAD + TCGA-LUAD (Held-Out Test)",
-      "n_patients_train": 318,
-      "n_patients_test": 92,
-      "survival_c_index": 0.6681,
-      "survival_c_index_std": 0.0417,
-      "high_risk_auroc": 0.687,
-      "trajectory_mae_pct": 10.44,
-      "cqr_empirical_coverage_90": 0.9783,
-      "cqr_mean_interval_width": 1.1398,
-      "policy_ttp_gain_vs_mtd": 0.82,
-      "policy_mean_resistance_pct": 99.57,
-      "brier_calibration_score": 0.2257
+      "tier_id": "L3_all",
+      "tier_name": "L3 \u2014 Clinical + Omics Late Fusion (Nested Cox)",
+      "population": "TCGA-LUAD + CPTAC-LUAD (Profiled)",
+      "n_patients": 507,
+      "n_events": 162,
+      "c_index_mean": 0.6961,
+      "c_index_sd": 0.0358,
+      "c_index_pooled_oof": 0.6959,
+      "c_index_pooled_ci95": [
+        0.6533,
+        0.7355
+      ],
+      "notes": "Inner-CV OOF risk stacking across clinical and omics branches."
     }
   ],
-  "killer_experiment": {
-    "description": "Two patients with identical initial tumor volume (40.0 cm\u00b3) but divergent biological resistance states (5% vs 35%).",
-    "patient_A_low_resistance": {
-      "initial_tumor_volume_cm3": 40.0,
-      "initial_resistant_fraction_pct": 5.0,
-      "athena_initial_recommended_dose": 0.75,
-      "athena_recommended_label": "0.75 (Reduced Adaptive Dose)",
-      "mtd_final_volume_cm3": 14.88,
-      "mtd_final_resistance_pct": 100.0,
-      "athena_final_volume_cm3": 11.17,
-      "athena_final_resistance_pct": 99.43,
-      "athena_ttp_days": 180.0
+  "survival_benchmarks_per_cohort": [
+    {
+      "tier_id": "L0_TCGA-LUAD",
+      "tier_name": "L0 \u2014 Clinical (TCGA-LUAD)",
+      "population": "TCGA-LUAD",
+      "n_patients": 301,
+      "n_events": 105,
+      "c_index_mean": 0.6936,
+      "c_index_sd": 0.0373,
+      "c_index_pooled_oof": 0.6958,
+      "c_index_pooled_ci95": [
+        0.6458,
+        0.7462
+      ],
+      "notes": ""
     },
-    "patient_B_high_resistance": {
-      "initial_tumor_volume_cm3": 40.0,
-      "initial_resistant_fraction_pct": 35.0,
-      "athena_initial_recommended_dose": 0.25,
-      "athena_recommended_label": "0.25 (Low Metronomic Dose)",
-      "naive_mtd_final_volume_cm3": 35.99,
-      "naive_mtd_final_resistance_pct": 100.0,
-      "naive_mtd_ttp_days": 180.0,
-      "athena_adaptive_final_volume_cm3": 32.93,
-      "athena_adaptive_final_resistance_pct": 99.94,
-      "athena_adaptive_ttp_days": 180.0
+    {
+      "tier_id": "L2_TCGA-LUAD",
+      "tier_name": "L2 \u2014 Omics (TCGA-LUAD)",
+      "population": "TCGA-LUAD",
+      "n_patients": 301,
+      "n_events": 105,
+      "c_index_mean": 0.5449,
+      "c_index_sd": 0.0548,
+      "c_index_pooled_oof": 0.5441,
+      "c_index_pooled_ci95": [
+        0.4821,
+        0.6035
+      ],
+      "notes": ""
+    },
+    {
+      "tier_id": "L3_TCGA-LUAD",
+      "tier_name": "L3 \u2014 Clinical+Omics (TCGA-LUAD)",
+      "population": "TCGA-LUAD",
+      "n_patients": 301,
+      "n_events": 105,
+      "c_index_mean": 0.6838,
+      "c_index_sd": 0.0482,
+      "c_index_pooled_oof": 0.6871,
+      "c_index_pooled_ci95": [
+        0.6285,
+        0.7366
+      ],
+      "notes": ""
+    },
+    {
+      "tier_id": "L0_CPTAC-LUAD",
+      "tier_name": "L0 \u2014 Clinical (CPTAC-LUAD)",
+      "population": "CPTAC-LUAD",
+      "n_patients": 206,
+      "n_events": 57,
+      "c_index_mean": 0.5892,
+      "c_index_sd": 0.1044,
+      "c_index_pooled_oof": 0.6056,
+      "c_index_pooled_ci95": [
+        0.519,
+        0.6857
+      ],
+      "notes": ""
+    },
+    {
+      "tier_id": "L2_CPTAC-LUAD",
+      "tier_name": "L2 \u2014 Omics (CPTAC-LUAD)",
+      "population": "CPTAC-LUAD",
+      "n_patients": 206,
+      "n_events": 57,
+      "c_index_mean": 0.5278,
+      "c_index_sd": 0.1042,
+      "c_index_pooled_oof": 0.5354,
+      "c_index_pooled_ci95": [
+        0.4476,
+        0.618
+      ],
+      "notes": ""
+    },
+    {
+      "tier_id": "L3_CPTAC-LUAD",
+      "tier_name": "L3 \u2014 Clinical+Omics (CPTAC-LUAD)",
+      "population": "CPTAC-LUAD",
+      "n_patients": 206,
+      "n_events": 57,
+      "c_index_mean": 0.582,
+      "c_index_sd": 0.1173,
+      "c_index_pooled_oof": 0.6004,
+      "c_index_pooled_ci95": [
+        0.5127,
+        0.6798
+      ],
+      "notes": ""
+    }
+  ],
+  "external_cross_cohort_generalization": {
+    "tcga_to_cptac_clinical": {
+      "n_train": 301,
+      "n_test": 206,
+      "events_test": 57,
+      "selected_penalty": 2.0,
+      "c_index": 0.6486,
+      "ci95": [
+        0.5688,
+        0.712
+      ]
+    },
+    "tcga_to_cptac_omics": {
+      "n_train": 301,
+      "n_test": 206,
+      "events_test": 57,
+      "selected_penalty": 8.0,
+      "c_index": 0.5115,
+      "ci95": [
+        0.4218,
+        0.6139
+      ]
+    },
+    "tcga_to_cptac_combined": {
+      "n_train": 301,
+      "n_test": 206,
+      "events_test": 57,
+      "selected_penalty": 2.0,
+      "c_index": 0.6052,
+      "ci95": [
+        0.5207,
+        0.6933
+      ]
+    },
+    "cptac_to_tcga_clinical": {
+      "n_train": 206,
+      "n_test": 301,
+      "events_test": 105,
+      "selected_penalty": 8.0,
+      "c_index": 0.6354,
+      "ci95": [
+        0.58,
+        0.6869
+      ]
+    },
+    "cptac_to_tcga_combined": {
+      "n_train": 206,
+      "n_test": 301,
+      "events_test": 105,
+      "selected_penalty": 25.0,
+      "c_index": 0.605,
+      "ci95": [
+        0.5439,
+        0.667
+      ]
     }
   },
-  "robustness_and_generalization": {
-    "full_multimodal_c_index": 0.6621,
-    "missing_vision_modality_c_index": 0.5498,
-    "missing_genomics_modality_c_index": 0.526,
-    "cross_cohort_tcga_to_cptac_zero_shot_c_index": 0.552
+  "survival_benchmarks_matched_real_wsi": {
+    "tiers": [
+      {
+        "tier_id": "L0_wsi_sub",
+        "tier_name": "L0 \u2014 Clinical Only (Matched WSI Subset)",
+        "population": "TCGA-LUAD Real WSI Subset",
+        "n_patients": 47,
+        "n_events": 19,
+        "c_index_mean": 0.6,
+        "c_index_sd": 0.1781,
+        "c_index_pooled_oof": 0.6365,
+        "c_index_pooled_ci95": [
+          0.4833,
+          0.7985
+        ],
+        "notes": ""
+      },
+      {
+        "tier_id": "L1a_wsi_morph",
+        "tier_name": "L1a \u2014 Real WSI Nuclear Morphology (No Graph)",
+        "population": "TCGA-LUAD Real WSI Subset",
+        "n_patients": 47,
+        "n_events": 19,
+        "c_index_mean": 0.6795,
+        "c_index_sd": 0.2106,
+        "c_index_pooled_oof": 0.6562,
+        "c_index_pooled_ci95": [
+          0.4601,
+          0.8182
+        ],
+        "notes": ""
+      },
+      {
+        "tier_id": "L1b_wsi_graph",
+        "tier_name": "L1b \u2014 Real WSI Morphology + Delaunay Spatial Graph",
+        "population": "TCGA-LUAD Real WSI Subset",
+        "n_patients": 47,
+        "n_events": 19,
+        "c_index_mean": 0.6325,
+        "c_index_sd": 0.1392,
+        "c_index_pooled_oof": 0.613,
+        "c_index_pooled_ci95": [
+          0.4142,
+          0.7722
+        ],
+        "notes": ""
+      },
+      {
+        "tier_id": "L2_wsi_sub",
+        "tier_name": "L2 \u2014 Omics Genes + Pathways (Matched WSI Subset)",
+        "population": "TCGA-LUAD Real WSI Subset",
+        "n_patients": 47,
+        "n_events": 19,
+        "c_index_mean": 0.5127,
+        "c_index_sd": 0.2944,
+        "c_index_pooled_oof": 0.4774,
+        "c_index_pooled_ci95": [
+          0.3116,
+          0.6512
+        ],
+        "notes": ""
+      },
+      {
+        "tier_id": "L3_wsi",
+        "tier_name": "L3 \u2014 Clinical + WSI Graph + Omics Late Fusion",
+        "population": "TCGA-LUAD Real WSI Subset",
+        "n_patients": 47,
+        "n_events": 19,
+        "c_index_mean": 0.528,
+        "c_index_sd": 0.2053,
+        "c_index_pooled_oof": 0.5894,
+        "c_index_pooled_ci95": [
+          0.4173,
+          0.7626
+        ],
+        "notes": ""
+      },
+      {
+        "tier_id": "L4_wsi",
+        "tier_name": "Structural Fusion (Genomic-Guided Cross-Attention + InfoNCE)",
+        "population": "TCGA-LUAD Matched WSI+Omics+Clinical",
+        "n_patients": 47,
+        "n_events": 19,
+        "c_index_mean": 0.6033,
+        "c_index_sd": 0.2102,
+        "c_index_pooled_oof": 0.5344,
+        "c_index_pooled_ci95": [
+          0.3692,
+          0.6821
+        ],
+        "notes": "Trained with Cox partial likelihood inside each CV fold; small N=47 makes deep cross-attention prone to overfitting."
+      }
+    ],
+    "l4_modality_dropout_ablation": {
+      "full_modalities_pooled_c": 0.5344,
+      "missing_wsi_pooled_c": 0.4931,
+      "missing_omics_pooled_c": 0.6031
+    }
+  },
+  "mechanistic_identifiability_audit": {
+    "origin": "PRIOR_HEURISTIC",
+    "warning": "Large condition number indicates parameters cannot be uniquely identified from total burden alone.",
+    "svd_diagnostic": {
+      "parameters": [
+        "r_S",
+        "r_R",
+        "alpha",
+        "beta",
+        "K",
+        "R0_fraction",
+        "E_max"
+      ],
+      "obs_days": [
+        14,
+        28,
+        42,
+        56,
+        84,
+        112,
+        168,
+        224,
+        280,
+        336
+      ],
+      "singular_values": [
+        4.344761,
+        1.878295,
+        1.093833,
+        0.423643,
+        0.042461,
+        0.005709,
+        0.000569
+      ],
+      "condition_number": 7630.6300347215165,
+      "column_norms": {
+        "r_S": 0.73537,
+        "r_R": 3.49356,
+        "alpha": 0.045,
+        "beta": 1.03208,
+        "K": 2.30145,
+        "R0_fraction": 1.49106,
+        "E_max": 1.56521
+      }
+    },
+    "sample_counterfactuals": [
+      {
+        "scenario_name": "Continuous maximum dose",
+        "policy_type": "MTD",
+        "origin": "SIMULATED_MECHANISTIC",
+        "horizon_days": 360,
+        "final_burden_change_pct": 20.83,
+        "final_resistant_fraction_pct": 100.0,
+        "prob_progressed_within_horizon": 1.0,
+        "restricted_mean_ttp_days": 89.0,
+        "prob_peak_toxicity_above_threshold": 1.0,
+        "mean_return": 6.36,
+        "trajectory": [
+          {
+            "day": 0.0,
+            "total_burden": 40.0,
+            "sensitive_burden": 34.8,
+            "resistant_burden": 5.2,
+            "resistant_fraction": 0.13,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 40.0,
+            "mc_p95": 40.0
+          },
+          {
+            "day": 14.0,
+            "total_burden": 28.1889,
+            "sensitive_burden": 23.5497,
+            "resistant_burden": 4.6391,
+            "resistant_fraction": 0.1646,
+            "c_cent": 3.6798,
+            "c_peri": 1.5619,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 0.2413,
+            "mc_p05": 26.424,
+            "mc_p95": 30.5464
+          },
+          {
+            "day": 28.0,
+            "total_burden": 15.5115,
+            "sensitive_burden": 10.5387,
+            "resistant_burden": 4.9728,
+            "resistant_fraction": 0.3206,
+            "c_cent": 4.1286,
+            "c_peri": 2.0677,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 0.6467,
+            "mc_p05": 13.5737,
+            "mc_p95": 18.5503
+          },
+          {
+            "day": 42.0,
+            "total_burden": 10.6003,
+            "sensitive_burden": 4.6794,
+            "resistant_burden": 5.9209,
+            "resistant_fraction": 0.5586,
+            "c_cent": 4.245,
+            "c_peri": 2.1989,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 0.9625,
+            "mc_p05": 8.7689,
+            "mc_p95": 13.3414
+          },
+          {
+            "day": 56.0,
+            "total_burden": 9.4438,
+            "sensitive_burden": 2.0992,
+            "resistant_burden": 7.3445,
+            "resistant_fraction": 0.7777,
+            "c_cent": 4.2751,
+            "c_peri": 2.233,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.1724,
+            "mc_p05": 7.3262,
+            "mc_p95": 12.3671
+          },
+          {
+            "day": 70.0,
+            "total_burden": 10.159,
+            "sensitive_burden": 0.9439,
+            "resistant_burden": 9.2151,
+            "resistant_fraction": 0.9071,
+            "c_cent": 4.283,
+            "c_peri": 2.2418,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.3046,
+            "mc_p05": 7.5242,
+            "mc_p95": 14.172
+          },
+          {
+            "day": 84.0,
+            "total_burden": 11.9496,
+            "sensitive_burden": 0.4222,
+            "resistant_burden": 11.5274,
+            "resistant_fraction": 0.9647,
+            "c_cent": 4.285,
+            "c_peri": 2.2441,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.3862,
+            "mc_p05": 8.4948,
+            "mc_p95": 17.0343
+          },
+          {
+            "day": 98.0,
+            "total_burden": 14.4505,
+            "sensitive_burden": 0.1869,
+            "resistant_burden": 14.2636,
+            "resistant_fraction": 0.9871,
+            "c_cent": 4.2855,
+            "c_peri": 2.2447,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.436,
+            "mc_p05": 9.9665,
+            "mc_p95": 21.291
+          },
+          {
+            "day": 112.0,
+            "total_burden": 17.4559,
+            "sensitive_burden": 0.0816,
+            "resistant_burden": 17.3744,
+            "resistant_fraction": 0.9953,
+            "c_cent": 4.2857,
+            "c_peri": 2.2448,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.4664,
+            "mc_p05": 12.1,
+            "mc_p95": 26.1474
+          },
+          {
+            "day": 126.0,
+            "total_burden": 20.8045,
+            "sensitive_burden": 0.035,
+            "resistant_burden": 20.7695,
+            "resistant_fraction": 0.9983,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.4848,
+            "mc_p05": 14.3325,
+            "mc_p95": 31.0186
+          },
+          {
+            "day": 140.0,
+            "total_burden": 24.3359,
+            "sensitive_burden": 0.0148,
+            "resistant_burden": 24.3211,
+            "resistant_fraction": 0.9994,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.496,
+            "mc_p05": 16.8098,
+            "mc_p95": 35.5468
+          },
+          {
+            "day": 154.0,
+            "total_burden": 27.8849,
+            "sensitive_burden": 0.0061,
+            "resistant_burden": 27.8788,
+            "resistant_fraction": 0.9998,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5029,
+            "mc_p05": 19.4471,
+            "mc_p95": 39.4796
+          },
+          {
+            "day": 168.0,
+            "total_burden": 31.2949,
+            "sensitive_burden": 0.0025,
+            "resistant_burden": 31.2924,
+            "resistant_fraction": 0.9999,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.507,
+            "mc_p05": 22.1126,
+            "mc_p95": 42.7023
+          },
+          {
+            "day": 182.0,
+            "total_burden": 34.4368,
+            "sensitive_burden": 0.001,
+            "resistant_burden": 34.4358,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5095,
+            "mc_p05": 24.7407,
+            "mc_p95": 45.2398
+          },
+          {
+            "day": 196.0,
+            "total_burden": 37.2233,
+            "sensitive_burden": 0.0004,
+            "resistant_burden": 37.2229,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.511,
+            "mc_p05": 27.2692,
+            "mc_p95": 47.4506
+          },
+          {
+            "day": 210.0,
+            "total_burden": 39.6126,
+            "sensitive_burden": 0.0002,
+            "resistant_burden": 39.6125,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.512,
+            "mc_p05": 29.6293,
+            "mc_p95": 49.519
+          },
+          {
+            "day": 224.0,
+            "total_burden": 41.6031,
+            "sensitive_burden": 0.0001,
+            "resistant_burden": 41.603,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5125,
+            "mc_p05": 31.7715,
+            "mc_p95": 50.6795
+          },
+          {
+            "day": 238.0,
+            "total_burden": 43.2217,
+            "sensitive_burden": 0.0,
+            "resistant_burden": 43.2217,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5129,
+            "mc_p05": 33.6675,
+            "mc_p95": 51.491
+          },
+          {
+            "day": 252.0,
+            "total_burden": 44.5125,
+            "sensitive_burden": 0.0,
+            "resistant_burden": 44.5125,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5131,
+            "mc_p05": 35.3085,
+            "mc_p95": 52.0675
+          },
+          {
+            "day": 266.0,
+            "total_burden": 45.5257,
+            "sensitive_burden": 0.0,
+            "resistant_burden": 45.5257,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5132,
+            "mc_p05": 36.7017,
+            "mc_p95": 52.4737
+          },
+          {
+            "day": 280.0,
+            "total_burden": 46.3114,
+            "sensitive_burden": 0.0,
+            "resistant_burden": 46.3114,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5133,
+            "mc_p05": 37.8651,
+            "mc_p95": 52.7582
+          },
+          {
+            "day": 294.0,
+            "total_burden": 46.9148,
+            "sensitive_burden": 0.0,
+            "resistant_burden": 46.9148,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5133,
+            "mc_p05": 38.8234,
+            "mc_p95": 52.9568
+          },
+          {
+            "day": 308.0,
+            "total_burden": 47.3749,
+            "sensitive_burden": 0.0,
+            "resistant_burden": 47.3749,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5134,
+            "mc_p05": 39.5779,
+            "mc_p95": 53.0949
+          },
+          {
+            "day": 322.0,
+            "total_burden": 47.7236,
+            "sensitive_burden": 0.0,
+            "resistant_burden": 47.7236,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5134,
+            "mc_p05": 40.1419,
+            "mc_p95": 53.1908
+          },
+          {
+            "day": 336.0,
+            "total_burden": 47.9869,
+            "sensitive_burden": 0.0,
+            "resistant_burden": 47.9869,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5134,
+            "mc_p05": 40.5915,
+            "mc_p95": 53.2573
+          },
+          {
+            "day": 350.0,
+            "total_burden": 48.185,
+            "sensitive_burden": 0.0,
+            "resistant_burden": 48.185,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5134,
+            "mc_p05": 40.9478,
+            "mc_p95": 53.3033
+          },
+          {
+            "day": 364.0,
+            "total_burden": 48.3337,
+            "sensitive_burden": 0.0,
+            "resistant_burden": 48.3337,
+            "resistant_fraction": 1.0,
+            "c_cent": 4.2857,
+            "c_peri": 2.2449,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 1.5134,
+            "mc_p05": 41.229,
+            "mc_p95": 53.3352
+          }
+        ]
+      },
+      {
+        "scenario_name": "Adaptive cycling (AT50)",
+        "policy_type": "AT50",
+        "origin": "SIMULATED_MECHANISTIC",
+        "horizon_days": 360,
+        "final_burden_change_pct": -30.73,
+        "final_resistant_fraction_pct": 56.67,
+        "prob_progressed_within_horizon": 1.0,
+        "restricted_mean_ttp_days": 66.4,
+        "prob_peak_toxicity_above_threshold": 0.32,
+        "mean_return": 4.74,
+        "trajectory": [
+          {
+            "day": 0.0,
+            "total_burden": 40.0,
+            "sensitive_burden": 34.8,
+            "resistant_burden": 5.2,
+            "resistant_fraction": 0.13,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 40.0,
+            "mc_p95": 40.0
+          },
+          {
+            "day": 14.0,
+            "total_burden": 28.1889,
+            "sensitive_burden": 23.5497,
+            "resistant_burden": 4.6391,
+            "resistant_fraction": 0.1646,
+            "c_cent": 3.6798,
+            "c_peri": 1.5619,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 0.2413,
+            "mc_p05": 26.424,
+            "mc_p95": 30.5464
+          },
+          {
+            "day": 28.0,
+            "total_burden": 15.5115,
+            "sensitive_burden": 10.5387,
+            "resistant_burden": 4.9728,
+            "resistant_fraction": 0.3206,
+            "c_cent": 4.1286,
+            "c_peri": 2.0677,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.6467,
+            "mc_p05": 13.5737,
+            "mc_p95": 18.5503
+          },
+          {
+            "day": 42.0,
+            "total_burden": 12.5043,
+            "sensitive_burden": 6.6304,
+            "resistant_burden": 5.8739,
+            "resistant_fraction": 0.4698,
+            "c_cent": 0.5652,
+            "c_peri": 0.637,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.7213,
+            "mc_p05": 10.4808,
+            "mc_p95": 15.3339
+          },
+          {
+            "day": 56.0,
+            "total_burden": 14.8179,
+            "sensitive_burden": 7.8512,
+            "resistant_burden": 6.9667,
+            "resistant_fraction": 0.4702,
+            "c_cent": 0.1465,
+            "c_peri": 0.1653,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.5257,
+            "mc_p05": 12.2437,
+            "mc_p95": 17.448
+          },
+          {
+            "day": 70.0,
+            "total_burden": 18.7597,
+            "sensitive_burden": 10.7642,
+            "resistant_burden": 7.9954,
+            "resistant_fraction": 0.4262,
+            "c_cent": 0.038,
+            "c_peri": 0.0429,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.3421,
+            "mc_p05": 15.2582,
+            "mc_p95": 22.7724
+          },
+          {
+            "day": 84.0,
+            "total_burden": 23.3531,
+            "sensitive_burden": 14.5938,
+            "resistant_burden": 8.7593,
+            "resistant_fraction": 0.3751,
+            "c_cent": 0.0099,
+            "c_peri": 0.0111,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.2137,
+            "mc_p05": 18.7145,
+            "mc_p95": 29.0442
+          },
+          {
+            "day": 98.0,
+            "total_burden": 28.1669,
+            "sensitive_burden": 19.0726,
+            "resistant_burden": 9.0943,
+            "resistant_fraction": 0.3229,
+            "c_cent": 0.0026,
+            "c_peri": 0.0029,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.1314,
+            "mc_p05": 23.0326,
+            "mc_p95": 35.5112
+          },
+          {
+            "day": 112.0,
+            "total_burden": 32.8397,
+            "sensitive_burden": 23.921,
+            "resistant_burden": 8.9188,
+            "resistant_fraction": 0.2716,
+            "c_cent": 0.0007,
+            "c_peri": 0.0007,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0802,
+            "mc_p05": 27.0079,
+            "mc_p95": 39.5071
+          },
+          {
+            "day": 126.0,
+            "total_burden": 37.0747,
+            "sensitive_burden": 28.8085,
+            "resistant_burden": 8.2662,
+            "resistant_fraction": 0.223,
+            "c_cent": 0.0002,
+            "c_peri": 0.0002,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0488,
+            "mc_p05": 29.3894,
+            "mc_p95": 42.9735
+          },
+          {
+            "day": 140.0,
+            "total_burden": 40.6917,
+            "sensitive_burden": 33.4221,
+            "resistant_burden": 7.2696,
+            "resistant_fraction": 0.1787,
+            "c_cent": 0.0,
+            "c_peri": 0.0001,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 0.0297,
+            "mc_p05": 24.3818,
+            "mc_p95": 42.6647
+          },
+          {
+            "day": 154.0,
+            "total_burden": 29.1348,
+            "sensitive_burden": 22.6293,
+            "resistant_burden": 6.5056,
+            "resistant_fraction": 0.2233,
+            "c_cent": 3.6798,
+            "c_peri": 1.5619,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 0.2593,
+            "mc_p05": 16.5156,
+            "mc_p95": 42.4054
+          },
+          {
+            "day": 168.0,
+            "total_burden": 17.0331,
+            "sensitive_burden": 10.0841,
+            "resistant_burden": 6.949,
+            "resistant_fraction": 0.408,
+            "c_cent": 4.1286,
+            "c_peri": 2.0677,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.6577,
+            "mc_p05": 15.4126,
+            "mc_p95": 40.8882
+          },
+          {
+            "day": 182.0,
+            "total_burden": 14.4346,
+            "sensitive_burden": 6.2945,
+            "resistant_burden": 8.1402,
+            "resistant_fraction": 0.5639,
+            "c_cent": 0.5652,
+            "c_peri": 0.637,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.7279,
+            "mc_p05": 12.0744,
+            "mc_p95": 39.9691
+          },
+          {
+            "day": 196.0,
+            "total_burden": 16.9427,
+            "sensitive_burden": 7.3839,
+            "resistant_burden": 9.5588,
+            "resistant_fraction": 0.5642,
+            "c_cent": 0.1465,
+            "c_peri": 0.1653,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.5298,
+            "mc_p05": 11.363,
+            "mc_p95": 36.6005
+          },
+          {
+            "day": 210.0,
+            "total_burden": 20.8987,
+            "sensitive_burden": 10.0309,
+            "resistant_burden": 10.8678,
+            "resistant_fraction": 0.52,
+            "c_cent": 0.038,
+            "c_peri": 0.0429,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.3446,
+            "mc_p05": 11.358,
+            "mc_p95": 34.6083
+          },
+          {
+            "day": 224.0,
+            "total_burden": 25.3187,
+            "sensitive_burden": 13.4956,
+            "resistant_burden": 11.8231,
+            "resistant_fraction": 0.467,
+            "c_cent": 0.0099,
+            "c_peri": 0.0111,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.2152,
+            "mc_p05": 12.2774,
+            "mc_p95": 40.1038
+          },
+          {
+            "day": 238.0,
+            "total_burden": 29.7895,
+            "sensitive_burden": 17.551,
+            "resistant_burden": 12.2385,
+            "resistant_fraction": 0.4108,
+            "c_cent": 0.0026,
+            "c_peri": 0.0029,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.1323,
+            "mc_p05": 13.0035,
+            "mc_p95": 40.1139
+          },
+          {
+            "day": 252.0,
+            "total_burden": 34.0103,
+            "sensitive_burden": 21.984,
+            "resistant_burden": 12.0262,
+            "resistant_fraction": 0.3536,
+            "c_cent": 0.0007,
+            "c_peri": 0.0007,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0807,
+            "mc_p05": 15.4443,
+            "mc_p95": 40.7359
+          },
+          {
+            "day": 266.0,
+            "total_burden": 37.7682,
+            "sensitive_burden": 26.5422,
+            "resistant_burden": 11.226,
+            "resistant_fraction": 0.2972,
+            "c_cent": 0.0002,
+            "c_peri": 0.0002,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0492,
+            "mc_p05": 15.1413,
+            "mc_p95": 41.3487
+          },
+          {
+            "day": 280.0,
+            "total_burden": 40.9586,
+            "sensitive_burden": 30.9725,
+            "resistant_burden": 9.9861,
+            "resistant_fraction": 0.2438,
+            "c_cent": 0.0,
+            "c_peri": 0.0001,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 0.0299,
+            "mc_p05": 17.1504,
+            "mc_p95": 43.1404
+          },
+          {
+            "day": 294.0,
+            "total_burden": 30.103,
+            "sensitive_burden": 21.0762,
+            "resistant_burden": 9.0268,
+            "resistant_fraction": 0.2999,
+            "c_cent": 3.6798,
+            "c_peri": 1.5619,
+            "dose_intensity": 1.0,
+            "cumulative_toxicity": 0.2594,
+            "mc_p05": 18.0689,
+            "mc_p95": 42.7723
+          },
+          {
+            "day": 308.0,
+            "total_burden": 18.9735,
+            "sensitive_burden": 9.3546,
+            "resistant_burden": 9.6189,
+            "resistant_fraction": 0.507,
+            "c_cent": 4.1286,
+            "c_peri": 2.0677,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.6577,
+            "mc_p05": 14.9764,
+            "mc_p95": 44.0358
+          },
+          {
+            "day": 322.0,
+            "total_burden": 16.9354,
+            "sensitive_burden": 5.7818,
+            "resistant_burden": 11.1536,
+            "resistant_fraction": 0.6586,
+            "c_cent": 0.5652,
+            "c_peri": 0.637,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.728,
+            "mc_p05": 11.6159,
+            "mc_p95": 44.25
+          },
+          {
+            "day": 336.0,
+            "total_burden": 19.6402,
+            "sensitive_burden": 6.7033,
+            "resistant_burden": 12.9369,
+            "resistant_fraction": 0.6587,
+            "c_cent": 0.1465,
+            "c_peri": 0.1653,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.5298,
+            "mc_p05": 13.1024,
+            "mc_p95": 46.1303
+          },
+          {
+            "day": 350.0,
+            "total_burden": 23.5502,
+            "sensitive_burden": 9.0049,
+            "resistant_burden": 14.5453,
+            "resistant_fraction": 0.6176,
+            "c_cent": 0.038,
+            "c_peri": 0.0429,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.3446,
+            "mc_p05": 13.6975,
+            "mc_p95": 48.1929
+          },
+          {
+            "day": 364.0,
+            "total_burden": 27.7088,
+            "sensitive_burden": 12.0073,
+            "resistant_burden": 15.7015,
+            "resistant_fraction": 0.5667,
+            "c_cent": 0.0099,
+            "c_peri": 0.0111,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.2152,
+            "mc_p05": 13.5241,
+            "mc_p95": 49.9168
+          }
+        ]
+      },
+      {
+        "scenario_name": "No treatment",
+        "policy_type": "OBSERVATION",
+        "origin": "SIMULATED_MECHANISTIC",
+        "horizon_days": 360,
+        "final_burden_change_pct": 32.0,
+        "final_resistant_fraction_pct": 0.0,
+        "prob_progressed_within_horizon": 0.9,
+        "restricted_mean_ttp_days": 96.5,
+        "prob_peak_toxicity_above_threshold": 0.0,
+        "mean_return": 6.891,
+        "trajectory": [
+          {
+            "day": 0.0,
+            "total_burden": 40.0,
+            "sensitive_burden": 34.8,
+            "resistant_burden": 5.2,
+            "resistant_fraction": 0.13,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 40.0,
+            "mc_p95": 40.0
+          },
+          {
+            "day": 14.0,
+            "total_burden": 43.3285,
+            "sensitive_burden": 38.9863,
+            "resistant_burden": 4.3422,
+            "resistant_fraction": 0.1002,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 41.2671,
+            "mc_p95": 45.0302
+          },
+          {
+            "day": 28.0,
+            "total_burden": 45.9143,
+            "sensitive_burden": 42.4334,
+            "resistant_burden": 3.4809,
+            "resistant_fraction": 0.0758,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 42.3058,
+            "mc_p95": 48.7992
+          },
+          {
+            "day": 42.0,
+            "total_burden": 47.8552,
+            "sensitive_burden": 45.153,
+            "resistant_burden": 2.7022,
+            "resistant_fraction": 0.0565,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 43.1591,
+            "mc_p95": 51.4851
+          },
+          {
+            "day": 56.0,
+            "total_burden": 49.2776,
+            "sensitive_burden": 47.2306,
+            "resistant_burden": 2.047,
+            "resistant_fraction": 0.0415,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 43.8605,
+            "mc_p95": 53.47
+          },
+          {
+            "day": 70.0,
+            "total_burden": 50.3034,
+            "sensitive_burden": 48.7808,
+            "resistant_burden": 1.5227,
+            "resistant_fraction": 0.0303,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 44.5294,
+            "mc_p95": 54.8425
+          },
+          {
+            "day": 84.0,
+            "total_burden": 51.0358,
+            "sensitive_burden": 49.9181,
+            "resistant_burden": 1.1177,
+            "resistant_fraction": 0.0219,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 45.1215,
+            "mc_p95": 55.5926
+          },
+          {
+            "day": 98.0,
+            "total_burden": 51.5553,
+            "sensitive_burden": 50.7428,
+            "resistant_burden": 0.8126,
+            "resistant_fraction": 0.0158,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 45.5905,
+            "mc_p95": 56.0653
+          },
+          {
+            "day": 112.0,
+            "total_burden": 51.9225,
+            "sensitive_burden": 51.3358,
+            "resistant_burden": 0.5867,
+            "resistant_fraction": 0.0113,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 45.9647,
+            "mc_p95": 56.3628
+          },
+          {
+            "day": 126.0,
+            "total_burden": 52.1815,
+            "sensitive_burden": 51.76,
+            "resistant_burden": 0.4215,
+            "resistant_fraction": 0.0081,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 46.2583,
+            "mc_p95": 56.5504
+          },
+          {
+            "day": 140.0,
+            "total_burden": 52.364,
+            "sensitive_burden": 52.0622,
+            "resistant_burden": 0.3018,
+            "resistant_fraction": 0.0058,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 46.4858,
+            "mc_p95": 56.6695
+          },
+          {
+            "day": 154.0,
+            "total_burden": 52.4925,
+            "sensitive_burden": 52.2769,
+            "resistant_burden": 0.2156,
+            "resistant_fraction": 0.0041,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 46.6599,
+            "mc_p95": 56.7455
+          },
+          {
+            "day": 168.0,
+            "total_burden": 52.5831,
+            "sensitive_burden": 52.4294,
+            "resistant_burden": 0.1537,
+            "resistant_fraction": 0.0029,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 46.792,
+            "mc_p95": 56.7945
+          },
+          {
+            "day": 182.0,
+            "total_burden": 52.6469,
+            "sensitive_burden": 52.5374,
+            "resistant_burden": 0.1094,
+            "resistant_fraction": 0.0021,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 46.8916,
+            "mc_p95": 56.8264
+          },
+          {
+            "day": 196.0,
+            "total_burden": 52.6919,
+            "sensitive_burden": 52.614,
+            "resistant_burden": 0.0779,
+            "resistant_fraction": 0.0015,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 46.9661,
+            "mc_p95": 56.8472
+          },
+          {
+            "day": 210.0,
+            "total_burden": 52.7236,
+            "sensitive_burden": 52.6682,
+            "resistant_burden": 0.0554,
+            "resistant_fraction": 0.0011,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.0217,
+            "mc_p95": 56.861
+          },
+          {
+            "day": 224.0,
+            "total_burden": 52.746,
+            "sensitive_burden": 52.7066,
+            "resistant_burden": 0.0394,
+            "resistant_fraction": 0.0007,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.063,
+            "mc_p95": 56.8702
+          },
+          {
+            "day": 238.0,
+            "total_burden": 52.7618,
+            "sensitive_burden": 52.7338,
+            "resistant_burden": 0.028,
+            "resistant_fraction": 0.0005,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.0935,
+            "mc_p95": 56.8764
+          },
+          {
+            "day": 252.0,
+            "total_burden": 52.773,
+            "sensitive_burden": 52.7531,
+            "resistant_burden": 0.0199,
+            "resistant_fraction": 0.0004,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.1161,
+            "mc_p95": 56.8806
+          },
+          {
+            "day": 266.0,
+            "total_burden": 52.7809,
+            "sensitive_burden": 52.7668,
+            "resistant_burden": 0.0141,
+            "resistant_fraction": 0.0003,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.1327,
+            "mc_p95": 56.8835
+          },
+          {
+            "day": 280.0,
+            "total_burden": 52.7865,
+            "sensitive_burden": 52.7764,
+            "resistant_burden": 0.01,
+            "resistant_fraction": 0.0002,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.1449,
+            "mc_p95": 56.8854
+          },
+          {
+            "day": 294.0,
+            "total_burden": 52.7904,
+            "sensitive_burden": 52.7833,
+            "resistant_burden": 0.0071,
+            "resistant_fraction": 0.0001,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.1539,
+            "mc_p95": 56.8868
+          },
+          {
+            "day": 308.0,
+            "total_burden": 52.7932,
+            "sensitive_burden": 52.7882,
+            "resistant_burden": 0.0051,
+            "resistant_fraction": 0.0001,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.1605,
+            "mc_p95": 56.8877
+          },
+          {
+            "day": 322.0,
+            "total_burden": 52.7952,
+            "sensitive_burden": 52.7916,
+            "resistant_burden": 0.0036,
+            "resistant_fraction": 0.0001,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.1653,
+            "mc_p95": 56.8884
+          },
+          {
+            "day": 336.0,
+            "total_burden": 52.7966,
+            "sensitive_burden": 52.794,
+            "resistant_burden": 0.0025,
+            "resistant_fraction": 0.0,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.1689,
+            "mc_p95": 56.8888
+          },
+          {
+            "day": 350.0,
+            "total_burden": 52.7976,
+            "sensitive_burden": 52.7958,
+            "resistant_burden": 0.0018,
+            "resistant_fraction": 0.0,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.1715,
+            "mc_p95": 56.8892
+          },
+          {
+            "day": 364.0,
+            "total_burden": 52.7983,
+            "sensitive_burden": 52.797,
+            "resistant_burden": 0.0013,
+            "resistant_fraction": 0.0,
+            "c_cent": 0.0,
+            "c_peri": 0.0,
+            "dose_intensity": 0.0,
+            "cumulative_toxicity": 0.0,
+            "mc_p05": 47.1734,
+            "mc_p95": 56.8894
+          }
+        ]
+      }
+    ]
+  },
+  "simulator_rl_benchmark": {
+    "origin": "SIMULATOR_TRAINED",
+    "policy_comparison": {
+      "MTD": {
+        "origin": "SIMULATED_MECHANISTIC",
+        "mean_undiscounted_return": 4.41,
+        "mean_restricted_ttp_days": 88.7,
+        "progression_rate": 1.0
+      },
+      "AT50": {
+        "origin": "SIMULATED_MECHANISTIC",
+        "mean_undiscounted_return": 3.91,
+        "mean_restricted_ttp_days": 71.0,
+        "progression_rate": 1.0
+      },
+      "CQL[observable]": {
+        "origin": "SIMULATOR_TRAINED",
+        "mean_undiscounted_return": 11.04,
+        "mean_restricted_ttp_days": 167.5,
+        "progression_rate": 0.925
+      },
+      "CQL[oracle]": {
+        "origin": "SIMULATOR_TRAINED",
+        "mean_undiscounted_return": 15.61,
+        "mean_restricted_ttp_days": 229.1,
+        "progression_rate": 0.75
+      }
+    },
+    "fqe_off_policy_evaluation": {
+      "observable_cql": {
+        "fqe_mean_predicted_v0": 10.624,
+        "true_mc_mean_discounted_return": 9.2,
+        "fqe_mae": 2.668
+      },
+      "oracle_cql": {
+        "fqe_mean_predicted_v0": 14.648,
+        "true_mc_mean_discounted_return": 10.928,
+        "fqe_mae": 5.673
+      }
+    },
+    "killer_experiment": {
+      "origin": "SIMULATOR_TRAINED",
+      "description": "Two simulated patients with identical V0=40 cm^3 and divergent R0 (5% vs 35%). Compares observable CQL (blind to R) vs oracle CQL (observes R).",
+      "patient_A_5pct_R0": {
+        "MTD": {
+          "return": 4.87,
+          "ttp": 98.0
+        },
+        "CQL_observable": {
+          "return": 10.0,
+          "ttp_days": 154.0
+        },
+        "CQL_oracle": {
+          "return": 21.0,
+          "ttp_days": 308.0
+        }
+      },
+      "patient_B_35pct_R0": {
+        "MTD": {
+          "return": 4.19,
+          "ttp": 84.0
+        },
+        "CQL_observable": {
+          "return": 10.0,
+          "ttp_days": 154.0
+        },
+        "CQL_oracle": {
+          "return": 4.0,
+          "ttp_days": 70.0
+        }
+      }
+    }
+  },
+  "conformal_synthetic_stress_test": {
+    "origin": "SYNTHETIC_SANITY_CHECK",
+    "note": "Real longitudinal oncology trajectories are absent; this tests WeightedSplitConformal under synthetic exchangeability vs covariate shift.",
+    "target_coverage": 0.9,
+    "exchangeable_coverage": 0.82,
+    "shifted_distribution_coverage": 0.71,
+    "interval_width": 2.9229
   }
 }

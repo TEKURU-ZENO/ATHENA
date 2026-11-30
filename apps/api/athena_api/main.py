@@ -1,142 +1,130 @@
-"""ATHENA FastAPI Research & Simulation Gateway (`apps/api/athena_api/main.py`).
+"""ATHENA FastAPI Research & Simulation Gateway (Phase 2 Remediated).
 
-Exposes all REST endpoints specified in the ATHENA Implementation Blueprint:
-- GET  /api/v1/health
-- GET  /api/v1/cohorts
-- GET  /api/v1/patients
-- GET  /api/v1/patients/{patient_key}/state
-- GET  /api/v1/patients/{patient_key}/features
-- GET  /api/v1/patients/{patient_key}/knowledge-graph
-- POST /api/v1/simulations
-- POST /api/v1/counterfactuals
-- POST /api/v1/policy/recommend
-- GET  /api/v1/experiments
+Serves:
+- Observed real external cohort records (`PatientRecord` with explicit null missingness)
+- Derived real-pixel WSI nuclei + Delaunay spatial graphs (`DERIVED_FROM_OBSERVED`)
+- Explicit `PRIOR_HEURISTIC` / `SIMULATED_MECHANISTIC` ODE counterfactuals
+- Pre-trained `SIMULATOR_TRAINED` CQL policy evaluations (never trained lazily on HTTP request)
+- Phase 2 nested-CV L0-L4 & Simulator RL experiment registry
+- Localhost-restricted CORS.
 """
 
 from __future__ import annotations
 
 import json
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT / "packages") not in sys.path:
     sys.path.insert(0, str(ROOT / "packages"))
 
-from athena_contracts import BiophysicalParameters
+from athena_contracts import ProvenanceOrigin
 from athena_data import (
     PROCESSED_DIR,
     build_harmonized_real_cohorts,
     load_raw_manifest_sha256,
-    verify_no_patient_leakage,
+    missingness_report,
 )
-from athena_experiments import ARTIFACTS_DIR, run_full_ablation_and_validation_suite
+from athena_experiments import ARTIFACTS_DIR, run_full_phase2_benchmark
 from athena_knowledge import build_patient_knowledge_graph
-from athena_rl import OfflineConservativeQLearningAgent
+from athena_rl import CQLAgent, build_simulator_dataset, state_vector
 from athena_simulation import (
-    make_policy_schedule,
+    local_identifiability,
+    named_policy,
     run_counterfactual_laboratory,
-    simulate_mechanistic_trajectory,
+    simulate,
 )
-from athena_twin import build_dynamic_patient_state
-from athena_vision import construct_patient_tme_spatial_graph
+from athena_twin import build_patient_record, get_prior_simulator_params
+from athena_vision import load_patient_graph
+
+_STATE: dict[str, Any] = {}
+
+
+def _ensure_loaded() -> None:
+    if "cohort_df" not in _STATE:
+        csv_path = PROCESSED_DIR / "harmonized_real_oncology_cohort.csv"
+        _STATE["cohort_df"] = pd.read_csv(csv_path) if csv_path.exists() else build_harmonized_real_cohorts()
+    if "cql_oracle" not in _STATE:
+        ds_orc = build_simulator_dataset(n_patients=60, variant="oracle", seed=42)
+        _STATE["cql_oracle"] = CQLAgent("oracle", alpha_cql=1.0).fit(ds_orc, steps=1800, seed=42)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    _ensure_loaded()
+    yield
+
 
 app = FastAPI(
-    title="ATHENA Computational Oncology & Digital Twin API",
-    description="Adaptive Therapeutic & Health Intelligence through Evidence, Neurobiology and Autonomous Reasoning",
-    version="1.0.0",
+    title="ATHENA Computational Oncology Research Gateway (Phase 2)",
+    description="Strictly provenance-separated external LUAD cohort analytics & mechanistic simulator.",
+    version="2.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[
+        "http://127.0.0.1:8000",
+        "http://localhost:8000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3000",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
-
-# In-memory cache of harmonized real external cohort & trained CQL agent
-_COHORT_DF: pd.DataFrame | None = None
-_LONG_DF: pd.DataFrame | None = None
-_CQL_AGENT: OfflineConservativeQLearningAgent | None = None
 
 
 def get_cohort_df() -> pd.DataFrame:
-    global _COHORT_DF
-    if _COHORT_DF is None:
-        csv_path = PROCESSED_DIR / "harmonized_real_oncology_cohort.csv"
-        if csv_path.exists():
-            _COHORT_DF = pd.read_csv(csv_path)
-        else:
-            _COHORT_DF = build_harmonized_real_cohorts()
-    return _COHORT_DF
+    _ensure_loaded()
+    return _STATE["cohort_df"]
 
 
-def get_longitudinal_df() -> pd.DataFrame:
-    global _LONG_DF
-    if _LONG_DF is None:
-        l_path = PROCESSED_DIR / "real_longitudinal_trajectories.csv"
-        if not l_path.exists():
-            build_harmonized_real_cohorts()
-        _LONG_DF = pd.read_csv(l_path)
-    return _LONG_DF
-
-
-def get_cql_agent() -> OfflineConservativeQLearningAgent:
-    global _CQL_AGENT
-    if _CQL_AGENT is None:
-        _CQL_AGENT = OfflineConservativeQLearningAgent(seed=42)
-        df = get_cohort_df()
-        train_rows = df[df["split_group"] == "train"].head(45)
-        twin_list = []
-        for _, r in train_rows.iterrows():
-            st = build_dynamic_patient_state(r)
-            twin_list.append((st.disease_burden_volume_cm3, st.lymphocyte_infiltration, st.theta_bio))
-        ds = _CQL_AGENT.build_offline_clinical_transition_dataset(twin_list)
-        _CQL_AGENT.train_cql(ds, epochs=35)
-    return _CQL_AGENT
+def get_oracle_cql() -> CQLAgent:
+    _ensure_loaded()
+    return _STATE["cql_oracle"]
 
 
 def find_patient_row(patient_key: str) -> pd.Series:
     df = get_cohort_df()
     matches = df[(df["patient_key"] == patient_key) | (df["submitter_id"] == patient_key)]
     if len(matches) == 0:
-        raise HTTPException(status_code=404, detail=f"Patient '{patient_key}' not found in real external cohort.")
+        raise HTTPException(status_code=404, detail=f"Patient '{patient_key}' not found in LUAD cohort.")
     return matches.iloc[0]
 
 
 class SimulationRequest(BaseModel):
     patient_key: str
-    horizon_days: int = Field(default=180, ge=14, le=365)
-    policy_type: str = Field(default="ATHENA_CQL", description="MTD | AT50 | ATHENA_CQL | OBSERVATION")
-    cycle_days: int = Field(default=14, ge=1, le=28)
+    horizon_days: int = Field(default=360, ge=14, le=720)
+    policy_type: str = Field(default="AT50", description="MTD | AT50 | OBSERVATION | CQL_ORACLE_SIM")
     override_r0_fraction: float | None = Field(default=None, ge=0.005, le=0.90)
-    override_initial_volume_cm3: float | None = Field(default=None, ge=1.0, le=250.0)
+    override_initial_volume_cm3: float = Field(default=40.0, ge=1.0, le=250.0)
 
 
 class CounterfactualRequest(BaseModel):
     patient_key: str
-    horizon_days: int = Field(default=180, ge=30, le=365)
-    n_monte_carlo: int = Field(default=60, ge=10, le=500)
+    horizon_days: int = Field(default=360, ge=28, le=720)
+    n_monte_carlo: int = Field(default=50, ge=10, le=200)
     override_r0_fraction: float | None = Field(default=None, ge=0.005, le=0.90)
-    override_initial_volume_cm3: float | None = Field(default=None, ge=1.0, le=250.0)
+    override_initial_volume_cm3: float = Field(default=40.0, ge=1.0, le=250.0)
 
 
 class PolicyRecommendRequest(BaseModel):
-    patient_key: str | None = None
     burden_ratio: float = Field(default=1.0, ge=0.05, le=3.0)
-    resistant_fraction: float = Field(default=0.18, ge=0.001, le=0.99)
-    immune_infiltration: float = Field(default=0.16, ge=0.0, le=1.0)
-    c_peri: float = Field(default=0.25, ge=0.0, le=3.0)
-    toxicity: float = Field(default=0.12, ge=0.0, le=2.0)
-    uq_width: float = Field(default=0.14, ge=0.01, le=1.5)
+    burden_ratio_change: float = Field(default=0.0, ge=-1.0, le=1.0)
+    toxicity: float = Field(default=0.10, ge=0.0, le=3.0)
+    last_dose: float = Field(default=0.5, ge=0.0, le=1.0)
+    resistant_fraction: float = Field(default=0.18, ge=0.0, le=1.0)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -152,23 +140,24 @@ def health_check() -> dict[str, Any]:
     df = get_cohort_df()
     return {
         "status": "healthy",
-        "service": "ATHENA Computational Oncology Gateway",
-        "version": "1.0.0",
-        "synthetic_data": False,
+        "version": "2.0.0-phase2",
         "manifest_sha256": load_raw_manifest_sha256(),
-        "total_real_patients_loaded": len(df),
+        "total_luad_patients": len(df),
+        "real_wsi_matched_patients": int((df["has_wsi_features"] == 1).sum()),
+        "omics_profiled_patients": int((df["omics_profiled"] == 1).sum()),
     }
 
 
 @app.get("/api/v1/cohorts")
 def list_cohorts() -> dict[str, Any]:
     df = get_cohort_df()
-    audit = verify_no_patient_leakage(df)
+    miss = missingness_report(df)
     manifest_path = ROOT / "data" / "manifests" / "raw_data_manifest.json"
     raw_manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     return {
-        "synthetic_data": False,
-        "cohort_audit": audit,
+        "cohorts": df["cohort"].value_counts().to_dict(),
+        "total_patients": len(df),
+        "missingness": miss.to_dict(orient="records"),
         "raw_manifest": raw_manifest,
     }
 
@@ -176,175 +165,159 @@ def list_cohorts() -> dict[str, Any]:
 @app.get("/api/v1/patients")
 def list_patients(
     cohort: str | None = Query(default=None),
-    split_group: str | None = Query(default=None),
-    limit: int = Query(default=60, ge=1, le=500),
+    wsi_only: bool = Query(default=False),
+    limit: int = Query(default=80, ge=1, le=550),
 ) -> dict[str, Any]:
     df = get_cohort_df()
     sub = df
     if cohort:
         sub = sub[sub["cohort"].str.upper() == cohort.upper()]
-    if split_group:
-        sub = sub[sub["split_group"].str.lower() == split_group.lower()]
+    if wsi_only:
+        sub = sub[sub["has_wsi_features"] == 1]
 
-    records = []
-    for _, row in sub.head(limit).iterrows():
-        st = build_dynamic_patient_state(row)
-        records.append({
-            "patient_key": st.patient_key,
-            "submitter_id": st.submitter_id,
-            "cohort": st.cohort,
-            "split_group": row["split_group"],
-            "age_years": st.age_years,
-            "stage": st.stage,
-            "vital_status": st.vital_status,
-            "observed_time_days": st.observed_time_days,
-            "disease_burden_volume_cm3": st.disease_burden_volume_cm3,
-            "resistant_fraction": st.resistant_fraction,
-            "lymphocyte_infiltration": st.lymphocyte_infiltration,
-            "driver_mutations": st.driver_mutations,
-            "provenance": st.provenance.model_dump(),
-        })
-    return {
-        "total_matching": len(sub),
-        "returned": len(records),
-        "patients": records,
-    }
+    # Put real-WSI matched patients first so researchers immediately see genuine WSI cellular graphs
+    sub = sub.sort_values(by=["has_wsi_features", "omics_profiled"], ascending=[False, False])
+    records = [build_patient_record(row).model_dump() for _, row in sub.head(limit).iterrows()]
+    return {"total_matching": len(sub), "returned": len(records), "patients": records}
 
 
 @app.get("/api/v1/patients/{patient_key}/state")
-def get_patient_twin_state(patient_key: str) -> dict[str, Any]:
+def get_patient_state(patient_key: str) -> dict[str, Any]:
     row = find_patient_row(patient_key)
-    state = build_dynamic_patient_state(row)
-    long_df = get_longitudinal_df()
-    obs_history = long_df[long_df["patient_key"] == state.patient_key].to_dict(orient="records")
+    rec = build_patient_record(row)
+    prior_theta = get_prior_simulator_params(row.to_dict(), v0=40.0)
+    ident = local_identifiability(v0=40.0, p=prior_theta)
     return {
-        "state": state.model_dump(),
-        "observed_longitudinal_history": obs_history,
+        "patient_record": rec.model_dump(),
+        "simulator_prior_theta": {
+            "origin": ProvenanceOrigin.PRIOR_HEURISTIC,
+            "warning": "Hand-specified biological prior; NOT fitted to longitudinal measurements for this patient.",
+            "parameters": prior_theta.model_dump(),
+            "local_identifiability_condition_number": round(ident["condition_number"], 2),
+        },
     }
 
 
 @app.get("/api/v1/patients/{patient_key}/features")
-def get_patient_multimodal_features(patient_key: str) -> dict[str, Any]:
+def get_patient_features(patient_key: str) -> dict[str, Any]:
     row = find_patient_row(patient_key)
-    state = build_dynamic_patient_state(row)
-    tme_graph = construct_patient_tme_spatial_graph(row, n_cells=52)
+    rec = build_patient_record(row)
+    wsi_graph = load_patient_graph(rec.submitter_id)
     kg = build_patient_knowledge_graph(row)
     return {
-        "patient_key": state.patient_key,
-        "submitter_id": state.submitter_id,
-        "cohort": state.cohort,
-        "wsi_file_id": row["wsi_file_id"],
-        "tme_spatial_graph": {
-            "immune_synapse_ratio": tme_graph["immune_synapse_ratio"],
-            "stromal_barrier_ratio": tme_graph["stromal_barrier_ratio"],
-            "nodes": tme_graph["nodes"],
-            "edges": tme_graph["edges"],
-        },
-        "omics_profile": {
-            "driver_mutations": state.driver_mutations,
-            "tmb_nonsynonymous": float(row["tmb_nonsynonymous"]),
-            "fraction_genome_altered": float(row["fraction_genome_altered"]),
-            "pathway_activations": state.pathway_activations,
-        },
+        "patient_key": rec.patient_key,
+        "submitter_id": rec.submitter_id,
+        "cohort": rec.cohort,
+        "wsi_spatial_graph": wsi_graph,  # None if no full-res tile was downloaded
+        "pathology_features": rec.pathology_features,
+        "driver_mutations": rec.driver_mutations,
         "knowledge_graph": kg,
-        "provenance": state.provenance.model_dump(),
+        "provenance": rec.provenance.model_dump(),
     }
 
 
 @app.post("/api/v1/simulations")
-def run_patient_simulation(req: SimulationRequest) -> dict[str, Any]:
+def run_simulation(req: SimulationRequest) -> dict[str, Any]:
     row = find_patient_row(req.patient_key)
-    state = build_dynamic_patient_state(row)
-    params = state.theta_bio
+    rec = build_patient_record(row)
+    params = get_prior_simulator_params(row.to_dict(), v0=req.override_initial_volume_cm3)
     if req.override_r0_fraction is not None:
         params = params.model_copy(update={"R0_fraction": req.override_r0_fraction})
-    v0 = req.override_initial_volume_cm3 if req.override_initial_volume_cm3 is not None else state.disease_burden_volume_cm3
 
-    if req.policy_type.upper() == "ATHENA_CQL":
-        agent = get_cql_agent()
-        sched_fn = agent.make_simulation_schedule(immune_infiltration=state.lymphocyte_infiltration)
+    if req.policy_type.upper() == "CQL_ORACLE_SIM":
+        agent = get_oracle_cql()
+        prev_r = {"v": 1.0}
+
+        def sched(obs: dict[str, float]) -> float:
+            s = state_vector(obs, prev_r["v"], "oracle")
+            prev_r["v"] = obs["burden_ratio"]
+            from athena_rl import ACTIONS
+            return ACTIONS[agent.act(s)]
+
+        policy_origin = "SIMULATOR_TRAINED"
     else:
-        sched_fn = make_policy_schedule(req.policy_type)
+        sched = named_policy(req.policy_type)
+        policy_origin = "SIMULATED_MECHANISTIC"
 
-    sim_out = simulate_mechanistic_trajectory(
-        initial_volume_cm3=v0,
-        params=params,
-        horizon_days=req.horizon_days,
-        dose_schedule_fn=sched_fn,
-        cycle_days=req.cycle_days,
-    )
+    sim = simulate(req.override_initial_volume_cm3, params, sched, horizon_days=req.horizon_days)
+    traj = [
+        {
+            "day": float(t),
+            "total_burden": round(float(y[0] + y[1]), 4),
+            "sensitive_burden": round(float(y[0]), 4),
+            "resistant_burden": round(float(y[1]), 4),
+            "resistant_fraction": round(float(y[1] / max(y[0] + y[1], 1e-9)), 4),
+            "c_cent": round(float(y[2]), 4),
+            "c_peri": round(float(y[3]), 4),
+            "dose_intensity": float(u),
+            "cumulative_toxicity": round(float(y[4]), 4),
+        }
+        for t, y, u in sim["trajectory"]
+    ]
     return {
-        "patient_key": state.patient_key,
-        "submitter_id": state.submitter_id,
+        "patient_key": rec.patient_key,
+        "origin": policy_origin,
+        "parameter_origin": ProvenanceOrigin.PRIOR_HEURISTIC,
         "policy_type": req.policy_type,
-        "biophysical_parameters": params.model_dump(),
-        "initial_volume_cm3": round(v0, 3),
-        "final_volume_cm3": round(sim_out["final_volume"], 3),
-        "volume_change_pct": round(sim_out["volume_change_pct"], 2),
-        "final_resistant_fraction": round(sim_out["final_resistant_fraction"], 4),
-        "peak_toxicity": round(sim_out["peak_toxicity"], 4),
-        "ttp_days": sim_out["ttp_days"],
-        "progressed": sim_out["progressed"],
-        "trajectory": [pt.model_dump() for pt in sim_out["trajectory"]],
-        "provenance": state.provenance.model_dump(),
+        "ttp_days": sim["ttp_days"],
+        "progressed": sim["progressed"],
+        "final_burden_ratio": round(sim["final_burden_ratio"], 4),
+        "final_resistant_fraction": round(sim["final_resistant_fraction"], 4),
+        "peak_toxicity": round(sim["peak_toxicity"], 4),
+        "trajectory": traj,
     }
 
 
 @app.post("/api/v1/counterfactuals")
-def run_patient_counterfactuals(req: CounterfactualRequest) -> dict[str, Any]:
+def run_counterfactuals(req: CounterfactualRequest) -> dict[str, Any]:
     row = find_patient_row(req.patient_key)
-    state = build_dynamic_patient_state(row)
-    params = state.theta_bio
+    rec = build_patient_record(row)
+    params = get_prior_simulator_params(row.to_dict(), v0=req.override_initial_volume_cm3)
     if req.override_r0_fraction is not None:
         params = params.model_copy(update={"R0_fraction": req.override_r0_fraction})
-    v0 = req.override_initial_volume_cm3 if req.override_initial_volume_cm3 is not None else state.disease_burden_volume_cm3
+
+    agent = get_oracle_cql()
+    prev_r = {"v": 1.0}
+    from athena_rl import ACTIONS
+
+    def cql_orc_fn(obs: dict[str, float]) -> float:
+        s = state_vector(obs, prev_r["v"], "oracle")
+        prev_r["v"] = obs["burden_ratio"]
+        return ACTIONS[agent.act(s)]
 
     branches = run_counterfactual_laboratory(
-        initial_volume_cm3=v0,
-        params=params,
+        v0=req.override_initial_volume_cm3,
+        center=params,
         horizon_days=req.horizon_days,
         n_monte_carlo=req.n_monte_carlo,
+        extra_policies={"CQL_ORACLE_SIM": cql_orc_fn},
     )
     return {
-        "patient_key": state.patient_key,
-        "submitter_id": state.submitter_id,
-        "initial_volume_cm3": round(v0, 3),
-        "biophysical_parameters": params.model_dump(),
-        "n_monte_carlo_iterations": req.n_monte_carlo,
+        "patient_key": rec.patient_key,
+        "origin": ProvenanceOrigin.SIMULATED_MECHANISTIC,
+        "parameter_origin": ProvenanceOrigin.PRIOR_HEURISTIC,
         "branches": [b.model_dump() for b in branches],
-        "provenance": state.provenance.model_dump(),
     }
 
 
 @app.post("/api/v1/policy/recommend")
-def recommend_cql_policy(req: PolicyRecommendRequest) -> dict[str, Any]:
-    agent = get_cql_agent()
-    if req.patient_key:
-        row = find_patient_row(req.patient_key)
-        st = build_dynamic_patient_state(row)
-        rec = agent.recommend_action(
-            burden_ratio=1.0,
-            resistant_fraction=st.resistant_fraction,
-            immune_infiltration=st.lymphocyte_infiltration,
-            uq_width=st.uncertainty_cqr.interval_width / max(1.0, st.disease_burden_volume_cm3),
-        )
-        rec["patient_key"] = st.patient_key
-        rec["submitter_id"] = st.submitter_id
-        return rec
-
-    return agent.recommend_action(
-        burden_ratio=req.burden_ratio,
-        resistant_fraction=req.resistant_fraction,
-        immune_infiltration=req.immune_infiltration,
-        c_peri=req.c_peri,
-        toxicity=req.toxicity,
-        uq_width=req.uq_width,
-    )
+def recommend_simulator_policy(req: PolicyRecommendRequest) -> dict[str, Any]:
+    agent = get_oracle_cql()
+    obs = {
+        "burden_ratio": req.burden_ratio,
+        "toxicity": req.toxicity,
+        "last_dose": req.last_dose,
+        "resistant_fraction": req.resistant_fraction,
+    }
+    s = state_vector(obs, req.burden_ratio - req.burden_ratio_change, "oracle")
+    exp = agent.explain(s)
+    exp["warning"] = "SIMULATOR_TRAINED CQL(H) oracle policy; not trained on clinical treatment histories and not for clinical use."
+    return exp
 
 
 @app.get("/api/v1/experiments")
 def get_experiment_registry() -> dict[str, Any]:
     report_path = ARTIFACTS_DIR / "ablation_benchmark_report.json"
     if not report_path.exists():
-        return run_full_ablation_and_validation_suite(seed=42)
+        return run_full_phase2_benchmark(seed=42)
     return json.loads(report_path.read_text(encoding="utf-8"))

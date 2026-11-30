@@ -3,190 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATHENA Observatory — Multimodal Computational Patient Laboratory</title>
+  <title>ATHENA Observatory — Phase 2 Audited Computational Oncology Lab</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    body {
-      background-color: #090b10;
-      color: #e2e8f0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .glass-panel {
-      background: rgba(15, 20, 30, 0.85);
-      border: 1px solid rgba(139, 92, 246, 0.22);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-    }
-    .gold-badge {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fbbf24;
-    }
-    .cyan-badge {
-      background: rgba(6, 182, 212, 0.14);
-      border: 1px solid rgba(6, 182, 212, 0.45);
-      color: #22d3ee;
-    }
-    .violet-badge {
-      background: rgba(139, 92, 246, 0.16);
-      border: 1px solid rgba(139, 92, 246, 0.45);
-      color: #c4b5fd;
-    }
+    body { background-color: #090b10; color: #e2e8f0; font-family: Inter, system-ui, sans-serif; }
+    .glass-panel { background: rgba(15, 20, 30, 0.88); border: 1px solid rgba(139, 92, 246, 0.24); }
+    .badge-obs { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399; }
+    .badge-der { background: rgba(6, 182, 212, 0.14); border: 1px solid rgba(6, 182, 212, 0.45); color: #22d3ee; }
+    .badge-sim { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- Top Command Header -->
   <header class="border-b border-violet-900/40 bg-[#0c0f17] px-6 py-3 flex flex-wrap items-center justify-between gap-4">
     <div class="flex items-center gap-3">
-      <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 flex items-center justify-center font-bold text-white shadow-lg">
-        A
-      </div>
+      <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 flex items-center justify-center font-bold text-white">A</div>
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-lg font-bold tracking-wider text-white">ATHENA OBSERVATORY</h1>
-          <span class="text-xs px-2 py-0.5 rounded cyan-badge font-mono">REAL EXTERNAL COHORTS • ZERO SYNTHETIC</span>
+          <span class="text-xs px-2 py-0.5 rounded badge-obs font-mono">PHASE 2 AUDITED • STRICT LUAD CROSSWALK</span>
         </div>
-        <p class="text-xs text-slate-400">Adaptive Therapeutic &amp; Health Intelligence through Evidence, Neurobiology &amp; Autonomous Reasoning</p>
+        <p class="text-xs text-slate-400">Explicit provenance: Observed External (GDC/cBioPortal) • Derived Real WSI Pixels • Prior-Heuristic ODE Simulator</p>
       </div>
     </div>
-
     <div class="flex items-center gap-3">
-      <label class="text-xs text-slate-400 font-mono">ACTIVE REAL PATIENT:</label>
-      <select id="patientSelect" class="bg-[#131824] border border-violet-700/50 text-xs text-white rounded px-3 py-1.5 font-mono focus:outline-none">
-      </select>
-      <span id="provenanceBadge" class="text-xs px-2.5 py-1 rounded gold-badge font-mono">NCI-GDC VERIFIED</span>
+      <label class="text-xs text-slate-400 font-mono">PATIENT:</label>
+      <select id="patientSelect" class="bg-[#131824] border border-violet-700/50 text-xs text-white rounded px-3 py-1.5 font-mono"></select>
+      <span id="provenanceBadge" class="text-xs px-2.5 py-1 rounded badge-obs font-mono">GDC</span>
     </div>
   </header>
 
-  <!-- Main Grid -->
   <main class="flex-1 p-5 grid grid-cols-12 gap-5">
-    <!-- Left Column: Patient Twin State & Biophysical Parameters (3 cols) -->
     <section class="col-span-12 lg:col-span-3 flex flex-col gap-4">
       <div class="glass-panel rounded-xl p-4">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-violet-300">Digital Patient Twin State S(t)</h2>
-          <span class="text-[11px] px-2 py-0.5 rounded violet-badge font-mono">OBSERVED + INFERRED</span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Observed Patient Record</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded badge-obs font-mono">OBSERVED_EXTERNAL</span>
         </div>
-        <div id="patientSummary" class="space-y-2 text-xs"></div>
+        <div id="patientSummary" class="space-y-1.5 text-xs"></div>
       </div>
 
       <div class="glass-panel rounded-xl p-4">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300">Biophysical ODE Parameters θ_bio</h2>
-          <span class="text-[11px] font-mono text-slate-400">Lotka-Volterra + PK/PD</span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Prior Biophysical Parameters θ</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded badge-sim font-mono">PRIOR_HEURISTIC</span>
         </div>
-        <div id="bioParamsPanel" class="space-y-1.5 text-xs font-mono"></div>
+        <p class="text-[10px] text-amber-200/80 mb-2">Hand-specified prior center (not fitted to longitudinal tumor measurements).</p>
+        <div id="bioParamsPanel" class="space-y-1 text-xs font-mono"></div>
       </div>
 
       <div class="glass-panel rounded-xl p-4">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Offline CQL Policy Recommendation</h2>
-          <span class="text-[11px] font-mono text-slate-400">Engine VII</span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">CQL(H) Oracle Policy</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded badge-sim font-mono">SIMULATOR_TRAINED</span>
         </div>
         <div id="cqlPolicyPanel" class="space-y-2 text-xs"></div>
       </div>
     </section>
 
-    <!-- Center Column: 3D WebGL Organ/Lesion Twin & Timeline Scrubber + Counterfactual Lab (6 cols) -->
     <section class="col-span-12 lg:col-span-6 flex flex-col gap-4">
-      <div class="glass-panel rounded-xl p-4 flex flex-col">
+      <div class="glass-panel rounded-xl p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-white">3D Biophysical Tumor Twin &amp; Clonal Evolution</h2>
-            <p class="text-[11px] text-slate-400">Outer Cyan Mesh: Sensitive Clone S(t) • Inner Crimson Core: Resistant Clone R(t) • Scrub Timeline Day 0 → 180</p>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-white">Mechanistic Tumor Twin Simulator</h2>
+              <span class="text-[10px] px-2 py-0.5 rounded badge-sim font-mono">SIMULATED_MECHANISTIC</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Cyan wireframe: Sensitive S(t) • Crimson core: Resistant R(t) • Exploratory ODE visualization only</p>
           </div>
           <div class="flex items-center gap-2">
             <select id="policySelect" class="bg-[#131824] border border-cyan-600/50 text-xs text-white rounded px-2.5 py-1 font-mono">
-              <option value="ATHENA_CQL">ATHENA CQL Adaptive Policy</option>
-              <option value="AT50">Rule-Based Adaptive Cycling (AT50)</option>
-              <option value="MTD">Continuous Maximum Dose (MTD)</option>
-              <option value="OBSERVATION">No Treatment / Observation</option>
+              <option value="AT50">Adaptive Cycling (AT50)</option>
+              <option value="CQL_ORACLE_SIM">CQL(H) Oracle (Simulator-Trained)</option>
+              <option value="MTD">Continuous MTD</option>
+              <option value="OBSERVATION">No Treatment</option>
             </select>
-            <button id="runSimBtn" class="bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold px-3 py-1 rounded transition">
-              Simulate 180d
-            </button>
+            <button id="runSimBtn" class="bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold px-3 py-1 rounded">Simulate 360d</button>
           </div>
         </div>
-
-        <div class="relative w-full h-64 rounded-lg overflow-hidden bg-[#06080c] border border-slate-800" id="threeContainer">
-          <div class="absolute top-3 left-3 bg-black/70 border border-slate-700 rounded px-2.5 py-1.5 text-[11px] font-mono space-y-0.5" id="hudOverlay">
+        <div class="relative w-full h-56 rounded-lg overflow-hidden bg-[#06080c] border border-slate-800" id="threeContainer">
+          <div class="absolute top-3 left-3 bg-black/75 border border-slate-700 rounded px-2.5 py-1.5 text-[11px] font-mono space-y-0.5">
             <div>DAY: <span id="hudDay" class="text-cyan-400 font-bold">0</span></div>
-            <div>TOTAL VOLUME: <span id="hudVol" class="text-white">--</span> cm³</div>
+            <div>BURDEN: <span id="hudVol" class="text-white">--</span> cm³</div>
             <div>RESISTANT R(t): <span id="hudRes" class="text-rose-400">--</span>%</div>
-            <div>DOSE INTENSITY: <span id="hudDose" class="text-emerald-400">--</span></div>
+            <div>DOSE u(t): <span id="hudDose" class="text-emerald-400">--</span></div>
           </div>
         </div>
-
-        <!-- Timeline Slider -->
-        <div class="mt-3">
-          <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
-            <span>Day 0 (Baseline)</span>
-            <span>Scrub Biological Timeline</span>
-            <span>Day 180</span>
-          </div>
-          <input id="timeSlider" type="range" min="0" max="60" value="0" class="w-full accent-violet-500 cursor-pointer" />
-        </div>
+        <input id="timeSlider" type="range" min="0" max="26" value="0" class="w-full mt-3 accent-violet-500 cursor-pointer" />
       </div>
 
-      <!-- Counterfactual Trajectory & Uncertainty Chart -->
       <div class="glass-panel rounded-xl p-4">
         <div class="flex items-center justify-between mb-2">
-          <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-violet-300">Engine VI: Counterfactual Branching &amp; 90% Conformal Uncertainty Bands</h2>
-            <p class="text-[11px] text-slate-400">Parallel Monte Carlo rollouts from identical initial patient state S(t₀)</p>
-          </div>
-          <span class="text-[11px] px-2 py-0.5 rounded cyan-badge font-mono">SIMULATED MECHANISTIC</span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Counterfactual Branches &amp; Prior-Predictive MC Bands (5th–95th)</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded badge-sim font-mono">SIMULATED_MECHANISTIC</span>
         </div>
-        <canvas id="trajectoryCanvas" width="680" height="210" class="w-full bg-[#07090e] rounded border border-slate-800"></canvas>
+        <canvas id="trajectoryCanvas" width="680" height="200" class="w-full bg-[#07090e] rounded border border-slate-800"></canvas>
         <div id="counterfactualTable" class="mt-3 overflow-x-auto text-xs"></div>
       </div>
     </section>
 
-    <!-- Right Column: Delaunay TME Spatial Cell Graph & Pathway Omics (3 cols) -->
     <section class="col-span-12 lg:col-span-3 flex flex-col gap-4">
       <div class="glass-panel rounded-xl p-4">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Engine I: Delaunay TME Spatial Graph</h2>
-          <span class="text-[11px] font-mono text-slate-400">r ≤ 50 μm • GATv2</span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300">Real WSI Nuclei Delaunay Graph</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded badge-der font-mono">DERIVED_FROM_OBSERVED</span>
         </div>
-        <canvas id="tmeCanvas" width="280" height="220" class="w-full bg-[#07090e] rounded border border-slate-800"></canvas>
-        <div class="flex flex-wrap gap-2 mt-2 text-[10px] font-mono">
-          <span class="text-rose-400">● Neoplastic</span>
-          <span class="text-cyan-400">● TIL Lymphocyte</span>
-          <span class="text-amber-400">● Stroma</span>
-          <span class="text-slate-500">● Necrosis</span>
-        </div>
+        <canvas id="tmeCanvas" width="280" height="240" class="w-full bg-[#07090e] rounded border border-slate-800"></canvas>
+        <div id="tmeCaption" class="text-[10px] font-mono text-slate-400 mt-2"></div>
       </div>
 
       <div class="glass-panel rounded-xl p-4">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-violet-300">Engine II: Pathway-Constrained Omics</h2>
-          <span class="text-[11px] font-mono text-slate-400">Reactome / PrimeKG</span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Pathway Driver Alterations</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded badge-obs font-mono">cBioPortal</span>
         </div>
-        <div id="pathwayPanel" class="space-y-2 text-xs"></div>
+        <div id="pathwayPanel" class="space-y-1.5 text-xs"></div>
       </div>
     </section>
 
-    <!-- Bottom Full-Width Row: Engine VIII L0-L6 Scientific Ablation Ladder & Flagship Killer Experiment -->
     <section class="col-span-12 grid grid-cols-12 gap-5">
-      <div class="col-span-12 lg:col-span-8 glass-panel rounded-xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-white">Engine VIII: L0–L6 Scientific Ablation Ladder (Held-Out Real External Test Cohort)</h2>
-            <p class="text-[11px] text-slate-400">Patient-level split • Zero leakage • Non-exchangeable Conformalized Quantile Regression (1 - α = 0.90)</p>
-          </div>
-          <span id="expIdBadge" class="text-xs px-2.5 py-0.5 rounded violet-badge font-mono">EXP-ATHENA-REAL-001</span>
-        </div>
-        <div id="ablationTableContainer" class="overflow-x-auto text-xs"></div>
-      </div>
-
-      <div class="col-span-12 lg:col-span-4 glass-panel rounded-xl p-4">
+      <div class="col-span-12 lg:col-span-7 glass-panel rounded-xl p-4">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Flagship Killer Experiment</h2>
-          <span class="text-[11px] px-2 py-0.5 rounded gold-badge font-mono">40 cm³ BURDEN: 5% vs 35% R₀</span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-white">Real OS Survival Benchmarks (5-Fold Nested Patient CV)</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded badge-obs font-mono">OBSERVED OS ENDPOINT</span>
         </div>
-        <p class="text-[11px] text-slate-400 mb-3">Proves ATHENA adapts dosing to underlying molecular resistance state rather than gross tumor volume alone.</p>
-        <div id="killerExpPanel" class="space-y-3 text-xs"></div>
+        <div id="survivalTableContainer" class="overflow-x-auto text-xs"></div>
+      </div>
+      <div class="col-span-12 lg:col-span-5 glass-panel rounded-xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Simulator RL &amp; FQE Audit + Killer Experiment</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded badge-sim font-mono">SIMULATOR_TRAINED</span>
+        </div>
+        <div id="rlAuditPanel" class="space-y-3 text-xs font-mono"></div>
       </div>
     </section>
   </main>
@@ -194,57 +142,27 @@
   <script>
     const API_BASE = window.location.origin;
     let currentTrajectory = [];
-    let currentInitVol = 30.0;
     let scene, camera, renderer, outerSphere, innerSphere;
 
     function initThreeJS() {
       const container = document.getElementById('threeContainer');
-      const w = container.clientWidth || 500;
-      const h = container.clientHeight || 256;
+      const w = container.clientWidth || 500, h = container.clientHeight || 224;
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
-      camera.position.z = 5.5;
-
+      camera.position.z = 5.2;
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(w, h);
       container.appendChild(renderer.domElement);
-
-      const ambient = new THREE.AmbientLight(0xffffff, 0.7);
-      scene.add(ambient);
-      const dirLight = new THREE.DirectionalLight(0xa78bfa, 1.2);
-      dirLight.position.set(4, 5, 6);
-      scene.add(dirLight);
-
-      // Outer sensitive tumor mesh (wireframe + translucent cyan)
-      const geoOuter = new THREE.IcosahedronGeometry(1.3, 3);
-      const matOuter = new THREE.MeshPhongMaterial({
-        color: 0x22d3ee,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.45
-      });
-      outerSphere = new THREE.Mesh(geoOuter, matOuter);
-      scene.add(outerSphere);
-
-      // Inner resistant clone mesh (crimson core)
-      const geoInner = new THREE.IcosahedronGeometry(0.45, 2);
-      const matInner = new THREE.MeshPhongMaterial({
-        color: 0xf43f5e,
-        transparent: true,
-        opacity: 0.85,
-        shininess: 80
-      });
-      innerSphere = new THREE.Mesh(geoInner, matInner);
-      scene.add(innerSphere);
-
-      function animate() {
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const dl = new THREE.DirectionalLight(0xa78bfa, 1.1); dl.position.set(4, 5, 6); scene.add(dl);
+      outerSphere = new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, 3), new THREE.MeshPhongMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.45 }));
+      innerSphere = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 2), new THREE.MeshPhongMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.85 }));
+      scene.add(outerSphere); scene.add(innerSphere);
+      (function animate() {
         requestAnimationFrame(animate);
-        outerSphere.rotation.y += 0.004;
-        outerSphere.rotation.x += 0.002;
-        innerSphere.rotation.y -= 0.006;
+        outerSphere.rotation.y += 0.004; innerSphere.rotation.y -= 0.006;
         renderer.render(scene, camera);
-      }
-      animate();
+      })();
     }
 
     function updateTwin3DAtIndex(idx) {
@@ -254,304 +172,161 @@
       document.getElementById('hudVol').textContent = pt.total_burden.toFixed(2);
       document.getElementById('hudRes').textContent = (pt.resistant_fraction * 100).toFixed(1);
       document.getElementById('hudDose').textContent = pt.dose_intensity.toFixed(2);
-
-      const scaleTotal = Math.cbrt(Math.max(0.1, pt.total_burden / Math.max(1.0, currentInitVol)));
-      const scaleRes = Math.max(0.12, scaleTotal * Math.cbrt(Math.max(0.01, pt.resistant_fraction)));
-      outerSphere.scale.set(scaleTotal, scaleTotal, scaleTotal);
-      innerSphere.scale.set(scaleRes, scaleRes, scaleRes);
+      const sTot = Math.cbrt(Math.max(0.1, pt.total_burden / 40.0));
+      const sRes = Math.max(0.12, sTot * Math.cbrt(Math.max(0.01, pt.resistant_fraction)));
+      outerSphere.scale.set(sTot, sTot, sTot);
+      innerSphere.scale.set(sRes, sRes, sRes);
     }
 
-    function drawTMESpatialGraph(tme) {
+    function drawRealWSIGraph(wsiGraph) {
       const canvas = document.getElementById('tmeCanvas');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const scaleX = canvas.width / 220.0;
-      const scaleY = canvas.height / 220.0;
-
+      const cap = document.getElementById('tmeCaption');
+      if (!wsiGraph || !wsiGraph.tiles || !wsiGraph.tiles.length) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px monospace';
+        ctx.fillText('No full-res WSI tile for this patient.', 18, 120);
+        cap.textContent = 'Real WSI tiles downloaded for 47 survival-matched TCGA-LUAD patients.';
+        return;
+      }
+      const tile = wsiGraph.tiles[0];
+      const sx = canvas.width / 512.0, sy = canvas.height / 512.0;
       const nodeMap = {};
-      tme.nodes.forEach(n => { nodeMap[n.cell_id] = n; });
-
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      tile.nodes.forEach(n => { nodeMap[n.id] = n; });
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
       ctx.lineWidth = 1;
-      tme.edges.forEach(e => {
-        const u = nodeMap[e.source];
-        const v = nodeMap[e.target];
-        if (!u || !v) return;
-        ctx.beginPath();
-        ctx.moveTo(u.x_um * scaleX, u.y_um * scaleY);
-        ctx.lineTo(v.x_um * scaleX, v.y_um * scaleY);
-        ctx.stroke();
+      tile.edges.forEach(([u, v]) => {
+        const nu = nodeMap[u], nv = nodeMap[v];
+        if (!nu || !nv) return;
+        ctx.beginPath(); ctx.moveTo(nu.x * sx, nu.y * sy); ctx.lineTo(nv.x * sx, nv.y * sy); ctx.stroke();
       });
-
-      const colors = ['#f43f5e', '#22d3ee', '#fbbf24', '#64748b'];
-      tme.nodes.forEach(n => {
-        ctx.fillStyle = colors[n.class_id] || '#e2e8f0';
-        ctx.beginPath();
-        ctx.arc(n.x_um * scaleX, n.y_um * scaleY, Math.max(2.5, n.radius_um * 0.28), 0, Math.PI * 2);
-        ctx.fill();
+      const cmap = { small_round: '#22d3ee', large: '#f43f5e', elongated: '#fbbf24', other: '#94a3b8' };
+      tile.nodes.forEach(n => {
+        ctx.fillStyle = cmap[n.class] || '#e2e8f0';
+        ctx.beginPath(); ctx.arc(n.x * sx, n.y * sy, Math.max(1.8, Math.sqrt(n.area_px) * 0.16), 0, Math.PI * 2); ctx.fill();
       });
+      cap.textContent = `Tile 1/${wsiGraph.tiles.length}: ${tile.nodes.length} real segmented nuclei, ${tile.edges.length} Delaunay edges (pixels, heuristic classes).`;
     }
 
     function drawCounterfactualCanvas(branches) {
       const canvas = document.getElementById('trajectoryCanvas');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const padL = 44, padR = 18, padT = 18, padB = 26;
-      const plotW = canvas.width - padL - padR;
-      const plotH = canvas.height - padT - padB;
-
-      let maxV = 10;
-      let maxDay = 180;
+      const padL = 40, padR = 16, padT = 16, padB = 24, w = canvas.width - padL - padR, h = canvas.height - padT - padB;
+      let maxV = 60, maxD = 360;
+      branches.forEach(b => b.trajectory.forEach(p => { if ((p.mc_p95 || p.total_burden) > maxV) maxV = p.mc_p95 || p.total_burden; if (p.day > maxD) maxD = p.day; }));
+      const xOf = d => padL + (d / maxD) * w, yOf = v => padT + h - (Math.min(v, maxV) / maxV) * h;
+      const pal = { MTD: '#f43f5e', AT50: '#fbbf24', OBSERVATION: '#94a3b8', CQL_ORACLE_SIM: '#22d3ee' };
       branches.forEach(b => {
-        b.trajectory.forEach(p => {
-          if (p.upper_ci_90 > maxV) maxV = p.upper_ci_90;
-          if (p.day > maxDay) maxDay = p.day;
-        });
-      });
-      maxV = Math.min(maxV * 1.08, currentInitVol * 2.6);
-
-      const xOf = d => padL + (d / maxDay) * plotW;
-      const yOf = v => padT + plotH - (Math.min(v, maxV) / maxV) * plotH;
-
-      // Grid lines
-      ctx.strokeStyle = 'rgba(51, 65, 85, 0.4)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= 4; i++) {
-        const y = padT + (i / 4) * plotH;
+        ctx.strokeStyle = pal[b.policy_type] || '#a78bfa';
+        ctx.lineWidth = b.policy_type === 'CQL_ORACLE_SIM' ? 2.4 : 1.6;
         ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(padL + plotW, y);
-        ctx.stroke();
-      }
-
-      const palette = {
-        'MTD': '#f43f5e',
-        'AT50': '#fbbf24',
-        'ATHENA_CQL': '#22d3ee',
-        'OBSERVATION': '#94a3b8'
-      };
-
-      // Draw CQR 90% confidence band for ATHENA_CQL
-      const cqlBranch = branches.find(b => b.policy_type === 'ATHENA_CQL');
-      if (cqlBranch) {
-        ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
-        ctx.beginPath();
-        cqlBranch.trajectory.forEach((p, idx) => {
-          const x = xOf(p.day), y = yOf(p.upper_ci_90);
-          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        for (let idx = cqlBranch.trajectory.length - 1; idx >= 0; idx--) {
-          const p = cqlBranch.trajectory[idx];
-          ctx.lineTo(xOf(p.day), yOf(p.lower_ci_90));
-        }
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Draw trajectories
-      branches.forEach(b => {
-        ctx.strokeStyle = palette[b.policy_type] || '#a78bfa';
-        ctx.lineWidth = b.policy_type === 'ATHENA_CQL' ? 2.6 : 1.7;
-        ctx.beginPath();
-        b.trajectory.forEach((p, idx) => {
-          const x = xOf(p.day), y = yOf(p.total_burden);
-          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
+        b.trajectory.forEach((p, i) => { const x = xOf(p.day), y = yOf(p.total_burden); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke();
       });
     }
 
-    async function loadPatient(patientKey) {
-      const [stRes, featRes, polRes, cfRes] = await Promise.all([
-        fetch(`${API_BASE}/api/v1/patients/${patientKey}/state`).then(r => r.json()),
-        fetch(`${API_BASE}/api/v1/patients/${patientKey}/features`).then(r => r.json()),
-        fetch(`${API_BASE}/api/v1/policy/recommend`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ patient_key: patientKey })
-        }).then(r => r.json()),
-        fetch(`${API_BASE}/api/v1/counterfactuals`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ patient_key: patientKey, horizon_days: 180, n_monte_carlo: 40 })
-        }).then(r => r.json())
+    async function loadPatient(pk) {
+      const [stRes, featRes, cfRes] = await Promise.all([
+        fetch(`${API_BASE}/api/v1/patients/${encodeURIComponent(pk)}/state`).then(r => r.json()),
+        fetch(`${API_BASE}/api/v1/patients/${encodeURIComponent(pk)}/features`).then(r => r.json()),
+        fetch(`${API_BASE}/api/v1/counterfactuals`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ patient_key: pk, horizon_days: 360, n_monte_carlo: 30 }) }).then(r => r.json())
       ]);
-
-      const st = stRes.state;
-      currentInitVol = st.disease_burden_volume_cm3;
-      document.getElementById('provenanceBadge').textContent =
-        `${st.provenance.source_dataset} • SHA256:${st.provenance.manifest_sha256.slice(0, 8)}`;
-
+      const p = stRes.patient_record;
+      document.getElementById('provenanceBadge').textContent = `${p.cohort} • ${p.provenance.manifest_sha256.slice(0, 8)}`;
+      const fmt = (v, unit='') => v === null || v === undefined ? '<span class="text-rose-400">null (missing)</span>' : `${v}${unit}`;
       document.getElementById('patientSummary').innerHTML = `
-        <div class="flex justify-between"><span class="text-slate-400">Submitter ID:</span><span class="font-mono text-white font-semibold">${st.submitter_id}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Cohort / Stage:</span><span class="font-mono text-cyan-300">${st.cohort} • ${st.stage}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Age / Vital Status:</span><span class="font-mono">${st.age_years} yrs • ${st.vital_status} (${st.observed_time_days}d)</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Lesion Volume V₀:</span><span class="font-mono text-white">${st.disease_burden_volume_cm3} cm³</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Resistant Clone R₀:</span><span class="font-mono text-rose-400">${(st.resistant_fraction * 100).toFixed(1)}%</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">TIL Infiltration:</span><span class="font-mono text-emerald-400">${(st.lymphocyte_infiltration * 100).toFixed(1)}%</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">90% Conformal CI:</span><span class="font-mono text-violet-300">[${st.uncertainty_cqr.lower_bound}, ${st.uncertainty_cqr.upper_bound}] cm³</span></div>
-        <div class="pt-1"><span class="text-slate-400">Somatic Drivers:</span> <span class="font-mono text-amber-300">${st.driver_mutations.join(', ') || 'Wild-Type'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">ID:</span><span class="font-mono text-white">${p.submitter_id}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Age:</span><span class="font-mono">${fmt(p.age_years ? p.age_years.toFixed(1) : null, ' yrs')}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Sex:</span><span class="font-mono">${fmt(p.sex)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Stage:</span><span class="font-mono">${fmt(p.stage_label)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Pack-years:</span><span class="font-mono">${fmt(p.pack_years)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Observed OS:</span><span class="font-mono text-emerald-300">${p.os_time_days}d (${p.os_event ? 'Event' : 'Censored'})</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">OS Source:</span><span class="font-mono text-[10px]">${p.survival_source}</span></div>
+        <div class="pt-1"><span class="text-slate-400">Drivers:</span> <span class="font-mono text-amber-300">${p.driver_mutations === null ? 'Not sequenced' : (p.driver_mutations.join(', ') || 'None in 20-gene panel')}</span></div>
       `;
-
-      const tb = st.theta_bio;
+      const th = stRes.simulator_prior_theta.parameters;
       document.getElementById('bioParamsPanel').innerHTML = `
-        <div class="flex justify-between"><span>r_S (Sensitive Growth):</span><span class="text-cyan-300">${tb.r_S} d⁻¹</span></div>
-        <div class="flex justify-between"><span>r_R (Resistant Growth):</span><span class="text-rose-300">${tb.r_R} d⁻¹</span></div>
-        <div class="flex justify-between"><span>β (Competitive Supp.):</span><span class="text-emerald-300">${tb.beta}</span></div>
-        <div class="flex justify-between"><span>α (Resource Interf.):</span><span>${tb.alpha}</span></div>
-        <div class="flex justify-between"><span>K (Carrying Capacity):</span><span>${tb.K} cm³</span></div>
-        <div class="flex justify-between"><span>E_max (Hill PD Kill):</span><span class="text-violet-300">${tb.E_max} d⁻¹</span></div>
+        <div class="flex justify-between"><span>r_S / r_R:</span><span>${th.r_S} / ${th.r_R} d⁻¹</span></div>
+        <div class="flex justify-between"><span>β / α:</span><span>${th.beta} / ${th.alpha}</span></div>
+        <div class="flex justify-between"><span>Prior R₀:</span><span class="text-rose-300">${(th.R0_fraction*100).toFixed(1)}%</span></div>
+        <div class="flex justify-between"><span>SVD Cond #:</span><span class="text-amber-300">${stRes.simulator_prior_theta.local_identifiability_condition_number}</span></div>
       `;
-
+      const polRes = await fetch(`${API_BASE}/api/v1/policy/recommend`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ burden_ratio: 1.0, resistant_fraction: th.R0_fraction })
+      }).then(r => r.json());
       document.getElementById('cqlPolicyPanel').innerHTML = `
-        <div class="p-2 rounded bg-violet-950/40 border border-violet-700/40">
-          <div class="text-[11px] text-slate-400">Recommended Adaptive Action:</div>
-          <div class="text-sm font-bold text-cyan-300 font-mono">${polRes.recommended_action_label}</div>
-        </div>
-        <div class="space-y-1">
-          ${polRes.action_probabilities.map(a => `
-            <div>
-              <div class="flex justify-between text-[11px] font-mono">
-                <span>Dose ${a.dose_intensity.toFixed(2)}</span>
-                <span>${(a.probability * 100).toFixed(1)}% (Q=${a.conservative_q_value})</span>
-              </div>
-              <div class="w-full bg-slate-800 h-1.5 rounded overflow-hidden">
-                <div class="bg-gradient-to-r from-violet-500 to-cyan-400 h-1.5" style="width:${(a.probability * 100).toFixed(1)}%"></div>
-              </div>
-            </div>
-          `).join('')}
+        <div class="p-2 rounded bg-amber-950/30 border border-amber-700/40 font-mono">
+          <div class="text-[10px] text-amber-200">Dose u(t) = ${polRes.dose.toFixed(2)}</div>
+          <div class="text-[10px] text-slate-400 mt-1">Q: [${polRes.q_values.join(', ')}]</div>
         </div>
       `;
-
-      drawTMESpatialGraph(featRes.tme_spatial_graph);
-
-      const pEntries = Object.entries(featRes.omics_profile.pathway_activations);
-      document.getElementById('pathwayPanel').innerHTML = pEntries.map(([k, v]) => `
-        <div>
-          <div class="flex justify-between text-[11px] font-mono">
-            <span class="truncate pr-2">${k.replace(/_/g, ' ')}</span>
-            <span class="text-violet-300">${(v * 100).toFixed(0)}%</span>
-          </div>
-          <div class="w-full bg-slate-800 h-1.5 rounded overflow-hidden">
-            <div class="bg-violet-500 h-1.5" style="width:${(v * 100).toFixed(0)}%"></div>
-          </div>
-        </div>
-      `).join('');
+      drawRealWSIGraph(featRes.wsi_spatial_graph);
+      const pw = featRes.knowledge_graph.pathway_activations;
+      document.getElementById('pathwayPanel').innerHTML = pw ? Object.entries(pw).map(([k, v]) => `
+        <div class="flex justify-between text-[11px] font-mono"><span class="truncate pr-2">${k.replace(/_/g, ' ')}</span><span class="text-cyan-300">${(v*100).toFixed(0)}%</span></div>
+      `).join('') : '<div class="text-slate-400 text-xs">Patient not sequenced in cBioPortal.</div>';
 
       drawCounterfactualCanvas(cfRes.branches);
       document.getElementById('counterfactualTable').innerHTML = `
-        <table class="w-full text-left border-collapse font-mono">
-          <thead>
-            <tr class="border-b border-slate-800 text-slate-400 text-[11px]">
-              <th class="py-1">Scenario</th>
-              <th class="py-1">Δ Volume</th>
-              <th class="py-1">Resistant %</th>
-              <th class="py-1">Grade≥3 Tox</th>
-              <th class="py-1">Expected TTP</th>
-              <th class="py-1">Utility E[R]</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${cfRes.branches.map(b => `
-              <tr class="border-b border-slate-800/60 ${b.policy_type === 'ATHENA_CQL' ? 'text-cyan-300 font-semibold' : ''}">
-                <td class="py-1">${b.scenario_name}</td>
-                <td class="py-1">${b.projected_volume_change_pct > 0 ? '+' : ''}${b.projected_volume_change_pct}%</td>
-                <td class="py-1">${b.emergent_resistant_fraction_pct}%</td>
-                <td class="py-1">${b.grade3_toxicity_probability_pct}%</td>
-                <td class="py-1">${b.expected_ttp_days} ± ${b.ttp_std_days}d</td>
-                <td class="py-1">${b.mean_policy_utility}</td>
-              </tr>
-            `).join('')}
-          </tbody>
+        <table class="w-full text-left font-mono">
+          <thead><tr class="border-b border-slate-800 text-slate-400 text-[11px]"><th>Policy</th><th>ΔBurden</th><th>Final R%</th><th>P(Prog)</th><th>RMST TTP</th></tr></thead>
+          <tbody>${cfRes.branches.map(b => `
+            <tr class="border-b border-slate-800/60">
+              <td class="py-1">${b.scenario_name}</td><td>${b.final_burden_change_pct}%</td><td>${b.final_resistant_fraction_pct}%</td>
+              <td>${(b.prob_progressed_within_horizon*100).toFixed(0)}%</td><td>${b.restricted_mean_ttp_days}d</td>
+            </tr>`).join('')}</tbody>
         </table>
       `;
-
-      await runSelectedSimulation(patientKey);
+      await runSelectedSim(pk);
     }
 
-    async function runSelectedSimulation(patientKey) {
-      const policy = document.getElementById('policySelect').value;
+    async function runSelectedSim(pk) {
+      const pol = document.getElementById('policySelect').value;
       const res = await fetch(`${API_BASE}/api/v1/simulations`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patient_key: patientKey, horizon_days: 180, policy_type: policy })
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ patient_key: pk, horizon_days: 360, policy_type: pol })
       }).then(r => r.json());
       currentTrajectory = res.trajectory;
-      const slider = document.getElementById('timeSlider');
-      slider.max = Math.max(0, currentTrajectory.length - 1);
-      slider.value = 0;
+      const sl = document.getElementById('timeSlider');
+      sl.max = Math.max(0, currentTrajectory.length - 1); sl.value = 0;
       updateTwin3DAtIndex(0);
     }
 
     async function initDashboard() {
       initThreeJS();
-      const [patList, expData] = await Promise.all([
-        fetch(`${API_BASE}/api/v1/patients?limit=80`).then(r => r.json()),
+      const [patList, exp] = await Promise.all([
+        fetch(`${API_BASE}/api/v1/patients?limit=120`).then(r => r.json()),
         fetch(`${API_BASE}/api/v1/experiments`).then(r => r.json())
       ]);
-
       const sel = document.getElementById('patientSelect');
-      sel.innerHTML = patList.patients.map(p =>
-        `<option value="${p.patient_key}">${p.submitter_id} (${p.cohort} • ${p.stage} • R₀=${(p.resistant_fraction*100).toFixed(0)}%)</option>`
-      ).join('');
-
+      sel.innerHTML = patList.patients.map(p => `<option value="${p.patient_key}">${p.submitter_id} (${p.cohort}${p.modality_availability.wsi_fullres_tiles ? ' • WSI' : ''})</option>`).join('');
       sel.addEventListener('change', () => loadPatient(sel.value));
-      document.getElementById('runSimBtn').addEventListener('click', () => runSelectedSimulation(sel.value));
+      document.getElementById('runSimBtn').addEventListener('click', () => runSelectedSim(sel.value));
       document.getElementById('timeSlider').addEventListener('input', e => updateTwin3DAtIndex(parseInt(e.target.value, 10)));
 
-      // Populate L0-L6 Ablation Table
-      document.getElementById('ablationTableContainer').innerHTML = `
-        <table class="w-full text-left border-collapse font-mono">
-          <thead>
-            <tr class="border-b border-slate-700 text-slate-400 text-[11px]">
-              <th class="py-1.5">Tier</th>
-              <th class="py-1.5">Architecture Configuration</th>
-              <th class="py-1.5">Survival C-Index</th>
-              <th class="py-1.5">High-Risk AUROC</th>
-              <th class="py-1.5">Trajectory MAE</th>
-              <th class="py-1.5">CQR Coverage (90%)</th>
-              <th class="py-1.5">Policy TTP Gain</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${expData.ablation_ladder.map(r => `
-              <tr class="border-b border-slate-800/70 ${r.tier_id === 'L6' ? 'text-cyan-300 font-bold bg-cyan-950/20' : ''}">
-                <td class="py-1.5 pr-2">${r.tier_id}</td>
-                <td class="py-1.5 pr-3">${r.architecture_config}</td>
-                <td class="py-1.5">${r.survival_c_index.toFixed(3)} ± ${r.survival_c_index_std.toFixed(3)}</td>
-                <td class="py-1.5">${r.high_risk_auroc.toFixed(3)}</td>
-                <td class="py-1.5">${r.trajectory_mae_pct.toFixed(2)}%</td>
-                <td class="py-1.5">${(r.cqr_empirical_coverage_90 * 100).toFixed(1)}%</td>
-                <td class="py-1.5 text-emerald-400">${r.policy_ttp_gain_vs_mtd.toFixed(2)}×</td>
-              </tr>
-            `).join('')}
-          </tbody>
+      const allRows = [...exp.survival_benchmarks_full_luad, ...exp.survival_benchmarks_matched_real_wsi.tiers];
+      document.getElementById('survivalTableContainer').innerHTML = `
+        <table class="w-full text-left font-mono">
+          <thead><tr class="border-b border-slate-700 text-slate-400 text-[11px]"><th>Tier</th><th>Model</th><th>N (Ev)</th><th>5-Fold CV C-Index</th><th>Pooled OOF (95% CI)</th></tr></thead>
+          <tbody>${allRows.map(r => `
+            <tr class="border-b border-slate-800/70">
+              <td class="py-1 pr-2 text-cyan-300">${r.tier_id}</td><td class="pr-2">${r.tier_name}</td>
+              <td>${r.n_patients} (${r.n_events})</td><td>${r.c_index_mean.toFixed(3)} ± ${r.c_index_sd.toFixed(3)}</td>
+              <td>${r.c_index_pooled_oof.toFixed(3)} [${r.c_index_pooled_ci95[0].toFixed(3)}, ${r.c_index_pooled_ci95[1].toFixed(3)}]</td>
+            </tr>`).join('')}</tbody>
         </table>
       `;
-
-      const ke = expData.killer_experiment;
-      const pA = ke.patient_A_low_resistance;
-      const pB = ke.patient_B_high_resistance;
-      document.getElementById('killerExpPanel').innerHTML = `
-        <div class="p-2.5 rounded bg-slate-900/90 border border-cyan-800/40 font-mono">
-          <div class="text-cyan-300 font-bold mb-1">Patient A (V₀ = 40 cm³, R₀ = 5%)</div>
-          <div>ATHENA Policy: <span class="text-white">${pA.athena_recommended_label}</span></div>
-          <div>Final Burden (180d): <span class="text-emerald-400">${pA.athena_final_volume_cm3} cm³</span></div>
-        </div>
-        <div class="p-2.5 rounded bg-slate-900/90 border border-rose-800/40 font-mono">
-          <div class="text-rose-300 font-bold mb-1">Patient B (V₀ = 40 cm³, R₀ = 35%)</div>
-          <div>ATHENA Policy: <span class="text-amber-300">${pB.athena_recommended_label}</span></div>
-          <div>Naive MTD Burden: <span class="text-rose-400">${pB.naive_mtd_final_volume_cm3} cm³ (${pB.naive_mtd_final_resistance_pct}% Res)</span></div>
-          <div>ATHENA Adaptive Burden: <span class="text-emerald-400">${pB.athena_adaptive_final_volume_cm3} cm³ (${pB.athena_adaptive_final_resistance_pct}% Res)</span></div>
-        </div>
+      const rl = exp.simulator_rl_benchmark;
+      document.getElementById('rlAuditPanel').innerHTML = `
+        <div>FQE MAE (Observable / Oracle): <span class="text-amber-300">${rl.fqe_off_policy_evaluation.observable_cql.fqe_mae} / ${rl.fqe_off_policy_evaluation.oracle_cql.fqe_mae}</span></div>
+        <div>Policies RMST TTP (d): MTD=${rl.policy_comparison.MTD.mean_restricted_ttp_days}d | AT50=${rl.policy_comparison.AT50.mean_restricted_ttp_days}d | CQL[obs]=${rl.policy_comparison['CQL[observable]'].mean_restricted_ttp_days}d | CQL[orc]=${rl.policy_comparison['CQL[oracle]'].mean_restricted_ttp_days}d</div>
+        <div class="text-[11px] text-slate-400">Cross-Cohort TCGA→CPTAC Combined C-Index: ${exp.external_cross_cohort_generalization.tcga_to_cptac_combined.c_index} ${JSON.stringify(exp.external_cross_cohort_generalization.tcga_to_cptac_combined.ci95)}</div>
       `;
-
-      if (patList.patients.length > 0) {
-        await loadPatient(patList.patients[0].patient_key);
-      }
+      if (patList.patients.length > 0) await loadPatient(patList.patients[0].patient_key);
     }
-
     window.addEventListener('DOMContentLoaded', initDashboard);
   </script>
 </body>

@@ -1,0 +1,13 @@
+cohort,field,n,n_missing,pct_missing
+CPTAC-LUAD,age_years,207,0,0.0
+CPTAC-LUAD,sex,207,0,0.0
+CPTAC-LUAD,stage_numeric,207,2,1.0
+CPTAC-LUAD,pack_years,207,107,51.7
+CPTAC-LUAD,n_driver_mutations,207,1,0.5
+CPTAC-LUAD,has_wsi_features,207,207,100.0
+TCGA-LUAD,age_years,301,4,1.3
+TCGA-LUAD,sex,301,0,0.0
+TCGA-LUAD,stage_numeric,301,0,0.0
+TCGA-LUAD,pack_years,301,93,30.9
+TCGA-LUAD,n_driver_mutations,301,0,0.0
+TCGA-LUAD,has_wsi_features,301,254,84.4
