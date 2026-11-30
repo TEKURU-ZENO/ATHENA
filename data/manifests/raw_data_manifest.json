@@ -1,0 +1,48 @@
+{
+  "generated_at_utc": "2026-11-30T10:32:06Z",
+  "synthetic_data_used": false,
+  "external_sources": [
+    {
+      "name": "NCI_GDC_CPTAC3",
+      "endpoint": "https://api.gdc.cancer.gov/cases (project_id=CPTAC-3)",
+      "file": "data\\raw\\gdc_cptac3_cases.json",
+      "sha256": "470ddf6a75b734fb627b841d5b2d1fe65a2207606368f8fb6312ce1c44ef30a0",
+      "record_count": 240
+    },
+    {
+      "name": "NCI_GDC_TCGA_LUAD",
+      "endpoint": "https://api.gdc.cancer.gov/cases (project_id=TCGA-LUAD)",
+      "file": "data\\raw\\gdc_tcga_luad_cases.json",
+      "sha256": "537a5a7b47de88330fd4c9d920b75d1f281247b42c3a25dfdb0133f074109bd2",
+      "record_count": 300
+    },
+    {
+      "name": "NCI_GDC_WSI_SLIDE_METADATA",
+      "endpoint": "https://api.gdc.cancer.gov/files (data_type=Slide Image)",
+      "file": "data\\raw\\gdc_wsi_slide_metadata.json",
+      "sha256": "213c6931e254e52a313b5db61c573a88cca77d0c7d797362288ca2239e2d0a98",
+      "record_count": 300
+    },
+    {
+      "name": "NCI_GDC_LONGITUDINAL_FOLLOWUPS",
+      "endpoint": "https://api.gdc.cancer.gov/cases (follow_ups & treatments)",
+      "file": "data\\raw\\gdc_longitudinal_followups.json",
+      "sha256": "aa3baca63b5a4888a002dcb293bd83fedb55c043dbc57ac7c25859ace0530396",
+      "record_count": 500
+    },
+    {
+      "name": "CBIOPORTAL_LUAD_MOLECULAR",
+      "endpoint": "https://www.cbioportal.org/api (luad_tcga_pan_can_atlas_2018, luad_cptac_2020)",
+      "file": "data\\raw\\cbioportal_luad_molecular.json",
+      "sha256": "5e82089b4e0a37dd38a222989d079d1444cfcbd5e6367e6978598e283399aadb",
+      "record_count": 1566
+    },
+    {
+      "name": "UCI_WDBC_CELLULAR_MORPHOMETRY",
+      "endpoint": "UCI Machine Learning Repository / Wisconsin Diagnostic Breast Cancer (Wolberg et al.)",
+      "file": "data\\raw\\uci_wdbc_real_cellular_morphometry.csv",
+      "sha256": "31d9ef5e091619aa2e970163522bffa9fbd9c173cd3ba0da1dbd0f8ab7900616",
+      "record_count": 569
+    }
+  ]
+}

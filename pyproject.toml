@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "athena-platform"
+version = "1.0.0"
+description = "ATHENA: Adaptive Therapeutic & Health Intelligence through Evidence, Neurobiology and Autonomous Reasoning"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26.0",
+    "scipy>=1.12.0",
+    "pandas>=2.2.0",
+    "scikit-learn>=1.4.0",
+    "torch>=2.2.0",
+    "torch-geometric>=2.5.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.29.0",
+    "pydantic>=2.6.0",
+    "requests>=2.31.0",
+    "PyYAML>=6.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+    ".",
+    "packages",
+    "apps/api",
+]
