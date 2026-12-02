@@ -784,3 +784,6 @@ def to_pyg(graph_tile: dict[str, Any]):
     e = torch.tensor(graph_tile["edges"], dtype=torch.long).t()
     edge_index = torch.cat([e, e.flip(0)], dim=1) if e.numel() else torch.zeros((2, 0), dtype=torch.long)
     return Data(x=x, edge_index=edge_index)
+
+
+from athena_vision.ws1_contract import build_ws1_dataset_and_measurement_contract  # noqa: E402,F401

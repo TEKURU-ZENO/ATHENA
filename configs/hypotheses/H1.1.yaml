@@ -1,6 +1,6 @@
 hypothesis_id: H1.1
 workstream: WS1
-stage: "3.1"
+stage: "3.1B"
 title: Stain-Invariant Histopathology Survival Transfer
 statement: Stain-invariant normalization and stain-augmented cellular representations prevent cross-stain survival degradation on TCGA-LUAD.
 status: REGISTERED
@@ -15,7 +15,7 @@ dataset_boundaries:
     expected_sha256: e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a
     allow_hyperparam_tuning: true
     allow_evaluation: true
-    notes: Split by median hematoxylin intensity (0.1012) into cross-batch train/test without target-batch tuning.
+    notes: "Frozen P3-101 split (data/manifests/ws1_patient_partitions.json): N=141 matched survival patients (86 train / 28 val / 27 test); cross-stain split at median hematoxylin 0.10125 (71 light / 70 dark, 0 overlap); pixel-space metrics only (MPP=null)."
 acceptance_criteria:
   - metric_name: cross_stain_c_index
     comparator: ge

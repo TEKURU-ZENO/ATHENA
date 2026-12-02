@@ -1,0 +1,165 @@
+{
+  "contract_id": "STAGE-3.1A-P3-101-WS1-CONTRACT",
+  "generated_utc": "2026-12-02T19:53:41Z",
+  "tcga_luad_wsi_manifest": {
+    "wsi_fullres_manifest_file": "data/manifests/wsi_fullres_tiles_manifest.json",
+    "wsi_fullres_manifest_sha256": "e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a",
+    "wsi_legacy_manifest_sha256": "68ed1457822c592a219fed59ac19f6cc414e94fa6703be7c93c27e1467a858ae",
+    "gdc_slide_metadata_sha256": "92cb237e19451e4eeace387d170a839c848f6db50a31c97580d8e3a27f2466b2",
+    "patient_partitions_file": "data/manifests/ws1_patient_partitions.json",
+    "patient_partitions_sha256": "b807a1cc823d0869c06174740ce13e49ca1fc85ac06579a016d882a4ef619ac4",
+    "tiles_in_manifest": 1014,
+    "tiles_verified_on_disk": 1014,
+    "tiles_missing": 0,
+    "tiles_hash_or_dim_mismatch": 0,
+    "all_tiles_verified": true
+  },
+  "stain_scanner_resolution_audit": {
+    "n_unique_slides": 169,
+    "n_unique_patients": 169,
+    "experimental_strategies": {
+      "Diagnostic Slide": 53,
+      "Tissue Slide": 116
+    },
+    "slide_preparation_prefixes": {
+      "DX_diagnostic_ffpe": 53,
+      "BS_frozen_block_section": 41,
+      "TS_frozen_tissue_slide": 75
+    },
+    "deepzoom_max_level_tile_counts": {
+      "13": 6,
+      "14": 66,
+      "15": 312,
+      "16": 258,
+      "17": 336,
+      "18": 36
+    },
+    "scanner_metadata_available_via_gdc_files_api": false,
+    "scanner_metadata_note": "GDC /files API does not expose Aperio ScanScope/scanner vendor or objective power fields without raw SVS TIFF header download.",
+    "n_distinct_tissue_source_sites": 28,
+    "hematoxylin_intensity_stats_across_matched_patients": {
+      "median": 0.10125,
+      "mean": 0.100235,
+      "sd": 0.026728,
+      "min": 0.026495,
+      "max": 0.175324
+    },
+    "gdc_slide_level_pathologist_annotation_coverage": {
+      "slides_with_tumor_nuclei_pct": 96,
+      "slides_with_stromal_cells_pct": 94,
+      "slides_with_lymphocyte_infiltration_pct": 50,
+      "slides_with_necrosis_pct": 96
+    }
+  },
+  "pixel_to_micron_calibration": {
+    "calibration_status": "UNCALIBRATED_PIXEL_SPACE_ONLY",
+    "tiles_with_verified_mpp": 0,
+    "tiles_total": 1014,
+    "physical_units_allowed": false,
+    "metric_unit_policy": "All TCGA-LUAD nuclear area, perimeter, and Delaunay edge metrics MUST be reported in pixel units or dimensionless normalized ratios; physical micrometer (um / um^2) claims are prohibited until native SVS Aperio/MPP headers are verified."
+  },
+  "independent_pathology_benchmarks": {
+    "survival_cohort_merge_prohibited": true,
+    "role_safeguard": "Independent pathology datasets (MoNuSeg 2018, PanNuke) validate nuclear segmentation, compartment detection, and cell phenotyping ONLY. They MUST NOT be merged into LUAD survival models.",
+    "monuseg_2018": {
+      "license": "Public Research Challenge Benchmark (Kumar et al. IEEE TMI 2017/2020; RationAI/MoNuSeg Parquet)",
+      "task": "Binary nuclear instance segmentation",
+      "train_slides": 37,
+      "test_slides": 14,
+      "test_overlap_tcga_luad_slides": 2,
+      "test_gt_nuclei": 6697,
+      "baseline_otsu_pq": 0.4387,
+      "baseline_unet_pq": 0.4956
+    },
+    "pannuke": {
+      "dataset": "RationAI/PanNuke",
+      "license": "CC-BY-NC-SA-4.0",
+      "source_paper": "Gamper et al., PanNuke: An Open Pan-Cancer Histology Dataset for Nuclei Instance Segmentation and Classification",
+      "classes": [
+        "Neoplastic",
+        "Inflammatory",
+        "Connective",
+        "Dead",
+        "Epithelial"
+      ],
+      "survival_linkage": "NONE_PROHIBITED (pathology phenotyping benchmark only; never merged into LUAD survival cohort)",
+      "splits": {
+        "fold1": {
+          "role": "BENCHMARK_TRAIN",
+          "file": "data/raw/pannuke_fold1.parquet",
+          "sha256": "84428c1abae5015baf6b324f4927fe8558bbb6610137eb047a335aae7d040f25",
+          "n_patches": 2656,
+          "total_gt_nuclei": 63218,
+          "class_instance_counts": {
+            "Neoplastic": 26201,
+            "Inflammatory": 10820,
+            "Connective": 16388,
+            "Dead": 967,
+            "Epithelial": 8842
+          },
+          "n_distinct_tissues": 19,
+          "lung_tissue_index_10_patches": 80
+        },
+        "fold2": {
+          "role": "BENCHMARK_TRAIN",
+          "file": "data/raw/pannuke_fold2.parquet",
+          "sha256": "a779daf86cd3ebd25e885e50ec131b7d05e53ad3a6ada21e387d4bc2f9d2b3d8",
+          "n_patches": 2523,
+          "total_gt_nuclei": 59872,
+          "class_instance_counts": {
+            "Neoplastic": 22731,
+            "Inflammatory": 10631,
+            "Connective": 16756,
+            "Dead": 884,
+            "Epithelial": 8870
+          },
+          "n_distinct_tissues": 19,
+          "lung_tissue_index_10_patches": 53
+        },
+        "fold3": {
+          "role": "BENCHMARK_TEST",
+          "file": "data/raw/pannuke_fold3.parquet",
+          "sha256": "5684f09517e81ff18e570608a54741e4e6715a93cbe08e32dbec3d60513457a0",
+          "n_patches": 2722,
+          "total_gt_nuclei": 66654,
+          "class_instance_counts": {
+            "Neoplastic": 28471,
+            "Inflammatory": 10825,
+            "Connective": 17441,
+            "Dead": 1057,
+            "Epithelial": 8860
+          },
+          "n_distinct_tissues": 19,
+          "lung_tissue_index_10_patches": 51
+        }
+      }
+    }
+  },
+  "patient_partitions_summary": {
+    "contract_id": "WS1-PATIENT-PARTITIONS-V1",
+    "generated_utc": "2026-12-02T19:53:41Z",
+    "seed": 42,
+    "n_downloaded_slides": 169,
+    "n_wsi_slides_with_extracted_features": 169,
+    "n_matched_survival_patients": 141,
+    "n_slides_without_luad_survival_match": 28,
+    "split_counts": {
+      "train": 86,
+      "val": 28,
+      "test": 27
+    },
+    "split_event_counts": {
+      "train": 27,
+      "val": 9,
+      "test": 8
+    },
+    "h1_1_stain_partition": {
+      "median_hematoxylin_cutoff": 0.10125,
+      "light_hematoxylin_n": 71,
+      "light_hematoxylin_events": 23,
+      "dark_hematoxylin_n": 70,
+      "dark_hematoxylin_events": 21,
+      "patient_overlap_count": 0
+    }
+  }
+}

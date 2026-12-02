@@ -15,4 +15,7 @@ data/raw/wsi_tiles/
 data/raw/wsi_fullres_tiles/
 data/raw/monuseg_test.parquet
 data/raw/monuseg_train.parquet
+data/raw/pannuke_fold1.parquet
+data/raw/pannuke_fold2.parquet
+data/raw/pannuke_fold3.parquet
 artifacts/*.pt

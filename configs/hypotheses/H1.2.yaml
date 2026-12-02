@@ -1,6 +1,6 @@
 hypothesis_id: H1.2
 workstream: WS1
-stage: "3.1"
+stage: "3.1C"
 title: Multi-Class Cell Phenotypes & Tumour-Stroma Compartment Graphs
 statement: Multi-class cell phenotyping and tumour-stroma-immune compartment graphs achieve validated nuclear PQ/F1 and remain reproducible across slide tiles and stain batches.
 status: REGISTERED
@@ -9,6 +9,27 @@ expected_provenance_origins:
   - DERIVED_FROM_OBSERVED
 prerequisite_workstreams: []
 dataset_boundaries:
+  - dataset_id: PANNUKE-FOLD1
+    role: BENCHMARK_TRAIN
+    manifest_source_name: PANNUKE_FOLD1_PARQUET
+    expected_sha256: 84428c1abae5015baf6b324f4927fe8558bbb6610137eb047a335aae7d040f25
+    allow_hyperparam_tuning: true
+    allow_evaluation: false
+    notes: "RationAI/PanNuke (CC-BY-NC-SA-4.0) 5-class pathology benchmark train fold1 (2,656 patches, 63,218 nuclei). Never merged into LUAD survival cohort."
+  - dataset_id: PANNUKE-FOLD2
+    role: BENCHMARK_TRAIN
+    manifest_source_name: PANNUKE_FOLD2_PARQUET
+    expected_sha256: a779daf86cd3ebd25e885e50ec131b7d05e53ad3a6ada21e387d4bc2f9d2b3d8
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+    notes: "RationAI/PanNuke validation fold2 (2,523 patches, 59,872 nuclei). Never merged into LUAD survival cohort."
+  - dataset_id: PANNUKE-FOLD3
+    role: BENCHMARK_TEST
+    manifest_source_name: PANNUKE_FOLD3_PARQUET
+    expected_sha256: 5684f09517e81ff18e570608a54741e4e6715a93cbe08e32dbec3d60513457a0
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+    notes: "RationAI/PanNuke held-out test fold3 (2,722 patches, 66,654 nuclei). Model selection prohibited; never merged into LUAD survival."
   - dataset_id: MONUSEG-2018-TEST
     role: BENCHMARK_TEST
     manifest_source_name: MONUSEG_2018_TEST_PARQUET
@@ -21,13 +42,14 @@ dataset_boundaries:
     expected_sha256: e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a
     allow_hyperparam_tuning: true
     allow_evaluation: true
+    notes: "Pixel-space spatial graphs only (UNCALIBRATED_PIXEL_SPACE_ONLY; MPP=null)."
 acceptance_criteria:
   - metric_name: multiclass_phenotype_pq
     comparator: ge
     threshold: 0.55
     baseline_reference: v2.4_monuseg_unet_pq
     baseline_value: 0.4956
-    description: Multi-class nuclear phenotype F1 / PQ >= 0.55 on disjoint public pathology test split.
+    description: Multi-class nuclear phenotype F1 / PQ >= 0.55 on held-out PanNuke fold3 test split.
   - metric_name: composite_contact_tile_pearson_r
     comparator: ge
     threshold: 0.85
@@ -35,4 +57,5 @@ acceptance_criteria:
     baseline_value: 0.8572
     description: Cross-tile and cross-stain rank stability >= 0.85 (cross-stain >= 0.80).
 failure_criteria:
-  - Cell phenotypes collapse to size/intensity proxies without public multi-class/IHC agreement.
+  - Cell phenotypes collapse to size/intensity proxies without PanNuke multi-class validation.
+  - Physical micron claims made without verified MPP calibration.

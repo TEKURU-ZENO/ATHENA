@@ -79,6 +79,27 @@
       "file": "data/raw/cbioportal_mskcc_luad_2020.json",
       "sha256": "5454afdfb2ada8720e67877744759a825ac92d64c2c4ffcce7a69f12fb9d24b5",
       "record_count": 604
+    },
+    {
+      "name": "PANNUKE_FOLD1_PARQUET",
+      "endpoint": "https://huggingface.co/api/datasets/RationAI/PanNuke/parquet/default/fold1/0.parquet",
+      "file": "data/raw/pannuke_fold1.parquet",
+      "sha256": "84428c1abae5015baf6b324f4927fe8558bbb6610137eb047a335aae7d040f25",
+      "record_count": 2656
+    },
+    {
+      "name": "PANNUKE_FOLD2_PARQUET",
+      "endpoint": "https://huggingface.co/api/datasets/RationAI/PanNuke/parquet/default/fold2/0.parquet",
+      "file": "data/raw/pannuke_fold2.parquet",
+      "sha256": "a779daf86cd3ebd25e885e50ec131b7d05e53ad3a6ada21e387d4bc2f9d2b3d8",
+      "record_count": 2523
+    },
+    {
+      "name": "PANNUKE_FOLD3_PARQUET",
+      "endpoint": "https://huggingface.co/api/datasets/RationAI/PanNuke/parquet/default/fold3/0.parquet",
+      "file": "data/raw/pannuke_fold3.parquet",
+      "sha256": "5684f09517e81ff18e570608a54741e4e6715a93cbe08e32dbec3d60513457a0",
+      "record_count": 2722
     }
   ]
 }
