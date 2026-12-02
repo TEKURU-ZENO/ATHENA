@@ -1,7 +1,8 @@
-"""CLI Runner for ATHENA Phase 2.4 External Validation, Calibration & Policy Reliability Suite."""
+"""CLI Runner for ATHENA Benchmarks under Mandatory Phase 3.0 Hypothesis Registration."""
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -14,8 +15,25 @@ from athena_experiments import run_full_phase2_benchmark
 
 
 def main() -> None:
-    print("Executing ATHENA Phase 2.4 External Validation, Calibration & RL Reliability Benchmark...")
-    r = run_full_phase2_benchmark(seed=42, rebuild_wsi_features=True)
+    parser = argparse.ArgumentParser(description="Run a registered ATHENA benchmark.")
+    parser.add_argument(
+        "--hypothesis-id",
+        default="BASELINE-V2.4",
+        help="Registered hypothesis ID from configs/hypotheses/ (required; unregistered runs fail).",
+    )
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--skip-wsi-rebuild", action="store_true")
+    args = parser.parse_args()
+
+    print(f"Executing ATHENA benchmark under registered hypothesis '{args.hypothesis_id}'...")
+    r = run_full_phase2_benchmark(
+        seed=args.seed,
+        rebuild_wsi_features=not args.skip_wsi_rebuild,
+        hypothesis_id=args.hypothesis_id,
+    )
+    if "governance_run_manifest" in r:
+        gm = r["governance_run_manifest"]
+        print(f"Run Manifest: {gm['run_id']} | Commit: {gm['code_commit_sha'][:8]} | WS5 Gate: {gm['ws5_gate_status']}")
 
     print("\n=== MANIFEST & CROSSWALK RECONCILIATION ===")
     fz = r["reproducibility_freeze"]

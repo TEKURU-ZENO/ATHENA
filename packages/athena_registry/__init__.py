@@ -1,0 +1,337 @@
+"""ATHENA Governance & Registry Layer (Phase 3.0: P3-002, P3-005, P3-006).
+
+Enforces:
+1. Hypothesis pre-registration (`configs/hypotheses/*.yaml`).
+2. Immutable SHA-256 manifest verification and external cohort boundary enforcement.
+3. Six-class ProvenanceOrigin validation and run manifest versioning.
+4. Runtime WS5 Scientific Intelligence lockout until WS1-WS4 prerequisite gates pass.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import yaml
+from athena_contracts import (
+    DatasetBoundarySpec,
+    DatasetRole,
+    GateEvaluationResult,
+    GateStatus,
+    HypothesisSpec,
+    HypothesisStatus,
+    ProvenanceOrigin,
+    VersionedRunManifest,
+)
+from athena_data import ROOT, load_raw_manifest_sha256, verify_full_manifest_integrity
+
+HYPOTHESES_DIR = ROOT / "configs" / "hypotheses"
+ARTIFACTS_DIR = ROOT / "artifacts"
+RUN_MANIFESTS_DIR = ARTIFACTS_DIR / "run_manifests"
+PREREQUISITE_WORKSTREAMS = ("WS1", "WS2", "WS3", "WS4")
+
+
+class GovernanceError(RuntimeError):
+    """Base error for Phase 3 scientific governance violations."""
+
+
+class UnregisteredExperimentError(GovernanceError):
+    """Raised when an experiment attempts to execute without a registered hypothesis."""
+
+
+class DatasetBoundaryViolationError(GovernanceError):
+    """Raised on unauthorized hyperparameter tuning on external holdouts or split overlap."""
+
+
+class ManifestIntegrityError(GovernanceError):
+    """Raised when SHA-256 dataset or manifest verification fails."""
+
+
+class WorkstreamGateLockedError(GovernanceError):
+    """Raised when WS5 (Scientific Intelligence) is invoked before WS1-WS4 gates pass."""
+
+
+class ProvenanceViolationError(GovernanceError):
+    """Raised when an unknown provenance origin or non-identifiable biological claim is emitted."""
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def current_git_commit_sha() -> str:
+    """Return current git HEAD SHA, or 'unknown' if unavailable."""
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(ROOT),
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=5,
+        ).strip()
+        return out or "unknown"
+    except Exception:
+        return "unknown"
+
+
+def load_hypothesis_registry(hypotheses_dir: Path | None = None) -> dict[str, HypothesisSpec]:
+    """Load and schema-validate every registered hypothesis YAML under `configs/hypotheses/`."""
+    target_dir = hypotheses_dir or HYPOTHESES_DIR
+    if not target_dir.exists():
+        return {}
+    registry: dict[str, HypothesisSpec] = {}
+    for path in sorted(target_dir.glob("*.y*ml")):
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if not raw:
+            continue
+        spec = HypothesisSpec.model_validate(raw)
+        if spec.hypothesis_id in registry:
+            raise ValueError(f"Duplicate hypothesis_id '{spec.hypothesis_id}' in {path}")
+        registry[spec.hypothesis_id] = spec
+    return registry
+
+
+def get_hypothesis(hypothesis_id: str | None, hypotheses_dir: Path | None = None) -> HypothesisSpec:
+    """Resolve a hypothesis ID or raise UnregisteredExperimentError."""
+    if not hypothesis_id or not str(hypothesis_id).strip():
+        raise UnregisteredExperimentError(
+            "Experiment execution blocked: a registered hypothesis_id (e.g. 'H1.1', 'BASELINE-V2.4') is required."
+        )
+    registry = load_hypothesis_registry(hypotheses_dir)
+    if hypothesis_id not in registry:
+        known = ", ".join(sorted(registry.keys())) or "none"
+        raise UnregisteredExperimentError(
+            f"Unregistered hypothesis_id '{hypothesis_id}'. Known registered hypotheses: [{known}]."
+        )
+    return registry[hypothesis_id]
+
+
+def validate_provenance_origins(origins: list[ProvenanceOrigin | str]) -> list[ProvenanceOrigin]:
+    """Ensure every provenance origin matches one of the six canonical ProvenanceOrigin values."""
+    validated: list[ProvenanceOrigin] = []
+    for item in origins:
+        if isinstance(item, ProvenanceOrigin):
+            validated.append(item)
+            continue
+        try:
+            validated.append(ProvenanceOrigin(str(item)))
+        except ValueError as exc:
+            raise ProvenanceViolationError(f"Invalid ProvenanceOrigin '{item}'.") from exc
+    return validated
+
+
+def verify_dataset_boundaries(
+    spec: HypothesisSpec,
+    *,
+    tuning_datasets: list[str] | None = None,
+    evaluation_datasets: list[str] | None = None,
+    adaptation_patient_ids: set[str] | None = None,
+    evaluation_patient_ids: set[str] | None = None,
+    verify_hashes: bool = True,
+) -> list[str]:
+    """Enforce dataset roles, zero hyperparameter peeking on frozen/untouched holdouts, and SHA-256 hashes."""
+    tuning_set = set(tuning_datasets or [])
+    eval_set = set(evaluation_datasets or [])
+    boundaries_by_id: dict[str, DatasetBoundarySpec] = {b.dataset_id: b for b in spec.dataset_boundaries}
+
+    for ds_id in tuning_set | eval_set:
+        if ds_id not in boundaries_by_id:
+            raise DatasetBoundaryViolationError(
+                f"Dataset '{ds_id}' is not declared in boundaries for hypothesis '{spec.hypothesis_id}'."
+            )
+
+    for ds_id in tuning_set:
+        b = boundaries_by_id[ds_id]
+        if not b.allow_hyperparam_tuning or b.role in {
+            DatasetRole.HISTORICAL_FROZEN_REFERENCE,
+            DatasetRole.UNTOUCHED_EXTERNAL_HOLDOUT,
+        }:
+            raise DatasetBoundaryViolationError(
+                f"Boundary violation in '{spec.hypothesis_id}': hyperparameter tuning / model selection "
+                f"is prohibited on {b.role.value} dataset '{ds_id}'."
+            )
+
+    for b in spec.dataset_boundaries:
+        if b.require_disjoint_adaptation_split and adaptation_patient_ids and evaluation_patient_ids:
+            overlap = adaptation_patient_ids & evaluation_patient_ids
+            if overlap:
+                raise DatasetBoundaryViolationError(
+                    f"Disjoint target adaptation split violated for '{b.dataset_id}' "
+                    f"in '{spec.hypothesis_id}': {len(overlap)} overlapping patient IDs."
+                )
+
+    if verify_hashes:
+        manifest_report = verify_full_manifest_integrity()
+        if not manifest_report.get("all_verified", False):
+            raise ManifestIntegrityError(
+                f"Raw manifest or WSI SHA-256 integrity check failed: {manifest_report}"
+            )
+        source_hashes = {
+            s["name"]: s["actual_sha256"]
+            for s in manifest_report.get("source_checks", [])
+            if s.get("status") == "VERIFIED"
+        }
+        for b in spec.dataset_boundaries:
+            if b.manifest_source_name:
+                if b.manifest_source_name not in source_hashes:
+                    raise ManifestIntegrityError(
+                        f"Manifest source '{b.manifest_source_name}' for '{b.dataset_id}' missing or unverified."
+                    )
+                if b.expected_sha256 and source_hashes[b.manifest_source_name] != b.expected_sha256:
+                    raise ManifestIntegrityError(
+                        f"SHA-256 mismatch for '{b.dataset_id}' ({b.manifest_source_name}): "
+                        f"expected {b.expected_sha256}, got {source_hashes[b.manifest_source_name]}."
+                    )
+
+    return [f"{b.dataset_id}:{b.role.value}" for b in spec.dataset_boundaries]
+
+
+def evaluate_workstream_gates(hypotheses_dir: Path | None = None) -> dict[str, Any]:
+    """Evaluate aggregate WS1-WS4 gate status and determine whether WS5 is unlocked."""
+    registry = load_hypothesis_registry(hypotheses_dir)
+    now = _utc_now_iso()
+    per_hypothesis: list[GateEvaluationResult] = []
+    by_ws: dict[str, list[GateEvaluationResult]] = {ws: [] for ws in (*PREREQUISITE_WORKSTREAMS, "WS5")}
+
+    for h_id, spec in sorted(registry.items()):
+        if spec.workstream not in by_ws:
+            continue
+        if spec.status == HypothesisStatus.PASSED:
+            g_status = GateStatus.PASSED
+            reason = "Hypothesis acceptance criteria verified."
+        elif spec.status == HypothesisStatus.FAILED:
+            g_status = GateStatus.FAILED
+            reason = "Hypothesis failed acceptance thresholds."
+        elif spec.status == HypothesisStatus.BLOCKED_MISSING_LONGITUDINAL_DATA:
+            g_status = GateStatus.BLOCKED
+            reason = "Blocked pending longitudinal empirical dataset availability (Stage 3.0D)."
+        elif spec.status == HypothesisStatus.GATED_LOCKED:
+            g_status = GateStatus.BLOCKED
+            reason = "Locked until all prerequisite WS1-WS4 gates pass."
+        else:
+            g_status = GateStatus.PENDING
+            reason = f"Hypothesis status is {spec.status.value}; experimental gate not yet passed."
+
+        res = GateEvaluationResult(
+            workstream=spec.workstream,
+            hypothesis_id=h_id,
+            status=g_status,
+            reason=reason,
+            checked_at_utc=now,
+        )
+        per_hypothesis.append(res)
+        by_ws[spec.workstream].append(res)
+
+    workstream_summary: dict[str, dict[str, Any]] = {}
+    blocking: list[str] = []
+    for ws in PREREQUISITE_WORKSTREAMS:
+        items = by_ws[ws]
+        if not items:
+            ws_status = GateStatus.PENDING
+            blocking.append(f"{ws} (no hypotheses registered)")
+        elif any(i.status == GateStatus.BLOCKED for i in items) and not all(i.status == GateStatus.PASSED for i in items):
+            ws_status = GateStatus.BLOCKED
+            blocking.extend(f"{ws}:{i.hypothesis_id} ({i.status.value})" for i in items if i.status != GateStatus.PASSED)
+        elif any(i.status == GateStatus.FAILED for i in items):
+            ws_status = GateStatus.FAILED
+            blocking.extend(f"{ws}:{i.hypothesis_id} (FAILED)" for i in items if i.status != GateStatus.PASSED)
+        elif all(i.status == GateStatus.PASSED for i in items):
+            ws_status = GateStatus.PASSED
+        else:
+            ws_status = GateStatus.PENDING
+            blocking.extend(f"{ws}:{i.hypothesis_id} ({i.status.value})" for i in items if i.status != GateStatus.PASSED)
+
+        workstream_summary[ws] = {
+            "status": ws_status.value,
+            "hypotheses": [i.model_dump(mode="json") for i in items],
+        }
+
+    ws5_unlocked = len(blocking) == 0
+    return {
+        "checked_at_utc": now,
+        "ws5_unlocked": ws5_unlocked,
+        "ws5_gate_status": GateStatus.PASSED.value if ws5_unlocked else GateStatus.BLOCKED.value,
+        "blocking_gates": blocking,
+        "workstreams": workstream_summary,
+    }
+
+
+def require_ws1_to_ws4_gates(action: str = "WS5 Scientific Intelligence", hypotheses_dir: Path | None = None) -> dict[str, Any]:
+    """Runtime lockout enforcing that WS5 cannot execute before all WS1-WS4 gates pass."""
+    gate_report = evaluate_workstream_gates(hypotheses_dir)
+    if not gate_report["ws5_unlocked"]:
+        blockers = "; ".join(gate_report["blocking_gates"])
+        raise WorkstreamGateLockedError(
+            f"{action} is locked by Phase 3.0 scientific governance until all WS1-WS4 gates pass. "
+            f"Blocking gates: [{blockers}]."
+        )
+    return gate_report
+
+
+def prepare_registered_run(
+    hypothesis_id: str | None,
+    *,
+    seed: int = 42,
+    tuning_datasets: list[str] | None = None,
+    evaluation_datasets: list[str] | None = None,
+    adaptation_patient_ids: set[str] | None = None,
+    evaluation_patient_ids: set[str] | None = None,
+    provenance_origins: list[ProvenanceOrigin | str] | None = None,
+    model_version: str = "phase3.0-dev",
+    parameter_version: str = "v2.4-baseline",
+    verify_hashes: bool = True,
+    hypotheses_dir: Path | None = None,
+    notes: str = "",
+) -> tuple[HypothesisSpec, VersionedRunManifest]:
+    """Validate hypothesis registration, dataset boundaries, hashes, and WS5 lockout before execution."""
+    spec = get_hypothesis(hypothesis_id, hypotheses_dir=hypotheses_dir)
+    if spec.workstream == "WS5":
+        require_ws1_to_ws4_gates(action=f"Experiment '{spec.hypothesis_id}'", hypotheses_dir=hypotheses_dir)
+
+    boundaries = verify_dataset_boundaries(
+        spec,
+        tuning_datasets=tuning_datasets,
+        evaluation_datasets=evaluation_datasets,
+        adaptation_patient_ids=adaptation_patient_ids,
+        evaluation_patient_ids=evaluation_patient_ids,
+        verify_hashes=verify_hashes,
+    )
+    origins = validate_provenance_origins(provenance_origins or spec.expected_provenance_origins)
+    gates = evaluate_workstream_gates(hypotheses_dir=hypotheses_dir)
+    manifest = VersionedRunManifest(
+        run_id=f"RUN-{spec.hypothesis_id}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{uuid.uuid4().hex[:8]}",
+        hypothesis_id=spec.hypothesis_id,
+        workstream=spec.workstream,
+        code_commit_sha=current_git_commit_sha(),
+        raw_manifest_sha256=load_raw_manifest_sha256(),
+        seed=int(seed),
+        timestamp_utc=_utc_now_iso(),
+        provenance_origins_used=origins,
+        dataset_boundaries_verified=boundaries,
+        ws5_gate_status=GateStatus(gates["ws5_gate_status"]),
+        model_version=model_version,
+        parameter_version=parameter_version,
+        status="INITIALIZED",
+        notes=notes,
+    )
+    return spec, manifest
+
+
+def save_run_manifest(
+    manifest: VersionedRunManifest,
+    *,
+    metrics: dict[str, Any] | None = None,
+    status: str = "COMPLETED",
+    output_dir: Path | None = None,
+) -> Path:
+    """Persist a completed versioned run manifest under `artifacts/run_manifests/`."""
+    target_dir = output_dir or RUN_MANIFESTS_DIR
+    target_dir.mkdir(parents=True, exist_ok=True)
+    updated = manifest.model_copy(update={"metrics": metrics or {}, "status": status})
+    out_path = target_dir / f"{updated.run_id}.json"
+    out_path.write_text(json.dumps(updated.model_dump(mode="json"), indent=2) + "\n", encoding="utf-8")
+    return out_path

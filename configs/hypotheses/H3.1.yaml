@@ -1,0 +1,52 @@
+hypothesis_id: H3.1
+workstream: WS3
+stage: "3.3"
+title: Baseline-Hazard Transportability Across External Prevalence Shifts
+statement: Pre-specified target baseline-hazard adaptation resolves external event-rate miscalibration (achieving IBS < KM null) without target outcome leakage between calibration and evaluation patients.
+status: REGISTERED
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+prerequisite_hypotheses:
+  - H1.1
+dataset_boundaries:
+  - dataset_id: TCGA-LUAD
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_TCGA_LUAD_STRICT
+    expected_sha256: a9925603fc5c3c8be88a8c60fa29c6e257b6f93bdeaabf6b34bd5d0bf50e0f46
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+  - dataset_id: CPTAC-LUAD
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_CPTAC3_LUNG_STRICT
+    expected_sha256: 5aa8b529605e7f5a48f68c41b144050a50d54e269bcac57607e952022763ef82
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+  - dataset_id: ONCOSG-LUAD
+    role: HISTORICAL_FROZEN_REFERENCE
+    manifest_source_name: CBIOPORTAL_ONCOSG_LUAD_2020
+    expected_sha256: d99218ada87ff7b8e164133b8883ef6acf1e2241912f82d07753dbff27f7ea9c
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+    require_disjoint_adaptation_split: true
+  - dataset_id: MSKCC-LUAD
+    role: HISTORICAL_FROZEN_REFERENCE
+    manifest_source_name: CBIOPORTAL_MSKCC_LUAD_2020
+    expected_sha256: 5454afdfb2ada8720e67877744759a825ac92d64c2c4ffcce7a69f12fb9d24b5
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+    require_disjoint_adaptation_split: true
+target_adaptation_protocol: Disjoint S_cal/S_eval split (Protocol A), covariates-only density ratio (Protocol B), or pre-specified prior shift (Protocol C).
+acceptance_criteria:
+  - metric_name: external_ibs_minus_km_null
+    comparator: lt
+    threshold: 0.0
+    baseline_reference: v2.4_mskcc_clinical_nll_ibs_0.0717_vs_km_0.0474
+    baseline_value: 0.0243
+    description: External evaluation IBS strictly below each target cohort KM null IBS.
+  - metric_name: calibration_slope_abs_dist_from_1
+    comparator: le
+    threshold: 0.25
+    description: External 1-year and 2-year calibration slope within [0.75, 1.25].
+failure_criteria:
+  - Reject if target survival outcomes are shared between adaptation S_cal and validation S_eval.

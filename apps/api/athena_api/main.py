@@ -36,8 +36,15 @@ from athena_data import (
 )
 from athena_experiments import ARTIFACTS_DIR, run_full_phase2_benchmark
 from athena_knowledge import build_patient_knowledge_graph
+from athena_registry import (
+    WorkstreamGateLockedError,
+    evaluate_workstream_gates,
+    load_hypothesis_registry,
+    require_ws1_to_ws4_gates,
+)
 from athena_rl import CQLAgent, build_simulator_dataset, state_vector
 from athena_simulation import (
+    build_prior_identifiability_report,
     local_identifiability,
     named_policy,
     run_counterfactual_laboratory,
@@ -187,6 +194,7 @@ def get_patient_state(patient_key: str) -> dict[str, Any]:
     rec = build_patient_record(row)
     prior_theta = get_prior_simulator_params(row.to_dict(), v0=40.0)
     ident = local_identifiability(v0=40.0, p=prior_theta)
+    ident_report = build_prior_identifiability_report(v0=40.0, p=prior_theta)
     return {
         "patient_record": rec.model_dump(),
         "simulator_prior_theta": {
@@ -195,6 +203,7 @@ def get_patient_state(patient_key: str) -> dict[str, Any]:
             "parameters": prior_theta.model_dump(),
             "local_identifiability_condition_number": round(ident["condition_number"], 2),
         },
+        "identifiability_report": ident_report.model_dump(mode="json"),
     }
 
 
@@ -317,9 +326,33 @@ def recommend_simulator_policy(req: PolicyRecommendRequest) -> dict[str, Any]:
     return exp
 
 
+@app.get("/api/v1/registry")
+def get_hypothesis_registry() -> dict[str, Any]:
+    registry = load_hypothesis_registry()
+    gates = evaluate_workstream_gates()
+    audit_path = ARTIFACTS_DIR / "longitudinal_feasibility_audit.json"
+    longitudinal_audit = json.loads(audit_path.read_text(encoding="utf-8")) if audit_path.exists() else None
+    return {
+        "phase": "3.0-governance",
+        "provenance_origins": [o.value for o in ProvenanceOrigin],
+        "gates": gates,
+        "hypotheses": [spec.model_dump(mode="json") for spec in registry.values()],
+        "longitudinal_feasibility_audit": longitudinal_audit,
+    }
+
+
+@app.post("/api/v1/intelligence/synthesize")
+def invoke_scientific_intelligence() -> dict[str, Any]:
+    try:
+        gate_status = require_ws1_to_ws4_gates(action="WS5 Scientific Intelligence synthesis")
+    except WorkstreamGateLockedError as exc:
+        raise HTTPException(status_code=423, detail=str(exc)) from exc
+    return {"status": "unlocked", "gates": gate_status}
+
+
 @app.get("/api/v1/experiments")
 def get_experiment_registry() -> dict[str, Any]:
     report_path = ARTIFACTS_DIR / "ablation_benchmark_report.json"
     if not report_path.exists():
-        return run_full_phase2_benchmark(seed=42)
+        return run_full_phase2_benchmark(seed=42, hypothesis_id="BASELINE-V2.4")
     return json.loads(report_path.read_text(encoding="utf-8"))

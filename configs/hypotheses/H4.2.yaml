@@ -1,0 +1,25 @@
+hypothesis_id: H4.2
+workstream: WS4
+stage: "3.4"
+title: Support-Aware Finite-Horizon Policy Stability & Bounded OPE
+statement: Support-aware policy regularization and ESS-gated off-policy evaluation reduce cross-seed offline RL action disagreement below 0.25 on well-supported states while abstaining on unsupported tails.
+status: REGISTERED
+expected_provenance_origins:
+  - SIMULATED_MECHANISTIC
+  - SIMULATOR_TRAINED
+prerequisite_workstreams:
+  - WS2
+dataset_boundaries:
+  - dataset_id: LV-PKPD-SIMULATOR
+    role: SYNTHETIC_SIMULATOR
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: cross_seed_supported_action_disagreement
+    comparator: lt
+    threshold: 0.25
+    baseline_reference: v2.4_cql_observable_disagreement
+    baseline_value: 0.855
+    description: Cross-seed action disagreement < 0.25 on high-support states, with automatic abstention below ESS threshold.
+failure_criteria:
+  - Fail gate if policy flips across adjacent seeds or optimizes unsupported trajectory tails.

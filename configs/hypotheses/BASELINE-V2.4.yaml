@@ -1,0 +1,40 @@
+hypothesis_id: BASELINE-V2.4
+workstream: BASELINE
+stage: "2.4"
+title: Frozen Phase 2.4 Reference Benchmark Suite
+statement: Frozen reference baseline establishing clinical CoxRidge, confounder-controlled IBS ablations, external transfer baselines, MoNuSeg PQ/AJI, and finite-horizon CQL benchmarks.
+status: PASSED
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+  - PRIOR_HEURISTIC
+  - SIMULATED_MECHANISTIC
+  - SIMULATOR_TRAINED
+dataset_boundaries:
+  - dataset_id: TCGA-LUAD
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_TCGA_LUAD_STRICT
+    expected_sha256: a9925603fc5c3c8be88a8c60fa29c6e257b6f93bdeaabf6b34bd5d0bf50e0f46
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+  - dataset_id: CPTAC-LUAD
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_CPTAC3_LUNG_STRICT
+    expected_sha256: 5aa8b529605e7f5a48f68c41b144050a50d54e269bcac57607e952022763ef82
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+  - dataset_id: ONCOSG-LUAD
+    role: HISTORICAL_FROZEN_REFERENCE
+    manifest_source_name: CBIOPORTAL_ONCOSG_LUAD_2020
+    expected_sha256: d99218ada87ff7b8e164133b8883ef6acf1e2241912f82d07753dbff27f7ea9c
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+  - dataset_id: MSKCC-LUAD
+    role: HISTORICAL_FROZEN_REFERENCE
+    manifest_source_name: CBIOPORTAL_MSKCC_LUAD_2020
+    expected_sha256: 5454afdfb2ada8720e67877744759a825ac92d64c2c4ffcce7a69f12fb9d24b5
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+acceptance_criteria: []
+failure_criteria:
+  - Manifest SHA-256 mismatch or cross-cohort leakage invalidates benchmark.

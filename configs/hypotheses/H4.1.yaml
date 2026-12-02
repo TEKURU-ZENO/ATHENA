@@ -1,0 +1,24 @@
+hypothesis_id: H4.1
+workstream: WS4
+stage: "3.4"
+title: Positivity-Gated Counterfactuals & Marginal Confounding Sensitivity Bounds
+statement: Explicit causal DAG overlap diagnostics and marginal sensitivity tipping points Gamma* bound counterfactual treatment-effect claims against unmeasured confounding.
+status: REGISTERED
+expected_provenance_origins:
+  - PRIOR_HEURISTIC
+  - INFERRED_MECHANISTIC
+  - SIMULATED_MECHANISTIC
+prerequisite_workstreams:
+  - WS2
+dataset_boundaries:
+  - dataset_id: LV-PKPD-SIMULATOR
+    role: SYNTHETIC_SIMULATOR
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: positivity_violations_unblocked
+    comparator: eq
+    threshold: 0.0
+    description: Zero counterfactual outputs issued without overlap check and sensitivity tipping point Gamma*.
+failure_criteria:
+  - Block counterfactual recommendation whenever overlap fails or Gamma* <= 1.05.

@@ -20,7 +20,16 @@ from __future__ import annotations
 from typing import Any, Callable
 
 import numpy as np
-from athena_contracts import BiophysicalParameters, CounterfactualBranchResult, TrajectoryPoint
+from athena_contracts import (
+    BiophysicalParameters,
+    CounterfactualBranchResult,
+    IdentifiabilityReport,
+    PracticalIdentifiability,
+    PosteriorUncertainty,
+    ProvenanceOrigin,
+    StructuralIdentifiability,
+    TrajectoryPoint,
+)
 
 DOSE_MG_PER_DAY = 18.0
 DT = 0.25
@@ -239,3 +248,44 @@ def local_identifiability(v0: float, p: BiophysicalParameters, obs_days: list[in
     return {"parameters": names, "obs_days": obs_days, "singular_values": sv.round(6).tolist(),
             "condition_number": float(sv[0] / max(sv[-1], 1e-12)),
             "column_norms": dict(zip(names, np.linalg.norm(J, axis=0).round(5).tolist()))}
+
+
+def build_prior_identifiability_report(
+    v0: float,
+    p: BiophysicalParameters,
+    obs_days: list[int] | None = None,
+) -> IdentifiabilityReport:
+    """Return explicit 3-tier IdentifiabilityReport for PRIOR_HEURISTIC parameters without longitudinal scans."""
+    ident = local_identifiability(v0=v0, p=p, obs_days=obs_days)
+    names: list[str] = ident["parameters"]
+    sv: list[float] = ident["singular_values"]
+    rank = int(sum(1 for s in sv if s > 1e-4))
+    struct_ok = rank == len(names)
+    return IdentifiabilityReport(
+        origin=ProvenanceOrigin.PRIOR_HEURISTIC,
+        structural_identifiability=StructuralIdentifiability(
+            method="Local log-parameter sensitivity SVD over total tumor burden schedule",
+            jacobian_rank=rank,
+            n_parameters=len(names),
+            structurally_identifiable=struct_ok,
+            structurally_identifiable_params=names if struct_ok else [],
+            structurally_unidentifiable_params=[] if struct_ok else names,
+            notes="Full-rank sensitivity matrix assumes noise-free dense observation grid and known fixed PK/PD constants.",
+        ),
+        practical_identifiability=PracticalIdentifiability(
+            fim_condition_number=round(float(ident["condition_number"]), 2),
+            classification="NON_IDENTIFIABLE",
+            profile_bounds_95={n: (None, None) for n in names},
+            n_observations=0,
+            notes="Zero empirical longitudinal tumor-burden observations exist for this cohort; profile bounds are unbounded.",
+        ),
+        posterior_uncertainty=PosteriorUncertainty(
+            parameter_intervals={
+                n: {"p05": round(getattr(p, n) * 0.65, 5), "median": round(getattr(p, n), 5), "p95": round(getattr(p, n) * 1.45, 5)}
+                for n in names
+            },
+            prior_variance_shrinkage_ratio={n: 0.0 for n in names},
+            point_estimate_allowed={n: False for n in names},
+        ),
+        warning="Parameters are PRIOR_HEURISTIC assumptions; point estimates must not be interpreted as recovered patient biology.",
+    )

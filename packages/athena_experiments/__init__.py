@@ -18,7 +18,8 @@ import scipy
 import skimage
 import sklearn
 import torch
-from athena_contracts import SurvivalModelResult
+from athena_contracts import ProvenanceOrigin, SurvivalModelResult
+from athena_registry import prepare_registered_run, save_run_manifest
 from athena_core import (
     CoxRidge,
     WeightedSplitConformal,
@@ -664,8 +665,29 @@ def _write_cards(report: dict[str, Any]) -> None:
     (ARTIFACTS_DIR / "experiment_card.json").write_text(json.dumps(experiment_card, indent=2), encoding="utf-8")
 
 
-def run_full_phase2_benchmark(seed: int = 42, rebuild_wsi_features: bool = True) -> dict[str, Any]:
-    """Run the complete, audited Phase 2.4 external-validation, calibration, and RL reliability suite."""
+def run_full_phase2_benchmark(
+    seed: int = 42,
+    rebuild_wsi_features: bool = True,
+    hypothesis_id: str | None = None,
+    tuning_datasets: list[str] | None = None,
+    evaluation_datasets: list[str] | None = None,
+) -> dict[str, Any]:
+    """Run the audited reference benchmark suite under mandatory Phase 3.0 hypothesis registration."""
+    _spec, run_manifest = prepare_registered_run(
+        hypothesis_id,
+        seed=seed,
+        tuning_datasets=tuning_datasets if tuning_datasets is not None else ["TCGA-LUAD", "CPTAC-LUAD"],
+        evaluation_datasets=evaluation_datasets if evaluation_datasets is not None else ["TCGA-LUAD", "CPTAC-LUAD", "ONCOSG-LUAD", "MSKCC-LUAD"],
+        provenance_origins=[
+            ProvenanceOrigin.OBSERVED_EXTERNAL,
+            ProvenanceOrigin.DERIVED_FROM_OBSERVED,
+            ProvenanceOrigin.PRIOR_HEURISTIC,
+            ProvenanceOrigin.SIMULATED_MECHANISTIC,
+            ProvenanceOrigin.SIMULATOR_TRAINED,
+        ],
+        model_version="v2.4-reference-suite",
+        parameter_version="cox-ridge+finite-horizon-cql-v2.4",
+    )
     if rebuild_wsi_features:
         build_wsi_feature_table(write_graphs=True)
 
@@ -1052,6 +1074,15 @@ def run_full_phase2_benchmark(seed: int = 42, rebuild_wsi_features: bool = True)
             "interval_width": round(w_exch, 4),
         },
     }
+    manifest_path = save_run_manifest(
+        run_manifest,
+        metrics={
+            "n_profiled_patients": int(len(df_prof)),
+            "L3_oof_c": out_l3["result"].c_index_pooled_oof,
+            "L0_nll_oof_c": out_l0_nll["result"].c_index_pooled_oof,
+        },
+    )
+    report["governance_run_manifest"] = json.loads(manifest_path.read_text(encoding="utf-8"))
     (ARTIFACTS_DIR / "ablation_benchmark_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     _write_cards(report)
     return report

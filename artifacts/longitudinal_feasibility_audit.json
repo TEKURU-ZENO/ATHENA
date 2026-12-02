@@ -1,0 +1,145 @@
+{
+  "audit_id": "STAGE-3.0D-P3-008",
+  "timestamp_utc": "2026-12-02T19:21:32Z",
+  "ws2_hypothesis_target": "H2.1",
+  "minimum_usable_patients_required": 30,
+  "minimum_serial_timepoints_required": 3,
+  "total_usable_patients_found": 0,
+  "overall_feasible_on_current_cohorts": false,
+  "h2_1_status": "BLOCKED_MISSING_LONGITUDINAL_DATA",
+  "datasets_audited": [
+    {
+      "dataset_id": "NCI-GDC-TCGA-LUAD",
+      "source_path": "data/raw/gdc_longitudinal_followups.json",
+      "license_status": "Open GDC / TCGA-CPTAC Data Use Certification",
+      "has_patient_identifiers": true,
+      "n_total_cases": 350,
+      "n_cases_multi_followup": 318,
+      "has_continuous_tumor_burden": false,
+      "has_measurement_uncertainty": false,
+      "has_treatment_dates_and_doses": false,
+      "n_usable_for_inverse_ode": 0,
+      "missingness_summary": {
+        "cases_with_categorical_disease_response": 297,
+        "cases_with_treatment_start_or_end_days": 145,
+        "total_treatment_records": 1456,
+        "quantitative_serial_lesion_burden_count": 0,
+        "quantitative_dose_mg_per_cycle_count": 0,
+        "limitation": "Follow-ups contain categorical response labels (TF/WT/CR/PD) only; zero continuous volume/RECIST/ctDNA series."
+      },
+      "feasible_for_ws2_inverse_ode": false,
+      "verdict": "INFEASIBLE_FOR_CONTINUOUS_ODE_CALIBRATION"
+    },
+    {
+      "dataset_id": "NCI-GDC-CPTAC-3",
+      "source_path": "data/raw/gdc_longitudinal_followups.json",
+      "license_status": "Open GDC / TCGA-CPTAC Data Use Certification",
+      "has_patient_identifiers": true,
+      "n_total_cases": 339,
+      "n_cases_multi_followup": 330,
+      "has_continuous_tumor_burden": false,
+      "has_measurement_uncertainty": false,
+      "has_treatment_dates_and_doses": false,
+      "n_usable_for_inverse_ode": 0,
+      "missingness_summary": {
+        "cases_with_categorical_disease_response": 310,
+        "cases_with_treatment_start_or_end_days": 0,
+        "total_treatment_records": 227,
+        "quantitative_serial_lesion_burden_count": 0,
+        "quantitative_dose_mg_per_cycle_count": 0,
+        "limitation": "Follow-ups contain categorical response labels (TF/WT/CR/PD) only; zero continuous volume/RECIST/ctDNA series."
+      },
+      "feasible_for_ws2_inverse_ode": false,
+      "verdict": "INFEASIBLE_FOR_CONTINUOUS_ODE_CALIBRATION"
+    },
+    {
+      "dataset_id": "CBIOPORTAL-ONCOSG-LUAD-2020",
+      "source_path": "data/raw/cbioportal_oncosg_luad_2020.json",
+      "license_status": "Open cBioPortal Publication Cohort",
+      "has_patient_identifiers": true,
+      "n_total_cases": 305,
+      "n_cases_multi_followup": 0,
+      "has_continuous_tumor_burden": false,
+      "has_measurement_uncertainty": false,
+      "has_treatment_dates_and_doses": false,
+      "n_usable_for_inverse_ode": 0,
+      "missingness_summary": {
+        "clinical_attributes_present": [
+          "ADENOCARCINOMA_SUBTYPE_WHO2015",
+          "AGE",
+          "CHEMOTHERAPY",
+          "COHORT",
+          "ETHNICITY",
+          "EXOME_SEQ",
+          "HISTOLOGICAL_GRADE",
+          "OS_MONTHS",
+          "OS_STATUS",
+          "RNA_SEQ_ANALYSIS",
+          "SAMPLE_COUNT",
+          "SEQUENCING_TYPE",
+          "SEX",
+          "SMOKING_PACK_YEARS",
+          "SMOKING_STATUS",
+          "STAGE",
+          "TKI_TREATMENT"
+        ],
+        "has_single_baseline_ct_size_only": false,
+        "serial_post_baseline_measurements": 0
+      },
+      "feasible_for_ws2_inverse_ode": false,
+      "verdict": "CROSS_SECTIONAL_BASELINE_ONLY"
+    },
+    {
+      "dataset_id": "CBIOPORTAL-MSKCC-LUAD-2020",
+      "source_path": "data/raw/cbioportal_mskcc_luad_2020.json",
+      "license_status": "Open cBioPortal Publication Cohort",
+      "has_patient_identifiers": true,
+      "n_total_cases": 604,
+      "n_cases_multi_followup": 0,
+      "has_continuous_tumor_burden": false,
+      "has_measurement_uncertainty": false,
+      "has_treatment_dates_and_doses": false,
+      "n_usable_for_inverse_ode": 0,
+      "missingness_summary": {
+        "clinical_attributes_present": [
+          "AGE_AT_SURGERY",
+          "CN_STATUS",
+          "CT_SIZE",
+          "DLCO",
+          "FEV1",
+          "OS_MONTHS",
+          "OS_STATUS",
+          "RFS_MONTHS",
+          "RFS_STATUS",
+          "SAMPLE_COUNT",
+          "SEX",
+          "SMOKING_HISTORY",
+          "SMOKING_PACK_YEARS",
+          "SUV"
+        ],
+        "has_single_baseline_ct_size_only": true,
+        "serial_post_baseline_measurements": 0
+      },
+      "feasible_for_ws2_inverse_ode": false,
+      "verdict": "CROSS_SECTIONAL_BASELINE_ONLY"
+    }
+  ],
+  "required_external_acquisition_candidates": [
+    {
+      "candidate": "TCIA RIDER Lung CT / QIN-LungCT / Anti-PD-1_Lung",
+      "provides": "Serial volumetric CT tumor measurements (test-retest measurement uncertainty + longitudinal therapy response)",
+      "license": "TCIA Open Access / CC-BY"
+    },
+    {
+      "candidate": "AACR Project GENIE BPC NSCLC (with longitudinal imaging/PRISSMM curation)",
+      "provides": "Curated regimen start/stop dates + imaging progression & response assessments",
+      "license": "Synapse DUA / Registered Research Access"
+    },
+    {
+      "candidate": "Clinical trial individual-patient RECIST / ctDNA longitudinal releases (Project Data Sphere / Vivli)",
+      "provides": "Exact target-lesion sum of diameters (SOD) by cycle date + exact dose intensity",
+      "license": "Controlled / DUA Application Required"
+    }
+  ],
+  "governance_decision": "H2.1 remains BLOCKED_MISSING_LONGITUDINAL_DATA on all Phase 2.4 cohorts. Synthetic ODE trajectories are prohibited from substituting for empirical WS2 validation."
+}

@@ -1,0 +1,29 @@
+hypothesis_id: H5.1
+workstream: WS5
+stage: "3.5"
+title: Evidence-Gated Scientific Intelligence & Mechanistic Hypothesis Auditing
+statement: Once WS1-WS4 gates pass, automated scientific intelligence traces 100% of generated biological hypotheses and explanations to verified dataset hashes and statistical test records.
+status: GATED_LOCKED
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+  - INFERRED_MECHANISTIC
+prerequisite_workstreams:
+  - WS1
+  - WS2
+  - WS3
+  - WS4
+dataset_boundaries:
+  - dataset_id: TCGA-LUAD
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_TCGA_LUAD_STRICT
+    expected_sha256: a9925603fc5c3c8be88a8c60fa29c6e257b6f93bdeaabf6b34bd5d0bf50e0f46
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: claim_provenance_trace_rate
+    comparator: eq
+    threshold: 1.0
+    description: 100% of generated biological hypotheses trace to verified dataset hashes and statistical test records.
+failure_criteria:
+  - Runtime hard lockout raised whenever any WS1-WS4 gate status != PASSED.

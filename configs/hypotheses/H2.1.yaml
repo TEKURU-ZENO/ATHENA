@@ -1,0 +1,32 @@
+hypothesis_id: H2.1
+workstream: WS2
+stage: "3.2"
+title: Empirical Longitudinal Tumour-Burden ODE Calibration & Forecast Generalization
+statement: Calibrating the Lotka-Volterra + PK/PD ODE against empirical serial tumor-burden scans outperforms persistence and log-linear forecast baselines out-of-sample with calibrated conformal intervals.
+status: BLOCKED_MISSING_LONGITUDINAL_DATA
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - INFERRED_MECHANISTIC
+  - SIMULATED_MECHANISTIC
+prerequisite_workstreams: []
+dataset_boundaries:
+  - dataset_id: GDC-LONGITUDINAL-AUDIT
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_LONGITUDINAL_FOLLOWUPS
+    expected_sha256: 66dfebea962cb553dd2840dfc149e9c0159e0e7010f000a7aad096a5c6cc385f
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+    notes: "Audited in Stage 3.0D (P3-008): categorical disease_response only; zero continuous tumor burden measurements."
+acceptance_criteria:
+  - metric_name: heldout_rmse_ratio_vs_persistence
+    comparator: lt
+    threshold: 1.0
+    p_value_max: 0.05
+    description: Held-out post-horizon trajectory RMSE strictly beats last-observation and log-linear baselines.
+  - metric_name: conformal_coverage_abs_error
+    comparator: le
+    threshold: 0.05
+    description: Out-of-sample conformal empirical coverage within +-5% of nominal (1 - alpha).
+failure_criteria:
+  - Blocked until verified longitudinal dataset with N >= 30 patients and >= 3 quantitative scans + dosing is ingested (Stage 3.0D).
+  - Reject if ODE overfits training timepoints without improving held-out forecast error.

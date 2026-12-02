@@ -1,0 +1,25 @@
+hypothesis_id: H2.2
+workstream: WS2
+stage: "3.2"
+title: Three-Level Structural, Practical & Posterior Mechanistic Identifiability
+statement: Separating structural identifiability, practical FIM/profile identifiability, and posterior uncertainty prevents non-identifiable mechanistic parameters from being emitted as biological point estimates.
+status: REGISTERED
+expected_provenance_origins:
+  - PRIOR_HEURISTIC
+  - INFERRED_MECHANISTIC
+  - SIMULATED_MECHANISTIC
+prerequisite_workstreams: []
+dataset_boundaries:
+  - dataset_id: GDC-LONGITUDINAL-AUDIT
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_LONGITUDINAL_FOLLOWUPS
+    expected_sha256: 66dfebea962cb553dd2840dfc149e9c0159e0e7010f000a7aad096a5c6cc385f
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: unidentifiable_point_estimate_violations
+    comparator: eq
+    threshold: 0.0
+    description: Zero unidentifiable parameters emitted as point-estimate recovered biological claims.
+failure_criteria:
+  - Fail gate if IdentifiabilityReport omits structural, practical, or posterior uncertainty partitions.

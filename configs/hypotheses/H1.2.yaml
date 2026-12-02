@@ -1,0 +1,38 @@
+hypothesis_id: H1.2
+workstream: WS1
+stage: "3.1"
+title: Multi-Class Cell Phenotypes & Tumour-Stroma Compartment Graphs
+statement: Multi-class cell phenotyping and tumour-stroma-immune compartment graphs achieve validated nuclear PQ/F1 and remain reproducible across slide tiles and stain batches.
+status: REGISTERED
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+prerequisite_workstreams: []
+dataset_boundaries:
+  - dataset_id: MONUSEG-2018-TEST
+    role: BENCHMARK_TEST
+    manifest_source_name: MONUSEG_2018_TEST_PARQUET
+    expected_sha256: 6fdf47f191bb4fa6b11b347423a168f24087781f109f0fd418b2dfa8e922e1e2
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+  - dataset_id: TCGA-LUAD-WSI
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_REAL_WSI_FULLRES_TILES_PNG
+    expected_sha256: e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: multiclass_phenotype_pq
+    comparator: ge
+    threshold: 0.55
+    baseline_reference: v2.4_monuseg_unet_pq
+    baseline_value: 0.4956
+    description: Multi-class nuclear phenotype F1 / PQ >= 0.55 on disjoint public pathology test split.
+  - metric_name: composite_contact_tile_pearson_r
+    comparator: ge
+    threshold: 0.85
+    baseline_reference: v2.4_large_small_round_contact_3tile_r
+    baseline_value: 0.8572
+    description: Cross-tile and cross-stain rank stability >= 0.85 (cross-stain >= 0.80).
+failure_criteria:
+  - Cell phenotypes collapse to size/intensity proxies without public multi-class/IHC agreement.
