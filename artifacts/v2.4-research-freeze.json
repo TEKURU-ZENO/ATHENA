@@ -1,0 +1,106 @@
+{
+  "release_tag": "v2.4-research-freeze",
+  "created_utc": "2026-12-02T18:47:09Z",
+  "code_baseline_commit": "3e93b5f312dc82b33d69ed7362856127d997e356",
+  "branch": "main",
+  "python_version": "3.14.3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "archived_files_sha256": {
+    "artifacts/ablation_benchmark_report.json": "6b4215242404b70efaf57540279095412f451feadd66272f06f5421d0911cd01",
+    "artifacts/model_card.json": "684132e15234ab8d238339f657faa3ac83de00a531b136102dac12c429277189",
+    "artifacts/experiment_card.json": "2a6c69ec852ef3970cb550365c3d5ebafb9eb00a7801188fb7f3c9ad7b0d8183",
+    "artifacts/environment_freeze.txt": "a0d2ee54857881f10f91aa60d17fca6536b6b690043d8c93ebe6cbd8e4157461",
+    "data/manifests/raw_data_manifest.json": "ca2a15b4079f59d47d8c8772821388948f31a104b90a10492e2c869d2c0e389d",
+    "data/manifests/wsi_fullres_tiles_manifest.json": "e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a",
+    "data/manifests/wsi_tiles_manifest.json": "68ed1457822c592a219fed59ac19f6cc414e94fa6703be7c93c27e1467a858ae",
+    "data/processed/monuseg_validation.json": "d5284aa7c1cb9dd9b21bf1db89df33fa86f19eec9b3cc522a9f13f21591ccc55",
+    "data/processed/harmonized_real_oncology_cohort.csv": "3ec8df4253ff3ba1049dbd94334391a5453810f4ead59a38bb50eb3d0bbe79f4",
+    "data/processed/cohort_exclusions.csv": "3c7ceb723ce070066fac306d5f529767620b6c07f2abc2ffd294970cdfae3755",
+    "data/processed/crosswalk_audit.csv": "1a44705eadbde5a95457bcc24015f9a4f39607bad582f6feb6e8238871abf133",
+    "data/processed/missingness_report.csv": "580dd412768ba223a3f17791db81acf99569c4c96ab45ec9e190276f40d78ed6",
+    "data/processed/wsi_nuclei_features.csv": "9b0a3410732866b909d51256797e944da3b6c5f9f575df755f0a98447341febb",
+    "data/processed/wsi_nuclei_features_unet.csv": "e4f717640f2d3ba3e39a731475ea4877a9ab2a928fb4ebe5882879e702c92fce",
+    "docs/PHASE2_SCIENTIFIC_CONCLUSIONS.md": "b1ae951b974d7e7ec69076f6ed9f1643348e1a074bda610daf7e1df93b29c633",
+    "docs/PHASE3_RESEARCH_CHARTER.md": "ee2f35747b95cf8130a2d26a997f97c36cfc12aa169964b10cd5773224180217"
+  },
+  "raw_sources_verified": [
+    {
+      "name": "NCI_GDC_CPTAC3_LUNG_STRICT",
+      "endpoint": "https://api.gdc.cancer.gov/cases (project_id=CPTAC-3, primary_site=Bronchus and lung)",
+      "file": "data\\raw\\gdc_cptac3_cases.json",
+      "sha256": "5aa8b529605e7f5a48f68c41b144050a50d54e269bcac57607e952022763ef82",
+      "record_count": 339
+    },
+    {
+      "name": "NCI_GDC_TCGA_LUAD_STRICT",
+      "endpoint": "https://api.gdc.cancer.gov/cases (project_id=TCGA-LUAD, primary_site=Bronchus and lung)",
+      "file": "data\\raw\\gdc_tcga_luad_cases.json",
+      "sha256": "a9925603fc5c3c8be88a8c60fa29c6e257b6f93bdeaabf6b34bd5d0bf50e0f46",
+      "record_count": 350
+    },
+    {
+      "name": "NCI_GDC_WSI_SLIDE_METADATA",
+      "endpoint": "https://api.gdc.cancer.gov/files (data_type=Slide Image, project_id=TCGA-LUAD)",
+      "file": "data\\raw\\gdc_wsi_slide_metadata.json",
+      "sha256": "92cb237e19451e4eeace387d170a839c848f6db50a31c97580d8e3a27f2466b2",
+      "record_count": 350
+    },
+    {
+      "name": "NCI_GDC_REAL_WSI_TILES_PNG",
+      "endpoint": "https://api.gdc.cancer.gov/tile/{file_id}?level=8&x=0&y=0",
+      "file": "data\\manifests\\wsi_tiles_manifest.json",
+      "sha256": "68ed1457822c592a219fed59ac19f6cc414e94fa6703be7c93c27e1467a858ae",
+      "record_count": 169
+    },
+    {
+      "name": "NCI_GDC_LONGITUDINAL_FOLLOWUPS",
+      "endpoint": "https://api.gdc.cancer.gov/cases (follow_ups & treatments)",
+      "file": "data\\raw\\gdc_longitudinal_followups.json",
+      "sha256": "66dfebea962cb553dd2840dfc149e9c0159e0e7010f000a7aad096a5c6cc385f",
+      "record_count": 689
+    },
+    {
+      "name": "CBIOPORTAL_LUAD_MOLECULAR_EXACT_CROSSWALK",
+      "endpoint": "https://www.cbioportal.org/api (luad_tcga_pan_can_atlas_2018, luad_cptac_gdc)",
+      "file": "data\\raw\\cbioportal_luad_molecular.json",
+      "sha256": "f5c8b95d98690541c1095688aec59552ee332c1d2c22425d0bf4860603c60018",
+      "record_count": 1840
+    },
+    {
+      "name": "NCI_GDC_REAL_WSI_FULLRES_TILES_PNG",
+      "endpoint": "https://api.gdc.cancer.gov/tile/{file_id}?level={max_level}&x={tx}&y={ty}",
+      "file": "data/manifests/wsi_fullres_tiles_manifest.json",
+      "sha256": "e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a",
+      "record_count": 1014
+    },
+    {
+      "name": "MONUSEG_2018_TEST_PARQUET",
+      "endpoint": "https://huggingface.co/datasets/RationAI/MoNuSeg/resolve/refs%2Fconvert%2Fparquet/default/test/0000.parquet",
+      "file": "data/raw/monuseg_test.parquet",
+      "sha256": "6fdf47f191bb4fa6b11b347423a168f24087781f109f0fd418b2dfa8e922e1e2",
+      "record_count": 14
+    },
+    {
+      "name": "MONUSEG_2018_TRAIN_PARQUET",
+      "endpoint": "https://huggingface.co/datasets/RationAI/MoNuSeg/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet",
+      "file": "data/raw/monuseg_train.parquet",
+      "sha256": "025c1a8b47e2f899daede2f482bde0a2ef85e905cdef75bd58c7c8609c369c94",
+      "record_count": 37
+    },
+    {
+      "name": "CBIOPORTAL_ONCOSG_LUAD_2020",
+      "endpoint": "https://www.cbioportal.org/api/studies/luad_oncosg_2020",
+      "file": "data/raw/cbioportal_oncosg_luad_2020.json",
+      "sha256": "d99218ada87ff7b8e164133b8883ef6acf1e2241912f82d07753dbff27f7ea9c",
+      "record_count": 302
+    },
+    {
+      "name": "CBIOPORTAL_MSKCC_LUAD_2020",
+      "endpoint": "https://www.cbioportal.org/api/studies/luad_mskcc_2020",
+      "file": "data/raw/cbioportal_mskcc_luad_2020.json",
+      "sha256": "5454afdfb2ada8720e67877744759a825ac92d64c2c4ffcce7a69f12fb9d24b5",
+      "record_count": 604
+    }
+  ],
+  "clinical_validation_status": "NOT_CLINICALLY_VALIDATED_RESEARCH_PROTOTYPE"
+}
