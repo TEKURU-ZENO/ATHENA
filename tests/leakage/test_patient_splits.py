@@ -5,7 +5,15 @@ from __future__ import annotations
 import json
 
 import pandas as pd
-from athena_data import PROCESSED_DIR, ROOT, build_harmonized_real_cohorts, patient_folds, verify_wsi_tiles_integrity
+from athena_data import (
+    PROCESSED_DIR,
+    ROOT,
+    build_harmonized_real_cohorts,
+    patient_folds,
+    verify_crosswalk_and_exclusions,
+    verify_full_manifest_integrity,
+    verify_wsi_tiles_integrity,
+)
 
 
 def test_real_external_manifest_and_strict_luad_cohort() -> None:
@@ -65,3 +73,15 @@ def test_patient_level_cv_folds_no_overlap() -> None:
         train_ids = set(df.loc[folds != k, "submitter_id"])
         test_ids = set(df.loc[folds == k, "submitter_id"])
         assert len(train_ids & test_ids) == 0
+
+
+def test_full_manifest_and_crosswalk_reconciliation() -> None:
+    manifest_check = verify_full_manifest_integrity()
+    assert manifest_check["synthetic_data_used"] is False
+    assert manifest_check["all_verified"] is True
+    assert manifest_check["n_sources"] >= 7
+
+    cw_check = verify_crosswalk_and_exclusions()
+    assert cw_check["reconciles_raw_equals_included_plus_excluded"] is True
+    assert cw_check["strict_exact_or_notfound_joins_only"] is True
+    assert cw_check["harmonized_included_total"] == 508

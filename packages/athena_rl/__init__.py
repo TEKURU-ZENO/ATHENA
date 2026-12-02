@@ -209,3 +209,195 @@ def evaluate_policies(agents: dict[str, CQLAgent], n_patients: int, seed: int, v
         results[name] = {"returns": np.array([e.ret for e in eps]), "ttp": np.array([e.ttp_days for e in eps]),
                          "progressed": np.array([e.progressed for e in eps])}
     return {"params": params, "results": results}
+
+
+def _fqe_metrics(agent: CQLAgent, fqe_q: QNet, params: list[BiophysicalParameters], variant: str, v0: float = 40.0) -> dict[str, float]:
+    fqe_vals, mc_vals = [], []
+    for p in params:
+        ep = rollout(v0, p, agent.chooser(), variant)
+        s0 = torch.tensor(ep.states[0])[None]
+        a0 = agent.act(ep.states[0])
+        with torch.no_grad():
+            fqe_vals.append(float(fqe_q(s0)[0, a0].item()))
+        mc_vals.append(discounted(ep.rewards, agent.gamma))
+    return {
+        "fqe_mean_predicted_v0": round(float(np.mean(fqe_vals)), 3),
+        "true_mc_mean_discounted_return": round(float(np.mean(mc_vals)), 3),
+        "fqe_mae": round(float(np.mean(np.abs(np.array(fqe_vals) - np.array(mc_vals)))), 3),
+    }
+
+
+def multi_seed_cql_benchmark(
+    seeds: tuple[int, ...] = (42, 43, 44, 45, 46),
+    n_train: int = 120,
+    n_eval: int = 80,
+    steps: int = 3500,
+    eval_seed: int = 142,
+    v0: float = 40.0,
+) -> dict[str, Any]:
+    """Train & evaluate CQL[observable] and CQL[oracle] across multiple seeds on matched held-out draws.
+
+    Quantifies across-seed policy variance, paired differences under common random numbers,
+    action-gap / cross-seed disagreement uncertainty, and mechanistic failure-case drivers.
+    """
+    from athena_core import paired_bootstrap_difference
+
+    rng_eval = np.random.default_rng(eval_seed)
+    fixed_params = [sample_prior_params(rng_eval, v0) for _ in range(n_eval)]
+
+    # Deterministic baselines (evaluated on exact same held-out cohort)
+    base_out = evaluate_policies({}, n_patients=n_eval, seed=eval_seed, v0=v0, fixed_params=fixed_params)["results"]
+    seed_records: dict[str, list[dict[str, Any]]] = {"observable": [], "oracle": []}
+    agents_by_variant: dict[str, list[CQLAgent]] = {"observable": [], "oracle": []}
+    eval_arrays: dict[str, list[dict[str, np.ndarray]]] = {"observable": [], "oracle": []}
+
+    for sd in seeds:
+        for variant in ("observable", "oracle"):
+            ds = build_simulator_dataset(n_patients=n_train, variant=variant, seed=sd, v0=v0)
+            ag = CQLAgent(variant, alpha_cql=1.0).fit(ds, steps=steps, seed=sd)
+            fqe_q = fitted_q_evaluation(ds, ag, steps=steps, seed=sd + 1)
+            res = evaluate_policies({variant: ag}, n_patients=n_eval, seed=eval_seed, v0=v0, fixed_params=fixed_params)["results"]
+            pol_res = res[f"CQL[{variant}]"]
+            fqe_m = _fqe_metrics(ag, fqe_q, fixed_params[:40], variant, v0=v0)
+            seed_records[variant].append({
+                "seed": sd,
+                "mean_undiscounted_return": round(float(np.mean(pol_res["returns"])), 2),
+                "mean_restricted_ttp_days": round(float(np.mean(pol_res["ttp"])), 1),
+                "progression_rate": round(float(np.mean(pol_res["progressed"])), 3),
+                **fqe_m,
+            })
+            agents_by_variant[variant].append(ag)
+            eval_arrays[variant].append(pol_res)
+
+    summary = {}
+    for variant in ("observable", "oracle"):
+        recs = seed_records[variant]
+        summary[f"CQL[{variant}]"] = {
+            "origin": "SIMULATOR_TRAINED",
+            "n_seeds": len(seeds),
+            "ttp_mean_across_seeds": round(float(np.mean([r["mean_restricted_ttp_days"] for r in recs])), 1),
+            "ttp_sd_across_seeds": round(float(np.std([r["mean_restricted_ttp_days"] for r in recs])), 1),
+            "return_mean_across_seeds": round(float(np.mean([r["mean_undiscounted_return"] for r in recs])), 2),
+            "return_sd_across_seeds": round(float(np.std([r["mean_undiscounted_return"] for r in recs])), 2),
+            "prog_rate_mean": round(float(np.mean([r["progression_rate"] for r in recs])), 3),
+            "fqe_mae_mean": round(float(np.mean([r["fqe_mae"] for r in recs])), 3),
+            "fqe_mae_sd": round(float(np.std([r["fqe_mae"] for r in recs])), 3),
+            "per_seed": recs,
+        }
+
+    # Matched paired differences using patient-mean TTP across the 5 trained seeds
+    ttp_obs = np.mean([r["ttp"] for r in eval_arrays["observable"]], axis=0)
+    ttp_orc = np.mean([r["ttp"] for r in eval_arrays["oracle"]], axis=0)
+    ttp_mtd = base_out["MTD"]["ttp"]
+    ttp_at50 = base_out["AT50"]["ttp"]
+
+    paired_ttp = {
+        "CQL_oracle_minus_CQL_observable_days": paired_bootstrap_difference(
+            lambda idx: float(np.mean(ttp_orc[idx])), lambda idx: float(np.mean(ttp_obs[idx])), n_eval, n_boot=2000, seed=eval_seed
+        ),
+        "CQL_oracle_minus_MTD_days": paired_bootstrap_difference(
+            lambda idx: float(np.mean(ttp_orc[idx])), lambda idx: float(np.mean(ttp_mtd[idx])), n_eval, n_boot=2000, seed=eval_seed
+        ),
+        "CQL_observable_minus_MTD_days": paired_bootstrap_difference(
+            lambda idx: float(np.mean(ttp_obs[idx])), lambda idx: float(np.mean(ttp_mtd[idx])), n_eval, n_boot=2000, seed=eval_seed
+        ),
+        "CQL_oracle_minus_AT50_days": paired_bootstrap_difference(
+            lambda idx: float(np.mean(ttp_orc[idx])), lambda idx: float(np.mean(ttp_at50[idx])), n_eval, n_boot=2000, seed=eval_seed
+        ),
+    }
+
+    # Policy uncertainty: Q-margin and cross-seed action disagreement on initial states & mid-rollout states
+    uncertainty = {}
+    for variant in ("observable", "oracle"):
+        ags = agents_by_variant[variant]
+        states = []
+        for p in fixed_params:
+            ep = rollout(v0, p, ags[0].chooser(), variant)
+            states.extend(ep.states[:min(5, len(ep.actions))])
+        S_t = torch.tensor(np.asarray(states, dtype=np.float32))
+        actions_by_seed = []
+        margins = []
+        with torch.no_grad():
+            for ag in ags:
+                qv = ag.q(S_t).numpy()
+                actions_by_seed.append(np.argmax(qv, axis=1))
+                sorted_q = np.sort(qv, axis=1)
+                margins.append(sorted_q[:, -1] - sorted_q[:, -2])
+        act_mat = np.asarray(actions_by_seed)  # [n_seeds, n_states]
+        # Fraction of states where not all seeds agree on the same action
+        disagree = float(np.mean(np.ptp(act_mat, axis=0) > 0))
+        uncertainty[variant] = {
+            "n_states_probed": int(len(states)),
+            "mean_q_action_margin": round(float(np.mean(margins)), 4),
+            "p10_q_action_margin": round(float(np.percentile(margins, 10)), 4),
+            "cross_seed_action_disagreement_rate": round(disagree, 4),
+        }
+
+    # Failure-case characterization for seed-0 CQL[oracle] on held-out patients
+    ref_orc = eval_arrays["oracle"][0]
+    prog_mask = ref_orc["progressed"].astype(bool)
+    early_fail_mask = ref_orc["ttp"] <= 140.0
+    worse_than_at50 = ref_orc["ttp"] < ttp_at50
+
+    def _param_stats(mask: np.ndarray) -> dict[str, Any]:
+        sub = [p for p, m in zip(fixed_params, mask) if m]
+        if not sub:
+            return {"count": 0}
+        return {
+            "count": len(sub),
+            "R0_fraction_mean": round(float(np.mean([p.R0_fraction for p in sub])), 4),
+            "r_R_ratio_mean": round(float(np.mean([p.r_R / p.r_S for p in sub])), 4),
+            "E_max_mean": round(float(np.mean([p.E_max for p in sub])), 4),
+            "alpha_mean": round(float(np.mean([p.alpha for p in sub])), 4),
+            "beta_mean": round(float(np.mean([p.beta for p in sub])), 4),
+        }
+
+    failure_cases = {
+        "n_eval_patients": n_eval,
+        "cql_oracle_non_progressed_364d": _param_stats(~prog_mask),
+        "cql_oracle_progressed_364d": _param_stats(prog_mask),
+        "cql_oracle_early_failure_ttp_le_140d": _param_stats(early_fail_mask),
+        "cql_oracle_worse_than_AT50": _param_stats(worse_than_at50),
+    }
+
+    return {
+        "origin": "SIMULATOR_TRAINED",
+        "seeds": list(seeds),
+        "n_train_patients_per_seed": n_train,
+        "n_eval_patients_matched": n_eval,
+        "summary": summary,
+        "matched_paired_ttp_comparisons": paired_ttp,
+        "policy_uncertainty": uncertainty,
+        "failure_case_analysis": failure_cases,
+        "agents_seed0": {"observable": agents_by_variant["observable"][0], "oracle": agents_by_variant["oracle"][0]},
+    }
+
+
+def prior_distribution_sensitivity(
+    agents: dict[str, CQLAgent],
+    n_patients: int = 60,
+    seed: int = 777,
+    v0: float = 40.0,
+) -> dict[str, Any]:
+    """Evaluate fixed policies across shifted mechanistic prior regimes (common random numbers per regime)."""
+    regimes: dict[str, dict[str, tuple[float, float]]] = {
+        "baseline_prior": {},
+        "low_resistance_R0_0.01_0.12": {"R0_fraction": (0.01, 0.12)},
+        "high_resistance_R0_0.25_0.50": {"R0_fraction": (0.25, 0.50)},
+        "weak_fitness_cost_rR_0.80_0.98": {"r_R_ratio": (0.80, 0.98)},
+        "weak_cytotoxic_kill_Emax_0.04_0.08": {"E_max": (0.04, 0.08)},
+    }
+    out = {}
+    for reg_name, overrides in regimes.items():
+        rng = np.random.default_rng(seed)
+        params = [sample_prior_params(rng, v0, ranges=overrides) for _ in range(n_patients)]
+        ev = evaluate_policies(agents, n_patients=n_patients, seed=seed, v0=v0, fixed_params=params)["results"]
+        out[reg_name] = {
+            pname: {
+                "mean_restricted_ttp_days": round(float(np.mean(pdata["ttp"])), 1),
+                "mean_undiscounted_return": round(float(np.mean(pdata["returns"])), 2),
+                "progression_rate": round(float(np.mean(pdata["progressed"])), 3),
+            }
+            for pname, pdata in ev.items()
+        }
+    return {"origin": "SIMULATOR_TRAINED", "n_patients_per_regime": n_patients, "regimes": out}

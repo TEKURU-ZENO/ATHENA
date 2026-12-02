@@ -1,23 +1,25 @@
-"""ATHENA Core: survival statistics and conformal prediction.
+"""ATHENA Core: survival statistics, model comparison, PH diagnostics, and conformal prediction.
 
-- `CoxRidge`: L2-penalised Cox proportional-hazards model (Breslow ties), fitted with L-BFGS.
+- `CoxRidge`: L2-penalised Cox proportional-hazards model (Breslow ties), fitted with L-BFGS,
+  plus Breslow baseline cumulative hazard H_0(t) for calibrated survival probability prediction.
 - `concordance_index`: Harrell's C-index for right-censored data.
-- `bootstrap_ci`: percentile bootstrap for any statistic over patients.
+- `uno_c_index`: Uno's IPCW concordance (Uno et al., Stat Med 2011), robust to heavy censoring.
+- `time_dependent_auc`: Cumulative/dynamic IPCW time-dependent ROC-AUC (Uno et al. 2007).
+- `integrated_brier_score`: Integrated Brier Score (Graf et al. 1999) on calibrated S(t|x) vs KM null.
+- `proportional_hazards_diagnostic`: Schoenfeld residual correlation test for PH assumption.
+- `bootstrap_ci` / `paired_bootstrap_difference`: percentile bootstrap CIs and paired Δ-tests.
 - `WeightedSplitConformal`: split conformal quantile regression with optional non-exchangeable
-  weights (Barber, Candes, Ramdas & Tibshirani, Ann. Statist. 2023). Coverage guarantee:
-      P(Y in C(X)) >= 1 - alpha - sum_i w~_i * d_TV(Z, Z^i)
-  i.e. exact 1 - alpha only under exchangeability; under drift the gap depends on how far the
-  calibration distribution is from the test distribution. ATHENA has NOT established real-data
-  coverage for any longitudinal oncology endpoint.
+  weights (Barber, Candes, Ramdas & Tibshirani, Ann. Statist. 2023).
 """
 
 from __future__ import annotations
 
 import math
-from typing import Callable
+from typing import Any, Callable
 
 import numpy as np
 from scipy.optimize import minimize
+from scipy.stats import norm
 
 
 # ----------------------------------------------------------------------------- survival
@@ -27,7 +29,6 @@ def _risk_set_sums(time: np.ndarray, values: np.ndarray) -> np.ndarray:
     t_sorted = time[order]
     v_sorted = values[order]
     cums = np.cumsum(v_sorted, axis=0)
-    # last index of each tie block (descending sort => ties contiguous)
     _, start, counts = np.unique(-t_sorted, return_index=True, return_counts=True)
     last = np.empty(len(t_sorted), dtype=np.int64)
     for s, c in zip(start, counts):
@@ -42,6 +43,8 @@ class CoxRidge:
     def __init__(self, penalty: float = 1.0) -> None:
         self.penalty = penalty
         self.coef_: np.ndarray | None = None
+        self.h0_times_: np.ndarray | None = None
+        self.h0_cum_: np.ndarray | None = None
 
     def _nll_grad(self, beta: np.ndarray, X: np.ndarray, t: np.ndarray, e: np.ndarray) -> tuple[float, np.ndarray]:
         eta = X @ beta
@@ -59,15 +62,66 @@ class CoxRidge:
 
     def fit(self, X: np.ndarray, time: np.ndarray, event: np.ndarray) -> "CoxRidge":
         X = np.asarray(X, dtype=np.float64)
+        t = np.asarray(time, dtype=np.float64)
+        e = np.asarray(event, dtype=np.int64)
         beta0 = np.zeros(X.shape[1])
-        res = minimize(self._nll_grad, beta0, args=(X, np.asarray(time, float), np.asarray(event, int)),
-                       jac=True, method="L-BFGS-B", options={"maxiter": 500})
+        res = minimize(self._nll_grad, beta0, args=(X, t, e), jac=True, method="L-BFGS-B", options={"maxiter": 500})
         self.coef_ = res.x
+        # Fit Breslow baseline cumulative hazard H_0(t) on the training set
+        eta = X @ self.coef_
+        w = np.exp(np.clip(eta, -20.0, 20.0))
+        s0 = _risk_set_sums(t, w)
+        ev_mask = e.astype(bool)
+        ev_times = np.unique(t[ev_mask])
+        h0_t, h0_c = [0.0], [0.0]
+        cum = 0.0
+        for ut in ev_times:
+            at_ut = (t == ut) & ev_mask
+            denom = float(s0[at_ut][0])
+            cum += float(at_ut.sum()) / max(denom, 1e-12)
+            h0_t.append(float(ut))
+            h0_c.append(cum)
+        self.h0_times_ = np.asarray(h0_t, dtype=np.float64)
+        self.h0_cum_ = np.asarray(h0_c, dtype=np.float64)
         return self
 
     def predict_risk(self, X: np.ndarray) -> np.ndarray:
         assert self.coef_ is not None
         return np.asarray(X, dtype=np.float64) @ self.coef_
+
+    def predict_survival(self, X: np.ndarray, eval_times: np.ndarray) -> np.ndarray:
+        """Predict survival probabilities S(t | X) of shape [n_samples, len(eval_times)]."""
+        assert self.h0_times_ is not None and self.h0_cum_ is not None
+        eta = np.clip(self.predict_risk(X), -20.0, 20.0)
+        idx = np.searchsorted(self.h0_times_, eval_times, side="right") - 1
+        idx = np.clip(idx, 0, len(self.h0_cum_) - 1)
+        h0_at_times = self.h0_cum_[idx]
+        return np.exp(-np.outer(np.exp(eta), h0_at_times))
+
+
+def _km_censoring_curve(time: np.ndarray, event: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Kaplan-Meier estimator G(t) = P(C > t) for the censoring distribution (ties handled cleanly)."""
+    t = np.asarray(time, dtype=np.float64)
+    e = np.asarray(event, dtype=bool)
+    uniq_t = np.unique(t)
+    surv = 1.0
+    times_out = [0.0]
+    surv_out = [1.0]
+    for ut in uniq_t:
+        at_risk = float((t >= ut).sum())
+        n_cens = float(((t == ut) & (~e)).sum())
+        if n_cens > 0 and at_risk > 0:
+            surv *= max(0.0, 1.0 - n_cens / at_risk)
+        times_out.append(float(ut))
+        surv_out.append(surv)
+    return np.asarray(times_out, dtype=np.float64), np.asarray(surv_out, dtype=np.float64)
+
+
+def _eval_km(km_times: np.ndarray, km_surv: np.ndarray, q_times: np.ndarray, left_limit: bool = False, min_g: float = 0.05) -> np.ndarray:
+    side = "left" if left_limit else "right"
+    idx = np.searchsorted(km_times, q_times, side=side) - 1
+    idx = np.clip(idx, 0, len(km_surv) - 1)
+    return np.maximum(km_surv[idx], min_g)
 
 
 def concordance_index(time: np.ndarray, risk: np.ndarray, event: np.ndarray) -> float:
@@ -84,6 +138,191 @@ def concordance_index(time: np.ndarray, risk: np.ndarray, event: np.ndarray) -> 
     return float(conc / n)
 
 
+def uno_c_index(
+    time: np.ndarray,
+    risk: np.ndarray,
+    event: np.ndarray,
+    tau: float | None = None,
+) -> float:
+    """Uno's IPCW concordance statistic (Uno et al., Statistics in Medicine 2011).
+
+    Truncates comparison at tau (default: max time where KM censoring P(C > t) >= 0.15,
+    preventing tail weight blow-up).
+    """
+    t = np.asarray(time, float)
+    r = np.asarray(risk, float)
+    e = np.asarray(event, bool)
+    km_t, km_g = _km_censoring_curve(t, e)
+    if tau is None:
+        valid = km_t[km_g >= 0.15]
+        tau = float(valid.max()) if len(valid) > 1 else float(np.percentile(t, 90))
+
+    g_minus = _eval_km(km_t, km_g, t, left_limit=True, min_g=0.05)
+    ev_in_tau = e & (t <= tau)
+    comparable = ev_in_tau[:, None] & (t[:, None] < t[None, :])
+    if not comparable.any():
+        return float("nan")
+    weights = (1.0 / (g_minus ** 2))[:, None] * comparable
+    diff = r[:, None] - r[None, :]
+    conc = np.where(diff > 0, weights, np.where(diff == 0, 0.5 * weights, 0.0)).sum()
+    return float(conc / max(weights.sum(), 1e-12))
+
+
+def time_dependent_auc(
+    time: np.ndarray,
+    risk: np.ndarray,
+    event: np.ndarray,
+    eval_times: list[float] | np.ndarray | None = None,
+) -> dict[str, Any]:
+    """Cumulative/dynamic IPCW time-dependent ROC-AUC (Uno et al. 2007; Hung & Chiang 2010)."""
+    t = np.asarray(time, float)
+    r = np.asarray(risk, float)
+    e = np.asarray(event, bool)
+    km_t, km_g = _km_censoring_curve(t, e)
+    g_minus = _eval_km(km_t, km_g, t, left_limit=True, min_g=0.05)
+
+    if eval_times is None:
+        eval_times = [365.25, 730.5, 1095.75]
+    aucs: dict[str, float] = {}
+    valid_aucs: list[float] = []
+    for tau in eval_times:
+        tau_f = float(tau)
+        cases = e & (t <= tau_f)
+        ctrls = t > tau_f
+        if not cases.any() or not ctrls.any():
+            continue
+        w_case = 1.0 / g_minus[cases]
+        r_case = r[cases][:, None]
+        r_ctrl = r[ctrls][None, :]
+        conc = (r_case > r_ctrl).astype(float) + 0.5 * (r_case == r_ctrl).astype(float)
+        num = float((w_case[:, None] * conc).sum())
+        den = float(w_case.sum() * ctrls.sum())
+        auc = num / max(den, 1e-12)
+        aucs[f"{int(round(tau_f))}d"] = round(auc, 4)
+        valid_aucs.append(auc)
+
+    return {
+        "aucs": aucs,
+        "iauc": round(float(np.mean(valid_aucs)), 4) if valid_aucs else None,
+    }
+
+
+def integrated_brier_score(
+    time: np.ndarray,
+    event: np.ndarray,
+    surv_pred: np.ndarray,
+    eval_times: np.ndarray,
+) -> dict[str, Any]:
+    """IPCW Integrated Brier Score (Graf et al. 1999) + Kaplan-Meier marginal reference.
+
+    `surv_pred` must have shape [n_patients, len(eval_times)] containing predicted S(tau | x_i).
+    """
+    t = np.asarray(time, float)
+    e = np.asarray(event, bool)
+    eval_t = np.asarray(eval_times, float)
+    assert surv_pred.shape == (len(t), len(eval_t))
+
+    km_t, km_g = _km_censoring_curve(t, e)
+    g_minus = _eval_km(km_t, km_g, t, left_limit=True, min_g=0.05)
+    g_tau = _eval_km(km_t, km_g, eval_t, left_limit=False, min_g=0.05)
+
+    # Marginal KM survival S_KM(t) on same data as null reference
+    km_s_t, km_s_v = _km_censoring_curve(t, ~e)
+    s_km_eval = _eval_km(km_s_t, km_s_v, eval_t, left_limit=False, min_g=0.0)
+
+    bs_model, bs_null = [], []
+    for m, tau in enumerate(eval_t):
+        ev_before = e & (t <= tau)
+        alive_after = t > tau
+        w = np.where(ev_before, 1.0 / g_minus, np.where(alive_after, 1.0 / g_tau[m], 0.0))
+        y_true = alive_after.astype(float)
+        bs_m = float(np.mean(w * ((y_true - surv_pred[:, m]) ** 2)))
+        bs_0 = float(np.mean(w * ((y_true - s_km_eval[m]) ** 2)))
+        bs_model.append(bs_m)
+        bs_null.append(bs_0)
+
+    if len(eval_t) > 1 and eval_t[-1] > eval_t[0]:
+        ibs = float(np.trapezoid(bs_model, eval_t) / (eval_t[-1] - eval_t[0]))
+        ibs_null = float(np.trapezoid(bs_null, eval_t) / (eval_t[-1] - eval_t[0]))
+    else:
+        ibs = float(bs_model[0])
+        ibs_null = float(bs_null[0])
+
+    return {
+        "integrated_brier_score": round(ibs, 4),
+        "integrated_brier_km_null": round(ibs_null, 4),
+        "brier_skill_score": round(1.0 - ibs / max(ibs_null, 1e-8), 4),
+        "eval_times": [round(float(x), 1) for x in eval_t],
+        "brier_curve": [round(float(x), 4) for x in bs_model],
+    }
+
+
+def proportional_hazards_diagnostic(
+    X: np.ndarray,
+    time: np.ndarray,
+    event: np.ndarray,
+    model: CoxRidge,
+    feature_names: list[str],
+) -> dict[str, Any]:
+    """Schoenfeld residual correlation diagnostic for Cox proportional hazards assumption.
+
+    For each event i (with e_i = 1), computes Schoenfeld residual s_i = x_i - E[X | R(t_i)]
+    and tests correlation against rank(event_time). Significant p < 0.05 suggests time-varying
+    hazard ratio (non-proportional hazards) for that covariate.
+    """
+    X = np.asarray(X, dtype=np.float64)
+    t = np.asarray(time, dtype=np.float64)
+    e = np.asarray(event, dtype=bool)
+    eta = np.clip(model.predict_risk(X), -20.0, 20.0)
+    w = np.exp(eta)
+
+    s0 = _risk_set_sums(t, w)
+    s1 = _risk_set_sums(t, w[:, None] * X)
+    ex_bar = s1 / np.maximum(s0[:, None], 1e-12)
+
+    ev_idx = np.where(e)[0]
+    if len(ev_idx) < 10:
+        return {"n_events": int(len(ev_idx)), "note": "too few events for PH check", "covariates": []}
+
+    t_ev = t[ev_idx]
+    schoenfeld = X[ev_idx] - ex_bar[ev_idx]
+    # Rank transform of event times (Grambsch & Therneau rank scale)
+    ranks = np.argsort(np.argsort(t_ev)).astype(np.float64)
+    ranks_c = ranks - ranks.mean()
+    rank_norm = float(np.sqrt(np.sum(ranks_c ** 2)))
+
+    covs = []
+    n_viol = 0
+    for j, name in enumerate(feature_names):
+        col = schoenfeld[:, j]
+        col_c = col - col.mean()
+        denom = rank_norm * float(np.sqrt(np.sum(col_c ** 2)))
+        if denom < 1e-12:
+            rho, p_val = 0.0, 1.0
+        else:
+            rho = float(np.sum(col_c * ranks_c) / denom)
+            z = rho * math.sqrt(max(1, len(ev_idx) - 2) / max(1e-8, 1.0 - rho ** 2))
+            p_val = float(2.0 * (1.0 - norm.cdf(abs(z))))
+        violates = p_val < 0.05
+        if violates:
+            n_viol += 1
+        covs.append({
+            "feature": name,
+            "beta": round(float(model.coef_[j]), 4) if model.coef_ is not None else None,
+            "schoenfeld_rho_rank_time": round(rho, 4),
+            "p_value": round(p_val, 4),
+            "ph_violation_p05": violates,
+        })
+
+    return {
+        "n_events": int(len(ev_idx)),
+        "n_covariates_checked": len(feature_names),
+        "n_violations_at_p05": n_viol,
+        "proportional_hazards_supported": n_viol == 0,
+        "covariates": covs,
+    }
+
+
 def bootstrap_ci(stat: Callable[[np.ndarray], float], n: int, n_boot: int = 1000, seed: int = 0,
                  level: float = 0.95) -> tuple[float, float]:
     rng = np.random.default_rng(seed)
@@ -95,6 +334,45 @@ def bootstrap_ci(stat: Callable[[np.ndarray], float], n: int, n_boot: int = 1000
             vals.append(v)
     lo, hi = np.percentile(vals, [100 * (1 - level) / 2, 100 * (1 + level) / 2])
     return float(lo), float(hi)
+
+
+def paired_bootstrap_difference(
+    stat_a: Callable[[np.ndarray], float],
+    stat_b: Callable[[np.ndarray], float],
+    n: int,
+    n_boot: int = 2000,
+    seed: int = 0,
+    level: float = 0.95,
+) -> dict[str, Any]:
+    """Paired bootstrap test for stat_a - stat_b using shared patient-level resamples."""
+    all_idx = np.arange(n)
+    obs_a, obs_b = stat_a(all_idx), stat_b(all_idx)
+    obs_diff = float(obs_a - obs_b) if (np.isfinite(obs_a) and np.isfinite(obs_b)) else float("nan")
+
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(n_boot):
+        idx = rng.integers(0, n, size=n)
+        va, vb = stat_a(idx), stat_b(idx)
+        if np.isfinite(va) and np.isfinite(vb):
+            diffs.append(va - vb)
+    diffs_arr = np.asarray(diffs, dtype=np.float64)
+    if len(diffs_arr) == 0:
+        return {"observed_difference": float("nan"), "n_boot": 0, "significant_at_005": False}
+
+    lo, hi = np.percentile(diffs_arr, [100 * (1 - level) / 2, 100 * (1 + level) / 2])
+    mean_d = float(np.mean(diffs_arr))
+    p_one = float(np.mean(diffs_arr <= 0)) if mean_d >= 0 else float(np.mean(diffs_arr >= 0))
+    p_val = min(1.0, 2.0 * p_one)
+    return {
+        "observed_a": round(float(obs_a), 4),
+        "observed_b": round(float(obs_b), 4),
+        "observed_difference": round(obs_diff, 4),
+        "bootstrap_ci95": [round(float(lo), 4), round(float(hi), 4)],
+        "p_value_two_sided": round(p_val, 4),
+        "n_boot": int(len(diffs_arr)),
+        "significant_at_005": bool(p_val < 0.05),
+    }
 
 
 # ----------------------------------------------------------------------------- conformal

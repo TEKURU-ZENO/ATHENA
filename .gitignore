@@ -13,3 +13,4 @@ dist/
 build/
 data/raw/wsi_tiles/
 data/raw/wsi_fullres_tiles/
+data/raw/monuseg_test.parquet

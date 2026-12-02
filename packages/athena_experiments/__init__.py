@@ -1,43 +1,64 @@
-"""ATHENA Engine VIII (Phase 2): Independent Ablation Benchmarks, Identifiability & Simulator RL Audit.
+"""ATHENA Engine VIII (Phase 2.2 Reproducibility Freeze): Independent Ablation Benchmarks,
+Statistical Verification, Histopathology Validation, Identifiability & Multi-Seed Simulator RL Audit.
 
-Implements ATHENA-103, ATHENA-104, and ATHENA-105:
+Implements ATHENA-103, ATHENA-104, ATHENA-105, and Phase 2.2 Reproducibility Freeze:
 1. Real-Data Survival Benchmarks (OS endpoint; 5-fold stratified patient-level CV, fold-internal
-   imputation/scaling, nested L2 penalty selection, pooled OOF C-index + 95% bootstrap CI):
-   - Full LUAD cohort (TCGA-LUAD + CPTAC-LUAD) and per-cohort runs: L0 Clinical, L2 Omics, L3 Late Fusion
-   - External cross-cohort generalization: TCGA-LUAD -> CPTAC-LUAD and CPTAC-LUAD -> TCGA-LUAD
-   - Matched real-WSI sub-cohort (TCGA-LUAD patients with full-res H&E tiles & Delaunay graphs):
-     L0 Clinical vs L1a WSI Morphology vs L1b WSI + Delaunay Spatial Graph vs L2 Omics vs L3 Late Fusion
-     vs L4 Genomic-Guided Cross-Attention (with missing-modality ablation).
-2. Mechanistic Simulator & Identifiability Audit (PRIOR_HEURISTIC / SIMULATED_MECHANISTIC):
-   - SVD Jacobian local identifiability diagnostic (`local_identifiability`)
-   - Counterfactual branching with common random numbers (`run_counterfactual_laboratory`)
-3. Simulator-Trained Offline CQL & FQE Audit (SIMULATOR_TRAINED):
-   - GDC `treatment_episodes` audit documenting absence of longitudinal burden measurements
-   - CQL[observable] vs CQL[oracle] vs MTD vs AT50 on held-out simulated patients
-   - Fitted Q-Evaluation (FQE) vs true Monte Carlo discounted return comparison
-   - Simulator Killer Experiment (V0=40, R0=5% vs 35%).
+   imputation/scaling, nested L2 penalty selection):
+   - Harrell's C-index (CV + pooled OOF + 95% bootstrap CI)
+   - Uno's IPCW C-index + 95% CI (Uno et al. 2011)
+   - Time-dependent cumulative/dynamic AUC at 1y, 2y, 3y + integrated iAUC
+   - Integrated Brier Score (Graf et al. 1999) from per-fold Cox Breslow S(t|x) vs KM null
+   - Paired bootstrap ΔC-index tests (L3 vs L0, L0 vs L2, L1b vs L1a, L3_wsi vs L0_wsi, L4_wsi vs L0_wsi)
+   - Schoenfeld residual proportional-hazards diagnostic
+2. Cohort Reproducibility & Sensitivity Analysis:
+   - Full raw manifest SHA-256 & WSI tile verification + crosswalk/exclusion reconciliation
+   - Multi-seed 5-fold CV stability (5 seeds)
+   - Stage-stratified survival (Early I-II vs Late III-IV) & complete-case vs missing-flag sensitivity
+3. Histopathology Validation:
+   - External benchmark on MoNuSeg 2018 expert nuclei annotations (Precision, Recall, F1, PQ, AJI)
+   - Within-slide 3-tile sampling variability & Reinhard stain-normalization sensitivity on real TCGA-LUAD tiles
+4. Mechanistic Simulator, Multi-Seed Offline CQL, Prior Sensitivity & FQE Audit (SIMULATOR_TRAINED):
+   - SVD Jacobian local identifiability + common-random-numbers counterfactuals
+   - 5-seed CQL[observable] vs CQL[oracle] vs MTD vs AT50 with paired TTP tests, Q-margin / seed-disagreement
+     policy uncertainty, FQE error, failure-case characterization, and 5-regime prior sensitivity.
 """
 
 from __future__ import annotations
 
 import json
+import platform
 import time
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
+import scipy
+import skimage
+import sklearn
 import torch
 from athena_contracts import SurvivalModelResult
-from athena_core import CoxRidge, WeightedSplitConformal, bootstrap_ci, concordance_index
+from athena_core import (
+    CoxRidge,
+    WeightedSplitConformal,
+    _km_censoring_curve,
+    bootstrap_ci,
+    concordance_index,
+    integrated_brier_score,
+    paired_bootstrap_difference,
+    proportional_hazards_diagnostic,
+    time_dependent_auc,
+    uno_c_index,
+)
 from athena_data import (
-    PROCESSED_DIR,
     ROOT,
     build_harmonized_real_cohorts,
     load_raw_manifest_sha256,
     missingness_report,
     patient_folds,
     treatment_episodes,
+    verify_crosswalk_and_exclusions,
+    verify_full_manifest_integrity,
 )
 from athena_multimodal import (
     FoldImputerScaler,
@@ -48,11 +69,8 @@ from athena_multimodal import (
 )
 from athena_omics import extract_omics_feature_matrix
 from athena_rl import (
-    CQLAgent,
-    build_simulator_dataset,
-    discounted,
-    evaluate_policies,
-    fitted_q_evaluation,
+    multi_seed_cql_benchmark,
+    prior_distribution_sensitivity,
     rollout,
 )
 from athena_simulation import (
@@ -60,10 +78,25 @@ from athena_simulation import (
     local_identifiability,
     run_counterfactual_laboratory,
 )
-from athena_vision import PATHOLOGY_FEATURES
+from athena_vision import (
+    PATHOLOGY_FEATURES,
+    assess_tile_sampling_and_stain_variation,
+    benchmark_monuseg,
+)
 
 ARTIFACTS_DIR = ROOT / "artifacts"
 PENALTY_GRID = (0.5, 2.0, 8.0, 25.0)
+CV_SEEDS = (42, 43, 44, 45, 46)
+
+
+def _ibs_eval_grid(t: np.ndarray, e: np.ndarray, n_grid: int = 8) -> np.ndarray:
+    km_t, km_g = _km_censoring_curve(t, e)
+    valid = km_t[km_g >= 0.15]
+    tau_hi = float(valid.max()) if len(valid) > 1 else float(np.percentile(t, 85))
+    ev_t = t[e.astype(bool)]
+    tau_lo = float(np.percentile(ev_t, 10)) if len(ev_t) > 5 else float(np.percentile(t, 10))
+    tau_hi = max(tau_hi, tau_lo + 30.0)
+    return np.linspace(max(1.0, tau_lo), tau_hi, n_grid)
 
 
 def _select_cox_penalty(X_tr: np.ndarray, t_tr: np.ndarray, e_tr: np.ndarray, seed: int) -> float:
@@ -90,6 +123,50 @@ def _select_cox_penalty(X_tr: np.ndarray, t_tr: np.ndarray, e_tr: np.ndarray, se
     return best_pen
 
 
+def _assemble_survival_result(
+    tier_id: str,
+    tier_name: str,
+    population: str,
+    t: np.ndarray,
+    e: np.ndarray,
+    oof_risk: np.ndarray,
+    fold_cs: list[float],
+    oof_surv: np.ndarray | None,
+    eval_t: np.ndarray | None,
+    seed: int,
+    notes: str,
+    n_boot: int = 500,
+) -> SurvivalModelResult:
+    pooled_c = concordance_index(t, oof_risk, e)
+    ci_lo, ci_hi = bootstrap_ci(lambda idx: concordance_index(t[idx], oof_risk[idx], e[idx]), len(t), n_boot=n_boot, seed=seed)
+    uno_c = uno_c_index(t, oof_risk, e)
+    uno_lo, uno_hi = bootstrap_ci(lambda idx: uno_c_index(t[idx], oof_risk[idx], e[idx]), len(t), n_boot=min(300, n_boot), seed=seed)
+    td_auc = time_dependent_auc(t, oof_risk, e)
+    ibs_val, ibs_null = None, None
+    if oof_surv is not None and eval_t is not None:
+        ibs_res = integrated_brier_score(t, e, oof_surv, eval_t)
+        ibs_val = ibs_res["integrated_brier_score"]
+        ibs_null = ibs_res["integrated_brier_km_null"]
+    return SurvivalModelResult(
+        tier_id=tier_id,
+        tier_name=tier_name,
+        population=population,
+        n_patients=len(t),
+        n_events=int(e.sum()),
+        c_index_mean=round(float(np.mean(fold_cs)), 4),
+        c_index_sd=round(float(np.std(fold_cs)), 4),
+        c_index_pooled_oof=round(pooled_c, 4),
+        c_index_pooled_ci95=(round(ci_lo, 4), round(ci_hi, 4)),
+        uno_c_index=round(uno_c, 4) if np.isfinite(uno_c) else None,
+        uno_c_index_ci95=(round(uno_lo, 4), round(uno_hi, 4)) if np.isfinite(uno_lo) else None,
+        integrated_brier_score=ibs_val,
+        integrated_brier_km_null=ibs_null,
+        iauc=td_auc["iauc"],
+        time_dependent_auc=td_auc["aucs"],
+        notes=notes,
+    )
+
+
 def _cv_cox_benchmark(
     X_raw: np.ndarray,
     t: np.ndarray,
@@ -103,7 +180,9 @@ def _cv_cox_benchmark(
 ) -> tuple[SurvivalModelResult, np.ndarray]:
     """Run 5-fold patient-level CV with fold-internal imputation/scaling and inner-CV penalty selection."""
     n_folds = int(folds.max()) + 1
+    eval_t = _ibs_eval_grid(t, e)
     oof_risk = np.zeros(len(t), dtype=np.float64)
+    oof_surv = np.zeros((len(t), len(eval_t)), dtype=np.float64)
     fold_cs = []
 
     for f in range(n_folds):
@@ -111,30 +190,20 @@ def _cv_cox_benchmark(
         te = folds == f
         pen = _select_cox_penalty(X_raw[tr], t[tr], e[tr], seed=seed + f)
         imp = FoldImputerScaler().fit(X_raw[tr])
-        mdl = CoxRidge(penalty=pen).fit(imp.transform(X_raw[tr]), t[tr], e[tr])
-        # Z-score OOF predictions per fold before pooling so scales are comparable across folds
-        r_tr = mdl.predict_risk(imp.transform(X_raw[tr]))
-        r_te = mdl.predict_risk(imp.transform(X_raw[te]))
+        X_tr_s = imp.transform(X_raw[tr])
+        X_te_s = imp.transform(X_raw[te])
+        mdl = CoxRidge(penalty=pen).fit(X_tr_s, t[tr], e[tr])
+        r_tr = mdl.predict_risk(X_tr_s)
+        r_te = mdl.predict_risk(X_te_s)
         sd = max(1e-6, float(np.std(r_tr)))
         oof_risk[te] = (r_te - np.mean(r_tr)) / sd
+        oof_surv[te] = mdl.predict_survival(X_te_s, eval_t)
         c_f = concordance_index(t[te], r_te, e[te])
         if np.isfinite(c_f):
             fold_cs.append(c_f)
 
-    pooled_c = concordance_index(t, oof_risk, e)
-    ci_lo, ci_hi = bootstrap_ci(lambda idx: concordance_index(t[idx], oof_risk[idx], e[idx]), len(t), n_boot=500, seed=seed)
-
-    res = SurvivalModelResult(
-        tier_id=tier_id,
-        tier_name=tier_name,
-        population=population,
-        n_patients=len(t),
-        n_events=int(e.sum()),
-        c_index_mean=round(float(np.mean(fold_cs)), 4),
-        c_index_sd=round(float(np.std(fold_cs)), 4),
-        c_index_pooled_oof=round(pooled_c, 4),
-        c_index_pooled_ci95=(round(ci_lo, 4), round(ci_hi, 4)),
-        notes=notes,
+    res = _assemble_survival_result(
+        tier_id, tier_name, population, t, e, oof_risk, fold_cs, oof_surv, eval_t, seed, notes,
     )
     return res, oof_risk
 
@@ -149,12 +218,12 @@ def _cv_late_fusion_cox(
     population: str,
     seed: int = 42,
     notes: str = "",
-) -> SurvivalModelResult:
-    """Strict nested late fusion: inside each outer training fold, generate inner-CV risk scores
-    for each modality branch, fit a meta-Cox combiner on those inner OOF risks, and predict on outer test fold.
-    """
+) -> tuple[SurvivalModelResult, np.ndarray]:
+    """Strict nested late fusion across modality branches returning (SurvivalModelResult, oof_risk)."""
     n_folds = int(folds.max()) + 1
+    eval_t = _ibs_eval_grid(t, e)
     oof_meta = np.zeros(len(t), dtype=np.float64)
+    oof_surv = np.zeros((len(t), len(eval_t)), dtype=np.float64)
     fold_cs = []
 
     for f in range(n_folds):
@@ -191,24 +260,15 @@ def _cv_late_fusion_cox(
         r_tr = meta_mdl.predict_risk(Z_tr)
         r_te = meta_mdl.predict_risk(Z_te)
         oof_meta[te] = (r_te - np.mean(r_tr)) / max(1e-6, float(np.std(r_tr)))
+        oof_surv[te] = meta_mdl.predict_survival(Z_te, eval_t)
         c_f = concordance_index(t[te], r_te, e[te])
         if np.isfinite(c_f):
             fold_cs.append(c_f)
 
-    pooled_c = concordance_index(t, oof_meta, e)
-    ci_lo, ci_hi = bootstrap_ci(lambda idx: concordance_index(t[idx], oof_meta[idx], e[idx]), len(t), n_boot=500, seed=seed)
-    return SurvivalModelResult(
-        tier_id=tier_id,
-        tier_name=tier_name,
-        population=population,
-        n_patients=len(t),
-        n_events=int(e.sum()),
-        c_index_mean=round(float(np.mean(fold_cs)), 4),
-        c_index_sd=round(float(np.std(fold_cs)), 4),
-        c_index_pooled_oof=round(pooled_c, 4),
-        c_index_pooled_ci95=(round(ci_lo, 4), round(ci_hi, 4)),
-        notes=notes,
+    res = _assemble_survival_result(
+        tier_id, tier_name, population, t, e, oof_meta, fold_cs, oof_surv, eval_t, seed, notes,
     )
+    return res, oof_meta
 
 
 def _cv_l4_cross_attention(
@@ -220,7 +280,7 @@ def _cv_l4_cross_attention(
     e: np.ndarray,
     folds: np.ndarray,
     seed: int = 42,
-) -> tuple[SurvivalModelResult, dict[str, float]]:
+) -> tuple[SurvivalModelResult, dict[str, float], np.ndarray]:
     """Train GenomicGuidedCrossAttentionFusion strictly inside each fold with Cox partial-likelihood + InfoNCE."""
     n_folds = int(folds.max()) + 1
     oof_full, oof_no_vis, oof_no_gen = np.zeros(len(t)), np.zeros(len(t)), np.zeros(len(t))
@@ -271,26 +331,19 @@ def _cv_l4_cross_attention(
         if np.isfinite(c_f):
             fold_cs.append(c_f)
 
-    pooled_c = concordance_index(t, oof_full, e)
-    ci_lo, ci_hi = bootstrap_ci(lambda idx: concordance_index(t[idx], oof_full[idx], e[idx]), len(t), n_boot=500, seed=seed)
-    res = SurvivalModelResult(
-        tier_id="L4_wsi",
-        tier_name="Structural Fusion (Genomic-Guided Cross-Attention + InfoNCE)",
-        population="TCGA-LUAD Matched WSI+Omics+Clinical",
-        n_patients=len(t),
-        n_events=int(e.sum()),
-        c_index_mean=round(float(np.mean(fold_cs)), 4),
-        c_index_sd=round(float(np.std(fold_cs)), 4),
-        c_index_pooled_oof=round(pooled_c, 4),
-        c_index_pooled_ci95=(round(ci_lo, 4), round(ci_hi, 4)),
-        notes="Trained with Cox partial likelihood inside each CV fold; small N=47 makes deep cross-attention prone to overfitting.",
+    res = _assemble_survival_result(
+        "L4_wsi",
+        "Structural Fusion (Genomic-Guided Cross-Attention + InfoNCE)",
+        "TCGA-LUAD Matched WSI+Omics+Clinical",
+        t, e, oof_full, fold_cs, None, None, seed,
+        "Trained with Cox partial likelihood inside each CV fold; small N=47 makes deep cross-attention prone to overfitting.",
     )
     dropout_audit = {
-        "full_modalities_pooled_c": round(pooled_c, 4),
+        "full_modalities_pooled_c": res.c_index_pooled_oof,
         "missing_wsi_pooled_c": round(concordance_index(t, oof_no_vis, e), 4),
         "missing_omics_pooled_c": round(concordance_index(t, oof_no_gen, e), 4),
     }
-    return res, dropout_audit
+    return res, dropout_audit, oof_full
 
 
 def _cross_cohort_eval(
@@ -303,11 +356,18 @@ def _cross_cohort_eval(
 ) -> dict[str, Any]:
     pen = _select_cox_penalty(X_raw[train_mask], t[train_mask], e[train_mask], seed=seed)
     imp = FoldImputerScaler().fit(X_raw[train_mask])
-    mdl = CoxRidge(penalty=pen).fit(imp.transform(X_raw[train_mask]), t[train_mask], e[train_mask])
-    pred_te = mdl.predict_risk(imp.transform(X_raw[test_mask]))
+    X_tr_s = imp.transform(X_raw[train_mask])
+    X_te_s = imp.transform(X_raw[test_mask])
+    mdl = CoxRidge(penalty=pen).fit(X_tr_s, t[train_mask], e[train_mask])
+    pred_te = mdl.predict_risk(X_te_s)
     t_te, e_te = t[test_mask], e[test_mask]
     c_val = concordance_index(t_te, pred_te, e_te)
+    uno_c = uno_c_index(t_te, pred_te, e_te)
     ci_lo, ci_hi = bootstrap_ci(lambda idx: concordance_index(t_te[idx], pred_te[idx], e_te[idx]), len(t_te), n_boot=500, seed=seed)
+    eval_t = _ibs_eval_grid(t_te, e_te)
+    surv_te = mdl.predict_survival(X_te_s, eval_t)
+    ibs_res = integrated_brier_score(t_te, e_te, surv_te, eval_t)
+    td_auc = time_dependent_auc(t_te, pred_te, e_te)
     return {
         "n_train": int(train_mask.sum()),
         "n_test": int(test_mask.sum()),
@@ -315,12 +375,29 @@ def _cross_cohort_eval(
         "selected_penalty": pen,
         "c_index": round(c_val, 4),
         "ci95": [round(ci_lo, 4), round(ci_hi, 4)],
+        "uno_c_index": round(uno_c, 4) if np.isfinite(uno_c) else None,
+        "integrated_brier_score": ibs_res["integrated_brier_score"],
+        "integrated_brier_km_null": ibs_res["integrated_brier_km_null"],
+        "iauc": td_auc["iauc"],
+        "time_dependent_auc": td_auc["aucs"],
     }
 
 
+def _paired_c_diff(t: np.ndarray, e: np.ndarray, risk_a: np.ndarray, risk_b: np.ndarray, seed: int) -> dict[str, Any]:
+    return paired_bootstrap_difference(
+        lambda idx: concordance_index(t[idx], risk_a[idx], e[idx]),
+        lambda idx: concordance_index(t[idx], risk_b[idx], e[idx]),
+        len(t),
+        n_boot=2000,
+        seed=seed,
+    )
+
+
 def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
-    """Run the complete, audited Phase 2 scientific evaluation across real cohorts and simulator RL."""
+    """Run the complete, audited Phase 2.2 reproducibility freeze evaluation."""
+    manifest_audit = verify_full_manifest_integrity()
     df = build_harmonized_real_cohorts(write=True)
+    crosswalk_reconciliation = verify_crosswalk_and_exclusions()
     miss_df = missingness_report(df)
     ep_df = treatment_episodes(df)
 
@@ -334,21 +411,27 @@ def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
     e_all = df_prof["os_event"].to_numpy(dtype=np.int64)
     folds_all = patient_folds(df_prof, k=5, seed=seed)
 
-    l0_all, _ = _cv_cox_benchmark(
+    l0_all, r_l0_all = _cv_cox_benchmark(
         X_clin_all, t_all, e_all, folds_all,
         "L0_all", "L0 — Clinical Tabular (CoxRidge)", "TCGA-LUAD + CPTAC-LUAD (Profiled)",
         seed=seed, notes="Observed age, sex, stage, pack-years + missingness flags; fold-internal imputation.",
     )
-    l2_all, _ = _cv_cox_benchmark(
+    l2_all, r_l2_all = _cv_cox_benchmark(
         X_omics_all, t_all, e_all, folds_all,
         "L2_all", "L2 — Omics Genes + Pathways (CoxRidge)", "TCGA-LUAD + CPTAC-LUAD (Profiled)",
         seed=seed, notes="20 LUAD driver genes + 8 Reactome pathway fractions from cBioPortal.",
     )
-    l3_all = _cv_late_fusion_cox(
+    l3_all, r_l3_all = _cv_late_fusion_cox(
         [X_clin_all, X_omics_all], t_all, e_all, folds_all,
         "L3_all", "L3 — Clinical + Omics Late Fusion (Nested Cox)", "TCGA-LUAD + CPTAC-LUAD (Profiled)",
         seed=seed, notes="Inner-CV OOF risk stacking across clinical and omics branches.",
     )
+
+    # Proportional Hazards Diagnostic (Schoenfeld correlation test) on L0 Clinical
+    imp_ph = FoldImputerScaler().fit(X_clin_all)
+    X_clin_s = imp_ph.transform(X_clin_all)
+    mdl_ph = CoxRidge(penalty=2.0).fit(X_clin_s, t_all, e_all)
+    ph_clin = proportional_hazards_diagnostic(X_clin_s, t_all, e_all, mdl_ph, clin_names)
 
     # Per-cohort breakdown (TCGA-LUAD vs CPTAC-LUAD)
     per_cohort_results = []
@@ -361,7 +444,7 @@ def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
         fc = patient_folds(sub, k=5, seed=seed)
         r0, _ = _cv_cox_benchmark(Xc, tc, ec, fc, f"L0_{coh_name}", f"L0 — Clinical ({coh_name})", coh_name, seed=seed)
         r2, _ = _cv_cox_benchmark(Xo, tc, ec, fc, f"L2_{coh_name}", f"L2 — Omics ({coh_name})", coh_name, seed=seed)
-        r3 = _cv_late_fusion_cox([Xc, Xo], tc, ec, fc, f"L3_{coh_name}", f"L3 — Clinical+Omics ({coh_name})", coh_name, seed=seed)
+        r3, _ = _cv_late_fusion_cox([Xc, Xo], tc, ec, fc, f"L3_{coh_name}", f"L3 — Clinical+Omics ({coh_name})", coh_name, seed=seed)
         per_cohort_results.extend([r0, r2, r3])
 
     # External Cross-Cohort Generalization
@@ -376,12 +459,56 @@ def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
         "cptac_to_tcga_combined": _cross_cohort_eval(X_clin_omics, t_all, e_all, is_cptac, is_tcga, seed=seed),
     }
 
+    # Cohort-Stratified & Multi-Seed Sensitivity Analysis
+    multi_seed_cv: dict[str, dict[str, Any]] = {"L0_all": {}, "L2_all": {}, "L3_all": {}}
+    seed_oof_c = {"L0_all": [], "L2_all": [], "L3_all": []}
+    for sd in CV_SEEDS:
+        f_sd = patient_folds(df_prof, k=5, seed=sd)
+        m0, _ = _cv_cox_benchmark(X_clin_all, t_all, e_all, f_sd, "L0_all", "L0", "Profiled", seed=sd)
+        m2, _ = _cv_cox_benchmark(X_omics_all, t_all, e_all, f_sd, "L2_all", "L2", "Profiled", seed=sd)
+        m3, _ = _cv_late_fusion_cox([X_clin_all, X_omics_all], t_all, e_all, f_sd, "L3_all", "L3", "Profiled", seed=sd)
+        seed_oof_c["L0_all"].append(m0.c_index_pooled_oof)
+        seed_oof_c["L2_all"].append(m2.c_index_pooled_oof)
+        seed_oof_c["L3_all"].append(m3.c_index_pooled_oof)
+    for k_m, vals in seed_oof_c.items():
+        multi_seed_cv[k_m] = {
+            "seeds": list(CV_SEEDS),
+            "per_seed_pooled_oof_c": vals,
+            "mean": round(float(np.mean(vals)), 4),
+            "sd": round(float(np.std(vals)), 4),
+        }
+
+    # Stage stratification (Early I-II vs Late III-IV) & Complete-Case vs Missingness-Flag check
+    stage_strata = {}
+    for label, mask in (
+        ("Stage_I_II", (df_prof["stage_numeric"] <= 2.0).to_numpy()),
+        ("Stage_III_IV", (df_prof["stage_numeric"] >= 3.0).to_numpy()),
+    ):
+        sub = df_prof[mask].reset_index(drop=True)
+        Xc_s, _ = extract_raw_clinical_matrix(sub)
+        Xg_s, Xp_s, _ = extract_omics_feature_matrix(sub)
+        Xo_s = np.hstack([Xg_s, Xp_s])
+        ts, es = sub["os_time_days"].to_numpy(float), sub["os_event"].to_numpy(int)
+        fs = patient_folds(sub, k=5, seed=seed)
+        r0_s, _ = _cv_cox_benchmark(Xc_s, ts, es, fs, f"L0_{label}", f"L0 ({label})", label, seed=seed)
+        r2_s, _ = _cv_cox_benchmark(Xo_s, ts, es, fs, f"L2_{label}", f"L2 ({label})", label, seed=seed)
+        r3_s, _ = _cv_late_fusion_cox([Xc_s, Xo_s], ts, es, fs, f"L3_{label}", f"L3 ({label})", label, seed=seed)
+        stage_strata[label] = [r0_s.model_dump(), r2_s.model_dump(), r3_s.model_dump()]
+
+    cc_mask = df_prof[["age_years", "sex", "stage_numeric"]].notna().all(axis=1).to_numpy()
+    df_cc = df_prof[cc_mask].reset_index(drop=True)
+    Xc_cc_full, _ = extract_raw_clinical_matrix(df_cc)
+    Xc_cc_3col = Xc_cc_full[:, :3]  # age, sex_male, stage_numeric only (no pack-years, no missing flags)
+    tc_cc, ec_cc = df_cc["os_time_days"].to_numpy(float), df_cc["os_event"].to_numpy(int)
+    fc_cc = patient_folds(df_cc, k=5, seed=seed)
+    res_cc_3col, r_cc_3 = _cv_cox_benchmark(Xc_cc_3col, tc_cc, ec_cc, fc_cc, "L0_cc_3col", "L0 Complete-Case (Age/Sex/Stage)", "Complete-Case LUAD", seed=seed)
+    res_cc_8col, r_cc_8 = _cv_cox_benchmark(Xc_cc_full, tc_cc, ec_cc, fc_cc, "L0_cc_8col", "L0 With Pack-Years + Missing Flags", "Complete-Case LUAD", seed=seed)
+
     # 2. Matched Real-WSI + Omics + Clinical Sub-Cohort (TCGA-LUAD with downloaded full-res tiles)
     wsi_mask = (df_prof["has_wsi_features"] == 1).to_numpy()
     df_wsi = df_prof[wsi_mask].reset_index(drop=True)
     Xc_w, _ = extract_raw_clinical_matrix(df_wsi)
     Xv_w = extract_raw_wsi_matrix(df_wsi)
-    # Non-graph nuclear morphology (first 9 cols) vs full morphology + Delaunay spatial graph (all 13 cols)
     morph_cols_idx = [i for i, c in enumerate(PATHOLOGY_FEATURES) if c not in ("mean_degree", "edge_len_rel_mean", "large_small_round_contact", "same_class_edge_frac")]
     Xv_morph_only = Xv_w[:, morph_cols_idx]
     Xg_w, Xp_w, _ = extract_omics_feature_matrix(df_wsi)
@@ -389,58 +516,60 @@ def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
     t_w, e_w = df_wsi["os_time_days"].to_numpy(float), df_wsi["os_event"].to_numpy(int)
     folds_w = patient_folds(df_wsi, k=5, seed=seed)
 
-    l0_w, _ = _cv_cox_benchmark(Xc_w, t_w, e_w, folds_w, "L0_wsi_sub", "L0 — Clinical Only (Matched WSI Subset)", "TCGA-LUAD Real WSI Subset", seed=seed)
-    l1a_w, _ = _cv_cox_benchmark(Xv_morph_only, t_w, e_w, folds_w, "L1a_wsi_morph", "L1a — Real WSI Nuclear Morphology (No Graph)", "TCGA-LUAD Real WSI Subset", seed=seed)
-    l1b_w, _ = _cv_cox_benchmark(Xv_w, t_w, e_w, folds_w, "L1b_wsi_graph", "L1b — Real WSI Morphology + Delaunay Spatial Graph", "TCGA-LUAD Real WSI Subset", seed=seed)
+    l0_w, r_l0_w = _cv_cox_benchmark(Xc_w, t_w, e_w, folds_w, "L0_wsi_sub", "L0 — Clinical Only (Matched WSI Subset)", "TCGA-LUAD Real WSI Subset", seed=seed)
+    l1a_w, r_l1a_w = _cv_cox_benchmark(Xv_morph_only, t_w, e_w, folds_w, "L1a_wsi_morph", "L1a — Real WSI Nuclear Morphology (No Graph)", "TCGA-LUAD Real WSI Subset", seed=seed)
+    l1b_w, r_l1b_w = _cv_cox_benchmark(Xv_w, t_w, e_w, folds_w, "L1b_wsi_graph", "L1b — Real WSI Morphology + Delaunay Spatial Graph", "TCGA-LUAD Real WSI Subset", seed=seed)
     l2_w, _ = _cv_cox_benchmark(Xo_w, t_w, e_w, folds_w, "L2_wsi_sub", "L2 — Omics Genes + Pathways (Matched WSI Subset)", "TCGA-LUAD Real WSI Subset", seed=seed)
-    l3_w = _cv_late_fusion_cox([Xc_w, Xv_w, Xo_w], t_w, e_w, folds_w, "L3_wsi", "L3 — Clinical + WSI Graph + Omics Late Fusion", "TCGA-LUAD Real WSI Subset", seed=seed)
-    l4_w, l4_dropout = _cv_l4_cross_attention(Xc_w, Xv_w, Xg_w, Xp_w, t_w, e_w, folds_w, seed=seed)
+    l3_w, r_l3_w = _cv_late_fusion_cox([Xc_w, Xv_w, Xo_w], t_w, e_w, folds_w, "L3_wsi", "L3 — Clinical + WSI Graph + Omics Late Fusion", "TCGA-LUAD Real WSI Subset", seed=seed)
+    l4_w, l4_dropout, r_l4_w = _cv_l4_cross_attention(Xc_w, Xv_w, Xg_w, Xp_w, t_w, e_w, folds_w, seed=seed)
 
-    # 3. Mechanistic Identifiability & Prior-Predictive Counterfactuals (L5)
+    imp_wsi_ph = FoldImputerScaler().fit(Xv_w)
+    Xv_w_s = imp_wsi_ph.transform(Xv_w)
+    ph_wsi = proportional_hazards_diagnostic(Xv_w_s, t_w, e_w, CoxRidge(penalty=2.0).fit(Xv_w_s, t_w, e_w), PATHOLOGY_FEATURES)
+
+    # Paired bootstrap comparisons of Harrell's C-index differences
+    paired_model_comparisons = {
+        "full_luad_L3_minus_L0": _paired_c_diff(t_all, e_all, r_l3_all, r_l0_all, seed=seed),
+        "full_luad_L0_minus_L2": _paired_c_diff(t_all, e_all, r_l0_all, r_l2_all, seed=seed),
+        "complete_case_L0_8col_minus_3col": _paired_c_diff(tc_cc, ec_cc, r_cc_8, r_cc_3, seed=seed),
+        "wsi_sub_L1b_graph_minus_L1a_morph": _paired_c_diff(t_w, e_w, r_l1b_w, r_l1a_w, seed=seed),
+        "wsi_sub_L1a_morph_minus_L0_clin": _paired_c_diff(t_w, e_w, r_l1a_w, r_l0_w, seed=seed),
+        "wsi_sub_L3_fusion_minus_L0_clin": _paired_c_diff(t_w, e_w, r_l3_w, r_l0_w, seed=seed),
+        "wsi_sub_L4_xattn_minus_L0_clin": _paired_c_diff(t_w, e_w, r_l4_w, r_l0_w, seed=seed),
+    }
+
+    # 3. Histopathology Validation (MoNuSeg 2018 + Tile Sampling & Stain Sensitivity)
+    monuseg_eval = benchmark_monuseg(write=True)
+    tile_stain_diag = assess_tile_sampling_and_stain_variation()
+
+    # 4. Mechanistic Identifiability & Prior-Predictive Counterfactuals (L5)
     sample_row = df_prof.iloc[0].to_dict()
     p_prior = heuristic_patient_params(sample_row, v0=40.0)
     ident_diag = local_identifiability(v0=40.0, p=p_prior)
     cf_branches = run_counterfactual_laboratory(v0=40.0, center=p_prior, horizon_days=360, n_monte_carlo=50, seed=seed)
 
-    # 4. Simulator-Trained Offline CQL + FQE Audit (L6 — explicitly SIMULATOR_TRAINED)
-    ds_obs = build_simulator_dataset(n_patients=120, variant="observable", seed=seed)
-    ds_orc = build_simulator_dataset(n_patients=120, variant="oracle", seed=seed)
-    ag_obs = CQLAgent("observable", alpha_cql=1.0).fit(ds_obs, steps=3500, seed=seed)
-    ag_orc = CQLAgent("oracle", alpha_cql=1.0).fit(ds_orc, steps=3500, seed=seed)
+    # 5. Simulator-Trained Multi-Seed Offline CQL, Prior Sensitivity & FQE Audit (L6 — SIMULATOR_TRAINED)
+    ms_cql = multi_seed_cql_benchmark(seeds=CV_SEEDS, n_train=120, n_eval=80, steps=3000, eval_seed=seed + 100)
+    ag_obs = ms_cql["agents_seed0"]["observable"]
+    ag_orc = ms_cql["agents_seed0"]["oracle"]
 
-    fqe_obs = fitted_q_evaluation(ds_obs, ag_obs, steps=3500, seed=seed + 1)
-    fqe_orc = fitted_q_evaluation(ds_orc, ag_orc, steps=3500, seed=seed + 1)
-
+    # Seed-0 policy table for direct continuity alongside multi-seed aggregates
+    from athena_rl import evaluate_policies
     eval_out = evaluate_policies({"observable": ag_obs, "oracle": ag_orc}, n_patients=80, seed=seed + 100)
-    policy_summary = {}
-    for pname, pdata in eval_out["results"].items():
-        policy_summary[pname] = {
+    policy_summary = {
+        pname: {
             "origin": "SIMULATED_MECHANISTIC" if pname in ("MTD", "AT50") else "SIMULATOR_TRAINED",
             "mean_undiscounted_return": round(float(np.mean(pdata["returns"])), 2),
             "mean_restricted_ttp_days": round(float(np.mean(pdata["ttp"])), 1),
             "progression_rate": round(float(np.mean(pdata["progressed"])), 3),
         }
-
-    # Check FQE calibration error on held-out simulated patients
-    def _fqe_check(agent: CQLAgent, fqe_q: torch.nn.Module, variant: str) -> dict[str, float]:
-        fqe_vals, mc_vals = [], []
-        for p in eval_out["params"][:40]:
-            ep = rollout(40.0, p, agent.chooser(), variant)
-            s0 = torch.tensor(ep.states[0])[None]
-            a0 = agent.act(ep.states[0])
-            with torch.no_grad():
-                fqe_vals.append(float(fqe_q(s0)[0, a0].item()))
-            mc_vals.append(discounted(ep.rewards, agent.gamma))
-        return {
-            "fqe_mean_predicted_v0": round(float(np.mean(fqe_vals)), 3),
-            "true_mc_mean_discounted_return": round(float(np.mean(mc_vals)), 3),
-            "fqe_mae": round(float(np.mean(np.abs(np.array(fqe_vals) - np.array(mc_vals)))), 3),
-        }
-
-    fqe_audit = {
-        "observable_cql": _fqe_check(ag_obs, fqe_obs, "observable"),
-        "oracle_cql": _fqe_check(ag_orc, fqe_orc, "oracle"),
+        for pname, pdata in eval_out["results"].items()
     }
+    fqe_audit = {
+        "observable_cql": {k: ms_cql["summary"]["CQL[observable]"]["per_seed"][0][k] for k in ("fqe_mean_predicted_v0", "true_mc_mean_discounted_return", "fqe_mae")},
+        "oracle_cql": {k: ms_cql["summary"]["CQL[oracle]"]["per_seed"][0][k] for k in ("fqe_mean_predicted_v0", "true_mc_mean_discounted_return", "fqe_mae")},
+    }
+    prior_sens = prior_distribution_sensitivity({"observable": ag_obs, "oracle": ag_orc}, n_patients=60, seed=seed + 700)
 
     # Simulator Killer Experiment: Patient A (V0=40, R0=5%) vs Patient B (V0=40, R0=35%)
     p_killer_a = heuristic_patient_params({"stage_numeric": 1.0}, v0=40.0).model_copy(update={"R0_fraction": 0.05})
@@ -460,11 +589,11 @@ def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
         },
     }
 
-    # 5. Conformal Calibration Stress-Test (Synthetic Drift Demonstration — NOT Real Oncology Coverage)
+    # 6. Conformal Calibration Stress-Test (Synthetic Drift Demonstration — NOT Real Oncology Coverage)
     rng_c = np.random.default_rng(seed)
     y_cal = rng_c.normal(0.0, 1.0, size=200)
     y_exch = rng_c.normal(0.0, 1.0, size=200)
-    y_shift = rng_c.normal(0.8, 1.2, size=200)  # distribution drift
+    y_shift = rng_c.normal(0.8, 1.2, size=200)
     cqr_unw = WeightedSplitConformal(alpha=0.10, lambda_temp=0.0).fit(y_cal, np.full(200, -1.0), np.full(200, 1.0))
     cov_exch, w_exch = cqr_unw.coverage(y_exch, np.full(200, -1.0), np.full(200, 1.0))
     cov_shift, w_shift = cqr_unw.coverage(y_shift, np.full(200, -1.0), np.full(200, 1.0))
@@ -472,8 +601,25 @@ def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     report = {
         "experiment_id": "EXP-ATHENA-PHASE2-REMEDIATED",
+        "phase_tag": "phase2.2-reproducibility-freeze",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "manifest_sha256": load_raw_manifest_sha256(),
+        "reproducibility_freeze": {
+            "primary_seed": seed,
+            "cv_seeds": list(CV_SEEDS),
+            "cox_penalty_grid": list(PENALTY_GRID),
+            "cql_hyperparams": {"n_train_patients": 120, "n_eval_patients": 80, "steps": 3000, "alpha_cql": 1.0, "gamma": 0.97, "lr": 1e-3, "batch": 256},
+            "runtime_versions": {
+                "python": platform.python_version(),
+                "numpy": np.__version__,
+                "scipy": scipy.__version__,
+                "scikit_learn": sklearn.__version__,
+                "scikit_image": skimage.__version__,
+                "torch": torch.__version__,
+            },
+            "manifest_integrity": manifest_audit,
+            "crosswalk_reconciliation": crosswalk_reconciliation,
+        },
         "cohort_summary": {
             "total_patients": len(df),
             "profiled_omics_patients": len(df_prof),
@@ -490,6 +636,25 @@ def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
             "tiers": [m.model_dump() for m in [l0_w, l1a_w, l1b_w, l2_w, l3_w, l4_w]],
             "l4_modality_dropout_ablation": l4_dropout,
         },
+        "statistical_verification": {
+            "paired_bootstrap_c_index_differences": paired_model_comparisons,
+            "proportional_hazards_diagnostics": {
+                "L0_clinical_full_luad": ph_clin,
+                "L1b_wsi_graph_subset": ph_wsi,
+            },
+        },
+        "cohort_sensitivity_analysis": {
+            "multi_seed_5fold_cv_stability": multi_seed_cv,
+            "stage_stratified_benchmarks": stage_strata,
+            "complete_case_vs_missingness_indicators": {
+                "n_complete_case_age_sex_stage": len(df_cc),
+                "models": [res_cc_3col.model_dump(), res_cc_8col.model_dump()],
+            },
+        },
+        "histopathology_validation": {
+            "monuseg_2018_benchmark": {k: v for k, v in monuseg_eval.items() if k != "per_slide_raw"},
+            "tcga_luad_tile_sampling_and_stain_variation": tile_stain_diag,
+        },
         "mechanistic_identifiability_audit": {
             "origin": "PRIOR_HEURISTIC",
             "warning": "Large condition number indicates parameters cannot be uniquely identified from total burden alone.",
@@ -501,6 +666,8 @@ def run_full_phase2_benchmark(seed: int = 42) -> dict[str, Any]:
             "policy_comparison": policy_summary,
             "fqe_off_policy_evaluation": fqe_audit,
             "killer_experiment": killer_exp,
+            "multi_seed_stability_and_uncertainty": {k: v for k, v in ms_cql.items() if k != "agents_seed0"},
+            "prior_distribution_sensitivity": prior_sens,
         },
         "conformal_synthetic_stress_test": {
             "origin": "SYNTHETIC_SANITY_CHECK",

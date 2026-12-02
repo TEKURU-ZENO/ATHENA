@@ -4,14 +4,25 @@ from __future__ import annotations
 
 import numpy as np
 from athena_contracts import BiophysicalParameters
-from athena_core import CoxRidge, WeightedSplitConformal, concordance_index
+from athena_core import (
+    CoxRidge,
+    WeightedSplitConformal,
+    concordance_index,
+    integrated_brier_score,
+    paired_bootstrap_difference,
+    proportional_hazards_diagnostic,
+    time_dependent_auc,
+    uno_c_index,
+)
 from athena_rl import CQLAgent, build_simulator_dataset, fitted_q_evaluation
 from athena_simulation import (
     hill_kill_rate,
     local_identifiability,
     policy_observation,
+    sample_prior_params,
     simulate,
 )
+from athena_vision import evaluate_instance_segmentation, segment_nuclei
 
 
 def test_cox_ridge_and_concordance_index() -> None:
@@ -83,3 +94,76 @@ def test_simulator_cql_and_fqe_separation() -> None:
         mc_ret.append(discounted(ep.rewards, ag.gamma))
     mae = float(np.mean(np.abs(np.array(fqe_v0) - np.array(mc_ret))))
     assert np.isfinite(mae) and mae < 15.0
+
+
+def test_uno_c_ibs_paired_bootstrap_and_ph_diagnostic() -> None:
+    rng = np.random.default_rng(123)
+    n = 220
+    X = rng.normal(size=(n, 3))
+    true_b = np.array([1.5, -1.1, 0.0])
+    t = np.exp(-0.8 * (X @ true_b)) * rng.exponential(scale=120.0, size=n)
+    c_time = rng.exponential(scale=260.0, size=n)
+    e = (t <= c_time).astype(int)
+    t_obs = np.minimum(t, c_time)
+
+    tr, te = np.arange(120), np.arange(120, n)
+    mdl = CoxRidge(penalty=0.5).fit(X[tr], t_obs[tr], e[tr])
+    r_te = mdl.predict_risk(X[te])
+
+    uno_c = uno_c_index(t_obs[te], r_te, e[te])
+    assert np.isfinite(uno_c) and uno_c > 0.70
+
+    eval_t = np.percentile(t_obs[te][e[te] == 1], [20, 40, 60, 80])
+    surv_te = mdl.predict_survival(X[te], eval_t)
+    ibs = integrated_brier_score(t_obs[te], e[te], surv_te, eval_t)
+    assert ibs["integrated_brier_score"] < ibs["integrated_brier_km_null"]
+
+    td = time_dependent_auc(t_obs[te], r_te, e[te], eval_times=eval_t[:2])
+    assert td["iauc"] is not None and td["iauc"] > 0.70
+
+    # Paired comparison: true model vs noise model must be positive & significant
+    noise_risk = np.random.default_rng(999).normal(size=len(te))
+    diff = paired_bootstrap_difference(
+        lambda idx: concordance_index(t_obs[te][idx], r_te[idx], e[te][idx]),
+        lambda idx: concordance_index(t_obs[te][idx], noise_risk[idx], e[te][idx]),
+        len(te),
+        n_boot=500,
+        seed=0,
+    )
+    assert diff["observed_difference"] > 0.15
+    assert diff["significant_at_005"] is True
+
+    ph = proportional_hazards_diagnostic(X[tr], t_obs[tr], e[tr], mdl, ["f0", "f1", "f2"])
+    assert ph["n_covariates_checked"] == 3
+    assert ph["proportional_hazards_supported"] is True
+
+
+def test_instance_segmentation_metrics_and_prior_ranges() -> None:
+    import json
+    from PIL import Image
+    from athena_data import MANIFEST_DIR, ROOT
+
+    gt = np.zeros((40, 40), dtype=np.int32)
+    gt[4:14, 4:14] = 1
+    gt[22:32, 22:32] = 2
+
+    perfect = evaluate_instance_segmentation(gt, gt)
+    assert perfect["f1"] == 1.0 and perfect["pq"] == 1.0 and perfect["aji"] == 1.0
+
+    # Miss instance 2 completely -> TP=1, FN=1 -> recall=0.5, AJI=100/200=0.5
+    half = gt.copy()
+    half[half == 2] = 0
+    res_half = evaluate_instance_segmentation(gt, half)
+    assert res_half["tp"] == 1 and res_half["fn"] == 1
+    assert np.isclose(res_half["recall"], 0.5)
+    assert np.isclose(res_half["aji"], 0.5)
+
+    # Verify warning-free segment_nuclei on one real TCGA-LUAD tile
+    recs = [r for r in json.loads((MANIFEST_DIR / "wsi_fullres_tiles_manifest.json").read_text(encoding="utf-8")) if "error" not in r]
+    rgb = np.asarray(Image.open(ROOT / recs[0]["tile_path"]).convert("RGB"))
+    lbl, _, tf = segment_nuclei(rgb)
+    assert int(lbl.max()) > 20 and tf > 0.5
+
+    # Prior range overrides respected
+    p_hi = sample_prior_params(np.random.default_rng(1), 40.0, ranges={"R0_fraction": (0.30, 0.35)})
+    assert 0.30 <= p_hi.R0_fraction <= 0.35

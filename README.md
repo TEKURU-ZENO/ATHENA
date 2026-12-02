@@ -14,11 +14,18 @@
 * **`ATHENA-103`**: Redesigned L0–L4 survival benchmarks (`packages/athena_experiments`) around observed overall survival (`os_time_days`, `os_event`), nested 5-fold patient-level CV with fold-internal imputation/scaling, pooled OOF C-index + 95% bootstrap CIs, and external cross-cohort evaluation (`TCGA-LUAD` $\leftrightarrow$ `CPTAC-LUAD`).
 * **`ATHENA-104`**: Separated simulator-trained CQL(H) and FQE (`packages/athena_rl`) from GDC clinical treatment episode metadata, removing hand-written Q-value overrides.
 * **`ATHENA-105`**: Reproduced all benchmarks and verified integrity with `pytest`.
+* **Phase 2.2 Reproducibility Freeze**:
+  * **Statistical Verification (`packages/athena_core`)**: Paired bootstrap $\Delta C$-index tests, Uno's IPCW C-index, Integrated Brier Score from per-fold Cox Breslow $H_0(t)$ vs KM null, IPCW time-dependent AUC ($1\text{y}/2\text{y}/3\text{y}/\text{iAUC}$), and Schoenfeld proportional-hazards diagnostics.
+  * **Histopathology Validation (`packages/athena_vision`, `scripts/fetch_monuseg_test.py`)**: Benchmarked classical segmentation against the MoNuSeg 2018 expert-annotated test split (`RationAI/MoNuSeg`, 14 slides, 6,697 GT nuclei) reporting Precision, Recall, F1, PQ, and AJI (`data/processed/monuseg_validation.json`), plus 3-tile within-slide CV and Reinhard stain-normalization sensitivity across 224 TCGA-LUAD tiles.
+  * **Cohort & Simulator RL Stability (`packages/athena_data`, `packages/athena_rl`, `packages/athena_experiments`)**: Full 8-source SHA-256 manifest + crosswalk reconciliation, 5-seed CV stability, Stage I-II vs III-IV stratification, complete-case vs missing-indicator sensitivity, 5-seed CQL + FQE evaluation with matched paired TTP comparisons, Q-margin / seed-disagreement uncertainty, failure-case analysis, and 5-regime mechanistic prior sensitivity.
 
 ## Quickstart
 
 ```powershell
-# 1. Run Phase 2 audited L0-L4 survival + identifiability + simulator CQL/FQE benchmarks
+# 0. Optional: fetch MoNuSeg 2018 expert nuclei test parquet (~25 MB)
+python scripts/fetch_monuseg_test.py
+
+# 1. Run Phase 2.2 audited L0-L4 survival + MoNuSeg + identifiability + multi-seed RL freeze
 python scripts/run_experiment.py
 
 # 2. Run leakage, scientific, and API integration tests

@@ -276,3 +276,79 @@ def verify_wsi_tiles_integrity() -> dict[str, Any]:
         "missing_on_disk": missing,
         "hash_or_dim_mismatch": mismatched,
     }
+
+
+def verify_full_manifest_integrity() -> dict[str, Any]:
+    """Independently hash and verify every external source file in raw_data_manifest.json."""
+    m_path = MANIFEST_DIR / "raw_data_manifest.json"
+    manifest = json.loads(m_path.read_text(encoding="utf-8"))
+    source_checks = []
+    n_verified, n_missing, n_mismatch = 0, 0, 0
+    for src in manifest.get("external_sources", []):
+        rel_clean = src["file"].replace("\\\\", "/").replace("\\", "/")
+        f_path = ROOT / rel_clean
+        if not f_path.exists():
+            n_missing += 1
+            source_checks.append({"name": src["name"], "status": "MISSING", "file": rel_clean})
+            continue
+        h = hashlib.sha256()
+        with f_path.open("rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                h.update(chunk)
+        digest = h.hexdigest()
+        ok = digest == src["sha256"]
+        if ok:
+            n_verified += 1
+        else:
+            n_mismatch += 1
+        source_checks.append({
+            "name": src["name"],
+            "file": rel_clean,
+            "status": "VERIFIED" if ok else "HASH_MISMATCH",
+            "expected_sha256": src["sha256"],
+            "actual_sha256": digest,
+        })
+    wsi_check = verify_wsi_tiles_integrity()
+    return {
+        "manifest_file_sha256": load_raw_manifest_sha256(),
+        "synthetic_data_used": manifest.get("synthetic_data_used"),
+        "n_sources": len(source_checks),
+        "n_verified": n_verified,
+        "n_missing": n_missing,
+        "n_mismatch": n_mismatch,
+        "source_checks": source_checks,
+        "wsi_fullres_tiles_check": wsi_check,
+        "all_verified": (n_missing == 0 and n_mismatch == 0 and wsi_check["missing_on_disk"] == 0 and wsi_check["hash_or_dim_mismatch"] == 0),
+    }
+
+
+def verify_crosswalk_and_exclusions() -> dict[str, Any]:
+    """Independently reconcile raw GDC case counts, exclusions, crosswalk audit, and final cohort events."""
+    cptac_raw = json.loads((RAW_DIR / "gdc_cptac3_cases.json").read_text(encoding="utf-8"))
+    tcga_raw = json.loads((RAW_DIR / "gdc_tcga_luad_cases.json").read_text(encoding="utf-8"))
+    df = build_harmonized_real_cohorts(write=False)
+    cw = pd.read_csv(PROCESSED_DIR / "crosswalk_audit.csv")
+    ex = pd.read_csv(PROCESSED_DIR / "cohort_exclusions.csv")
+
+    raw_unique = len({c["submitter_id"] for c in cptac_raw if c.get("submitter_id")}) + len({c["submitter_id"] for c in tcga_raw if c.get("submitter_id")})
+    excl_counts = ex.groupby(["cohort", "reason"]).size().to_dict()
+    excl_formatted = {f"{k[0]} | {k[1]}": int(v) for k, v in excl_counts.items()}
+
+    # Event & survival source reconciliation
+    surv_summary = (
+        df.groupby(["cohort", "survival_source"])
+        .agg(n_patients=("patient_key", "count"), n_events=("os_event", "sum"), median_os_days=("os_time_days", "median"))
+        .reset_index()
+        .to_dict(orient="records")
+    )
+    allowed_match = set(cw["match"].unique()).issubset({"exact", "not_found"})
+    return {
+        "raw_unique_cases_total": raw_unique,
+        "harmonized_included_total": len(df),
+        "excluded_total": len(ex),
+        "reconciles_raw_equals_included_plus_excluded": raw_unique == (len(df) + len(ex)),
+        "exclusion_breakdown": excl_formatted,
+        "crosswalk_rows": len(cw),
+        "strict_exact_or_notfound_joins_only": allowed_match,
+        "survival_source_breakdown": surv_summary,
+    }

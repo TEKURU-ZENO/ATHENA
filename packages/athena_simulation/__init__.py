@@ -130,8 +130,14 @@ PRIOR_RANGES = {  # hand-specified, PRIOR_HEURISTIC
 }
 
 
-def sample_prior_params(rng: np.random.Generator, v0: float, R0_fraction: float | None = None) -> BiophysicalParameters:
-    u = {k: rng.uniform(*v) for k, v in PRIOR_RANGES.items()}
+def sample_prior_params(
+    rng: np.random.Generator,
+    v0: float,
+    R0_fraction: float | None = None,
+    ranges: dict[str, tuple[float, float]] | None = None,
+) -> BiophysicalParameters:
+    cfg = {**PRIOR_RANGES, **(ranges or {})}
+    u = {k: rng.uniform(*v) for k, v in cfg.items()}
     return BiophysicalParameters(
         r_S=u["r_S"], r_R=u["r_S"] * u["r_R_ratio"], alpha=u["alpha"], beta=u["beta"], K=v0 * u["K_ratio"],
         R0_fraction=u["R0_fraction"] if R0_fraction is None else R0_fraction, E_max=u["E_max"])

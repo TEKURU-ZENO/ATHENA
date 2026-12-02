@@ -51,6 +51,13 @@
       "file": "data\\\\manifests\\\\wsi_fullres_tiles_manifest.json",
       "sha256": "f7e34beb489cac65c73784407b17a4912c071682c28dde065e94739069c863a1",
       "record_count": 224
+    },
+    {
+      "name": "MONUSEG_2018_TEST_PARQUET",
+      "endpoint": "https://huggingface.co/datasets/RationAI/MoNuSeg/resolve/refs%2Fconvert%2Fparquet/default/test/0000.parquet",
+      "file": "data/raw/monuseg_test.parquet",
+      "sha256": "6fdf47f191bb4fa6b11b347423a168f24087781f109f0fd418b2dfa8e922e1e2",
+      "record_count": 14
     }
   ]
 }

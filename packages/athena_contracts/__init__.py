@@ -122,6 +122,12 @@ class SurvivalModelResult(BaseModel):
     c_index_sd: float
     c_index_pooled_oof: float
     c_index_pooled_ci95: tuple[float, float]
+    uno_c_index: float | None = None
+    uno_c_index_ci95: tuple[float, float] | None = None
+    integrated_brier_score: float | None = None
+    integrated_brier_km_null: float | None = None
+    iauc: float | None = None
+    time_dependent_auc: dict[str, float] | None = None
     notes: str = ""
 
 
