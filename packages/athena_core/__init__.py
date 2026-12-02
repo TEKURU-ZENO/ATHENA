@@ -89,6 +89,22 @@ class CoxRidge:
         assert self.coef_ is not None
         return np.asarray(X, dtype=np.float64) @ self.coef_
 
+    def partial_nll(self, X: np.ndarray, time: np.ndarray, event: np.ndarray) -> float:
+        """Unpenalized average negative Cox partial log-likelihood for held-out penalty selection."""
+        assert self.coef_ is not None
+        X = np.asarray(X, dtype=np.float64)
+        t = np.asarray(time, dtype=np.float64)
+        e = np.asarray(event, dtype=np.int64)
+        eta = np.clip(X @ self.coef_, -20.0, 20.0)
+        shift = eta.max()
+        w = np.exp(eta - shift)
+        s0 = _risk_set_sums(t, w)
+        ev = e.astype(bool)
+        if not ev.any():
+            return float("nan")
+        ll = np.sum(eta[ev] - shift - np.log(np.maximum(s0[ev], 1e-12)))
+        return float(-ll / int(ev.sum()))
+
     def predict_survival(self, X: np.ndarray, eval_times: np.ndarray) -> np.ndarray:
         """Predict survival probabilities S(t | X) of shape [n_samples, len(eval_times)]."""
         assert self.h0_times_ is not None and self.h0_cum_ is not None
@@ -373,9 +389,21 @@ def survival_calibration_at_landmarks(
         opt = minimize(_w_logloss, np.array([0.0, 1.0]), method="L-BFGS-B")
         cal_int, cal_slope = float(opt.x[0]), float(opt.x[1])
 
+        # Calibration-in-the-large intercept (fixing slope = 1.0)
+        opt_cil = minimize(
+            lambda a_arr: float(np.mean(w_k * (
+                -y_k * np.log(1.0 / (1.0 + np.exp(-np.clip(a_arr[0] + z_k, -15.0, 15.0))) + 1e-12)
+                - (1.0 - y_k) * np.log(1.0 - 1.0 / (1.0 + np.exp(-np.clip(a_arr[0] + z_k, -15.0, 15.0))) + 1e-12)
+            ))),
+            np.array([0.0]),
+            method="L-BFGS-B",
+        )
+        cil_intercept = float(opt_cil.x[0])
+
         # Overall KM observed survival at tau
         km_s_t, km_s_v = _km_censoring_curve(t, ~e)
         km_obs_all = float(_eval_km(km_s_t, km_s_v, np.array([tau]), left_limit=False, min_g=0.0)[0])
+        oe_ratio = (1.0 - km_obs_all) / max(1.0 - float(s_hat.mean()), 1e-6)
 
         # Quantile bins (quartiles) comparing predicted survival vs within-bin KM observed survival
         qs = np.quantile(s_hat, np.linspace(0.0, 1.0, n_bins + 1))
@@ -398,6 +426,8 @@ def survival_calibration_at_landmarks(
             "available": True,
             "n_events_by_tau": int(ev_by_tau.sum()),
             "n_alive_after": int(alive_after.sum()),
+            "calibration_in_the_large_intercept": round(cil_intercept, 4),
+            "observed_expected_event_ratio": round(float(oe_ratio), 4),
             "calibration_intercept": round(cal_int, 4),
             "calibration_slope": round(cal_slope, 4),
             "mean_pred_surv": round(float(s_hat.mean()), 4),
@@ -497,6 +527,8 @@ def bootstrap_ci(stat: Callable[[np.ndarray], float], n: int, n_boot: int = 1000
         v = stat(idx)
         if np.isfinite(v):
             vals.append(v)
+    if len(vals) == 0:
+        return float("nan"), float("nan")
     lo, hi = np.percentile(vals, [100 * (1 - level) / 2, 100 * (1 + level) / 2])
     return float(lo), float(hi)
 

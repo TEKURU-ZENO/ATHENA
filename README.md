@@ -22,15 +22,20 @@
   * **RL Horizon Consistency (`packages/athena_rl`)**: Marked both progression and horizon boundary (`k == N_CYCLES - 1`) as terminal (`done = 1.0`) and included normalized `time_remaining` in the state vector so Bellman targets match finite-horizon Monte Carlo returns; retrained all 5 seeds (`42..46`).
   * **Stage-Only, Calibration & IBS Uncertainty (`packages/athena_core`, `packages/athena_experiments`)**: Added `L0_stage_only` baseline, paired bootstrap $\Delta\text{IBS}$ tests, landmark calibration intercepts/slopes + quartile KM curves (`1y`, `2y`, `3y`), Uno/iAUC 95% CIs inside stage strata, and exploratory labeling (with Bonferroni adjustment) for Schoenfeld rank-correlation checks.
   * **Learned Segmentation & Independent External Cohort (`packages/athena_vision`, `packages/athena_data`, `scripts/fetch_phase23_external.py`)**: Trained `TinyNucleiUNet` on `MoNuSeg 2018` train (`37` slides) and compared directly against classical Otsu+watershed on `MoNuSeg 2018` test (`14` slides) + expert GT-mask spatial graph correlation + stain-intensity tercile sensitivity; added zero-shot external survival + calibration transfer on independent **OncoSG LUAD 2020** (`luad_oncosg_2020`, `n = 302`); generated `artifacts/model_card.json` and `artifacts/experiment_card.json`.
+* **Phase 2.4 External Validation, Calibration & Policy Reliability**:
+  * **2×2 IBS/Calibration Confounder Ablation**: Added Partial-NLL penalty selection (`L0_all_nll`), fold-internal 1-parameter Cox slope recalibration (`L0_all_recalibrated`), and clinical-only meta-Cox (`L3_clin_only_meta`) with paired $\Delta\text{IBS}$ tests to isolate omics vs risk-spread rescaling.
+  * **Dual Independent External Cohorts**: Added **MSKCC LUAD 2020** (`luad_mskcc_2020`, `n = 604`) alongside **OncoSG LUAD 2020** (`n = 302`) with calibration-in-the-large, O/E ratios, calibration slopes, external late-fusion transfer, paired $\Delta C/\Delta\text{IBS}$ intervals, and zero-test-leakage invariance tests.
+  * **Expanded WSI Scale & RL Audit**: Expanded matched TCGA-LUAD full-res H&E slides (`~141` matched patients, up to `6` tiles/slide) with 3-vs-6 tile sampling and light-vs-dark hematoxylin shift evaluations, plus Polyak EMA target updates, 5-seed Q-ensemble evaluation, pairwise dose L1 discrepancy, and behavior-support FQE error stratification.
 
 ## Quickstart (Clean-Environment Reproduction)
 
 ```powershell
-# 0. Fetch external validation splits (MoNuSeg 2018 + OncoSG LUAD 2020)
+# 0. Fetch external validation splits (MoNuSeg 2018, OncoSG LUAD 2020, MSKCC LUAD 2020, 6-tile TCGA WSI)
 python scripts/fetch_monuseg_test.py
 python scripts/fetch_phase23_external.py
+python scripts/fetch_phase24_external.py
 
-# 1. Run Phase 2.3 full benchmark, MoNuSeg Otsu vs TinyUNet comparison, OncoSG transfer & cards
+# 1. Run Phase 2.4 full benchmark, MoNuSeg Otsu vs TinyUNet, OncoSG+MSKCC transfer & cards
 python scripts/run_experiment.py
 
 # 2. Run leakage, scientific, and API integration tests

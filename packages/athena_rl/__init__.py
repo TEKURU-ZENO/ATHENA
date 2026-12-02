@@ -134,7 +134,7 @@ class QNet(nn.Module):
 
 
 def _fit_q(ds: dict[str, Any], target_policy: "CQLAgent | None", alpha_cql: float, gamma: float,
-           steps: int, seed: int, lr: float = 1e-3, batch: int = 256) -> QNet:
+           steps: int, seed: int, lr: float = 1e-3, batch: int = 256, polyak_tau: float = 0.02) -> QNet:
     """alpha_cql > 0 & target_policy None -> CQL control. target_policy given -> FQE (alpha_cql must be 0)."""
     torch.manual_seed(seed)
     sd = ds["s"].shape[1]
@@ -147,7 +147,7 @@ def _fit_q(ds: dict[str, Any], target_policy: "CQLAgent | None", alpha_cql: floa
         with torch.no_grad():
             A2_pi = target_policy.q(S2).argmax(1)
     rng = np.random.default_rng(seed)
-    for it in range(steps):
+    for _it in range(steps):
         idx = torch.tensor(rng.integers(0, len(S), size=batch))
         qs = q(S[idx])
         qa = qs.gather(1, A[idx, None]).squeeze(1)
@@ -160,9 +160,13 @@ def _fit_q(ds: dict[str, Any], target_policy: "CQLAgent | None", alpha_cql: floa
         loss = F.mse_loss(qa, tgt)
         if alpha_cql > 0:
             loss = loss + alpha_cql * (torch.logsumexp(qs, 1) - qa).mean()
-        opt.zero_grad(); loss.backward(); opt.step()
-        if it % 200 == 0:
-            qt.load_state_dict(q.state_dict())
+        opt.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(q.parameters(), 5.0)
+        opt.step()
+        with torch.no_grad():
+            for p_q, p_t in zip(q.parameters(), qt.parameters()):
+                p_t.data.mul_(1.0 - polyak_tau).add_(polyak_tau * p_q.data)
     return q
 
 
@@ -317,8 +321,9 @@ def multi_seed_cql_benchmark(
         ),
     }
 
-    # Policy uncertainty: Q-margin and cross-seed action disagreement on initial states & mid-rollout states
+    # Policy uncertainty: Q-margin, exact cross-seed disagreement, pairwise dose L1 diff, & 5-seed Q-ensemble
     uncertainty = {}
+    ensemble_eval = {}
     for variant in ("observable", "oracle"):
         ags = agents_by_variant[variant]
         states = []
@@ -335,14 +340,78 @@ def multi_seed_cql_benchmark(
                 sorted_q = np.sort(qv, axis=1)
                 margins.append(sorted_q[:, -1] - sorted_q[:, -2])
         act_mat = np.asarray(actions_by_seed)  # [n_seeds, n_states]
-        # Fraction of states where not all seeds agree on the same action
+        dose_mat = np.asarray(ACTIONS, dtype=float)[act_mat]
+        pair_l1 = [np.abs(dose_mat[i] - dose_mat[j]).mean() for i in range(len(ags)) for j in range(i + 1, len(ags))]
         disagree = float(np.mean(np.ptp(act_mat, axis=0) > 0))
         uncertainty[variant] = {
             "n_states_probed": int(len(states)),
             "mean_q_action_margin": round(float(np.mean(margins)), 4),
             "p10_q_action_margin": round(float(np.percentile(margins, 10)), 4),
             "cross_seed_action_disagreement_rate": round(disagree, 4),
+            "pairwise_seed_mean_dose_l1": round(float(np.mean(pair_l1)), 4),
         }
+
+        # Evaluate 5-seed mean-Q ensemble policy on same held-out cohort
+        def _ens_chooser(s_vec: np.ndarray, _obs: dict[str, float], ags=ags) -> int:
+            st = torch.tensor(s_vec)[None]
+            with torch.no_grad():
+                q_mean = sum(ag.q(st) for ag in ags) / float(len(ags))
+                return int(q_mean.argmax(1).item())
+
+        ens_eps = [rollout(v0, p, _ens_chooser, variant) for p in fixed_params]
+        ensemble_eval[f"CQL_Ensemble5[{variant}]"] = {
+            "mean_restricted_ttp_days": round(float(np.mean([e.ttp_days for e in ens_eps])), 1),
+            "mean_undiscounted_return": round(float(np.mean([e.ret for e in ens_eps])), 2),
+            "progression_rate": round(float(np.mean([e.progressed for e in ens_eps])), 3),
+        }
+
+    # Behavior-support stratification for seed-0 FQE error diagnosis (high-support short vs OOD long trajectories)
+    fqe_support_audit = {}
+    for variant in ("observable", "oracle"):
+        ds0 = build_simulator_dataset(n_patients=n_train, variant=variant, seed=seeds[0], v0=v0)
+        ag0 = agents_by_variant[variant][0]
+        fqe_q0 = fitted_q_evaluation(ds0, ag0, steps=steps, seed=seeds[0] + 1)
+        short_errs, short_bias, long_errs, long_bias = [], [], [], []
+        for p in fixed_params:
+            ep = rollout(v0, p, ag0.chooser(), variant)
+            a0 = ag0.act(ep.states[0])
+            with torch.no_grad():
+                v_fqe = float(fqe_q0(torch.tensor(ep.states[0])[None])[0, a0].item())
+            v_mc = discounted(ep.rewards, ag0.gamma)
+            diff = v_fqe - v_mc
+            if ep.ttp_days <= 168.0:
+                short_errs.append(abs(diff))
+                short_bias.append(diff)
+            else:
+                long_errs.append(abs(diff))
+                long_bias.append(diff)
+        fqe_support_audit[variant] = {
+            "high_support_short_ttp_le_168d": {
+                "n": len(short_errs),
+                "mae": round(float(np.mean(short_errs)), 3) if short_errs else None,
+                "signed_bias_fqe_minus_mc": round(float(np.mean(short_bias)), 3) if short_bias else None,
+            },
+            "low_support_long_ttp_gt_168d": {
+                "n": len(long_errs),
+                "mae": round(float(np.mean(long_errs)), 3) if long_errs else None,
+                "signed_bias_fqe_minus_mc": round(float(np.mean(long_bias)), 3) if long_bias else None,
+            },
+        }
+
+    # alpha_cql ablation on seed-0
+    alpha_ablation = {}
+    for alpha_val in (0.1, 0.5, 1.0):
+        alpha_ablation[f"alpha_{alpha_val}"] = {}
+        for variant in ("observable", "oracle"):
+            ds0 = build_simulator_dataset(n_patients=n_train, variant=variant, seed=seeds[0], v0=v0)
+            ag_a = CQLAgent(variant, alpha_cql=alpha_val).fit(ds0, steps=steps, seed=seeds[0])
+            fqe_a = fitted_q_evaluation(ds0, ag_a, steps=steps, seed=seeds[0] + 1)
+            res_a = evaluate_policies({variant: ag_a}, n_patients=n_eval, seed=eval_seed, v0=v0, fixed_params=fixed_params)["results"][f"CQL[{variant}]"]
+            fqe_m_a = _fqe_metrics(ag_a, fqe_a, fixed_params[:40], variant, v0=v0)
+            alpha_ablation[f"alpha_{alpha_val}"][variant] = {
+                "mean_restricted_ttp_days": round(float(np.mean(res_a["ttp"])), 1),
+                "fqe_mae": fqe_m_a["fqe_mae"],
+            }
 
     # Failure-case characterization for seed-0 CQL[oracle] on held-out patients
     ref_orc = eval_arrays["oracle"][0]
@@ -377,8 +446,11 @@ def multi_seed_cql_benchmark(
         "n_train_patients_per_seed": n_train,
         "n_eval_patients_matched": n_eval,
         "summary": summary,
+        "ensemble5_policy_eval": ensemble_eval,
         "matched_paired_ttp_comparisons": paired_ttp,
         "policy_uncertainty": uncertainty,
+        "fqe_behavior_support_audit": fqe_support_audit,
+        "alpha_cql_ablation": alpha_ablation,
         "failure_case_analysis": failure_cases,
         "agents_seed0": {"observable": agents_by_variant["observable"][0], "oracle": agents_by_variant["oracle"][0]},
     }

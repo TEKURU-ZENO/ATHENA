@@ -1,8 +1,8 @@
 {
   "experiment_id": "EXP-ATHENA-PHASE2-REMEDIATED",
-  "phase_tag": "phase2.3-evaluation-hardening",
-  "timestamp_utc": "2026-12-02T05:57:53Z",
-  "manifest_sha256": "a26d2d78f10382a971cf6484f5f5cbd0a23cf77a06ee8b6f5406c9ec903ecc56",
+  "phase_tag": "phase2.4-external-validation-calibration-rl",
+  "timestamp_utc": "2026-12-02T06:47:01Z",
+  "manifest_sha256": "ca2a15b4079f59d47d8c8772821388948f31a104b90a10492e2c869d2c0e389d",
   "all_manifest_hashes_verified": true,
   "crosswalk_reconciles": true,
   "primary_seed": 42,
@@ -24,6 +24,7 @@
   "reproduction_commands": [
     "python scripts/fetch_monuseg_test.py",
     "python scripts/fetch_phase23_external.py",
+    "python scripts/fetch_phase24_external.py",
     "python scripts/run_experiment.py",
     "python -m pytest -p no:langsmith -p no:logfire -v"
   ]

@@ -70,6 +70,8 @@ def test_simulator_cql_and_fqe_separation() -> None:
     ds = build_simulator_dataset(n_patients=30, variant="oracle", seed=0)
     assert ds["origin"] == "SIMULATED_MECHANISTIC"
     assert ds["s"].shape[1] == 6  # includes time_remaining + resistant_fraction
+    # Every episode endpoint must be terminal (at least 90 terminal transitions across 30*3 episodes)
+    assert int((ds["d"] == 1.0).sum()) == 90
     ag = CQLAgent("oracle", alpha_cql=1.0).fit(ds, steps=600, seed=0)
     assert ag.origin == "SIMULATOR_TRAINED"
     fqe_q = fitted_q_evaluation(ds, ag, steps=600, seed=1)
@@ -192,3 +194,40 @@ def test_instance_segmentation_metrics_and_prior_ranges() -> None:
     # Prior range overrides respected
     p_hi = sample_prior_params(np.random.default_rng(1), 40.0, ranges={"R0_fraction": (0.30, 0.35)})
     assert 0.30 <= p_hi.R0_fraction <= 0.35
+
+
+def test_fqe_exact_analytical_finite_horizon_mdp() -> None:
+    import torch
+    from athena_rl import _fit_q
+
+    # Deterministic 2-step finite-horizon MDP under action 0:
+    # s0 -> (a=0, r=1.0, done=0) -> s1 -> (a=0, r=2.0, done=1) -> s2
+    # Exact V^pi(s0) = 1.0 + 0.97 * 2.0 = 2.94; V^pi(s1) = 2.00
+    s0 = np.array([1.0, 0.0, 0.0, 0.0, 1.0], dtype=np.float32)
+    s1 = np.array([0.5, -0.5, 0.0, 0.0, 0.5], dtype=np.float32)
+    s2 = np.array([0.2, -0.3, 0.0, 0.0, 0.0], dtype=np.float32)
+    ds = {
+        "s": np.tile(np.stack([s0, s1]), (64, 1)),
+        "a": np.zeros(128, dtype=np.int64),
+        "r": np.tile(np.array([1.0, 2.0], dtype=np.float32), 64),
+        "s2": np.tile(np.stack([s1, s2]), (64, 1)),
+        "d": np.tile(np.array([0.0, 1.0], dtype=np.float32), 64),
+        "variant": "observable",
+    }
+
+    class FixedPi0(CQLAgent):
+        def __init__(self) -> None:
+            super().__init__("observable", alpha_cql=0.0, gamma=0.97)
+            class _Q0(torch.nn.Module):
+                def forward(self, x: torch.Tensor) -> torch.Tensor:
+                    out = torch.zeros((x.shape[0], 5), dtype=torch.float32)
+                    out[:, 0] = 10.0
+                    return out
+            self.q = _Q0()
+
+    fqe_q = _fit_q(ds, FixedPi0(), alpha_cql=0.0, gamma=0.97, steps=800, seed=0, batch=64)
+    with torch.no_grad():
+        v0 = float(fqe_q(torch.tensor(s0)[None])[0, 0].item())
+        v1 = float(fqe_q(torch.tensor(s1)[None])[0, 0].item())
+    assert abs(v0 - 2.94) < 0.05
+    assert abs(v1 - 2.00) < 0.05

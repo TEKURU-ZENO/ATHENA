@@ -66,7 +66,10 @@ def reinhard_stain_normalize(rgb: np.ndarray, target_stats: dict[str, np.ndarray
     src_std = np.maximum(lab[tissue].std(axis=0), 1e-4)
     norm_lab = lab.copy()
     norm_lab[tissue] = (lab[tissue] - src_mean) / src_std * stats["std"] + stats["mean"]
-    out = np.clip(lab2rgb(norm_lab) * 255.0, 0, 255).astype(np.uint8)
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        out = np.clip(lab2rgb(norm_lab) * 255.0, 0, 255).astype(np.uint8)
     return out
 
 
@@ -551,8 +554,8 @@ def benchmark_monuseg(parquet_path: Path | None = None, write: bool = True) -> d
     return result
 
 
-def build_wsi_unet_feature_table() -> pd.DataFrame | None:
-    """Extract patient-level spatial graph features from the 224 TCGA-LUAD tiles using MoNuSeg-trained TinyNucleiUNet."""
+def build_wsi_unet_feature_table(max_tiles_per_slide: int | None = None, write: bool = True) -> pd.DataFrame | None:
+    """Extract patient-level spatial graph features from TCGA-LUAD tiles using MoNuSeg-trained TinyNucleiUNet."""
     if not ((RAW / "monuseg_train.parquet").exists() or (ARTIFACTS / "monuseg_tiny_unet.pt").exists()):
         return None
     unet_mdl, unet_dev = train_or_load_monuseg_unet()
@@ -564,7 +567,7 @@ def build_wsi_unet_feature_table() -> pd.DataFrame | None:
     rows = []
     for sub_id, tiles in sorted(by_slide.items()):
         segs = []
-        for t in tiles:
+        for t in (tiles[:max_tiles_per_slide] if max_tiles_per_slide else tiles):
             rgb = np.asarray(Image.open(ROOT / t["tile_path"]).convert("RGB"))
             labels, hema, tissue_frac = segment_nuclei_unet(rgb, unet_mdl, unet_dev)
             df = nuclei_table(labels, hema)
@@ -586,8 +589,9 @@ def build_wsi_unet_feature_table() -> pd.DataFrame | None:
         agg["submitter_id"] = sub_id
         rows.append(agg)
     out = pd.DataFrame(rows)
-    PROCESSED.mkdir(parents=True, exist_ok=True)
-    out.to_csv(PROCESSED / "wsi_nuclei_features_unet.csv", index=False)
+    if write:
+        PROCESSED.mkdir(parents=True, exist_ok=True)
+        out.to_csv(PROCESSED / "wsi_nuclei_features_unet.csv", index=False)
     return out
 
 
@@ -666,6 +670,18 @@ def assess_tile_sampling_and_stain_variation() -> dict[str, Any]:
         mask = np.isfinite(a) & np.isfinite(b)
         one_vs_all_r[col] = round(float(np.corrcoef(a[mask], b[mask])[0, 1]), 4) if mask.sum() > 3 else None
 
+    # Compare 3-tile subsample vs all available (~6) tiles on multi-tile slides
+    three_vs_all_r = {}
+    slides_ge6 = pt_df.groupby("submitter_id").filter(lambda g: len(g) >= 5)
+    if len(slides_ge6) > 0:
+        sub3 = slides_ge6[slides_ge6["tile_idx"] < 3].groupby("submitter_id")[check_cols].mean()
+        sub_all = slides_ge6.groupby("submitter_id")[check_cols].mean()
+        common6 = sub3.index.intersection(sub_all.index)
+        for col in check_cols:
+            a, b = sub3.loc[common6, col].to_numpy(float), sub_all.loc[common6, col].to_numpy(float)
+            m = np.isfinite(a) & np.isfinite(b)
+            three_vs_all_r[col] = round(float(np.corrcoef(a[m], b[m])[0, 1]), 4) if m.sum() > 3 else None
+
     raw_df = pd.DataFrame(slide_raw_feats)
     norm_df = pd.DataFrame(slide_norm_feats)
     stain_corr = {}
@@ -684,7 +700,8 @@ def assess_tile_sampling_and_stain_variation() -> dict[str, Any]:
         "n_slides_with_multi_tiles": int(multi["submitter_id"].nunique()),
         "total_valid_tiles": len(pt_df),
         "within_slide_median_cv": within_cv,
-        "single_tile_vs_3tile_mean_pearson_r": one_vs_all_r,
+        "single_tile_vs_all_mean_pearson_r": one_vs_all_r,
+        "three_tile_vs_all_mean_pearson_r": three_vs_all_r,
         "hematoxylin_intensity_across_tiles": {
             "mean": round(float(hema_arr.mean()), 4),
             "sd": round(float(hema_arr.std()), 4),
@@ -695,7 +712,7 @@ def assess_tile_sampling_and_stain_variation() -> dict[str, Any]:
     }
 
 
-def build_wsi_feature_table(write_graphs: bool = True) -> pd.DataFrame:
+def build_wsi_feature_table(write_graphs: bool = True, max_tiles_per_slide: int | None = None) -> pd.DataFrame:
     """Run segmentation on every downloaded full-res tile and aggregate to one row per patient."""
     recs = [r for r in json.loads((MANIFESTS / "wsi_fullres_tiles_manifest.json").read_text(encoding="utf-8")) if "error" not in r]
     GRAPH_DIR.mkdir(parents=True, exist_ok=True)
@@ -706,7 +723,7 @@ def build_wsi_feature_table(write_graphs: bool = True) -> pd.DataFrame:
     rows = []
     for sub_id, tiles in sorted(by_slide.items()):
         segs = []
-        for t in tiles:
+        for t in (tiles[:max_tiles_per_slide] if max_tiles_per_slide else tiles):
             rgb = np.asarray(Image.open(ROOT / t["tile_path"]).convert("RGB"))
             labels, hema, tissue_frac = segment_nuclei(rgb)
             df = nuclei_table(labels, hema)
@@ -739,8 +756,9 @@ def build_wsi_feature_table(write_graphs: bool = True) -> pd.DataFrame:
                 "method": "rgb2hed + Otsu + watershed; Delaunay pruned at 3x median NN distance; heuristic classes",
                 "microns_per_pixel": None, "tiles": graph_json}), encoding="utf-8")
     out = pd.DataFrame(rows)
-    PROCESSED.mkdir(parents=True, exist_ok=True)
-    out.to_csv(PROCESSED / "wsi_nuclei_features.csv", index=False)
+    if write_graphs:
+        PROCESSED.mkdir(parents=True, exist_ok=True)
+        out.to_csv(PROCESSED / "wsi_nuclei_features.csv", index=False)
     return out
 
 

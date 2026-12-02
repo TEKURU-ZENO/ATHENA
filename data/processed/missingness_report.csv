@@ -10,4 +10,4 @@ TCGA-LUAD,sex,301,0,0.0
 TCGA-LUAD,stage_numeric,301,0,0.0
 TCGA-LUAD,pack_years,301,93,30.9
 TCGA-LUAD,n_driver_mutations,301,0,0.0
-TCGA-LUAD,has_wsi_features,301,254,84.4
+TCGA-LUAD,has_wsi_features,301,160,53.2

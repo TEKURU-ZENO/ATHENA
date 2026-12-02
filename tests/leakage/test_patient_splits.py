@@ -6,9 +6,11 @@ import json
 
 import pandas as pd
 from athena_data import (
+    MANIFEST_DIR,
     PROCESSED_DIR,
     ROOT,
     build_harmonized_real_cohorts,
+    load_mskcc_external_cohort,
     load_oncosg_external_cohort,
     patient_folds,
     verify_crosswalk_and_exclusions,
@@ -47,7 +49,9 @@ def test_real_external_manifest_and_strict_luad_cohort() -> None:
 
 def test_real_wsi_graphs_derived_from_observed_pixels() -> None:
     integrity = verify_wsi_tiles_integrity()
-    assert integrity["manifest_tiles"] == 224
+    recs = [r for r in json.loads((MANIFEST_DIR / "wsi_fullres_tiles_manifest.json").read_text(encoding="utf-8")) if "error" not in r]
+    assert integrity["manifest_tiles"] == len(recs)
+    assert integrity["manifest_tiles"] >= 224
     assert integrity["missing_on_disk"] == 0
     assert integrity["hash_or_dim_mismatch"] == 0
 
@@ -92,3 +96,33 @@ def test_full_manifest_and_crosswalk_reconciliation() -> None:
     assert df_onco is not None and len(df_onco) >= 290
     assert df_onco["submitter_id"].is_unique
     assert len(set(df_main["submitter_id"]) & set(df_onco["submitter_id"])) == 0
+
+    df_msk = load_mskcc_external_cohort()
+    assert df_msk is not None and len(df_msk) >= 590
+    assert df_msk["submitter_id"].is_unique
+    assert len(set(df_main["submitter_id"]) & set(df_msk["submitter_id"])) == 0
+
+
+def test_external_transfer_zero_test_leakage() -> None:
+    import numpy as np
+    from athena_experiments import _external_transfer_eval
+    from athena_multimodal import extract_raw_clinical_matrix
+
+    df = build_harmonized_real_cohorts(write=False)
+    prof = df[df["omics_profiled"] == 1].reset_index(drop=True)
+    X_clin, _ = extract_raw_clinical_matrix(prof)
+    t = prof["os_time_days"].to_numpy(float)
+    e = prof["os_event"].to_numpy(int)
+    tr = (prof["cohort"] == "TCGA-LUAD").to_numpy()
+    te = (prof["cohort"] == "CPTAC-LUAD").to_numpy()
+
+    out_full = _external_transfer_eval(X_clin[tr], t[tr], e[tr], X_clin[te], t[te], e[te], seed=42)
+    # Corrupt test covariates/labels for patients 1..N and pass subset — patient 0 prediction must be identical
+    X_te_mod = X_clin[te][:20].copy()
+    X_te_mod[1:] = 999.0
+    t_te_mod = np.linspace(50.0, 1200.0, 20)
+    e_te_mod = np.ones(20, dtype=int)
+    out_mod = _external_transfer_eval(X_clin[tr], t[tr], e[tr], X_te_mod, t_te_mod, e_te_mod, seed=42, eval_t_override=out_full["_eval_t"])
+
+    assert np.isclose(out_full["_raw_risk"][0], out_mod["_raw_risk"][0], atol=1e-10)
+    assert np.allclose(out_full["_raw_surv"][0], out_mod["_raw_surv"][0], atol=1e-10)

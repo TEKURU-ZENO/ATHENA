@@ -1,19 +1,20 @@
 {
-  "schema_version": "1.0.0",
-  "platform": "ATHENA Phase 2.3",
-  "intended_use": "Research prototype for evaluating multimodal oncology representations, identifiability, and simulator-trained offline RL under partial observability.",
+  "schema_version": "1.1.0",
+  "platform": "ATHENA Phase 2.4",
+  "intended_use": "Research prototype evaluating multimodal oncology representations, calibration/IBS confounders, external transfer, and simulator-trained offline RL under partial observability.",
   "prohibited_uses": [
     "Clinical treatment recommendation or individual patient prognosis.",
     "Inferring in-vivo clonal parameters without longitudinal tumour burden measurements."
   ],
   "models": [
     {
-      "name": "L0_stage_only / L0_all / L3_all Survival CoxRidge",
+      "name": "L0_stage_only / L0_all / L0_all_nll / L0_all_recalibrated / L3_all Survival CoxRidge",
       "origin": "OBSERVED_EXTERNAL",
       "training_population": "TCGA-LUAD (n=301, 105 events) + CPTAC-LUAD (n=206 profiled, 57 events); pooled N=507, 162 events.",
       "external_test_populations": [
         "TCGA <-> CPTAC cross-cohort",
-        "OncoSG LUAD 2020 (n=302 sequenced)"
+        "OncoSG LUAD 2020 (Chen et al., Nat Genet 2020)",
+        "MSKCC LUAD 2020 (J Thorac Oncol 2020)"
       ],
       "observed_performance": {
         "L0_stage_only_oof_c": 0.6696,
@@ -30,11 +31,13 @@
           "p_value_two_sided": 0.303,
           "n_boot": 2000,
           "significant_at_005": false
-        }
+        },
+        "oncosg_clinical_c": 0.7136,
+        "mskcc_clinical_c": 0.7567
       },
       "known_limitations": [
-        "Adding 20-gene + pathway omics did not statistically improve Harrell's C-index over clinical covariates.",
-        "Discrimination drops sharply inside Stage III-IV (clinical signal heavily stage-driven)."
+        "20-gene + pathway omics do not significantly improve Harrell's C-index over clinical covariates or stage alone.",
+        "Scale-invariant C-index penalty selection shrinks beta (causing slope >> 1 and inflated IBS); recalibrating clinical risk accounts for apparent late-fusion IBS gains."
       ]
     },
     {
@@ -43,7 +46,7 @@
       "training_population": "Otsu+watershed: unsupervised. TinyNucleiUNet: MoNuSeg 2018 train split (37 slides).",
       "evaluation_populations": [
         "MoNuSeg 2018 test split (14 slides, 6697 GT nuclei)",
-        "TCGA-LUAD matched WSI subset (n=47, 19 events)"
+        "TCGA-LUAD matched WSI subset (n=141, up to 6 tiles/slide)"
       ],
       "observed_performance": {
         "monuseg_otsu_summary": {
@@ -84,8 +87,8 @@
         }
       },
       "known_limitations": [
-        "Heuristic cell classes (small_round/large/elongated) are size/shape proxies without IHC labels.",
-        "Matched TCGA-LUAD WSI survival subset is small (N=47, 19 events); no significant gain from Delaunay graphs over morphology."
+        "Heuristic cell classes remain size/shape proxies without immunohistochemical validation.",
+        "Cross-stain and 3-vs-6 tile checks expose sensitivity to tissue sampling and staining shifts."
       ]
     },
     {
@@ -97,123 +100,123 @@
         "CQL[observable]": {
           "origin": "SIMULATOR_TRAINED",
           "n_seeds": 5,
-          "ttp_mean_across_seeds": 165.0,
-          "ttp_sd_across_seeds": 31.6,
-          "return_mean_across_seeds": 10.83,
-          "return_sd_across_seeds": 2.3,
-          "prog_rate_mean": 0.955,
-          "fqe_mae_mean": 1.83,
-          "fqe_mae_sd": 0.522,
+          "ttp_mean_across_seeds": 169.2,
+          "ttp_sd_across_seeds": 25.8,
+          "return_mean_across_seeds": 11.1,
+          "return_sd_across_seeds": 1.87,
+          "prog_rate_mean": 0.968,
+          "fqe_mae_mean": 2.268,
+          "fqe_mae_sd": 1.162,
           "per_seed": [
             {
               "seed": 42,
-              "mean_undiscounted_return": 10.35,
-              "mean_restricted_ttp_days": 158.6,
+              "mean_undiscounted_return": 9.91,
+              "mean_restricted_ttp_days": 152.4,
               "progression_rate": 0.975,
-              "fqe_mean_predicted_v0": 9.859,
-              "true_mc_mean_discounted_return": 8.932,
-              "fqe_mae": 1.742
+              "fqe_mean_predicted_v0": 12.717,
+              "true_mc_mean_discounted_return": 8.453,
+              "fqe_mae": 4.483
             },
             {
               "seed": 43,
-              "mean_undiscounted_return": 10.12,
-              "mean_restricted_ttp_days": 155.6,
-              "progression_rate": 0.988,
-              "fqe_mean_predicted_v0": 8.624,
-              "true_mc_mean_discounted_return": 8.606,
-              "fqe_mae": 1.315
+              "mean_undiscounted_return": 11.94,
+              "mean_restricted_ttp_days": 180.6,
+              "progression_rate": 0.963,
+              "fqe_mean_predicted_v0": 10.062,
+              "true_mc_mean_discounted_return": 10.047,
+              "fqe_mae": 1.602
             },
             {
               "seed": 44,
-              "mean_undiscounted_return": 8.59,
-              "mean_restricted_ttp_days": 134.4,
-              "progression_rate": 0.988,
-              "fqe_mean_predicted_v0": 8.54,
-              "true_mc_mean_discounted_return": 7.51,
-              "fqe_mae": 1.725
+              "mean_undiscounted_return": 10.27,
+              "mean_restricted_ttp_days": 158.6,
+              "progression_rate": 0.975,
+              "fqe_mean_predicted_v0": 9.313,
+              "true_mc_mean_discounted_return": 8.589,
+              "fqe_mae": 1.461
             },
             {
               "seed": 45,
-              "mean_undiscounted_return": 15.27,
-              "mean_restricted_ttp_days": 225.9,
-              "progression_rate": 0.863,
-              "fqe_mean_predicted_v0": 9.397,
-              "true_mc_mean_discounted_return": 11.921,
-              "fqe_mae": 2.828
+              "mean_undiscounted_return": 14.32,
+              "mean_restricted_ttp_days": 213.7,
+              "progression_rate": 0.938,
+              "fqe_mean_predicted_v0": 10.541,
+              "true_mc_mean_discounted_return": 11.28,
+              "fqe_mae": 2.389
             },
             {
               "seed": 46,
-              "mean_undiscounted_return": 9.8,
-              "mean_restricted_ttp_days": 150.7,
-              "progression_rate": 0.963,
-              "fqe_mean_predicted_v0": 8.277,
-              "true_mc_mean_discounted_return": 8.454,
-              "fqe_mae": 1.541
+              "mean_undiscounted_return": 9.04,
+              "mean_restricted_ttp_days": 140.5,
+              "progression_rate": 0.988,
+              "fqe_mean_predicted_v0": 8.945,
+              "true_mc_mean_discounted_return": 7.843,
+              "fqe_mae": 1.407
             }
           ]
         },
         "CQL[oracle]": {
           "origin": "SIMULATOR_TRAINED",
           "n_seeds": 5,
-          "ttp_mean_across_seeds": 218.1,
-          "ttp_sd_across_seeds": 40.6,
-          "return_mean_across_seeds": 14.67,
-          "return_sd_across_seeds": 3.05,
-          "prog_rate_mean": 0.885,
-          "fqe_mae_mean": 2.585,
-          "fqe_mae_sd": 1.187,
+          "ttp_mean_across_seeds": 217.2,
+          "ttp_sd_across_seeds": 39.2,
+          "return_mean_across_seeds": 14.61,
+          "return_sd_across_seeds": 2.92,
+          "prog_rate_mean": 0.89,
+          "fqe_mae_mean": 2.873,
+          "fqe_mae_sd": 1.325,
           "per_seed": [
             {
               "seed": 42,
-              "mean_undiscounted_return": 19.9,
-              "mean_restricted_ttp_days": 287.0,
-              "progression_rate": 0.6,
-              "fqe_mean_predicted_v0": 11.041,
-              "true_mc_mean_discounted_return": 14.914,
-              "fqe_mae": 4.658
+              "mean_undiscounted_return": 18.9,
+              "mean_restricted_ttp_days": 273.9,
+              "progression_rate": 0.662,
+              "fqe_mean_predicted_v0": 18.391,
+              "true_mc_mean_discounted_return": 13.285,
+              "fqe_mae": 5.258
             },
             {
               "seed": 43,
-              "mean_undiscounted_return": 11.94,
-              "mean_restricted_ttp_days": 181.1,
-              "progression_rate": 0.988,
-              "fqe_mean_predicted_v0": 9.6,
-              "true_mc_mean_discounted_return": 9.759,
-              "fqe_mae": 1.228
+              "mean_undiscounted_return": 12.68,
+              "mean_restricted_ttp_days": 190.9,
+              "progression_rate": 0.963,
+              "fqe_mean_predicted_v0": 11.049,
+              "true_mc_mean_discounted_return": 10.242,
+              "fqe_mae": 1.475
             },
             {
               "seed": 44,
-              "mean_undiscounted_return": 13.4,
-              "mean_restricted_ttp_days": 201.8,
-              "progression_rate": 0.988,
-              "fqe_mean_predicted_v0": 10.548,
-              "true_mc_mean_discounted_return": 10.852,
-              "fqe_mae": 1.972
+              "mean_undiscounted_return": 12.17,
+              "mean_restricted_ttp_days": 184.4,
+              "progression_rate": 1.0,
+              "fqe_mean_predicted_v0": 11.643,
+              "true_mc_mean_discounted_return": 10.042,
+              "fqe_mae": 2.201
             },
             {
               "seed": 45,
-              "mean_undiscounted_return": 16.19,
-              "mean_restricted_ttp_days": 239.8,
-              "progression_rate": 0.863,
-              "fqe_mean_predicted_v0": 10.54,
-              "true_mc_mean_discounted_return": 12.299,
-              "fqe_mae": 3.047
+              "mean_undiscounted_return": 17.36,
+              "mean_restricted_ttp_days": 255.0,
+              "progression_rate": 0.838,
+              "fqe_mean_predicted_v0": 12.095,
+              "true_mc_mean_discounted_return": 13.427,
+              "fqe_mae": 3.277
             },
             {
               "seed": 46,
-              "mean_undiscounted_return": 11.9,
-              "mean_restricted_ttp_days": 180.8,
+              "mean_undiscounted_return": 11.95,
+              "mean_restricted_ttp_days": 181.8,
               "progression_rate": 0.988,
-              "fqe_mean_predicted_v0": 10.028,
-              "true_mc_mean_discounted_return": 9.541,
-              "fqe_mae": 2.019
+              "fqe_mean_predicted_v0": 10.763,
+              "true_mc_mean_discounted_return": 9.542,
+              "fqe_mae": 2.152
             }
           ]
         }
       },
       "known_limitations": [
         "Zero real clinical treatment-response transitions; strictly simulator-trained.",
-        "High cross-seed action disagreement indicates action-level policy instability despite consistent TTP ordering."
+        "High exact-action disagreement across seeds stems from small Q-margins across adjacent doses; FQE error concentrates on low-support long-survival trajectories."
       ]
     }
   ]

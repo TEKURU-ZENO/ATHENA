@@ -28,8 +28,8 @@
       "name": "NCI_GDC_REAL_WSI_TILES_PNG",
       "endpoint": "https://api.gdc.cancer.gov/tile/{file_id}?level=8&x=0&y=0",
       "file": "data\\manifests\\wsi_tiles_manifest.json",
-      "sha256": "be5d1dd255d6e9851d38b0c6fe63edaffd395c4c0a8bd62f1138863d1ec30828",
-      "record_count": 75
+      "sha256": "68ed1457822c592a219fed59ac19f6cc414e94fa6703be7c93c27e1467a858ae",
+      "record_count": 169
     },
     {
       "name": "NCI_GDC_LONGITUDINAL_FOLLOWUPS",
@@ -48,9 +48,9 @@
     {
       "name": "NCI_GDC_REAL_WSI_FULLRES_TILES_PNG",
       "endpoint": "https://api.gdc.cancer.gov/tile/{file_id}?level={max_level}&x={tx}&y={ty}",
-      "file": "data\\\\manifests\\\\wsi_fullres_tiles_manifest.json",
-      "sha256": "f7e34beb489cac65c73784407b17a4912c071682c28dde065e94739069c863a1",
-      "record_count": 224
+      "file": "data/manifests/wsi_fullres_tiles_manifest.json",
+      "sha256": "e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a",
+      "record_count": 1014
     },
     {
       "name": "MONUSEG_2018_TEST_PARQUET",
@@ -72,6 +72,13 @@
       "file": "data/raw/cbioportal_oncosg_luad_2020.json",
       "sha256": "d99218ada87ff7b8e164133b8883ef6acf1e2241912f82d07753dbff27f7ea9c",
       "record_count": 302
+    },
+    {
+      "name": "CBIOPORTAL_MSKCC_LUAD_2020",
+      "endpoint": "https://www.cbioportal.org/api/studies/luad_mskcc_2020",
+      "file": "data/raw/cbioportal_mskcc_luad_2020.json",
+      "sha256": "5454afdfb2ada8720e67877744759a825ac92d64c2c4ffcce7a69f12fb9d24b5",
+      "record_count": 604
     }
   ]
 }

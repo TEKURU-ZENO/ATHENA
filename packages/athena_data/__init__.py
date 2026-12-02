@@ -52,10 +52,13 @@ def load_raw_manifest_sha256() -> str:
 
 
 def parse_stage(raw: Any) -> tuple[str | None, float | None]:
-    """Map AJCC stage text to a numeric ordinal. Unparseable -> (raw, None). Never guesses."""
+    """Map AJCC stage text or ordinal digit (1..4) to numeric stage. Unparseable -> (raw, None)."""
     if raw is None or (isinstance(raw, float) and np.isnan(raw)):
         return None, None
     s = str(raw).strip().upper().replace("STAGE", "").strip()
+    num_map = {"1": ("Stage I", 1.0), "2": ("Stage II", 2.0), "3": ("Stage III", 3.0), "4": ("Stage IV", 4.0)}
+    if s in num_map:
+        return num_map[s]
     table = [("IVB", 4.0), ("IVA", 4.0), ("IV", 4.0), ("IIIC", 3.0), ("IIIB", 3.0), ("IIIA", 3.0), ("III", 3.0),
              ("IIB", 2.0), ("IIA", 2.0), ("II", 2.0), ("IB", 1.0), ("IA3", 1.0), ("IA2", 1.0), ("IA1", 1.0), ("IA", 1.0), ("I", 1.0)]
     for key, val in table:
@@ -387,6 +390,56 @@ def load_oncosg_external_cohort() -> pd.DataFrame | None:
             "os_event": int(str(st_os).startswith("1")),
             "survival_source": "cbioportal:luad_oncosg_2020:OS",
             "age_years": _num(attrs.get("AGE")),
+            "sex": str(sex).lower() if sex else None,
+            "stage_label": stage_label,
+            "stage_numeric": stage_num,
+            "pack_years": _num(attrs.get("SMOKING_PACK_YEARS")),
+            "omics_profiled": int(is_prof),
+            "driver_mutations_csv": ",".join(pat_muts) if pat_muts is not None else None,
+            "n_driver_mutations": (len(pat_muts) if pat_muts is not None else np.nan),
+        }
+        for g in LUAD_DRIVER_GENES:
+            row[f"mut_{g}"] = (1.0 if g in pat_muts else 0.0) if pat_muts is not None else np.nan
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def load_mskcc_external_cohort() -> pd.DataFrame | None:
+    """Load independent MSKCC LUAD 2020 cohort (`luad_mskcc_2020`) with identical column schema."""
+    p = RAW_DIR / "cbioportal_mskcc_luad_2020.json"
+    if not p.exists():
+        return None
+    raw = json.loads(p.read_text(encoding="utf-8"))
+    clin: dict[str, dict[str, Any]] = {}
+    for c in raw.get("patient_clinical", []):
+        clin.setdefault(c["patientId"], {})[c["clinicalAttributeId"]] = c["value"]
+    for c in raw.get("sample_clinical", []):
+        # Sample-level PATHOLOGIC_STAGE (only set if not already present)
+        clin.setdefault(c["patientId"], {}).setdefault(c["clinicalAttributeId"], c["value"])
+    muts: dict[str, set[str]] = {}
+    for m in raw.get("mutations", []):
+        g = ENTREZ_TO_SYMBOL.get(m.get("entrezGeneId"))
+        if g and m.get("patientId"):
+            muts.setdefault(m["patientId"], set()).add(g)
+    sequenced = set(raw.get("sequenced_patients", []))
+
+    rows = []
+    for pid, attrs in sorted(clin.items()):
+        m_os, st_os = _num(attrs.get("OS_MONTHS")), attrs.get("OS_STATUS")
+        if m_os is None or m_os <= 0 or not st_os:
+            continue
+        stage_label, stage_num = parse_stage(attrs.get("PATHOLOGIC_STAGE"))
+        is_prof = pid in sequenced
+        pat_muts = sorted(muts.get(pid, set())) if is_prof else None
+        sex = attrs.get("SEX")
+        row: dict[str, Any] = {
+            "patient_key": f"MSKCC-LUAD:{pid}",
+            "submitter_id": pid,
+            "cohort": "MSKCC-LUAD",
+            "os_time_days": round(float(m_os * DAYS_PER_MONTH), 1),
+            "os_event": int(str(st_os).startswith("1")),
+            "survival_source": "cbioportal:luad_mskcc_2020:OS",
+            "age_years": _num(attrs.get("AGE_AT_SURGERY")),
             "sex": str(sex).lower() if sex else None,
             "stage_label": stage_label,
             "stage_numeric": stage_num,

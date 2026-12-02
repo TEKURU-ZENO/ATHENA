@@ -1,4 +1,4 @@
-"""CLI Runner for ATHENA Phase 2.3 Evaluation Hardening & Reproducibility Suite."""
+"""CLI Runner for ATHENA Phase 2.4 External Validation, Calibration & Policy Reliability Suite."""
 
 from __future__ import annotations
 
@@ -14,51 +14,47 @@ from athena_experiments import run_full_phase2_benchmark
 
 
 def main() -> None:
-    print("Executing ATHENA Phase 2.3 Evaluation Hardening Benchmark...")
-    r = run_full_phase2_benchmark(seed=42)
+    print("Executing ATHENA Phase 2.4 External Validation, Calibration & RL Reliability Benchmark...")
+    r = run_full_phase2_benchmark(seed=42, rebuild_wsi_features=True)
 
     print("\n=== MANIFEST & CROSSWALK RECONCILIATION ===")
     fz = r["reproducibility_freeze"]
     print("All hashes verified:", fz["manifest_integrity"]["all_verified"],
           "| Sources:", fz["manifest_integrity"]["n_verified"], "/", fz["manifest_integrity"]["n_sources"],
-          "| Crosswalk reconciles:", fz["crosswalk_reconciliation"]["reconciles_raw_equals_included_plus_excluded"])
+          "| Full-res WSI tiles:", fz["manifest_integrity"]["wsi_fullres_tiles_check"]["verified_on_disk"])
 
-    print("\n=== FULL LUAD SURVIVAL ABLATION (STAGE-ONLY vs CLINICAL vs OMICS vs FUSION) ===")
+    print("\n=== FULL LUAD 2x2 CALIBRATION & IBS CONFOUNDER ABLATION ===")
     for m in r["survival_benchmarks_full_luad"]:
-        print(f"  {m['tier_id']:<14} | {m['tier_name']:<46} | OOF C: {m['c_index_pooled_oof']:.3f} {m['c_index_pooled_ci95']} | Uno: {m['uno_c_index']} | IBS: {m['integrated_brier_score']} (KM: {m['integrated_brier_km_null']}) | iAUC: {m['iauc']} {m['iauc_ci95']}")
+        print(f"  {m['tier_id']:<20} | {m['tier_name']:<46} | OOF C: {m['c_index_pooled_oof']:.3f} {m['c_index_pooled_ci95']} | IBS: {m['integrated_brier_score']} (KM: {m['integrated_brier_km_null']})")
 
-    print("\n=== PAIRED BOOTSTRAP ΔC-INDEX & ΔIBS COMPARISONS ===")
-    for name, diff in r["statistical_verification"]["paired_bootstrap_c_index_differences"].items():
-        print(f"  {name:<36} | ΔC = {diff['observed_difference']:+.4f} {diff['bootstrap_ci95']} | p = {diff['p_value_two_sided']:.4f}")
+    print("\n=== PAIRED BOOTSTRAP ΔIBS CONFOUNDER TESTS ===")
     for name, diff in r["statistical_verification"]["paired_bootstrap_ibs_differences"].items():
-        print(f"  {name:<36} | ΔIBS = {diff['observed_difference']:+.4f} {diff['bootstrap_ci95']} | p = {diff['p_value_two_sided']:.4f}")
+        print(f"  {name:<42} | ΔIBS = {diff['observed_difference']:+.4f} {diff['bootstrap_ci95']} | p = {diff['p_value_two_sided']:.4f}")
 
-    print("\n=== LANDMARK CALIBRATION (1Y / 2Y / 3Y) — FULL COHORT & STAGE STRATA ===")
-    for m_name, cal in r["statistical_verification"]["landmark_calibration_full_luad"].items():
-        slopes = {k: (v.get("calibration_intercept"), v.get("calibration_slope")) for k, v in cal.items() if v.get("available")}
-        print(f"  {m_name:<15} (intercept, slope): {slopes}")
+    print("\n=== DUAL INDEPENDENT EXTERNAL COHORT VALIDATION (ONCOSG + MSKCC) ===")
+    for key in ("independent_oncosg_luad_2020", "independent_mskcc_luad_2020"):
+        if key in r["external_cross_cohort_generalization"]:
+            ext = r["external_cross_cohort_generalization"][key]
+            print(f"  [{ext['cohort_name']}]")
+            for mname in ("stage_only", "clinical", "clinical_nll_penalty", "omics", "combined_concat", "combined_late_fusion"):
+                d = ext[mname]
+                print(f"    {mname:<22}: C={d['c_index']:.3f} {d['ci95']} | Uno={d['uno_c_index']} | IBS={d['integrated_brier_score']} (KM: {d['integrated_brier_km_null']})")
+            print("    Paired ΔC:", {k: (v["observed_difference"], v["p_value_two_sided"]) for k, v in ext["paired_c_index_differences"].items()})
+            print("    Paired ΔIBS:", {k: (v["observed_difference"], v["p_value_two_sided"]) for k, v in ext["paired_ibs_differences"].items()})
 
-    print("\n=== EXTERNAL CROSS-COHORT & INDEPENDENT ONCOSG-LUAD VALIDATION ===")
-    if "independent_oncosg_luad_2020" in r["external_cross_cohort_generalization"]:
-        onco = r["external_cross_cohort_generalization"]["independent_oncosg_luad_2020"]
-        for k in ("stage_only", "clinical", "omics", "combined"):
-            d = onco[k]
-            print(f"  OncoSG {k:<10}: C={d['c_index']:.3f} {d['ci95']} | Uno={d['uno_c_index']} | IBS={d['integrated_brier_score']} (KM: {d['integrated_brier_km_null']}) | iAUC={d['iauc']}")
+    print("\n=== EXPANDED WSI SUB-COHORT (6 TILES/SLIDE + 3-vs-6 TILE & STAIN SHIFT) ===")
+    wsi_sec = r["survival_benchmarks_matched_real_wsi"]
+    for m in wsi_sec["tiers"] + wsi_sec["three_tile_subsample_tiers"] + wsi_sec["learned_unet_wsi_tiers"]:
+        print(f"  {m['tier_id']:<20} (n={m['n_patients']}, ev={m['n_events']}): OOF C={m['c_index_pooled_oof']:.3f} {m['c_index_pooled_ci95']} | IBS={m['integrated_brier_score']}")
+    print("  Stain-batch shift:", {k: (v["c_index"], v["n_test"]) for k, v in wsi_sec["stain_batch_transfer_sensitivity"].items() if isinstance(v, dict)})
 
-    print("\n=== HISTOPATHOLOGY VALIDATION (MONUSEG: OTSU vs TINY-UNET + GT GRAPH AGREEMENT) ===")
-    mono = r["histopathology_validation"]["monuseg_2018_benchmark"]
-    if mono.get("available"):
-        print("  MoNuSeg Raw Otsu+WS:", {k: mono["raw_otsu_watershed_summary"][k] for k in ("precision_mean", "recall_mean", "f1_mean", "pq_mean", "aji_mean", "total_pred_nuclei")})
-        if mono.get("learned_tiny_unet_summary"):
-            print("  MoNuSeg TinyUNet   :", {k: mono["learned_tiny_unet_summary"][k] for k in ("precision_mean", "recall_mean", "f1_mean", "pq_mean", "aji_mean", "total_pred_nuclei")})
-    if r["survival_benchmarks_matched_real_wsi"].get("learned_unet_wsi_tiers"):
-        print("  TCGA-LUAD WSI UNet :", [(m["tier_id"], m["c_index_pooled_oof"], m["c_index_pooled_ci95"]) for m in r["survival_benchmarks_matched_real_wsi"]["learned_unet_wsi_tiers"]])
-
-    print("\n=== FINITE-HORIZON SIMULATOR-TRAINED RL (5 SEEDS + FQE AUDIT) ===")
+    print("\n=== SIMULATOR-TRAINED RL STABILITY, ENSEMBLE & FQE SUPPORT AUDIT ===")
     ms = r["simulator_rl_benchmark"]["multi_seed_stability_and_uncertainty"]
-    print("  Summary:", json.dumps(ms["summary"], indent=2))
-    print("  FQE Seed0:", json.dumps(r["simulator_rl_benchmark"]["fqe_off_policy_evaluation"], indent=2))
-    print("  Model/Experiment cards written -> artifacts/model_card.json, artifacts/experiment_card.json")
+    print("  5-seed summary:", json.dumps({k: {"ttp": (v["ttp_mean_across_seeds"], v["ttp_sd_across_seeds"]), "fqe_mae": (v["fqe_mae_mean"], v["fqe_mae_sd"])} for k, v in ms["summary"].items()}))
+    print("  Ensemble-5:", json.dumps(ms["ensemble5_policy_eval"]))
+    print("  Policy uncertainty:", json.dumps(ms["policy_uncertainty"]))
+    print("  FQE support audit:", json.dumps(ms["fqe_behavior_support_audit"]))
+    print("  alpha_cql ablation:", json.dumps(ms["alpha_cql_ablation"]))
 
 
 if __name__ == "__main__":
