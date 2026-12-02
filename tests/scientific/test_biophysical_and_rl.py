@@ -10,8 +10,10 @@ from athena_core import (
     concordance_index,
     integrated_brier_score,
     paired_bootstrap_difference,
+    paired_bootstrap_ibs_difference,
     proportional_hazards_diagnostic,
-    time_dependent_auc,
+    survival_calibration_at_landmarks,
+    time_dependent_auc_with_ci,
     uno_c_index,
 )
 from athena_rl import CQLAgent, build_simulator_dataset, fitted_q_evaluation
@@ -63,10 +65,11 @@ def test_weighted_split_conformal_exchangeable_vs_drift() -> None:
 
 def test_simulator_cql_and_fqe_separation() -> None:
     import torch
-    from athena_rl import discounted, rollout, sample_prior_params
+    from athena_rl import N_CYCLES, discounted, rollout, sample_prior_params
 
     ds = build_simulator_dataset(n_patients=30, variant="oracle", seed=0)
     assert ds["origin"] == "SIMULATED_MECHANISTIC"
+    assert ds["s"].shape[1] == 6  # includes time_remaining + resistant_fraction
     ag = CQLAgent("oracle", alpha_cql=1.0).fit(ds, steps=600, seed=0)
     assert ag.origin == "SIMULATOR_TRAINED"
     fqe_q = fitted_q_evaluation(ds, ag, steps=600, seed=1)
@@ -82,12 +85,21 @@ def test_simulator_cql_and_fqe_separation() -> None:
     assert exp["origin"] == "SIMULATOR_TRAINED"
     assert len(exp["q_values"]) == 5
 
+    # Verify finite-horizon terminal consistency: non-progressed episode reaching N_CYCLES MUST have done[-1] == 1.0
+    p_low = BiophysicalParameters(r_S=0.035, r_R=0.020, alpha=0.6, beta=2.2, K=90.0, R0_fraction=0.01, E_max=0.14)
+    ep_horizon = rollout(40.0, p_low, ag.chooser(), "oracle")
+    assert ep_horizon.dones[-1] == 1.0
+    assert np.isclose(ep_horizon.states[0][4], 1.0)  # time_remaining starts at 1.0
+    if len(ep_horizon.actions) == N_CYCLES and not ep_horizon.progressed:
+        assert np.isclose(ep_horizon.states[-1][4], 0.0)  # time_remaining reaches 0.0 at horizon end
+
     # Verify target-policy action evaluation V^pi(s0) = Q^pi_FQE(s0, pi(s0)) against held-out MC returns
     rng = np.random.default_rng(99)
     fqe_v0, mc_ret = [], []
     for _ in range(15):
         p_test = sample_prior_params(rng, 40.0)
         ep = rollout(40.0, p_test, ag.chooser(), "oracle")
+        assert ep.dones[-1] == 1.0
         a0 = ag.act(ep.states[0])
         with torch.no_grad():
             fqe_v0.append(float(fqe_q(torch.tensor(ep.states[0])[None])[0, a0].item()))
@@ -118,8 +130,19 @@ def test_uno_c_ibs_paired_bootstrap_and_ph_diagnostic() -> None:
     ibs = integrated_brier_score(t_obs[te], e[te], surv_te, eval_t)
     assert ibs["integrated_brier_score"] < ibs["integrated_brier_km_null"]
 
-    td = time_dependent_auc(t_obs[te], r_te, e[te], eval_times=eval_t[:2])
-    assert td["iauc"] is not None and td["iauc"] > 0.70
+    # Paired IBS comparison against uniform baseline survival must favor true Cox model
+    null_surv = np.full_like(surv_te, 0.5)
+    ibs_diff = paired_bootstrap_ibs_difference(t_obs[te], e[te], surv_te, null_surv, eval_t, n_boot=200, seed=0)
+    assert ibs_diff["observed_difference"] < 0.0
+
+    # Landmark calibration check
+    lm = np.percentile(t_obs[te][e[te] == 1], [30, 60])
+    cal = survival_calibration_at_landmarks(t_obs[te], e[te], mdl.predict_survival(X[te], lm), lm, n_bins=3)
+    first_key = list(cal.keys())[0]
+    assert cal[first_key]["available"] is True and cal[first_key]["calibration_slope"] > 0.2
+
+    td = time_dependent_auc_with_ci(t_obs[te], r_te, e[te], eval_times=eval_t[:2], n_boot=100, seed=0)
+    assert td["iauc"] is not None and td["iauc"] > 0.70 and td["iauc_ci95"] is not None
 
     # Paired comparison: true model vs noise model must be positive & significant
     noise_risk = np.random.default_rng(999).normal(size=len(te))
@@ -134,8 +157,10 @@ def test_uno_c_ibs_paired_bootstrap_and_ph_diagnostic() -> None:
     assert diff["significant_at_005"] is True
 
     ph = proportional_hazards_diagnostic(X[tr], t_obs[tr], e[tr], mdl, ["f0", "f1", "f2"])
-    assert ph["n_covariates_checked"] == 3
-    assert ph["proportional_hazards_supported"] is True
+    assert ph["diagnostic_type"] == "exploratory_unadjusted_schoenfeld_rank_correlation"
+    assert ph["n_covariates_active"] == 3
+    assert ph["any_unadjusted_correlation_detected"] is False
+    assert "limitation_note" in ph
 
 
 def test_instance_segmentation_metrics_and_prior_ranges() -> None:

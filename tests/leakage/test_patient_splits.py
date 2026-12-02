@@ -9,6 +9,7 @@ from athena_data import (
     PROCESSED_DIR,
     ROOT,
     build_harmonized_real_cohorts,
+    load_oncosg_external_cohort,
     patient_folds,
     verify_crosswalk_and_exclusions,
     verify_full_manifest_integrity,
@@ -79,9 +80,15 @@ def test_full_manifest_and_crosswalk_reconciliation() -> None:
     manifest_check = verify_full_manifest_integrity()
     assert manifest_check["synthetic_data_used"] is False
     assert manifest_check["all_verified"] is True
-    assert manifest_check["n_sources"] >= 7
+    assert manifest_check["n_sources"] >= 9
 
     cw_check = verify_crosswalk_and_exclusions()
     assert cw_check["reconciles_raw_equals_included_plus_excluded"] is True
     assert cw_check["strict_exact_or_notfound_joins_only"] is True
     assert cw_check["harmonized_included_total"] == 508
+
+    df_main = build_harmonized_real_cohorts(write=False)
+    df_onco = load_oncosg_external_cohort()
+    assert df_onco is not None and len(df_onco) >= 290
+    assert df_onco["submitter_id"].is_unique
+    assert len(set(df_main["submitter_id"]) & set(df_onco["submitter_id"])) == 0

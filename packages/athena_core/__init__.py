@@ -207,6 +207,50 @@ def time_dependent_auc(
     }
 
 
+def time_dependent_auc_with_ci(
+    time: np.ndarray,
+    risk: np.ndarray,
+    event: np.ndarray,
+    eval_times: list[float] | np.ndarray | None = None,
+    n_boot: int = 300,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """IPCW time-dependent AUC and iAUC with patient-level percentile bootstrap 95% CIs."""
+    t = np.asarray(time, float)
+    r = np.asarray(risk, float)
+    e = np.asarray(event, bool)
+    ev_t = [365.25, 730.5, 1095.75] if eval_times is None else list(eval_times)
+    base = time_dependent_auc(t, r, e, eval_times=ev_t)
+
+    rng = np.random.default_rng(seed)
+    boot_keys: dict[str, list[float]] = {k: [] for k in base["aucs"]}
+    boot_iauc: list[float] = []
+    n = len(t)
+    for _ in range(n_boot):
+        idx = rng.integers(0, n, size=n)
+        res_b = time_dependent_auc(t[idx], r[idx], e[idx], eval_times=ev_t)
+        for k in boot_keys:
+            if k in res_b["aucs"]:
+                boot_keys[k].append(res_b["aucs"][k])
+        if res_b["iauc"] is not None:
+            boot_iauc.append(res_b["iauc"])
+
+    auc_ci = {
+        k: (round(float(np.percentile(v, 2.5)), 4), round(float(np.percentile(v, 97.5)), 4))
+        for k, v in boot_keys.items() if len(v) >= 20
+    }
+    iauc_ci = (
+        (round(float(np.percentile(boot_iauc, 2.5)), 4), round(float(np.percentile(boot_iauc, 97.5)), 4))
+        if len(boot_iauc) >= 20 else None
+    )
+    return {
+        "aucs": base["aucs"],
+        "auc_ci95": auc_ci,
+        "iauc": base["iauc"],
+        "iauc_ci95": iauc_ci,
+    }
+
+
 def integrated_brier_score(
     time: np.ndarray,
     event: np.ndarray,
@@ -257,6 +301,112 @@ def integrated_brier_score(
     }
 
 
+def paired_bootstrap_ibs_difference(
+    time: np.ndarray,
+    event: np.ndarray,
+    surv_a: np.ndarray,
+    surv_b: np.ndarray,
+    eval_times: np.ndarray,
+    n_boot: int = 800,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Paired bootstrap test for IBS_A - IBS_B (negative means A has lower Brier prediction error)."""
+    t = np.asarray(time, float)
+    e = np.asarray(event, bool)
+    obs_a = integrated_brier_score(t, e, surv_a, eval_times)["integrated_brier_score"]
+    obs_b = integrated_brier_score(t, e, surv_b, eval_times)["integrated_brier_score"]
+    res = paired_bootstrap_difference(
+        lambda idx: integrated_brier_score(t[idx], e[idx], surv_a[idx], eval_times)["integrated_brier_score"],
+        lambda idx: integrated_brier_score(t[idx], e[idx], surv_b[idx], eval_times)["integrated_brier_score"],
+        len(t),
+        n_boot=n_boot,
+        seed=seed,
+    )
+    res["observed_a"] = obs_a
+    res["observed_b"] = obs_b
+    res["observed_difference"] = round(float(obs_a - obs_b), 4)
+    return res
+
+
+def survival_calibration_at_landmarks(
+    time: np.ndarray,
+    event: np.ndarray,
+    surv_pred: np.ndarray,
+    landmarks: list[float] | np.ndarray = (365.25, 730.5, 1095.75),
+    n_bins: int = 4,
+) -> dict[str, Any]:
+    """Evaluate IPCW logistic calibration intercept/slope and quartile KM calibration curves at landmarks."""
+    t = np.asarray(time, float)
+    e = np.asarray(event, bool)
+    lm_arr = np.asarray(landmarks, float)
+    assert surv_pred.shape == (len(t), len(lm_arr))
+
+    km_t, km_g = _km_censoring_curve(t, e)
+    g_minus = _eval_km(km_t, km_g, t, left_limit=True, min_g=0.05)
+    g_tau = _eval_km(km_t, km_g, lm_arr, left_limit=False, min_g=0.05)
+
+    out: dict[str, Any] = {}
+    for m, tau in enumerate(lm_arr):
+        s_hat = np.clip(surv_pred[:, m], 1e-4, 1.0 - 1e-4)
+        p_hat = 1.0 - s_hat
+        logit_p = np.log(p_hat / (1.0 - p_hat))
+
+        ev_by_tau = e & (t <= tau)
+        alive_after = t > tau
+        known = ev_by_tau | alive_after
+        if ev_by_tau.sum() < 4 or alive_after.sum() < 4:
+            out[f"{int(round(tau))}d"] = {"available": False, "n_events_by_tau": int(ev_by_tau.sum()), "n_alive_after": int(alive_after.sum())}
+            continue
+
+        y_k = ev_by_tau[known].astype(float)
+        w_k = np.where(ev_by_tau[known], 1.0 / g_minus[known], 1.0 / g_tau[m])
+        w_k = w_k / np.mean(w_k)
+        z_k = logit_p[known]
+
+        def _w_logloss(params: np.ndarray) -> float:
+            a, b = params
+            lin = np.clip(a + b * z_k, -15.0, 15.0)
+            prob = 1.0 / (1.0 + np.exp(-lin))
+            loss = -np.mean(w_k * (y_k * np.log(prob + 1e-12) + (1.0 - y_k) * np.log(1.0 - prob + 1e-12)))
+            return float(loss + 1e-5 * (a ** 2 + b ** 2))
+
+        opt = minimize(_w_logloss, np.array([0.0, 1.0]), method="L-BFGS-B")
+        cal_int, cal_slope = float(opt.x[0]), float(opt.x[1])
+
+        # Overall KM observed survival at tau
+        km_s_t, km_s_v = _km_censoring_curve(t, ~e)
+        km_obs_all = float(_eval_km(km_s_t, km_s_v, np.array([tau]), left_limit=False, min_g=0.0)[0])
+
+        # Quantile bins (quartiles) comparing predicted survival vs within-bin KM observed survival
+        qs = np.quantile(s_hat, np.linspace(0.0, 1.0, n_bins + 1))
+        bins = []
+        for b_idx in range(n_bins):
+            lo, hi = qs[b_idx], qs[b_idx + 1]
+            in_bin = (s_hat >= lo) & (s_hat <= hi if b_idx == n_bins - 1 else s_hat < hi)
+            if in_bin.sum() < 3:
+                continue
+            bt, bv = _km_censoring_curve(t[in_bin], ~e[in_bin])
+            km_b = float(_eval_km(bt, bv, np.array([tau]), left_limit=False, min_g=0.0)[0])
+            bins.append({
+                "bin": b_idx + 1,
+                "n": int(in_bin.sum()),
+                "pred_surv_mean": round(float(s_hat[in_bin].mean()), 4),
+                "km_obs_surv": round(km_b, 4),
+            })
+
+        out[f"{int(round(tau))}d"] = {
+            "available": True,
+            "n_events_by_tau": int(ev_by_tau.sum()),
+            "n_alive_after": int(alive_after.sum()),
+            "calibration_intercept": round(cal_int, 4),
+            "calibration_slope": round(cal_slope, 4),
+            "mean_pred_surv": round(float(s_hat.mean()), 4),
+            "km_obs_surv": round(km_obs_all, 4),
+            "quantile_bins": bins,
+        }
+    return out
+
+
 def proportional_hazards_diagnostic(
     X: np.ndarray,
     time: np.ndarray,
@@ -264,11 +414,10 @@ def proportional_hazards_diagnostic(
     model: CoxRidge,
     feature_names: list[str],
 ) -> dict[str, Any]:
-    """Schoenfeld residual correlation diagnostic for Cox proportional hazards assumption.
+    """Exploratory Schoenfeld residual correlation with rank(event_time).
 
-    For each event i (with e_i = 1), computes Schoenfeld residual s_i = x_i - E[X | R(t_i)]
-    and tests correlation against rank(event_time). Significant p < 0.05 suggests time-varying
-    hazard ratio (non-proportional hazards) for that covariate.
+    Reports unadjusted and Bonferroni-adjusted p-values. Not equivalent to a full
+    Grambsch-Therneau scaled global score test; absence of correlation does not establish PH.
     """
     X = np.asarray(X, dtype=np.float64)
     t = np.asarray(time, dtype=np.float64)
@@ -286,39 +435,55 @@ def proportional_hazards_diagnostic(
 
     t_ev = t[ev_idx]
     schoenfeld = X[ev_idx] - ex_bar[ev_idx]
-    # Rank transform of event times (Grambsch & Therneau rank scale)
     ranks = np.argsort(np.argsort(t_ev)).astype(np.float64)
     ranks_c = ranks - ranks.mean()
     rank_norm = float(np.sqrt(np.sum(ranks_c ** 2)))
 
-    covs = []
-    n_viol = 0
+    raw_covs = []
+    n_active = 0
     for j, name in enumerate(feature_names):
         col = schoenfeld[:, j]
         col_c = col - col.mean()
         denom = rank_norm * float(np.sqrt(np.sum(col_c ** 2)))
         if denom < 1e-12:
-            rho, p_val = 0.0, 1.0
+            rho, p_val, active = 0.0, 1.0, False
         else:
             rho = float(np.sum(col_c * ranks_c) / denom)
             z = rho * math.sqrt(max(1, len(ev_idx) - 2) / max(1e-8, 1.0 - rho ** 2))
             p_val = float(2.0 * (1.0 - norm.cdf(abs(z))))
-        violates = p_val < 0.05
-        if violates:
-            n_viol += 1
+            active = True
+            n_active += 1
+        raw_covs.append((name, j, rho, p_val, active))
+
+    covs = []
+    n_unadj, n_bonf = 0, 0
+    for name, j, rho, p_val, active in raw_covs:
+        p_bonf = min(1.0, p_val * max(1, n_active)) if active else 1.0
+        unadj_hit = active and p_val < 0.05
+        bonf_hit = active and p_bonf < 0.05
+        n_unadj += int(unadj_hit)
+        n_bonf += int(bonf_hit)
         covs.append({
             "feature": name,
             "beta": round(float(model.coef_[j]), 4) if model.coef_ is not None else None,
             "schoenfeld_rho_rank_time": round(rho, 4),
-            "p_value": round(p_val, 4),
-            "ph_violation_p05": violates,
+            "p_value_unadjusted": round(p_val, 4),
+            "p_value_bonferroni": round(p_bonf, 4),
+            "unadjusted_p05": unadj_hit,
         })
 
     return {
+        "diagnostic_type": "exploratory_unadjusted_schoenfeld_rank_correlation",
         "n_events": int(len(ev_idx)),
-        "n_covariates_checked": len(feature_names),
-        "n_violations_at_p05": n_viol,
-        "proportional_hazards_supported": n_viol == 0,
+        "n_covariates_active": n_active,
+        "n_unadjusted_p05": n_unadj,
+        "n_bonferroni_p05": n_bonf,
+        "any_unadjusted_correlation_detected": n_unadj > 0,
+        "limitation_note": (
+            "Exploratory unadjusted covariate-by-rank(event_time) Schoenfeld correlation only; "
+            "not a full Grambsch-Therneau scaled global test, and small event subsets lack statistical power. "
+            "Absence of correlation does not establish that proportional hazards hold."
+        ),
         "covariates": covs,
     }
 

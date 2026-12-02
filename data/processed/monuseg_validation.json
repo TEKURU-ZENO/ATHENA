@@ -40,7 +40,126 @@
     "total_gt_nuclei": 6697,
     "total_pred_nuclei": 10066
   },
-  "tcga_luad_subset_slides": [
+  "learned_tiny_unet_summary": {
+    "precision_mean": 0.5851,
+    "recall_mean": 0.8172,
+    "f1_mean": 0.6735,
+    "dq_mean": 0.6735,
+    "sq_mean": 0.734,
+    "pq_mean": 0.4956,
+    "aji_mean": 0.5435,
+    "precision_sd": 0.1331,
+    "recall_sd": 0.0549,
+    "f1_sd": 0.1178,
+    "dq_sd": 0.1178,
+    "sq_sd": 0.0195,
+    "pq_sd": 0.094,
+    "aji_sd": 0.0957,
+    "total_gt_nuclei": 6697,
+    "total_pred_nuclei": 9493
+  },
+  "stain_intensity_tercile_sensitivity": {
+    "light_hematoxylin": {
+      "n_slides": 5,
+      "raw_otsu_pq": 0.3999,
+      "raw_otsu_aji": 0.5278,
+      "unet_pq": 0.4434,
+      "unet_aji": 0.4914
+    },
+    "medium_hematoxylin": {
+      "n_slides": 4,
+      "raw_otsu_pq": 0.4576,
+      "raw_otsu_aji": 0.5414,
+      "unet_pq": 0.5637,
+      "unet_aji": 0.5986
+    },
+    "dark_hematoxylin": {
+      "n_slides": 5,
+      "raw_otsu_pq": 0.4625,
+      "raw_otsu_aji": 0.5542,
+      "unet_pq": 0.4934,
+      "unet_aji": 0.5514
+    }
+  },
+  "gt_mask_spatial_graph_agreement": {
+    "otsu_watershed_vs_expert_gt": {
+      "nuclei_per_10k_tissue_px": {
+        "pearson_r": 0.7905,
+        "mae": 2.843
+      },
+      "area_cv": {
+        "pearson_r": 0.402,
+        "mae": 0.2906
+      },
+      "eccentricity_mean": {
+        "pearson_r": 0.7939,
+        "mae": 0.0197
+      },
+      "frac_small_round": {
+        "pearson_r": 0.6001,
+        "mae": 0.0759
+      },
+      "frac_large": {
+        "pearson_r": 0.4677,
+        "mae": 0.1438
+      },
+      "mean_degree": {
+        "pearson_r": 0.7718,
+        "mae": 0.2897
+      },
+      "edge_len_rel_mean": {
+        "pearson_r": 0.7504,
+        "mae": 0.1356
+      },
+      "large_small_round_contact": {
+        "pearson_r": 0.2878,
+        "mae": 0.0905
+      },
+      "same_class_edge_frac": {
+        "pearson_r": 0.5663,
+        "mae": 0.1978
+      }
+    },
+    "tiny_unet_vs_expert_gt": {
+      "nuclei_per_10k_tissue_px": {
+        "pearson_r": 0.5985,
+        "mae": 2.0154
+      },
+      "area_cv": {
+        "pearson_r": 0.8135,
+        "mae": 0.177
+      },
+      "eccentricity_mean": {
+        "pearson_r": 0.9243,
+        "mae": 0.0444
+      },
+      "frac_small_round": {
+        "pearson_r": 0.6067,
+        "mae": 0.0636
+      },
+      "frac_large": {
+        "pearson_r": 0.8226,
+        "mae": 0.074
+      },
+      "mean_degree": {
+        "pearson_r": 0.8914,
+        "mae": 0.14
+      },
+      "edge_len_rel_mean": {
+        "pearson_r": 0.1123,
+        "mae": 0.2268
+      },
+      "large_small_round_contact": {
+        "pearson_r": 0.22,
+        "mae": 0.0683
+      },
+      "same_class_edge_frac": {
+        "pearson_r": 0.9238,
+        "mae": 0.1099
+      }
+    }
+  },
+  "tcga_luad_subset_slides_raw": [
     {
       "n_gt": 818,
       "n_pred": 885,
@@ -55,7 +174,8 @@
       "pq": 0.4244,
       "aji": 0.4593,
       "patient": "TCGA-44-2665-01B-06-BS6",
-      "is_tcga_luad": true
+      "is_tcga_luad": true,
+      "hematoxylin_mean": 0.0565
     },
     {
       "n_gt": 441,
@@ -70,6 +190,41 @@
       "sq": 0.7354,
       "pq": 0.4217,
       "aji": 0.5481,
+      "patient": "TCGA-69-7764-01A-01-TS1",
+      "is_tcga_luad": true,
+      "hematoxylin_mean": 0.039
+    }
+  ],
+  "tcga_luad_subset_slides_unet": [
+    {
+      "n_gt": 818,
+      "n_pred": 901,
+      "tp": 725,
+      "fp": 176,
+      "fn": 93,
+      "precision": 0.8047,
+      "recall": 0.8863,
+      "f1": 0.8435,
+      "dq": 0.8435,
+      "sq": 0.7731,
+      "pq": 0.6521,
+      "aji": 0.6528,
+      "patient": "TCGA-44-2665-01B-06-BS6",
+      "is_tcga_luad": true
+    },
+    {
+      "n_gt": 441,
+      "n_pred": 640,
+      "tp": 382,
+      "fp": 258,
+      "fn": 59,
+      "precision": 0.5969,
+      "recall": 0.8662,
+      "f1": 0.7068,
+      "dq": 0.7068,
+      "sq": 0.7513,
+      "pq": 0.531,
+      "aji": 0.5787,
       "patient": "TCGA-69-7764-01A-01-TS1",
       "is_tcga_luad": true
     }
@@ -89,7 +244,8 @@
       "pq": 0.5008,
       "aji": 0.5898,
       "patient": "TCGA-FG-A4MU-01B-01-TS1",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0659
     },
     {
       "n_gt": 818,
@@ -105,7 +261,8 @@
       "pq": 0.4244,
       "aji": 0.4593,
       "patient": "TCGA-44-2665-01B-06-BS6",
-      "is_tcga_luad": true
+      "is_tcga_luad": true,
+      "hematoxylin_mean": 0.0565
     },
     {
       "n_gt": 575,
@@ -121,7 +278,8 @@
       "pq": 0.4271,
       "aji": 0.52,
       "patient": "TCGA-2Z-A9J9-01A-01-TS1",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0827
     },
     {
       "n_gt": 475,
@@ -137,7 +295,8 @@
       "pq": 0.5951,
       "aji": 0.6673,
       "patient": "TCGA-ZF-A9R5-01A-01-TS1",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0801
     },
     {
       "n_gt": 441,
@@ -153,7 +312,8 @@
       "pq": 0.4217,
       "aji": 0.5481,
       "patient": "TCGA-69-7764-01A-01-TS1",
-      "is_tcga_luad": true
+      "is_tcga_luad": true,
+      "hematoxylin_mean": 0.039
     },
     {
       "n_gt": 441,
@@ -169,7 +329,8 @@
       "pq": 0.3883,
       "aji": 0.5081,
       "patient": "TCGA-A6-6782-01A-01-BS1",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0379
     },
     {
       "n_gt": 249,
@@ -185,7 +346,8 @@
       "pq": 0.382,
       "aji": 0.4977,
       "patient": "TCGA-HT-8564-01Z-00-DX1",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0494
     },
     {
       "n_gt": 533,
@@ -201,7 +363,8 @@
       "pq": 0.5357,
       "aji": 0.626,
       "patient": "TCGA-IZ-8196-01A-01-BS1",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0621
     },
     {
       "n_gt": 356,
@@ -217,7 +380,8 @@
       "pq": 0.3205,
       "aji": 0.4506,
       "patient": "TCGA-AO-A0J2-01A-01-BSA",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0817
     },
     {
       "n_gt": 677,
@@ -233,7 +397,8 @@
       "pq": 0.4689,
       "aji": 0.5435,
       "patient": "TCGA-CU-A0YN-01A-02-BSB",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0735
     },
     {
       "n_gt": 521,
@@ -249,7 +414,8 @@
       "pq": 0.3638,
       "aji": 0.4963,
       "patient": "TCGA-AC-A2FO-01A-01-TS1",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0593
     },
     {
       "n_gt": 466,
@@ -265,7 +431,8 @@
       "pq": 0.5063,
       "aji": 0.5842,
       "patient": "TCGA-EJ-A46H-01A-03-TSC",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0596
     },
     {
       "n_gt": 325,
@@ -281,7 +448,8 @@
       "pq": 0.4114,
       "aji": 0.5295,
       "patient": "TCGA-HC-7209-01A-01-TS1",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0477
     },
     {
       "n_gt": 355,
@@ -297,11 +465,12 @@
       "pq": 0.3962,
       "aji": 0.5555,
       "patient": "TCGA-GL-6846-01A-01-BS1",
-      "is_tcga_luad": false
+      "is_tcga_luad": false,
+      "hematoxylin_mean": 0.0505
     }
   ],
   "limitations": [
-    "Classical color deconvolution + Otsu + distance-transform watershed without learned boundary model.",
-    "Lower SQ/AJI/PQ reflects under/over-splitting of touching chromatin-dense nuclei vs learned deep models."
+    "MoNuSeg test contains 14 multi-organ slides (only 2 TCGA-LUAD); generalises instance boundaries, not lung-specific biology.",
+    "Heuristic cell classes (small_round/large/elongated) remain size-threshold proxies, not immunohistochemical cell phenotypes."
   ]
 }

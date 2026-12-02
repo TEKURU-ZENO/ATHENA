@@ -18,14 +18,19 @@
   * **Statistical Verification (`packages/athena_core`)**: Paired bootstrap $\Delta C$-index tests, Uno's IPCW C-index, Integrated Brier Score from per-fold Cox Breslow $H_0(t)$ vs KM null, IPCW time-dependent AUC ($1\text{y}/2\text{y}/3\text{y}/\text{iAUC}$), and Schoenfeld proportional-hazards diagnostics.
   * **Histopathology Validation (`packages/athena_vision`, `scripts/fetch_monuseg_test.py`)**: Benchmarked classical segmentation against the MoNuSeg 2018 expert-annotated test split (`RationAI/MoNuSeg`, 14 slides, 6,697 GT nuclei) reporting Precision, Recall, F1, PQ, and AJI (`data/processed/monuseg_validation.json`), plus 3-tile within-slide CV and Reinhard stain-normalization sensitivity across 224 TCGA-LUAD tiles.
   * **Cohort & Simulator RL Stability (`packages/athena_data`, `packages/athena_rl`, `packages/athena_experiments`)**: Full 8-source SHA-256 manifest + crosswalk reconciliation, 5-seed CV stability, Stage I-II vs III-IV stratification, complete-case vs missing-indicator sensitivity, 5-seed CQL + FQE evaluation with matched paired TTP comparisons, Q-margin / seed-disagreement uncertainty, failure-case analysis, and 5-regime mechanistic prior sensitivity.
+* **Phase 2.3 Evaluation Hardening & External Validation**:
+  * **RL Horizon Consistency (`packages/athena_rl`)**: Marked both progression and horizon boundary (`k == N_CYCLES - 1`) as terminal (`done = 1.0`) and included normalized `time_remaining` in the state vector so Bellman targets match finite-horizon Monte Carlo returns; retrained all 5 seeds (`42..46`).
+  * **Stage-Only, Calibration & IBS Uncertainty (`packages/athena_core`, `packages/athena_experiments`)**: Added `L0_stage_only` baseline, paired bootstrap $\Delta\text{IBS}$ tests, landmark calibration intercepts/slopes + quartile KM curves (`1y`, `2y`, `3y`), Uno/iAUC 95% CIs inside stage strata, and exploratory labeling (with Bonferroni adjustment) for Schoenfeld rank-correlation checks.
+  * **Learned Segmentation & Independent External Cohort (`packages/athena_vision`, `packages/athena_data`, `scripts/fetch_phase23_external.py`)**: Trained `TinyNucleiUNet` on `MoNuSeg 2018` train (`37` slides) and compared directly against classical Otsu+watershed on `MoNuSeg 2018` test (`14` slides) + expert GT-mask spatial graph correlation + stain-intensity tercile sensitivity; added zero-shot external survival + calibration transfer on independent **OncoSG LUAD 2020** (`luad_oncosg_2020`, `n = 302`); generated `artifacts/model_card.json` and `artifacts/experiment_card.json`.
 
-## Quickstart
+## Quickstart (Clean-Environment Reproduction)
 
 ```powershell
-# 0. Optional: fetch MoNuSeg 2018 expert nuclei test parquet (~25 MB)
+# 0. Fetch external validation splits (MoNuSeg 2018 + OncoSG LUAD 2020)
 python scripts/fetch_monuseg_test.py
+python scripts/fetch_phase23_external.py
 
-# 1. Run Phase 2.2 audited L0-L4 survival + MoNuSeg + identifiability + multi-seed RL freeze
+# 1. Run Phase 2.3 full benchmark, MoNuSeg Otsu vs TinyUNet comparison, OncoSG transfer & cards
 python scripts/run_experiment.py
 
 # 2. Run leakage, scientific, and API integration tests

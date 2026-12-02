@@ -12,8 +12,12 @@ Scope statement (ATHENA-104):
   FQE estimates are compared against the true Monte Carlo return, giving a measured OPE error.
 
 State variants (used to test whether biological state information helps the policy):
-- "observable": [burden_ratio, burden_ratio_change, toxicity, last_dose]
+- "observable": [burden_ratio, burden_ratio_change, toxicity, last_dose, time_remaining]
 - "oracle":     observable + [resistant_fraction]  (not measurable in practice; simulator-only upper bound)
+
+Finite-horizon MDP (N_CYCLES = 26, 364 days):
+- Both RECIST-like progression AND reaching the final cycle k == N_CYCLES - 1 are treated as terminal
+  (done = 1.0) so Bellman targets match finite-horizon Monte Carlo returns without post-horizon bootstrapping.
 
 Reward per 14-day cycle: +1 if not progressed, minus 0.5 * max(0, toxicity - 0.8); episode ends at progression.
 """
@@ -35,9 +39,14 @@ CYCLE_DAYS = 14
 N_CYCLES = 26  # 364 days
 
 
-def state_vector(obs: dict[str, float], prev_ratio: float, variant: str) -> np.ndarray:
-    base = [min(obs["burden_ratio"], 3.0), float(np.clip(obs["burden_ratio"] - prev_ratio, -1, 1)),
-            min(obs["toxicity"], 3.0), obs["last_dose"]]
+def state_vector(obs: dict[str, float], prev_ratio: float, variant: str, time_remaining: float = 1.0) -> np.ndarray:
+    base = [
+        min(obs["burden_ratio"], 3.0),
+        float(np.clip(obs["burden_ratio"] - prev_ratio, -1, 1)),
+        min(obs["toxicity"], 3.0),
+        obs["last_dose"],
+        float(np.clip(time_remaining, 0.0, 1.0)),
+    ]
     if variant == "oracle":
         base.append(obs["resistant_fraction"])
     return np.asarray(base, dtype=np.float32)
@@ -55,14 +64,15 @@ class Episode:
 
 
 def rollout(v0: float, p: BiophysicalParameters, choose, variant: str) -> Episode:
-    """choose(state_vec, obs) -> action index. Records full transition sequence."""
+    """choose(state_vec, obs) -> action index. Records full finite-horizon transition sequence."""
     y = np.array([v0 * (1 - p.R0_fraction), v0 * p.R0_fraction, 0.0, 0.0, 0.0])
     nadir, prev_ratio, last = v0, 1.0, 0.0
     S, A, Rw, D = [], [], [], []
     ret, ttp, prog = 0.0, float(N_CYCLES * CYCLE_DAYS), False
     for k in range(N_CYCLES):
-        obs = observation(y, v0, last)
-        s = state_vector(obs, prev_ratio, variant)
+        obs = observation(y, v0, last, day=float(k * CYCLE_DAYS))
+        time_rem = float(N_CYCLES - k) / float(N_CYCLES)
+        s = state_vector(obs, prev_ratio, variant, time_remaining=time_rem)
         a = int(choose(s, obs))
         prev_ratio = obs["burden_ratio"]
         y = advance(y, ACTIONS[a], p, CYCLE_DAYS)
@@ -71,14 +81,15 @@ def rollout(v0: float, p: BiophysicalParameters, choose, variant: str) -> Episod
         nadir = min(nadir, tot)
         progressed = tot >= 1.2 * nadir and tot > nadir
         r = (0.0 if progressed else 1.0) - 0.5 * max(0.0, float(y[4]) - TOX_THRESHOLD)
-        done = progressed or k == N_CYCLES - 1
-        S.append(s); A.append(a); Rw.append(r); D.append(1.0 if progressed else 0.0)
+        done = progressed or (k == N_CYCLES - 1)
+        S.append(s); A.append(a); Rw.append(r); D.append(1.0 if done else 0.0)
         ret += r
         if progressed:
             ttp, prog = float((k + 1) * CYCLE_DAYS), True
             break
-    # final next-state for bootstrapping
-    S.append(state_vector(observation(y, v0, last), prev_ratio, variant))
+    # final next-state (marked terminal with done=1.0 for finite-horizon consistency)
+    rem_end = max(0.0, float(N_CYCLES - len(A)) / float(N_CYCLES))
+    S.append(state_vector(observation(y, v0, last, day=float(len(A) * CYCLE_DAYS)), prev_ratio, variant, time_remaining=rem_end))
     return Episode(S, A, Rw, D, ret, ttp, prog)
 
 
@@ -108,7 +119,7 @@ def build_simulator_dataset(n_patients: int, variant: str, seed: int, v0: float 
             ep = rollout(v0, p, behaviour_chooser(kind, rng), variant)
             for t in range(len(ep.actions)):
                 s.append(ep.states[t]); a.append(ep.actions[t]); r.append(ep.rewards[t])
-                s2.append(ep.states[t + 1]); d.append(ep.dones[t] if t < len(ep.actions) - 1 or ep.progressed else 0.0)
+                s2.append(ep.states[t + 1]); d.append(ep.dones[t])
     return {"s": np.asarray(s), "a": np.asarray(a), "r": np.asarray(r, np.float32), "s2": np.asarray(s2),
             "d": np.asarray(d, np.float32), "params": init_params, "variant": variant, "origin": "SIMULATED_MECHANISTIC"}
 
@@ -177,7 +188,7 @@ class CQLAgent:
         qv = self.q(x)[0]
         a = int(qv.argmax().item())
         qv[a].backward()
-        names = ["burden_ratio", "burden_ratio_change", "toxicity", "last_dose", "resistant_fraction"][:len(s)]
+        names = ["burden_ratio", "burden_ratio_change", "toxicity", "last_dose", "time_remaining", "resistant_fraction"][:len(s)]
         return {"action_index": a, "dose": ACTIONS[a], "q_values": qv.detach().numpy().round(4).tolist(),
                 "grad_x_input": dict(zip(names, (x.grad[0].numpy() * s).round(4).tolist())), "origin": self.origin}
 

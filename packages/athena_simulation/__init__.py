@@ -60,10 +60,10 @@ def advance(y: np.ndarray, u: float, p: BiophysicalParameters, days: float) -> n
     return y
 
 
-def observation(y: np.ndarray, v0: float, last_dose: float) -> dict[str, float]:
+def observation(y: np.ndarray, v0: float, last_dose: float, day: float = 0.0) -> dict[str, float]:
     total = float(y[0] + y[1])
     return {"burden_ratio": total / v0, "resistant_fraction": float(y[1] / max(total, 1e-9)),
-            "toxicity": float(y[4]), "c_peri": float(y[3]), "last_dose": last_dose}
+            "toxicity": float(y[4]), "c_peri": float(y[3]), "last_dose": last_dose, "day": float(day)}
 
 
 def simulate(v0: float, p: BiophysicalParameters, policy: PolicyFn, horizon_days: int = 360,
@@ -73,7 +73,7 @@ def simulate(v0: float, p: BiophysicalParameters, policy: PolicyFn, horizon_days
     traj, peak_tox = [], 0.0
     t = 0
     while t < horizon_days:
-        obs = observation(y, v0, last_dose)
+        obs = observation(y, v0, last_dose, day=float(t))
         u = float(np.clip(policy(obs), 0.0, 1.0))
         traj.append((t, y.copy(), u))
         y = advance(y, u, p, cycle_days)

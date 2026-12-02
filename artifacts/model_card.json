@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0.0",
+  "platform": "ATHENA Phase 2.3",
+  "intended_use": "Research prototype for evaluating multimodal oncology representations, identifiability, and simulator-trained offline RL under partial observability.",
+  "prohibited_uses": [
+    "Clinical treatment recommendation or individual patient prognosis.",
+    "Inferring in-vivo clonal parameters without longitudinal tumour burden measurements."
+  ],
+  "models": [
+    {
+      "name": "L0_stage_only / L0_all / L3_all Survival CoxRidge",
+      "origin": "OBSERVED_EXTERNAL",
+      "training_population": "TCGA-LUAD (n=301, 105 events) + CPTAC-LUAD (n=206 profiled, 57 events); pooled N=507, 162 events.",
+      "external_test_populations": [
+        "TCGA <-> CPTAC cross-cohort",
+        "OncoSG LUAD 2020 (n=302 sequenced)"
+      ],
+      "observed_performance": {
+        "L0_stage_only_oof_c": 0.6696,
+        "L0_all_oof_c": 0.6875,
+        "L3_all_oof_c": 0.6959,
+        "L3_minus_L0_delta_c": {
+          "observed_a": 0.6959,
+          "observed_b": 0.6875,
+          "observed_difference": 0.0085,
+          "bootstrap_ci95": [
+            -0.0078,
+            0.0258
+          ],
+          "p_value_two_sided": 0.303,
+          "n_boot": 2000,
+          "significant_at_005": false
+        }
+      },
+      "known_limitations": [
+        "Adding 20-gene + pathway omics did not statistically improve Harrell's C-index over clinical covariates.",
+        "Discrimination drops sharply inside Stage III-IV (clinical signal heavily stage-driven)."
+      ]
+    },
+    {
+      "name": "WSI Nuclei + Delaunay Spatial Graph Pipeline (Otsu+Watershed & TinyNucleiUNet)",
+      "origin": "DERIVED_FROM_OBSERVED",
+      "training_population": "Otsu+watershed: unsupervised. TinyNucleiUNet: MoNuSeg 2018 train split (37 slides).",
+      "evaluation_populations": [
+        "MoNuSeg 2018 test split (14 slides, 6697 GT nuclei)",
+        "TCGA-LUAD matched WSI subset (n=47, 19 events)"
+      ],
+      "observed_performance": {
+        "monuseg_otsu_summary": {
+          "precision_mean": 0.4978,
+          "recall_mean": 0.7807,
+          "f1_mean": 0.6043,
+          "dq_mean": 0.6043,
+          "sq_mean": 0.724,
+          "pq_mean": 0.4387,
+          "aji_mean": 0.5411,
+          "precision_sd": 0.0923,
+          "recall_sd": 0.0809,
+          "f1_sd": 0.0851,
+          "dq_sd": 0.0851,
+          "sq_sd": 0.024,
+          "pq_sd": 0.0716,
+          "aji_sd": 0.0586,
+          "total_gt_nuclei": 6697,
+          "total_pred_nuclei": 10477
+        },
+        "monuseg_unet_summary": {
+          "precision_mean": 0.5851,
+          "recall_mean": 0.8172,
+          "f1_mean": 0.6735,
+          "dq_mean": 0.6735,
+          "sq_mean": 0.734,
+          "pq_mean": 0.4956,
+          "aji_mean": 0.5435,
+          "precision_sd": 0.1331,
+          "recall_sd": 0.0549,
+          "f1_sd": 0.1178,
+          "dq_sd": 0.1178,
+          "sq_sd": 0.0195,
+          "pq_sd": 0.094,
+          "aji_sd": 0.0957,
+          "total_gt_nuclei": 6697,
+          "total_pred_nuclei": 9493
+        }
+      },
+      "known_limitations": [
+        "Heuristic cell classes (small_round/large/elongated) are size/shape proxies without IHC labels.",
+        "Matched TCGA-LUAD WSI survival subset is small (N=47, 19 events); no significant gain from Delaunay graphs over morphology."
+      ]
+    },
+    {
+      "name": "Offline CQL(H) Adaptive Therapy Policy (observable vs oracle)",
+      "origin": "SIMULATOR_TRAINED",
+      "training_population": "Mechanistic Lotka-Volterra + 2-compartment PK/PD simulator (120 simulated patients/seed, PRIOR_HEURISTIC ranges).",
+      "evaluation_population": "80 matched held-out simulated patients across 5 seeds with finite-horizon terminal done=1.0 and time_remaining state.",
+      "observed_performance": {
+        "CQL[observable]": {
+          "origin": "SIMULATOR_TRAINED",
+          "n_seeds": 5,
+          "ttp_mean_across_seeds": 165.0,
+          "ttp_sd_across_seeds": 31.6,
+          "return_mean_across_seeds": 10.83,
+          "return_sd_across_seeds": 2.3,
+          "prog_rate_mean": 0.955,
+          "fqe_mae_mean": 1.83,
+          "fqe_mae_sd": 0.522,
+          "per_seed": [
+            {
+              "seed": 42,
+              "mean_undiscounted_return": 10.35,
+              "mean_restricted_ttp_days": 158.6,
+              "progression_rate": 0.975,
+              "fqe_mean_predicted_v0": 9.859,
+              "true_mc_mean_discounted_return": 8.932,
+              "fqe_mae": 1.742
+            },
+            {
+              "seed": 43,
+              "mean_undiscounted_return": 10.12,
+              "mean_restricted_ttp_days": 155.6,
+              "progression_rate": 0.988,
+              "fqe_mean_predicted_v0": 8.624,
+              "true_mc_mean_discounted_return": 8.606,
+              "fqe_mae": 1.315
+            },
+            {
+              "seed": 44,
+              "mean_undiscounted_return": 8.59,
+              "mean_restricted_ttp_days": 134.4,
+              "progression_rate": 0.988,
+              "fqe_mean_predicted_v0": 8.54,
+              "true_mc_mean_discounted_return": 7.51,
+              "fqe_mae": 1.725
+            },
+            {
+              "seed": 45,
+              "mean_undiscounted_return": 15.27,
+              "mean_restricted_ttp_days": 225.9,
+              "progression_rate": 0.863,
+              "fqe_mean_predicted_v0": 9.397,
+              "true_mc_mean_discounted_return": 11.921,
+              "fqe_mae": 2.828
+            },
+            {
+              "seed": 46,
+              "mean_undiscounted_return": 9.8,
+              "mean_restricted_ttp_days": 150.7,
+              "progression_rate": 0.963,
+              "fqe_mean_predicted_v0": 8.277,
+              "true_mc_mean_discounted_return": 8.454,
+              "fqe_mae": 1.541
+            }
+          ]
+        },
+        "CQL[oracle]": {
+          "origin": "SIMULATOR_TRAINED",
+          "n_seeds": 5,
+          "ttp_mean_across_seeds": 218.1,
+          "ttp_sd_across_seeds": 40.6,
+          "return_mean_across_seeds": 14.67,
+          "return_sd_across_seeds": 3.05,
+          "prog_rate_mean": 0.885,
+          "fqe_mae_mean": 2.585,
+          "fqe_mae_sd": 1.187,
+          "per_seed": [
+            {
+              "seed": 42,
+              "mean_undiscounted_return": 19.9,
+              "mean_restricted_ttp_days": 287.0,
+              "progression_rate": 0.6,
+              "fqe_mean_predicted_v0": 11.041,
+              "true_mc_mean_discounted_return": 14.914,
+              "fqe_mae": 4.658
+            },
+            {
+              "seed": 43,
+              "mean_undiscounted_return": 11.94,
+              "mean_restricted_ttp_days": 181.1,
+              "progression_rate": 0.988,
+              "fqe_mean_predicted_v0": 9.6,
+              "true_mc_mean_discounted_return": 9.759,
+              "fqe_mae": 1.228
+            },
+            {
+              "seed": 44,
+              "mean_undiscounted_return": 13.4,
+              "mean_restricted_ttp_days": 201.8,
+              "progression_rate": 0.988,
+              "fqe_mean_predicted_v0": 10.548,
+              "true_mc_mean_discounted_return": 10.852,
+              "fqe_mae": 1.972
+            },
+            {
+              "seed": 45,
+              "mean_undiscounted_return": 16.19,
+              "mean_restricted_ttp_days": 239.8,
+              "progression_rate": 0.863,
+              "fqe_mean_predicted_v0": 10.54,
+              "true_mc_mean_discounted_return": 12.299,
+              "fqe_mae": 3.047
+            },
+            {
+              "seed": 46,
+              "mean_undiscounted_return": 11.9,
+              "mean_restricted_ttp_days": 180.8,
+              "progression_rate": 0.988,
+              "fqe_mean_predicted_v0": 10.028,
+              "true_mc_mean_discounted_return": 9.541,
+              "fqe_mae": 2.019
+            }
+          ]
+        }
+      },
+      "known_limitations": [
+        "Zero real clinical treatment-response transitions; strictly simulator-trained.",
+        "High cross-seed action disagreement indicates action-level policy instability despite consistent TTP ordering."
+      ]
+    }
+  ]
+}

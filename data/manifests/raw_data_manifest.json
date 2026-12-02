@@ -58,6 +58,20 @@
       "file": "data/raw/monuseg_test.parquet",
       "sha256": "6fdf47f191bb4fa6b11b347423a168f24087781f109f0fd418b2dfa8e922e1e2",
       "record_count": 14
+    },
+    {
+      "name": "MONUSEG_2018_TRAIN_PARQUET",
+      "endpoint": "https://huggingface.co/datasets/RationAI/MoNuSeg/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet",
+      "file": "data/raw/monuseg_train.parquet",
+      "sha256": "025c1a8b47e2f899daede2f482bde0a2ef85e905cdef75bd58c7c8609c369c94",
+      "record_count": 37
+    },
+    {
+      "name": "CBIOPORTAL_ONCOSG_LUAD_2020",
+      "endpoint": "https://www.cbioportal.org/api/studies/luad_oncosg_2020",
+      "file": "data/raw/cbioportal_oncosg_luad_2020.json",
+      "sha256": "d99218ada87ff7b8e164133b8883ef6acf1e2241912f82d07753dbff27f7ea9c",
+      "record_count": 302
     }
   ]
 }

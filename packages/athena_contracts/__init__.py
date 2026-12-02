@@ -127,7 +127,9 @@ class SurvivalModelResult(BaseModel):
     integrated_brier_score: float | None = None
     integrated_brier_km_null: float | None = None
     iauc: float | None = None
+    iauc_ci95: tuple[float, float] | None = None
     time_dependent_auc: dict[str, float] | None = None
+    time_dependent_auc_ci95: dict[str, tuple[float, float]] | None = None
     notes: str = ""
 
 

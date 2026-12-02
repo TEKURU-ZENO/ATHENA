@@ -36,11 +36,12 @@ from skimage.color import lab2rgb, rgb2hed, rgb2lab
 from skimage.feature import peak_local_max
 from skimage.filters import threshold_otsu
 from skimage.measure import regionprops
-from skimage.morphology import disk, opening, remove_small_holes, remove_small_objects
+from skimage.morphology import disk, erosion, opening, remove_small_holes, remove_small_objects
 from skimage.segmentation import watershed
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
+ARTIFACTS = ROOT / "artifacts"
 MANIFESTS = ROOT / "data" / "manifests"
 PROCESSED = ROOT / "data" / "processed"
 GRAPH_DIR = PROCESSED / "wsi_graphs"
@@ -244,16 +245,203 @@ def evaluate_instance_segmentation(gt_labels: np.ndarray, pred_labels: np.ndarra
     }
 
 
+def _make_tiny_unet():
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    class DoubleConv(nn.Module):
+        def __init__(self, ci: int, co: int) -> None:
+            super().__init__()
+            self.net = nn.Sequential(
+                nn.Conv2d(ci, co, 3, padding=1, bias=False),
+                nn.BatchNorm2d(co),
+                nn.ReLU(inplace=True),
+                nn.Conv2d(co, co, 3, padding=1, bias=False),
+                nn.BatchNorm2d(co),
+                nn.ReLU(inplace=True),
+            )
+
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            return self.net(x)
+
+    class TinyNucleiUNet(nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.e1 = DoubleConv(3, 24)
+            self.e2 = DoubleConv(24, 48)
+            self.e3 = DoubleConv(48, 96)
+            self.bn = DoubleConv(96, 192)
+            self.d3 = DoubleConv(192 + 96, 96)
+            self.d2 = DoubleConv(96 + 48, 48)
+            self.d1 = DoubleConv(48 + 24, 24)
+            self.head = nn.Conv2d(24, 3, 1)
+
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            c1 = self.e1(x)
+            c2 = self.e2(F.max_pool2d(c1, 2))
+            c3 = self.e3(F.max_pool2d(c2, 2))
+            b = self.bn(F.max_pool2d(c3, 2))
+            u3 = self.d3(torch.cat([F.interpolate(b, size=c3.shape[-2:], mode="bilinear", align_corners=False), c3], dim=1))
+            u2 = self.d2(torch.cat([F.interpolate(u3, size=c2.shape[-2:], mode="bilinear", align_corners=False), c2], dim=1))
+            u1 = self.d1(torch.cat([F.interpolate(u2, size=c1.shape[-2:], mode="bilinear", align_corners=False), c1], dim=1))
+            return self.head(u1)
+
+    return TinyNucleiUNet()
+
+
+def train_or_load_monuseg_unet(
+    train_parquet: Path | None = None,
+    ckpt_path: Path | None = None,
+    steps: int = 500,
+    seed: int = 42,
+):
+    """Train or load a deterministic 3-class (bg/interior/boundary) U-Net on MoNuSeg-train (37 slides)."""
+    import pyarrow.parquet as pq
+    import torch
+    import torch.nn.functional as F
+
+    p_train = train_parquet or (RAW / "monuseg_train.parquet")
+    c_path = ckpt_path or (ARTIFACTS / "monuseg_tiny_unet.pt")
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = _make_tiny_unet().to(device)
+
+    if c_path.exists():
+        model.load_state_dict(torch.load(c_path, map_location=device, weights_only=True))
+        model.eval()
+        return model, device
+
+    assert p_train.exists(), f"Missing {p_train} to train TinyNucleiUNet"
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    rows = pq.read_table(p_train).to_pylist()
+    imgs, targets = [], []
+    se = disk(1)
+    for r in rows:
+        rgb = np.asarray(Image.open(io.BytesIO(r["image"]["bytes"])).convert("RGB"))
+        H_im, W_im = rgb.shape[:2]
+        tgt = np.zeros((H_im, W_im), dtype=np.int64)
+        for inst in r["instances"]:
+            m = np.asarray(Image.open(io.BytesIO(inst["bytes"]))) > 0
+            ys, xs = np.where(m)
+            if len(ys) == 0:
+                continue
+            y0, y1 = max(0, int(ys.min()) - 1), min(H_im, int(ys.max()) + 2)
+            x0, x1 = max(0, int(xs.min()) - 1), min(W_im, int(xs.max()) + 2)
+            sub_m = m[y0:y1, x0:x1]
+            sub_er = erosion(sub_m, se)
+            sub_bnd = sub_m & (~sub_er)
+            sub_t = tgt[y0:y1, x0:x1]
+            sub_t[sub_er] = 1
+            sub_t[sub_bnd] = 2
+        imgs.append(torch.from_numpy((rgb.astype(np.float32) / 127.5 - 1.0).transpose(2, 0, 1)))
+        targets.append(torch.from_numpy(tgt))
+
+    opt = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=1e-4)
+    w_cls = torch.tensor([1.0, 1.25, 2.0], device=device)
+    model.train()
+    crop = 256
+    bs = 12
+    for _step in range(steps):
+        xb, yb = [], []
+        for _ in range(bs):
+            idx = int(rng.integers(0, len(imgs)))
+            im, tg = imgs[idx], targets[idx]
+            _, H, W = im.shape
+            y0 = int(rng.integers(0, H - crop + 1))
+            x0 = int(rng.integers(0, W - crop + 1))
+            im_c = im[:, y0:y0 + crop, x0:x0 + crop]
+            tg_c = tg[y0:y0 + crop, x0:x0 + crop]
+            # Mild channel-wise stain brightness/contrast augmentation
+            gain = torch.tensor(rng.uniform(0.88, 1.12, size=(3, 1, 1)), dtype=torch.float32)
+            bias = torch.tensor(rng.uniform(-0.10, 0.10, size=(3, 1, 1)), dtype=torch.float32)
+            im_c = torch.clamp(im_c * gain + bias, -1.0, 1.0)
+            if rng.random() < 0.5:
+                im_c = im_c.flip(-1)
+                tg_c = tg_c.flip(-1)
+            if rng.random() < 0.5:
+                im_c = im_c.flip(-2)
+                tg_c = tg_c.flip(-2)
+            xb.append(im_c)
+            yb.append(tg_c)
+        X_t = torch.stack(xb).to(device)
+        Y_t = torch.stack(yb).to(device)
+        logits = model(X_t)
+        loss = F.cross_entropy(logits, Y_t, weight=w_cls)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    torch.save(model.state_dict(), c_path)
+    model.eval()
+    return model, device
+
+
+def segment_nuclei_unet(rgb: np.ndarray, model: Any, device: Any, min_area: int = 30) -> tuple[np.ndarray, np.ndarray, float]:
+    """Run trained TinyNucleiUNet + distance-watershed postprocessing on an RGB H&E patch."""
+    import torch
+
+    rgb_f = rgb[..., :3].astype(np.float64) / 255.0
+    tissue = (rgb_f.max(-1) < 0.90) | ((rgb_f.max(-1) - rgb_f.min(-1)) > 0.10)
+    hema = rgb2hed(np.clip(rgb_f, 1e-6, 1.0))[..., 0]
+    H, W = rgb_f.shape[:2]
+    pad_h = (8 - H % 8) % 8
+    pad_w = (8 - W % 8) % 8
+    x = (rgb[..., :3].astype(np.float32) / 127.5 - 1.0).transpose(2, 0, 1)
+    if pad_h or pad_w:
+        x = np.pad(x, ((0, 0), (0, pad_h), (0, pad_w)), mode="reflect")
+    with torch.no_grad():
+        logits = model(torch.from_numpy(x)[None].to(device))
+        probs = torch.softmax(logits, dim=1)[0, :, :H, :W].cpu().numpy()
+
+    p_int, p_bnd = probs[1], probs[2]
+    fg = ((p_int + p_bnd) > 0.55) & tissue
+    fg = remove_small_objects(fg, max_size=min_area)
+    fg = remove_small_holes(fg, max_size=64)
+    if fg.sum() < min_area:
+        return np.zeros((H, W), dtype=np.int32), hema, float(tissue.mean())
+
+    interior_seeds = (p_int > 0.52) & (p_bnd < 0.35) & fg
+    dist = ndi.distance_transform_edt(interior_seeds if interior_seeds.any() else fg)
+    lbl_src = interior_seeds if interior_seeds.any() else fg
+    coords = peak_local_max(dist, min_distance=7, labels=ndi.label(lbl_src)[0], exclude_border=False)
+    if len(coords) == 0:
+        return ndi.label(fg)[0].astype(np.int32), hema, float(tissue.mean())
+    markers = np.zeros(dist.shape, dtype=np.int32)
+    markers[tuple(coords.T)] = np.arange(1, len(coords) + 1)
+    labels = watershed(-dist, markers, mask=fg)
+    return labels.astype(np.int32), hema, float(tissue.mean())
+
+
+def _extract_patch_graph_features(labels: np.ndarray, hema: np.ndarray, tissue_px: float) -> dict[str, float] | None:
+    df = nuclei_table(labels, hema)
+    if len(df) < 10:
+        return None
+    med = float(df["area_px"].median())
+    cls = classify(df, med)
+    edges = delaunay_edges(df[["x", "y"]].to_numpy())
+    return graph_features(df, cls, edges, tissue_px, med)
+
+
 def benchmark_monuseg(parquet_path: Path | None = None, write: bool = True) -> dict[str, Any]:
-    """Benchmark `segment_nuclei` on real expert-annotated MoNuSeg 2018 test images (14 slides)."""
+    """Benchmark classical Otsu+watershed, Reinhard+Otsu, and MoNuSeg-trained TinyNucleiUNet
+    on the 14 expert-annotated MoNuSeg 2018 test slides, plus GT-mask spatial graph validation.
+    """
     import pyarrow.parquet as pq
 
     p_path = parquet_path or (RAW / "monuseg_test.parquet")
     if not p_path.exists():
         return {"available": False, "reason": f"Missing {p_path}"}
 
+    has_unet = (RAW / "monuseg_train.parquet").exists() or (ARTIFACTS / "monuseg_tiny_unet.pt").exists()
+    unet_mdl, unet_dev = train_or_load_monuseg_unet() if has_unet else (None, None)
+
     rows = pq.read_table(p_path).to_pylist()
-    per_slide_raw, per_slide_norm = [], []
+    per_slide_raw, per_slide_norm, per_slide_unet = [], [], []
+    gt_feats, raw_feats, unet_feats = [], [], []
+    slide_hema = []
+
     for row in rows:
         patient = str(row["patient"])
         rgb = np.asarray(Image.open(io.BytesIO(row["image"]["bytes"])).convert("RGB"))
@@ -262,16 +450,37 @@ def benchmark_monuseg(parquet_path: Path | None = None, write: bool = True) -> d
             mask = np.asarray(Image.open(io.BytesIO(inst["bytes"]))) > 0
             gt[mask] = idx
 
-        pred_raw, _, _ = segment_nuclei(rgb, min_area=30, stain_normalize=False)
+        pred_raw, hema, tf = segment_nuclei(rgb, min_area=30, stain_normalize=False)
+        tissue_px = tf * rgb.shape[0] * rgb.shape[1]
+        hema_mean = float(hema[rgb.max(-1) < 230].mean()) if (rgb.max(-1) < 230).any() else float(hema.mean())
+        slide_hema.append(hema_mean)
+
         m_raw = evaluate_instance_segmentation(gt, pred_raw)
         m_raw["patient"] = patient
         m_raw["is_tcga_luad"] = patient.startswith(("TCGA-44", "TCGA-69"))
+        m_raw["hematoxylin_mean"] = round(hema_mean, 4)
         per_slide_raw.append(m_raw)
 
         pred_norm, _, _ = segment_nuclei(rgb, min_area=30, stain_normalize=True)
         m_norm = evaluate_instance_segmentation(gt, pred_norm)
         m_norm["patient"] = patient
         per_slide_norm.append(m_norm)
+
+        f_gt = _extract_patch_graph_features(gt, hema, tissue_px)
+        f_raw = _extract_patch_graph_features(pred_raw, hema, tissue_px)
+        if f_gt and f_raw:
+            gt_feats.append(f_gt)
+            raw_feats.append(f_raw)
+
+        if unet_mdl is not None:
+            pred_u, _, _ = segment_nuclei_unet(rgb, unet_mdl, unet_dev, min_area=30)
+            m_u = evaluate_instance_segmentation(gt, pred_u)
+            m_u["patient"] = patient
+            m_u["is_tcga_luad"] = patient.startswith(("TCGA-44", "TCGA-69"))
+            per_slide_unet.append(m_u)
+            f_u = _extract_patch_graph_features(pred_u, hema, tissue_px)
+            if f_gt and f_u:
+                unet_feats.append(f_u)
 
     def _agg(slides: list[dict[str, Any]]) -> dict[str, Any]:
         keys = ["precision", "recall", "f1", "dq", "sq", "pq", "aji"]
@@ -281,26 +490,105 @@ def benchmark_monuseg(parquet_path: Path | None = None, write: bool = True) -> d
         out["total_pred_nuclei"] = int(sum(s["n_pred"] for s in slides))
         return out
 
-    luad_only = [s for s in per_slide_raw if s["is_tcga_luad"]]
+    # Stain-intensity tercile sensitivity across the 14 MoNuSeg slides
+    terc = np.quantile(slide_hema, [0.333, 0.667])
+    stain_strata = {}
+    for label, cond in (
+        ("light_hematoxylin", lambda h: h <= terc[0]),
+        ("medium_hematoxylin", lambda h: terc[0] < h <= terc[1]),
+        ("dark_hematoxylin", lambda h: h > terc[1]),
+    ):
+        sub_r = [s for s in per_slide_raw if cond(s["hematoxylin_mean"])]
+        sub_u = [u for s, u in zip(per_slide_raw, per_slide_unet) if cond(s["hematoxylin_mean"])] if per_slide_unet else []
+        stain_strata[label] = {
+            "n_slides": len(sub_r),
+            "raw_otsu_pq": round(float(np.mean([x["pq"] for x in sub_r])), 4) if sub_r else None,
+            "raw_otsu_aji": round(float(np.mean([x["aji"] for x in sub_r])), 4) if sub_r else None,
+            "unet_pq": round(float(np.mean([x["pq"] for x in sub_u])), 4) if sub_u else None,
+            "unet_aji": round(float(np.mean([x["aji"] for x in sub_u])), 4) if sub_u else None,
+        }
+
+    # Spatial graph & morphology validation against expert GT MoNuSeg instance masks
+    def _corr_vs_gt(pred_list: list[dict[str, float]]) -> dict[str, dict[str, float]]:
+        df_g, df_p = pd.DataFrame(gt_feats[:len(pred_list)]), pd.DataFrame(pred_list)
+        cols = ["nuclei_per_10k_tissue_px", "area_cv", "eccentricity_mean", "frac_small_round", "frac_large", "mean_degree", "edge_len_rel_mean", "large_small_round_contact", "same_class_edge_frac"]
+        res = {}
+        for c in cols:
+            a, b = df_g[c].to_numpy(float), df_p[c].to_numpy(float)
+            m = np.isfinite(a) & np.isfinite(b)
+            r_val = float(np.corrcoef(a[m], b[m])[0, 1]) if m.sum() > 2 and np.std(a[m]) > 1e-9 and np.std(b[m]) > 1e-9 else float("nan")
+            mae_val = float(np.mean(np.abs(a[m] - b[m]))) if m.sum() > 0 else float("nan")
+            res[c] = {"pearson_r": round(r_val, 4) if np.isfinite(r_val) else None, "mae": round(mae_val, 4) if np.isfinite(mae_val) else None}
+        return res
+
+    luad_only_raw = [s for s in per_slide_raw if s["is_tcga_luad"]]
+    luad_only_unet = [s for s in per_slide_unet if s["is_tcga_luad"]]
     result = {
         "available": True,
         "dataset": "RationAI/MoNuSeg (MoNuSeg 2018 official test split)",
         "origin": "DERIVED_FROM_OBSERVED",
         "n_images": len(per_slide_raw),
-        "n_tcga_luad_images": len(luad_only),
+        "n_tcga_luad_images": len(luad_only_raw),
         "raw_otsu_watershed_summary": _agg(per_slide_raw),
         "reinhard_normalized_summary": _agg(per_slide_norm),
-        "tcga_luad_subset_slides": luad_only,
+        "learned_tiny_unet_summary": _agg(per_slide_unet) if per_slide_unet else None,
+        "stain_intensity_tercile_sensitivity": stain_strata,
+        "gt_mask_spatial_graph_agreement": {
+            "otsu_watershed_vs_expert_gt": _corr_vs_gt(raw_feats),
+            "tiny_unet_vs_expert_gt": _corr_vs_gt(unet_feats) if unet_feats else None,
+        },
+        "tcga_luad_subset_slides_raw": luad_only_raw,
+        "tcga_luad_subset_slides_unet": luad_only_unet,
         "per_slide_raw": per_slide_raw,
         "limitations": [
-            "Classical color deconvolution + Otsu + distance-transform watershed without learned boundary model.",
-            "Lower SQ/AJI/PQ reflects under/over-splitting of touching chromatin-dense nuclei vs learned deep models.",
+            "MoNuSeg test contains 14 multi-organ slides (only 2 TCGA-LUAD); generalises instance boundaries, not lung-specific biology.",
+            "Heuristic cell classes (small_round/large/elongated) remain size-threshold proxies, not immunohistochemical cell phenotypes.",
         ],
     }
     if write:
         PROCESSED.mkdir(parents=True, exist_ok=True)
         (PROCESSED / "monuseg_validation.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result
+
+
+def build_wsi_unet_feature_table() -> pd.DataFrame | None:
+    """Extract patient-level spatial graph features from the 224 TCGA-LUAD tiles using MoNuSeg-trained TinyNucleiUNet."""
+    if not ((RAW / "monuseg_train.parquet").exists() or (ARTIFACTS / "monuseg_tiny_unet.pt").exists()):
+        return None
+    unet_mdl, unet_dev = train_or_load_monuseg_unet()
+    recs = [r for r in json.loads((MANIFESTS / "wsi_fullres_tiles_manifest.json").read_text(encoding="utf-8")) if "error" not in r]
+    by_slide: dict[str, list[dict[str, Any]]] = {}
+    for r in recs:
+        by_slide.setdefault(r["submitter_id"], []).append(r)
+
+    rows = []
+    for sub_id, tiles in sorted(by_slide.items()):
+        segs = []
+        for t in tiles:
+            rgb = np.asarray(Image.open(ROOT / t["tile_path"]).convert("RGB"))
+            labels, hema, tissue_frac = segment_nuclei_unet(rgb, unet_mdl, unet_dev)
+            df = nuclei_table(labels, hema)
+            if len(df) >= 10:
+                segs.append((df, tissue_frac * rgb.shape[0] * rgb.shape[1]))
+        if not segs:
+            continue
+        slide_median = float(np.median(np.concatenate([d["area_px"].to_numpy() for d, _ in segs])))
+        tfs, ws = [], []
+        for d, tissue_px in segs:
+            cls = classify(d, slide_median)
+            edges = delaunay_edges(d[["x", "y"]].to_numpy())
+            tfs.append(graph_features(d, cls, edges, tissue_px, slide_median))
+            ws.append(len(d))
+        tf = pd.DataFrame(tfs)
+        w = np.asarray(ws, float)
+        agg = {c: float(np.nansum(tf[c].to_numpy() * w) / w[~np.isnan(tf[c].to_numpy())].sum()) if c != "n_nuclei" else float(tf[c].sum())
+               for c in tf.columns}
+        agg["submitter_id"] = sub_id
+        rows.append(agg)
+    out = pd.DataFrame(rows)
+    PROCESSED.mkdir(parents=True, exist_ok=True)
+    out.to_csv(PROCESSED / "wsi_nuclei_features_unet.csv", index=False)
+    return out
 
 
 def assess_tile_sampling_and_stain_variation() -> dict[str, Any]:

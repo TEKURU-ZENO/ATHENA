@@ -229,9 +229,10 @@ def run_simulation(req: SimulationRequest) -> dict[str, Any]:
         prev_r = {"v": 1.0}
 
         def sched(obs: dict[str, float]) -> float:
-            s = state_vector(obs, prev_r["v"], "oracle")
+            from athena_rl import ACTIONS, CYCLE_DAYS, N_CYCLES
+            t_rem = max(0.0, 1.0 - obs.get("day", 0.0) / float(N_CYCLES * CYCLE_DAYS))
+            s = state_vector(obs, prev_r["v"], "oracle", time_remaining=t_rem)
             prev_r["v"] = obs["burden_ratio"]
-            from athena_rl import ACTIONS
             return ACTIONS[agent.act(s)]
 
         policy_origin = "SIMULATOR_TRAINED"
@@ -278,10 +279,11 @@ def run_counterfactuals(req: CounterfactualRequest) -> dict[str, Any]:
 
     agent = get_oracle_cql()
     prev_r = {"v": 1.0}
-    from athena_rl import ACTIONS
+    from athena_rl import ACTIONS, CYCLE_DAYS, N_CYCLES
 
     def cql_orc_fn(obs: dict[str, float]) -> float:
-        s = state_vector(obs, prev_r["v"], "oracle")
+        t_rem = max(0.0, 1.0 - obs.get("day", 0.0) / float(N_CYCLES * CYCLE_DAYS))
+        s = state_vector(obs, prev_r["v"], "oracle", time_remaining=t_rem)
         prev_r["v"] = obs["burden_ratio"]
         return ACTIONS[agent.act(s)]
 

@@ -352,3 +352,50 @@ def verify_crosswalk_and_exclusions() -> dict[str, Any]:
         "strict_exact_or_notfound_joins_only": allowed_match,
         "survival_source_breakdown": surv_summary,
     }
+
+
+def load_oncosg_external_cohort() -> pd.DataFrame | None:
+    """Load independent OncoSG LUAD 2020 cohort (`luad_oncosg_2020`) with identical column schema."""
+    p = RAW_DIR / "cbioportal_oncosg_luad_2020.json"
+    if not p.exists():
+        return None
+    raw = json.loads(p.read_text(encoding="utf-8"))
+    clin: dict[str, dict[str, Any]] = {}
+    for c in raw.get("clinical", []):
+        clin.setdefault(c["patientId"], {})[c["clinicalAttributeId"]] = c["value"]
+    muts: dict[str, set[str]] = {}
+    for m in raw.get("mutations", []):
+        g = ENTREZ_TO_SYMBOL.get(m.get("entrezGeneId"))
+        if g and m.get("patientId"):
+            muts.setdefault(m["patientId"], set()).add(g)
+    sequenced = set(raw.get("sequenced_patients", []))
+
+    rows = []
+    for pid, attrs in sorted(clin.items()):
+        m_os, st_os = _num(attrs.get("OS_MONTHS")), attrs.get("OS_STATUS")
+        if m_os is None or m_os <= 0 or not st_os:
+            continue
+        stage_label, stage_num = parse_stage(attrs.get("STAGE"))
+        is_prof = pid in sequenced
+        pat_muts = sorted(muts.get(pid, set())) if is_prof else None
+        sex = attrs.get("SEX")
+        row: dict[str, Any] = {
+            "patient_key": f"ONCOSG-LUAD:{pid}",
+            "submitter_id": pid,
+            "cohort": "ONCOSG-LUAD",
+            "os_time_days": round(float(m_os * DAYS_PER_MONTH), 1),
+            "os_event": int(str(st_os).startswith("1")),
+            "survival_source": "cbioportal:luad_oncosg_2020:OS",
+            "age_years": _num(attrs.get("AGE")),
+            "sex": str(sex).lower() if sex else None,
+            "stage_label": stage_label,
+            "stage_numeric": stage_num,
+            "pack_years": _num(attrs.get("SMOKING_PACK_YEARS")),
+            "omics_profiled": int(is_prof),
+            "driver_mutations_csv": ",".join(pat_muts) if pat_muts is not None else None,
+            "n_driver_mutations": (len(pat_muts) if pat_muts is not None else np.nan),
+        }
+        for g in LUAD_DRIVER_GENES:
+            row[f"mut_{g}"] = (1.0 if g in pat_muts else 0.0) if pat_muts is not None else np.nan
+        rows.append(row)
+    return pd.DataFrame(rows)
