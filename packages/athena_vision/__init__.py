@@ -95,11 +95,48 @@ def segment_nuclei(rgb: np.ndarray, min_area: int = 30, stain_normalize: bool = 
     return labels.astype(np.int32), hema, float(tissue.mean())
 
 
-def nuclei_table(labels: np.ndarray, hema: np.ndarray, min_area: int = 30) -> pd.DataFrame:
+def nuclei_table(labels: np.ndarray, hema: np.ndarray, min_area: int = 30, fast_solidity: bool = False) -> pd.DataFrame:
+    if labels.max() == 0:
+        return pd.DataFrame(columns=["y", "x", "area_px", "eccentricity", "solidity", "hematoxylin_mean"])
+    counts = np.bincount(labels.ravel())
+    keep = counts >= min_area
+    keep[0] = False
+    if not keep.any():
+        return pd.DataFrame(columns=["y", "x", "area_px", "eccentricity", "solidity", "hematoxylin_mean"])
+    filtered = np.where(keep[labels], labels, 0)
+    if fast_solidity:
+        import cv2
+        from skimage.measure import regionprops_table
+
+        tbl = regionprops_table(
+            filtered,
+            intensity_image=hema,
+            properties=("label", "centroid", "area", "eccentricity", "intensity_mean", "slice"),
+        )
+        if len(tbl["label"]) == 0:
+            return pd.DataFrame(columns=["y", "x", "area_px", "eccentricity", "solidity", "hematoxylin_mean"])
+        sols = np.empty(len(tbl["label"]), dtype=np.float64)
+        for idx, (lbl_id, sl, area_v) in enumerate(zip(tbl["label"], tbl["slice"], tbl["area"])):
+            sub = filtered[sl]
+            pts = np.argwhere(sub == lbl_id)[:, ::-1].astype(np.int32)
+            if len(pts) < 3:
+                sols[idx] = 1.0
+                continue
+            hull = cv2.convexHull(pts)
+            mask_h = np.zeros(sub.shape, dtype=np.uint8)
+            cv2.fillConvexPoly(mask_h, hull, 1)
+            sols[idx] = min(1.0, float(area_v) / max(float(mask_h.sum()), 1.0))
+        return pd.DataFrame({
+            "y": tbl["centroid-0"].astype(np.float64),
+            "x": tbl["centroid-1"].astype(np.float64),
+            "area_px": tbl["area"].astype(np.float64),
+            "eccentricity": tbl["eccentricity"].astype(np.float64),
+            "solidity": sols,
+            "hematoxylin_mean": tbl["intensity_mean"].astype(np.float64),
+        })
+
     rows = []
-    for rp in regionprops(labels, intensity_image=hema):
-        if rp.area < min_area:
-            continue
+    for rp in regionprops(filtered, intensity_image=hema):
         rows.append({
             "y": rp.centroid[0], "x": rp.centroid[1], "area_px": float(rp.area),
             "eccentricity": float(rp.eccentricity), "solidity": float(rp.solidity),

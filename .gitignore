@@ -18,4 +18,5 @@ data/raw/monuseg_train.parquet
 data/raw/pannuke_fold1.parquet
 data/raw/pannuke_fold2.parquet
 data/raw/pannuke_fold3.parquet
+data/processed/ws1_h1_1_tile_cache*.pkl
 artifacts/*.pt

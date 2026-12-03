@@ -3,7 +3,7 @@ workstream: WS1
 stage: "3.1B"
 title: Stain-Invariant Histopathology Survival Transfer
 statement: Stain-invariant normalization and stain-augmented cellular representations prevent cross-stain survival degradation on TCGA-LUAD.
-status: REGISTERED
+status: FAILED
 expected_provenance_origins:
   - OBSERVED_EXTERNAL
   - DERIVED_FROM_OBSERVED
