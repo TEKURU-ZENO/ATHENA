@@ -1,0 +1,479 @@
+{
+  "stage": "3.1C-P3-103-LOCKED-TEST",
+  "hypothesis_id": "H1.2",
+  "timestamp_utc": "2026-12-25T05:26:15Z",
+  "frozen_config": {
+    "contract_id": "H1.2-FROZEN-LOCKED-TEST-CONFIG",
+    "hypothesis_id": "H1.2",
+    "stage": "3.1C-P3-103",
+    "frozen_at_utc": "2026-12-25T05:23:47Z",
+    "checkpoint": "artifacts/h1_2_phenotype_unet.pt",
+    "checkpoint_sha256": "bc9e8ab689f6d8141ff521962bf5925a4b2ee2deb49541ef6d523b95558892f2",
+    "pretraining": {
+      "dataset_id": "IMAGENET-1K-PRETRAIN",
+      "used": true,
+      "weights_enum": "torchvision.models.ResNet34_Weights.IMAGENET1K_V1",
+      "weights_url": "https://download.pytorch.org/models/resnet34-b627a593.pth",
+      "torchvision_version": "0.29.1+cu130",
+      "role": "PRETRAINING_EXTERNAL",
+      "note": "Encoder initialisation only; ATHENA performs no tuning or evaluation on ImageNet. The HoVer-Net reference values compared against are also ImageNet-pretrained."
+    },
+    "selected_epoch": 35,
+    "config": {
+      "seed": 42,
+      "arch": "resnet34_unet",
+      "pretrained": true,
+      "width": 32,
+      "epochs": 35,
+      "batch_size": 16,
+      "lr": 0.0003,
+      "weight_decay": 0.0001,
+      "stain_aug_prob": 0.5,
+      "amp": true,
+      "num_workers": 0,
+      "val_every": 4,
+      "val_subset": 400,
+      "seg_thresh": 0.5,
+      "marker_thresh": 0.5,
+      "min_area": 15
+    },
+    "primary_metric": "mpq",
+    "registered_threshold": 0.55,
+    "secondary_metrics": [
+      "binary_pq",
+      "multiclass_detection_f1",
+      "mean_aji"
+    ],
+    "fold2_selection_mpq": 0.40423313703764835,
+    "locked_test_policy": "ONE evaluation on PanNuke fold3; no tuning, no reselection, no re-runs.",
+    "literature_reference": {
+      "hovernet_pannuke_mpq": 0.4629,
+      "hovernet_pannuke_bpq": 0.6596,
+      "source": "Gamper et al. PanNuke / Graham et al. HoVer-Net published benchmark values",
+      "note": "Registered mPQ threshold 0.55 exceeds published SOTA mPQ; a FAIL is the expected honest outcome."
+    }
+  },
+  "locked_test_fold3": {
+    "overall": {
+      "n_patches": 2722,
+      "binary_pq": 0.6286775027663889,
+      "binary_dq": 0.7656451757297477,
+      "binary_sq": 0.8182060575099458,
+      "mean_aji": 0.6708177964813922,
+      "mpq": 0.4117390236691467,
+      "mpq_patch_first": 0.4117390236691467,
+      "mpq_class_first": 0.3393748482501821,
+      "mpq_aggregation": {
+        "primary": "patch_first",
+        "patch_first": "mean over classes defined within a patch, then mean over patches (PanNuke convention)",
+        "class_first": "mean over patches where a class is defined, then mean over classes (rare-class-weighted)",
+        "n_classes_averaged_class_first": 5,
+        "n_patches_contributing_per_class": {
+          "Neoplastic": 1626,
+          "Inflammatory": 1750,
+          "Connective": 2372,
+          "Dead": 199,
+          "Epithelial": 609
+        }
+      },
+      "per_class_pq": {
+        "Neoplastic": 0.48761890114566475,
+        "Inflammatory": 0.36060835382735357,
+        "Connective": 0.3547748290846287,
+        "Dead": 0.07221493169981122,
+        "Epithelial": 0.4216572254934522
+      },
+      "detection": {
+        "precision": 0.7713489327367418,
+        "recall": 0.7888348786269391,
+        "f1": 0.7799939177712341,
+        "tp": 52579,
+        "fp": 15586,
+        "fn": 14075
+      },
+      "multiclass_detection": {
+        "precision": 0.6400205383994718,
+        "recall": 0.65452936057851,
+        "f1": 0.6471936448126747,
+        "tp": 43627,
+        "fp": 24538,
+        "fn": 23027
+      },
+      "phenotype_classification": {
+        "accuracy_on_matched": 0.8297419121702581,
+        "per_class": {
+          "Neoplastic": {
+            "precision": 0.8982571402500228,
+            "recall": 0.8797926534989722,
+            "f1": 0.8889290229366082,
+            "support_matched": 22378
+          },
+          "Inflammatory": {
+            "precision": 0.7494332183341548,
+            "recall": 0.8205266565939996,
+            "f1": 0.7833702539797023,
+            "support_matched": 9266
+          },
+          "Connective": {
+            "precision": 0.7866361705603659,
+            "recall": 0.7334348819497334,
+            "f1": 0.7591045246728677,
+            "support_matched": 13130
+          },
+          "Dead": {
+            "precision": 0.4227941176470588,
+            "recall": 0.7903780068728522,
+            "f1": 0.5508982035928144,
+            "support_matched": 582
+          },
+          "Epithelial": {
+            "precision": 0.8691900918452546,
+            "recall": 0.8647376436383774,
+            "f1": 0.8669581511555278,
+            "support_matched": 7223
+          }
+        },
+        "confusion_matrix": [
+          [
+            19688,
+            714,
+            1285,
+            348,
+            343
+          ],
+          [
+            389,
+            7603,
+            984,
+            102,
+            188
+          ],
+          [
+            1267,
+            1649,
+            9630,
+            176,
+            408
+          ],
+          [
+            32,
+            44,
+            45,
+            460,
+            1
+          ],
+          [
+            542,
+            135,
+            298,
+            2,
+            6246
+          ]
+        ],
+        "confusion_labels": [
+          "Neoplastic",
+          "Inflammatory",
+          "Connective",
+          "Dead",
+          "Epithelial"
+        ]
+      },
+      "calibration": {
+        "ece": 0.03918910863105711,
+        "n": 52579,
+        "bins": [
+          {
+            "lo": 0.0,
+            "hi": 0.1,
+            "n": 0,
+            "acc": null,
+            "conf": null
+          },
+          {
+            "lo": 0.1,
+            "hi": 0.2,
+            "n": 0,
+            "acc": null,
+            "conf": null
+          },
+          {
+            "lo": 0.2,
+            "hi": 0.30000000000000004,
+            "n": 13,
+            "acc": 0.07692307692307693,
+            "conf": 0.28406187204214245
+          },
+          {
+            "lo": 0.30000000000000004,
+            "hi": 0.4,
+            "n": 414,
+            "acc": 0.36231884057971014,
+            "conf": 0.36779168284169717
+          },
+          {
+            "lo": 0.4,
+            "hi": 0.5,
+            "n": 1697,
+            "acc": 0.44490276959340014,
+            "conf": 0.46096835090050503
+          },
+          {
+            "lo": 0.5,
+            "hi": 0.6000000000000001,
+            "n": 3138,
+            "acc": 0.5194391332058637,
+            "conf": 0.5506846540630661
+          },
+          {
+            "lo": 0.6000000000000001,
+            "hi": 0.7000000000000001,
+            "n": 3398,
+            "acc": 0.5771041789287816,
+            "conf": 0.6514885335757215
+          },
+          {
+            "lo": 0.7000000000000001,
+            "hi": 0.8,
+            "n": 4247,
+            "acc": 0.6804803390628679,
+            "conf": 0.7525431720514928
+          },
+          {
+            "lo": 0.8,
+            "hi": 0.9,
+            "n": 7143,
+            "acc": 0.7691446171076578,
+            "conf": 0.8557385322628077
+          },
+          {
+            "lo": 0.9,
+            "hi": 1.0,
+            "n": 32529,
+            "acc": 0.9451873712687141,
+            "conf": 0.9683330142643505
+          }
+        ]
+      }
+    },
+    "lung_subset": {
+      "n_patches": 51,
+      "binary_pq": 0.6148167219977867,
+      "binary_dq": 0.758897128779633,
+      "binary_sq": 0.8088891622018922,
+      "mean_aji": 0.6572923632778206,
+      "mpq": 0.28243320701358204,
+      "mpq_patch_first": 0.28243320701358204,
+      "mpq_class_first": 0.2540836519897113,
+      "mpq_aggregation": {
+        "primary": "patch_first",
+        "patch_first": "mean over classes defined within a patch, then mean over patches (PanNuke convention)",
+        "class_first": "mean over patches where a class is defined, then mean over classes (rare-class-weighted)",
+        "n_classes_averaged_class_first": 4,
+        "n_patches_contributing_per_class": {
+          "Neoplastic": 51,
+          "Inflammatory": 38,
+          "Connective": 49,
+          "Dead": 24,
+          "Epithelial": 0
+        }
+      },
+      "per_class_pq": {
+        "Neoplastic": 0.41566314048113634,
+        "Inflammatory": 0.22221607759449433,
+        "Connective": 0.18838287451873195,
+        "Dead": 0.19007251536448266,
+        "Epithelial": NaN
+      },
+      "detection": {
+        "precision": 0.7432985006815084,
+        "recall": 0.7816531294792164,
+        "f1": 0.7619934792734048,
+        "tp": 1636,
+        "fp": 565,
+        "fn": 457
+      },
+      "multiclass_detection": {
+        "precision": 0.46569741026806,
+        "recall": 0.48972766364070713,
+        "f1": 0.47741034000931537,
+        "tp": 1025,
+        "fp": 1176,
+        "fn": 1068
+      },
+      "phenotype_classification": {
+        "accuracy_on_matched": 0.6265281173594132,
+        "per_class": {
+          "Neoplastic": {
+            "precision": 0.8801261829652997,
+            "recall": 0.6045503791982665,
+            "f1": 0.7167630057803467,
+            "support_matched": 923
+          },
+          "Inflammatory": {
+            "precision": 0.4444444444444444,
+            "recall": 0.5925925925925926,
+            "f1": 0.5079365079365079,
+            "support_matched": 81
+          },
+          "Connective": {
+            "precision": 0.5964912280701754,
+            "recall": 0.3434343434343434,
+            "f1": 0.4358974358974359,
+            "support_matched": 297
+          },
+          "Dead": {
+            "precision": 0.4384508990318119,
+            "recall": 0.9462686567164179,
+            "f1": 0.5992438563327033,
+            "support_matched": 335
+          },
+          "Epithelial": {
+            "precision": NaN,
+            "recall": NaN,
+            "f1": NaN,
+            "support_matched": 0
+          }
+        },
+        "confusion_matrix": [
+          [
+            558,
+            31,
+            56,
+            278,
+            0
+          ],
+          [
+            11,
+            48,
+            6,
+            16,
+            0
+          ],
+          [
+            55,
+            28,
+            102,
+            112,
+            0
+          ],
+          [
+            10,
+            1,
+            7,
+            317,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "confusion_labels": [
+          "Neoplastic",
+          "Inflammatory",
+          "Connective",
+          "Dead",
+          "Epithelial"
+        ]
+      },
+      "calibration": {
+        "ece": 0.21521397776592044,
+        "n": 1636,
+        "bins": [
+          {
+            "lo": 0.0,
+            "hi": 0.1,
+            "n": 0,
+            "acc": null,
+            "conf": null
+          },
+          {
+            "lo": 0.1,
+            "hi": 0.2,
+            "n": 0,
+            "acc": null,
+            "conf": null
+          },
+          {
+            "lo": 0.2,
+            "hi": 0.30000000000000004,
+            "n": 0,
+            "acc": null,
+            "conf": null
+          },
+          {
+            "lo": 0.30000000000000004,
+            "hi": 0.4,
+            "n": 30,
+            "acc": 0.23333333333333334,
+            "conf": 0.36351719001928967
+          },
+          {
+            "lo": 0.4,
+            "hi": 0.5,
+            "n": 86,
+            "acc": 0.4186046511627907,
+            "conf": 0.44970507018787914
+          },
+          {
+            "lo": 0.5,
+            "hi": 0.6000000000000001,
+            "n": 118,
+            "acc": 0.4576271186440678,
+            "conf": 0.549370004464004
+          },
+          {
+            "lo": 0.6000000000000001,
+            "hi": 0.7000000000000001,
+            "n": 120,
+            "acc": 0.43333333333333335,
+            "conf": 0.6503837555646896
+          },
+          {
+            "lo": 0.7000000000000001,
+            "hi": 0.8,
+            "n": 156,
+            "acc": 0.46794871794871795,
+            "conf": 0.7528477418117034
+          },
+          {
+            "lo": 0.8,
+            "hi": 0.9,
+            "n": 213,
+            "acc": 0.5164319248826291,
+            "conf": 0.853732790465646
+          },
+          {
+            "lo": 0.9,
+            "hi": 1.0,
+            "n": 913,
+            "acc": 0.7590361445783133,
+            "conf": 0.9697139897064468
+          }
+        ]
+      }
+    },
+    "lung_subset_caveat": "Lung is 51 of 2722 evaluated patches. Reported as a DIAGNOSTIC; it is not a registered acceptance criterion and the sample is too small for a confident LUAD-specific claim."
+  },
+  "h1_2_acceptance_gate_evaluation": {
+    "primary_metric": "mpq",
+    "primary_value": 0.4117390236691467,
+    "registered_threshold": 0.55,
+    "multiclass_phenotype_pq_ge_055": false,
+    "secondary_binary_pq": 0.6286775027663889,
+    "secondary_multiclass_detection_f1": 0.6471936448126747,
+    "secondary_mean_aji": 0.6708177964813922,
+    "v2_4_monuseg_unet_pq_baseline": 0.4956,
+    "literature_reference": {
+      "hovernet_pannuke_mpq": 0.4629,
+      "hovernet_pannuke_bpq": 0.6596,
+      "source": "Gamper et al. PanNuke / Graham et al. HoVer-Net published benchmark values",
+      "note": "Registered mPQ threshold 0.55 exceeds published SOTA mPQ; a FAIL is the expected honest outcome."
+    },
+    "verdict": "FAILED"
+  },
+  "interpretation_caveat": "PanNuke is pan-cancer across 19 tissues; lung is 51 of 2,722 fold3 patches (1.9%). A global PQ does not establish LUAD-specific phenotype validity. The lung subset is reported as a diagnostic only and is not a registered criterion."
+}

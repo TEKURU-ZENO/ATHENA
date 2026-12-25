@@ -1,0 +1,106 @@
+{
+  "contract_id": "H1.1-FROZEN-VALIDATION-CONFIG",
+  "frozen_at_utc": "2026-12-03T04:22:07Z",
+  "seed": 42,
+  "selected_arm": "A0",
+  "arm_ranking_on_trainval": [
+    {
+      "arm": "A0",
+      "mean_cross_stain_c": 0.5565,
+      "val_split_c": 0.5137,
+      "mean_cross_stain_ks": 0.2356
+    },
+    {
+      "arm": "A5",
+      "mean_cross_stain_c": 0.5298,
+      "val_split_c": 0.6164,
+      "mean_cross_stain_ks": 0.1883
+    },
+    {
+      "arm": "A2",
+      "mean_cross_stain_c": 0.5264,
+      "val_split_c": 0.637,
+      "mean_cross_stain_ks": 0.2062
+    },
+    {
+      "arm": "A3",
+      "mean_cross_stain_c": 0.5247,
+      "val_split_c": 0.5137,
+      "mean_cross_stain_ks": 0.2307
+    },
+    {
+      "arm": "A1",
+      "mean_cross_stain_c": 0.5108,
+      "val_split_c": 0.5685,
+      "mean_cross_stain_ks": 0.2142
+    },
+    {
+      "arm": "A4",
+      "mean_cross_stain_c": 0.5018,
+      "val_split_c": 0.5205,
+      "mean_cross_stain_ks": 0.2142
+    }
+  ],
+  "reference_templates": {
+    "macenko": {
+      "method": "macenko",
+      "template_id": "H1.1_train_macenko",
+      "stain_matrix": [
+        [
+          0.597589,
+          0.301637
+        ],
+        [
+          0.717038,
+          0.823068
+        ],
+        [
+          0.358809,
+          0.481221
+        ]
+      ],
+      "max_concentrations": [
+        0.99063,
+        0.684864
+      ],
+      "n_source_patients": 30,
+      "n_source_tiles": 36,
+      "template_sha256": "528649c0954fa86b1a6603872bfd643adccb18fb240a329fef18094273fb00da"
+    },
+    "vahadane": {
+      "method": "vahadane",
+      "template_id": "H1.1_train_vahadane",
+      "stain_matrix": [
+        [
+          0.508846,
+          0.0
+        ],
+        [
+          0.75425,
+          0.87154
+        ],
+        [
+          0.414949,
+          0.490324
+        ]
+      ],
+      "max_concentrations": [
+        1.303544,
+        0.290033
+      ],
+      "n_source_patients": 30,
+      "n_source_tiles": 36,
+      "template_sha256": "afb3276036bf8d4744c144e25cad1172cbeabbd3701804d55668d01b234325cf"
+    }
+  },
+  "n_aug_views": 2,
+  "cox_penalties": [
+    0.5,
+    2.0,
+    8.0,
+    25.0
+  ],
+  "validation_test_set_untouched": true,
+  "validation_n_train": 86,
+  "validation_n_val": 28
+}

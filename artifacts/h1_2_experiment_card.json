@@ -1,0 +1,42 @@
+{
+  "experiment_id": "EXP-ATHENA-WS1-H1.2-PHENOTYPING",
+  "phase_tag": "phase3.1c-multiclass-nuclear-phenotyping",
+  "hypothesis_id": "H1.2",
+  "timestamp_utc": "2026-12-25T05:31:35Z",
+  "code_commit_sha": "unknown",
+  "primary_seed": 42,
+  "pannuke_sha256": {
+    "fold1": "84428c1abae5015baf6b324f4927fe8558bbb6610137eb047a335aae7d040f25",
+    "fold2": "a779daf86cd3ebd25e885e50ec131b7d05e53ad3a6ada21e387d4bc2f9d2b3d8",
+    "fold3": "5684f09517e81ff18e570608a54741e4e6715a93cbe08e32dbec3d60513457a0"
+  },
+  "split_protocol": {
+    "fold1": "BENCHMARK_TRAIN \u2014 gradient updates only, never evaluated",
+    "fold2": "BENCHMARK_TRAIN \u2014 hyper-parameters, epoch selection, postprocess thresholds",
+    "fold3": "BENCHMARK_TEST \u2014 one locked evaluation, no tuning, no reselection"
+  },
+  "metric_prespecification": {
+    "primary": "mpq",
+    "registered_threshold": 0.55,
+    "fixed_before_locked_test": true,
+    "note": "The primary metric was fixed in packages/athena_vision/h1_2_experiment.py before fold3 was read, precisely so the reported metric could not be chosen after seeing which one cleared the threshold."
+  },
+  "runtime_versions": {
+    "python": "3.14.3",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.8.0",
+    "scikit_image": "0.26.0",
+    "torch": "2.14.1+cu130",
+    "cuda_device": "NVIDIA GeForce RTX 5050 Laptop GPU"
+  },
+  "reproduction_commands": [
+    "python scripts/fetch_phase3_ws1_pannuke.py",
+    "python scripts/run_h1_2_experiment.py --stage cache",
+    "python scripts/run_h1_2_experiment.py --stage train",
+    "python scripts/run_h1_2_experiment.py --stage freeze",
+    "python scripts/run_h1_2_experiment.py --stage test",
+    "python scripts/run_h1_2_experiment.py --stage stability",
+    "python -m pytest tests/ -q"
+  ]
+}

@@ -49,8 +49,9 @@
       "name": "NCI_GDC_REAL_WSI_FULLRES_TILES_PNG",
       "endpoint": "https://api.gdc.cancer.gov/tile/{file_id}?level={max_level}&x={tx}&y={ty}",
       "file": "data/manifests/wsi_fullres_tiles_manifest.json",
-      "sha256": "e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a",
-      "record_count": 1014
+      "sha256": "737561226ef36176c588553f639957dd871fa479d32896897ce568daade3bb5e",
+      "record_count": 4056,
+      "provenance_note": "Stage 3.1D (P3-105) expanded sampling from 6 to 24 tiles per slide for the H1.3 reliability analysis. The original 1,014 tiles are PRESERVED BYTE-IDENTICALLY as a nested subset, tagged sampling_wave=p24-6tile, so every result computed on the 6-tile sampling remains exactly reproducible; the 3,042 added tiles are tagged p3-105-dense. All 4056 tiles verify individually on disk against their recorded per-tile digests and dimensions."
     },
     {
       "name": "MONUSEG_2018_TEST_PARQUET",
@@ -79,6 +80,27 @@
       "file": "data/raw/cbioportal_mskcc_luad_2020.json",
       "sha256": "5454afdfb2ada8720e67877744759a825ac92d64c2c4ffcce7a69f12fb9d24b5",
       "record_count": 604
+    },
+    {
+      "name": "PANNUKE_FOLD1_PARQUET",
+      "endpoint": "https://huggingface.co/api/datasets/RationAI/PanNuke/parquet/default/fold1/0.parquet",
+      "file": "data/raw/pannuke_fold1.parquet",
+      "sha256": "84428c1abae5015baf6b324f4927fe8558bbb6610137eb047a335aae7d040f25",
+      "record_count": 2656
+    },
+    {
+      "name": "PANNUKE_FOLD2_PARQUET",
+      "endpoint": "https://huggingface.co/api/datasets/RationAI/PanNuke/parquet/default/fold2/0.parquet",
+      "file": "data/raw/pannuke_fold2.parquet",
+      "sha256": "a779daf86cd3ebd25e885e50ec131b7d05e53ad3a6ada21e387d4bc2f9d2b3d8",
+      "record_count": 2523
+    },
+    {
+      "name": "PANNUKE_FOLD3_PARQUET",
+      "endpoint": "https://huggingface.co/api/datasets/RationAI/PanNuke/parquet/default/fold3/0.parquet",
+      "file": "data/raw/pannuke_fold3.parquet",
+      "sha256": "5684f09517e81ff18e570608a54741e4e6715a93cbe08e32dbec3d60513457a0",
+      "record_count": 2722
     }
   ]
 }

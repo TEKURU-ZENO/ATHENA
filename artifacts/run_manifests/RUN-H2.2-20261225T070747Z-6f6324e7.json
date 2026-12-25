@@ -1,0 +1,25 @@
+{
+  "run_id": "RUN-H2.2-20261225T070747Z-6f6324e7",
+  "hypothesis_id": "H2.2",
+  "workstream": "WS2",
+  "code_commit_sha": "baa5d6dfa11ffbad6416649b575ce5a72b0d10ea",
+  "raw_manifest_sha256": "69792fa2dca6891445d73841a3fdb5f6fc3cf4a2bae0ffe701f68580ff0f3ac3",
+  "seed": 42,
+  "timestamp_utc": "2026-12-25T07:07:47Z",
+  "provenance_origins_used": [
+    "PRIOR_HEURISTIC",
+    "INFERRED_MECHANISTIC",
+    "SIMULATED_MECHANISTIC"
+  ],
+  "dataset_boundaries_verified": [
+    "GDC-LONGITUDINAL-AUDIT:CALIBRATION_CV"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "phase3.0-dev",
+  "parameter_version": "v2.4-baseline",
+  "metrics": {
+    "unidentifiable_point_estimate_violations": 0.0
+  },
+  "status": "COMPLETED",
+  "notes": "3.2-P3-106B"
+}

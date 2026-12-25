@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.1.0",
+  "platform": "ATHENA Phase 3 \u2014 WS1 Stage 3.1C",
+  "model_name": "H1.2 PhenotypeUNet (5-class nuclear phenotyping)",
+  "hypothesis_id": "H1.2",
+  "origin": "DERIVED_FROM_OBSERVED",
+  "timestamp_utc": "2026-12-25T05:31:29Z",
+  "intended_use": "Research-only nuclear instance segmentation and 5-class phenotyping of H&E tissue, producing calibrated per-nucleus phenotype probabilities and pixel-space spatial graphs for downstream WS1 analysis.",
+  "prohibited_uses": [
+    "Clinical diagnosis, grading, or individual patient prognosis.",
+    "Asserting immunological subtype from the Inflammatory class, or malignancy from the Epithelial class; PanNuke labels are morphological categories annotated by pathologists, not immunophenotypes.",
+    "Any micron-denominated spatial measurement; MPP is uncalibrated and all distances are pixel-space.",
+    "Direct transfer of PanNuke-trained phenotype calls to LUAD survival modelling without the reproducibility and acquisition checks in P3-104."
+  ],
+  "architecture": {
+    "family": "multi-head U-Net, 4 levels",
+    "heads": {
+      "seg": "2 logits, nucleus vs background",
+      "dist": "1 scalar, per-instance normalized distance transform",
+      "cls": "6 logits, background + 5 phenotypes"
+    },
+    "instance_recovery": "marker-controlled watershed, markers from the distance head",
+    "width": 32,
+    "selected_epoch": 35,
+    "rationale": "A single normalized-distance head replaces HoVer-Net's horizontal/vertical map regression to fit an 8 GB laptop GPU while retaining marker-based separation of touching nuclei."
+  },
+  "training_data": {
+    "dataset": "RationAI/PanNuke",
+    "license": "CC-BY-NC-SA-4.0 (non-commercial)",
+    "train_split": "fold1 (2,656 patches / 63,218 nuclei) \u2014 gradient updates only",
+    "selection_split": "fold2 (2,523 patches / 59,872 nuclei) \u2014 epoch and threshold selection",
+    "locked_test_split": "fold3 (2,722 patches / 66,654 nuclei) \u2014 single evaluation",
+    "sha256": {
+      "fold1": "84428c1abae5015baf6b324f4927fe8558bbb6610137eb047a335aae7d040f25",
+      "fold2": "a779daf86cd3ebd25e885e50ec131b7d05e53ad3a6ada21e387d4bc2f9d2b3d8",
+      "fold3": "5684f09517e81ff18e570608a54741e4e6715a93cbe08e32dbec3d60513457a0"
+    },
+    "survival_linkage": "NONE_PROHIBITED \u2014 never merged into the LUAD survival cohort",
+    "class_balance_note": "Dead is ~1.5% of instances. Inverse-sqrt pixel-frequency class weighting was applied; per-class metrics are reported separately because a global score hides rare-class failure."
+  },
+  "evaluation": {
+    "primary_metric": "mpq (patch-first, PanNuke convention)",
+    "primary_value_locked_test": 0.4117390236691467,
+    "registered_threshold": 0.55,
+    "verdict": "FAILED",
+    "mpq_patch_first": 0.4117390236691467,
+    "mpq_class_first": 0.3393748482501821,
+    "mpq_aggregation": {
+      "primary": "patch_first",
+      "patch_first": "mean over classes defined within a patch, then mean over patches (PanNuke convention)",
+      "class_first": "mean over patches where a class is defined, then mean over classes (rare-class-weighted)",
+      "n_classes_averaged_class_first": 5,
+      "n_patches_contributing_per_class": {
+        "Neoplastic": 1626,
+        "Inflammatory": 1750,
+        "Connective": 2372,
+        "Dead": 199,
+        "Epithelial": 609
+      }
+    },
+    "binary_pq": 0.6286775027663889,
+    "binary_dq": 0.7656451757297477,
+    "binary_sq": 0.8182060575099458,
+    "mean_aji": 0.6708177964813922,
+    "detection_f1": 0.7799939177712341,
+    "multiclass_detection_f1": 0.6471936448126747,
+    "per_class_pq": {
+      "Neoplastic": 0.48761890114566475,
+      "Inflammatory": 0.36060835382735357,
+      "Connective": 0.3547748290846287,
+      "Dead": 0.07221493169981122,
+      "Epithelial": 0.4216572254934522
+    },
+    "per_class_classification": {
+      "Neoplastic": {
+        "precision": 0.8982571402500228,
+        "recall": 0.8797926534989722,
+        "f1": 0.8889290229366082,
+        "support_matched": 22378
+      },
+      "Inflammatory": {
+        "precision": 0.7494332183341548,
+        "recall": 0.8205266565939996,
+        "f1": 0.7833702539797023,
+        "support_matched": 9266
+      },
+      "Connective": {
+        "precision": 0.7866361705603659,
+        "recall": 0.7334348819497334,
+        "f1": 0.7591045246728677,
+        "support_matched": 13130
+      },
+      "Dead": {
+        "precision": 0.4227941176470588,
+        "recall": 0.7903780068728522,
+        "f1": 0.5508982035928144,
+        "support_matched": 582
+      },
+      "Epithelial": {
+        "precision": 0.8691900918452546,
+        "recall": 0.8647376436383774,
+        "f1": 0.8669581511555278,
+        "support_matched": 7223
+      }
+    },
+    "confusion_matrix": [
+      [
+        19688,
+        714,
+        1285,
+        348,
+        343
+      ],
+      [
+        389,
+        7603,
+        984,
+        102,
+        188
+      ],
+      [
+        1267,
+        1649,
+        9630,
+        176,
+        408
+      ],
+      [
+        32,
+        44,
+        45,
+        460,
+        1
+      ],
+      [
+        542,
+        135,
+        298,
+        2,
+        6246
+      ]
+    ],
+    "confusion_labels": [
+      "Neoplastic",
+      "Inflammatory",
+      "Connective",
+      "Dead",
+      "Epithelial"
+    ],
+    "calibration_ece": 0.03918910863105711,
+    "literature_reference": {
+      "hovernet_pannuke_mpq": 0.4629,
+      "hovernet_pannuke_bpq": 0.6596,
+      "source": "Gamper et al. PanNuke / Graham et al. HoVer-Net published benchmark values",
+      "note": "Registered mPQ threshold 0.55 exceeds published SOTA mPQ; a FAIL is the expected honest outcome."
+    }
+  },
+  "lung_subset_diagnostic": {
+    "n_patches": 51,
+    "binary_pq": 0.6148167219977867,
+    "detection_f1": 0.7619934792734048,
+    "multiclass_detection_f1": 0.47741034000931537,
+    "per_class_pq": {
+      "Neoplastic": 0.41566314048113634,
+      "Inflammatory": 0.22221607759449433,
+      "Connective": 0.18838287451873195,
+      "Dead": 0.19007251536448266,
+      "Epithelial": NaN
+    },
+    "mpq_reported_but_not_comparable": 0.28243320701358204,
+    "status": "DIAGNOSTIC ONLY \u2014 not a registered acceptance criterion",
+    "mpq_scale_warning": "Epithelial has ZERO ground-truth instances in every lung patch of folds 2 and 3, so lung mPQ is averaged over a different class set than the global mPQ and is discontinuous in a single Epithelial prediction. Read lung bPQ and detection F1 instead; lung mPQ is recorded for completeness, not for comparison.",
+    "caveat": "PanNuke is pan-cancer across 19 tissues; lung is 51 of 2,722 fold3 patches (1.9%). A global PQ does not establish LUAD-specific phenotype validity. The lung subset is reported as a diagnostic only and is not a registered criterion."
+  },
+  "known_limitations": [
+    "PanNuke is pan-cancer across 19 tissues; lung is under 2% of patches, so a global score does not establish LUAD-specific validity.",
+    "The Dead class is rare and its per-class metrics carry wide uncertainty.",
+    "Phenotype labels are pathologist-annotated morphological categories; they do not establish cell lineage or immune subtype.",
+    "Trained at PanNuke's native magnification (40x). All 1,014 TCGA-LUAD tiles were verified to come from each slide's maximum DeepZoom level, so they are native and not downsampled; but TCGA mixes 20x and 40x objectives and MPP is uncalibrated, so a residual per-slide scale difference of up to 2x cannot be ruled out. Tiles are centre-cropped rather than rescaled for this reason.",
+    "No tissue-compartment (tumour / stroma / immune / necrosis) segmentation is included; nucleus class is not a compartment label.",
+    "A high cross-tile reproducibility figure for a class the model predicts poorly measures reproducible BIAS, not reproducible biology: a class that is wrong the same way on both tile halves correlates well with itself. This applies specifically to frac_dead (r=0.913 with mean absolute difference 0.091, from a class whose locked-test PQ is 0.072 and precision 0.423) and it must not be quoted as evidence of Dead-phenotype validity.",
+    "Cross-tile reproducibility of local spatial contact is LOW (r=0.438 vs the 0.85 criterion), while cross-stain is high (r=0.913). Three tiles do not characterise a slide for local spatial features. The v2.4 heuristic baseline scored 0.857 on the analogous feature because gross size distribution is smooth across regions, whereas neoplastic-immune contact is genuinely heterogeneous within a tumour. Downstream spatial-graph work must sample more tiles or model that heterogeneity explicitly rather than averaging it away."
+  ],
+  "luad_reproducibility": {
+    "n_slides": 169,
+    "primary_metric": "neoplastic_inflammatory_contact",
+    "cross_tile_pearson_r": 0.43770581153826965,
+    "cross_tile_threshold": 0.85,
+    "cross_tile_pass": false,
+    "cross_stain_pearson_r": 0.9127959152744971,
+    "cross_stain_threshold": 0.8,
+    "cross_stain_pass": true,
+    "acquisition_readout_probe": {
+      "status": "OK",
+      "n": 169,
+      "target": "slide_preparation_DX_vs_frozen",
+      "raw_cv_auc": 0.5209269662921348,
+      "cv_auc_from_h1_2_phenotype_features": 0.5209269662921348,
+      "auc_folded_around_chance": true,
+      "separability_above_chance": 0.020926966292134752,
+      "h1_1_heuristic_feature_baseline_auc": 0.675,
+      "improved_over_h1_1": true,
+      "interpretation": "Lower is better, floor 0.5. The AUC is folded as max(auc, 1-auc) because an inverted-sign AUC still means preparation is recoverable. An AUC at or above the 0.675 H1.1 baseline means the new phenotype representation still encodes how the slide was prepared."
+    },
+    "caveat": "TCGA-LUAD has no nuclear ground truth. These are REPRODUCIBILITY measurements of phenotype composition under tile resampling and colour perturbation, not accuracy. All quantities are pixel-space; MPP is uncalibrated so no micron claim is made. Tiles are native-magnification (verified max DeepZoom level) but TCGA mixes 20x and 40x objectives, so a residual per-slide scale difference of up to 2x relative to PanNuke's 40x training data cannot be excluded. Reproducibility is affected less than absolute composition would be, since both compared views share any such offset."
+  }
+}

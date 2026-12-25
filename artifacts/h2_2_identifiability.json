@@ -1,0 +1,280 @@
+{
+  "stage": "3.2-P3-106B",
+  "hypothesis_id": "H2.2",
+  "run_id": "RUN-H2.2-20261225T070747Z-6f6324e7",
+  "timestamp_utc": "2026-12-25T07:43:51Z",
+  "elapsed_seconds": 2163.5194449424744,
+  "identifiability_report": {
+    "origin": "SIMULATED_MECHANISTIC",
+    "structural_identifiability": {
+      "method": "Per-parameter null-space participation from SVD of the log-parameter sensitivity matrix over a clinically realistic observation schedule [364, 728, 1092, 1456] days (median spacing 361d, measured from real GDC follow-ups)",
+      "jacobian_rank": 2,
+      "n_parameters": 7,
+      "structurally_identifiable": false,
+      "structurally_identifiable_params": [
+        "r_R",
+        "K"
+      ],
+      "structurally_unidentifiable_params": [
+        "r_S",
+        "alpha",
+        "beta",
+        "R0_fraction",
+        "E_max"
+      ],
+      "notes": "Singular values [2.214425, 0.03788, 3e-06, 0.0]. A parameter is called structurally unidentifiable when its participation in the near-null right singular directions exceeds 0.5, i.e. it cannot be separated from the parameter combination it is confounded with no matter how many visits are added at this schedule. Participation per parameter: {'r_S': 0.9992, 'r_R': 0.1588, 'alpha': 1.0, 'beta': 0.997, 'K': 0.0738, 'R0_fraction': 0.9916, 'E_max': 0.9969}."
+    },
+    "practical_identifiability": {
+      "fim_condition_number": 8.215591352170292e+24,
+      "classification": "NON_IDENTIFIABLE",
+      "profile_bounds_95": {
+        "r_S": [
+          null,
+          null
+        ],
+        "r_R": [
+          0.009961174629530398,
+          null
+        ],
+        "alpha": [
+          null,
+          null
+        ],
+        "beta": [
+          null,
+          null
+        ],
+        "K": [
+          42.73794071446652,
+          null
+        ],
+        "R0_fraction": [
+          null,
+          null
+        ],
+        "E_max": [
+          null,
+          null
+        ]
+      },
+      "n_observations": 4,
+      "notes": "Profile likelihood over 4 simulated visits at the real median follow-up spacing, log-burden noise SD 0.25, 95% threshold Delta(-2logL) = 3.841. 0 of 7 parameters are bounded on BOTH sides; a one-sided bound is not an interval and does not license a point estimate. Observations are SIMULATED_MECHANISTIC: they probe the schedule and the model, never a real patient."
+    },
+    "posterior_uncertainty": {
+      "parameter_intervals": {
+        "r_S": {
+          "p05": 0.02061180494423002,
+          "median": 0.044055296553356965,
+          "p95": 0.10559728166421685
+        },
+        "r_R": {
+          "p05": 0.020170533836963357,
+          "median": 0.036094996202973226,
+          "p95": 0.07929756890913346
+        },
+        "alpha": {
+          "p05": 0.2677152763940315,
+          "median": 0.6295337934685689,
+          "p95": 1.407993053031053
+        },
+        "beta": {
+          "p05": 0.9078172673576699,
+          "median": 1.938227389396412,
+          "p95": 4.084977963036477
+        },
+        "K": {
+          "p05": 58.47748960791188,
+          "median": 77.40204275932614,
+          "p95": 117.18075527185907
+        },
+        "R0_fraction": {
+          "p05": 0.08635566484723456,
+          "median": 0.19960143573730277,
+          "p95": 0.46987117573099985
+        },
+        "E_max": {
+          "p05": 0.05309925678624317,
+          "median": 0.12100926311281138,
+          "p95": 0.28331001031760383
+        }
+      },
+      "prior_variance_shrinkage_ratio": {
+        "r_S": 0.0739,
+        "r_R": 0.3118,
+        "alpha": 0.0,
+        "beta": 0.1654,
+        "K": 0.8009,
+        "R0_fraction": 0.0,
+        "E_max": 0.011
+      },
+      "point_estimate_allowed": {
+        "r_S": false,
+        "r_R": true,
+        "alpha": false,
+        "beta": false,
+        "K": true,
+        "R0_fraction": false,
+        "E_max": false
+      }
+    },
+    "warning": "Observations in this analysis are SIMULATED_MECHANISTIC. The result is a statement about what the model and the real clinical observation schedule could support IF burden were measured; it is not a recovered biology of any patient. No parameter marked interval_or_unidentified may appear in any downstream biological claim."
+  },
+  "per_parameter_decisions": {
+    "r_S": {
+      "structural_identifiable": false,
+      "practical_two_sided_bounded": false,
+      "posterior_informative": false,
+      "point_estimate_emitted": false,
+      "reported_as": "interval_or_unidentified",
+      "refusal_reasons": [
+        "structurally confounded (null-space participation 0.999 > 0.5)",
+        "profile likelihood not bounded on both sides at 95%",
+        "posterior variance shrinkage 0.074 < 0.25"
+      ],
+      "null_space_participation": 0.9992,
+      "posterior_shrinkage": 0.0739,
+      "profile_bounds_95": [
+        null,
+        null
+      ]
+    },
+    "r_R": {
+      "structural_identifiable": true,
+      "practical_two_sided_bounded": false,
+      "posterior_informative": true,
+      "point_estimate_emitted": false,
+      "reported_as": "interval_or_unidentified",
+      "refusal_reasons": [
+        "profile likelihood not bounded on both sides at 95%"
+      ],
+      "null_space_participation": 0.1588,
+      "posterior_shrinkage": 0.3118,
+      "profile_bounds_95": [
+        0.009961174629530398,
+        null
+      ]
+    },
+    "alpha": {
+      "structural_identifiable": false,
+      "practical_two_sided_bounded": false,
+      "posterior_informative": false,
+      "point_estimate_emitted": false,
+      "reported_as": "interval_or_unidentified",
+      "refusal_reasons": [
+        "structurally confounded (null-space participation 1.000 > 0.5)",
+        "profile likelihood not bounded on both sides at 95%",
+        "posterior variance shrinkage 0.000 < 0.25"
+      ],
+      "null_space_participation": 1.0,
+      "posterior_shrinkage": 0.0,
+      "profile_bounds_95": [
+        null,
+        null
+      ]
+    },
+    "beta": {
+      "structural_identifiable": false,
+      "practical_two_sided_bounded": false,
+      "posterior_informative": false,
+      "point_estimate_emitted": false,
+      "reported_as": "interval_or_unidentified",
+      "refusal_reasons": [
+        "structurally confounded (null-space participation 0.997 > 0.5)",
+        "profile likelihood not bounded on both sides at 95%",
+        "posterior variance shrinkage 0.165 < 0.25"
+      ],
+      "null_space_participation": 0.997,
+      "posterior_shrinkage": 0.1654,
+      "profile_bounds_95": [
+        null,
+        null
+      ]
+    },
+    "K": {
+      "structural_identifiable": true,
+      "practical_two_sided_bounded": false,
+      "posterior_informative": true,
+      "point_estimate_emitted": false,
+      "reported_as": "interval_or_unidentified",
+      "refusal_reasons": [
+        "profile likelihood not bounded on both sides at 95%"
+      ],
+      "null_space_participation": 0.0738,
+      "posterior_shrinkage": 0.8009,
+      "profile_bounds_95": [
+        42.73794071446652,
+        null
+      ]
+    },
+    "R0_fraction": {
+      "structural_identifiable": false,
+      "practical_two_sided_bounded": false,
+      "posterior_informative": false,
+      "point_estimate_emitted": false,
+      "reported_as": "interval_or_unidentified",
+      "refusal_reasons": [
+        "structurally confounded (null-space participation 0.992 > 0.5)",
+        "profile likelihood not bounded on both sides at 95%",
+        "posterior variance shrinkage 0.000 < 0.25"
+      ],
+      "null_space_participation": 0.9916,
+      "posterior_shrinkage": 0.0,
+      "profile_bounds_95": [
+        null,
+        null
+      ]
+    },
+    "E_max": {
+      "structural_identifiable": false,
+      "practical_two_sided_bounded": false,
+      "posterior_informative": false,
+      "point_estimate_emitted": false,
+      "reported_as": "interval_or_unidentified",
+      "refusal_reasons": [
+        "structurally confounded (null-space participation 0.997 > 0.5)",
+        "profile likelihood not bounded on both sides at 95%",
+        "posterior variance shrinkage 0.011 < 0.25"
+      ],
+      "null_space_participation": 0.9969,
+      "posterior_shrinkage": 0.011,
+      "profile_bounds_95": [
+        null,
+        null
+      ]
+    }
+  },
+  "summary": {
+    "observation_schedule_days": [
+      364,
+      728,
+      1092,
+      1456
+    ],
+    "schedule_source": "median spacing of real GDC follow-up visits measured in H2.3 (361 days)",
+    "log_burden_noise_sd": 0.25,
+    "n_parameters": 7,
+    "n_point_estimates_allowed": 0,
+    "n_refused": 7,
+    "unidentifiable_point_estimate_violations": 0,
+    "fim_condition_number": 8.215591352170292e+24,
+    "practical_classification": "NON_IDENTIFIABLE",
+    "posterior_effective_sample_size": 331.51007883121184,
+    "all_three_partitions_present": true,
+    "finding": "Under realistic clinical surveillance (4 visits at ~1-year spacing) and optimistic 0.25 log-scale burden noise, 0 of 7 mechanistic parameters clear all three identifiability levels. This bounds what an empirical WS2 mechanistic study could ever recover on this schedule, independently of whether burden data becomes available."
+  },
+  "h2_2_acceptance_gate": {
+    "unidentifiable_point_estimate_violations": 0,
+    "criterion_met": true,
+    "all_three_partitions_present": true,
+    "partition_keys_found": [
+      "posterior_uncertainty",
+      "practical_identifiability",
+      "structural_identifiability",
+      "warning"
+    ],
+    "n_parameters": 7,
+    "n_emitted_as_point_estimates": 0
+  },
+  "verdict": "PASSED",
+  "claim_scope": "This bounds what a mechanistic WS2 study could recover on a realistic clinical surveillance schedule. It is a property of the schedule and the model, not of any patient, and no parameter value here is presented as a recovered biological quantity."
+}

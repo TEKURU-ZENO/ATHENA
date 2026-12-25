@@ -1,0 +1,28 @@
+{
+  "run_id": "RUN-H1.3-20261225T072523Z-3a201d50",
+  "hypothesis_id": "H1.3",
+  "workstream": "WS1",
+  "code_commit_sha": "baa5d6dfa11ffbad6416649b575ce5a72b0d10ea",
+  "raw_manifest_sha256": "69792fa2dca6891445d73841a3fdb5f6fc3cf4a2bae0ffe701f68580ff0f3ac3",
+  "seed": 42,
+  "timestamp_utc": "2026-12-25T07:25:23Z",
+  "provenance_origins_used": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "dataset_boundaries_verified": [
+    "PANNUKE-FOLD1:BENCHMARK_TRAIN",
+    "PANNUKE-FOLD2:BENCHMARK_TRAIN",
+    "PANNUKE-FOLD3:BENCHMARK_TEST",
+    "TCGA-LUAD-WSI-DENSE:CALIBRATION_CV",
+    "IMAGENET-1K-PRETRAIN:PRETRAINING_EXTERNAL"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "phase3.0-dev",
+  "parameter_version": "v2.4-baseline",
+  "metrics": {
+    "multiclass_phenotype_pq": 0.41119375493906346
+  },
+  "status": "COMPLETED",
+  "notes": "3.1D-P3-105"
+}

@@ -1,0 +1,384 @@
+{
+  "stage": "3.1B-P3-102I-FAILURE-ANALYSIS",
+  "hypothesis_id": "H1.1",
+  "hypothesis_status": "FAILED (immutable; this analysis does not re-open it)",
+  "timestamp_utc": "2026-12-25T03:59:54Z",
+  "locked_test_reopened": false,
+  "n_patients": 141,
+  "scope": "Explanatory diagnostics over existing Stage 3.1B artifacts. No model selection, no threshold change, no new evaluation on the H1.1 locked test split.",
+  "D1_confounding_structure": {
+    "hematoxylin_by_preparation": {
+      "groups": {
+        "DX_FFPE": {
+          "n": 68,
+          "mean": 0.09772669117647059,
+          "sd": 0.027319327853479323
+        },
+        "FROZEN_BS_TS": {
+          "n": 73,
+          "mean": 0.10257205479452054,
+          "sd": 0.02632426681309388
+        }
+      },
+      "kruskal_H": 1.2595022187921927,
+      "kruskal_p": 0.2617453348063096,
+      "mannwhitney_p": 0.2626232362027755,
+      "eta_squared": 0.008205909342053818
+    },
+    "hematoxylin_by_tss": {
+      "n_sites_with_ge3_patients": 14,
+      "n_distinct_sites": 28,
+      "kruskal_H": 24.541658269368384,
+      "kruskal_p": 0.026497938875990768,
+      "eta_squared": 0.21607148138194404
+    },
+    "stain_batch_vs_preparation": {
+      "contingency": {
+        "DX_FFPE": {
+          "dark_hematoxylin": 32,
+          "light_hematoxylin": 36
+        },
+        "FROZEN_BS_TS": {
+          "dark_hematoxylin": 38,
+          "light_hematoxylin": 35
+        }
+      },
+      "chi2": 0.18006432024864838,
+      "chi2_p": 0.6713179705682637,
+      "odds_ratio": 0.8187134502923976,
+      "fisher_p": 0.6144573987316937,
+      "cramers_v": 0.03573586317212837
+    },
+    "stain_batch_vs_stage": {
+      "contingency": {
+        "I": {
+          "dark_hematoxylin": 39,
+          "light_hematoxylin": 36
+        },
+        "II": {
+          "dark_hematoxylin": 18,
+          "light_hematoxylin": 11
+        },
+        "III": {
+          "dark_hematoxylin": 12,
+          "light_hematoxylin": 16
+        },
+        "IV": {
+          "dark_hematoxylin": 1,
+          "light_hematoxylin": 8
+        }
+      },
+      "chi2": 7.818829271193664,
+      "chi2_p": 0.04990817501719777
+    },
+    "stain_batch_vs_event": {
+      "contingency": {
+        "0": {
+          "dark_hematoxylin": 49,
+          "light_hematoxylin": 48
+        },
+        "1": {
+          "dark_hematoxylin": 21,
+          "light_hematoxylin": 23
+        }
+      },
+      "odds_ratio": 1.1180555555555556,
+      "fisher_p": 0.8561419366673069
+    }
+  },
+  "D2_domain_predictability": {
+    "predict_preparation_from_morphology": {
+      "n": 141,
+      "n_positive_DX": 68,
+      "features_used": [
+        "n_nuclei",
+        "nuclei_per_10k_tissue_px",
+        "area_rel_mean",
+        "area_cv",
+        "eccentricity_mean",
+        "solidity_mean",
+        "frac_small_round",
+        "frac_large",
+        "frac_elongated",
+        "frac_other",
+        "mean_degree",
+        "edge_len_rel_mean",
+        "large_small_round_contact",
+        "same_class_edge_frac"
+      ],
+      "cv_auc": 0.6748589846897664,
+      "cv_balanced_accuracy": 0.628726833199033,
+      "permutation_null_mean_auc": 0.49923146655922646,
+      "permutation_null_p": 0.005,
+      "interpretation": "AUC well above the permutation null means the Phase 2 morphology features encode slide preparation, not tumour biology alone."
+    },
+    "predict_tissue_source_site_one_vs_rest": {
+      "sites_tested": {
+        "44": {
+          "n_positive": 21,
+          "cv_auc": 0.46388888888888885,
+          "cv_balanced_accuracy": 0.49166666666666664
+        },
+        "55": {
+          "n_positive": 20,
+          "cv_auc": 0.6739669421487603,
+          "cv_balanced_accuracy": 0.49173553719008267
+        },
+        "50": {
+          "n_positive": 11,
+          "cv_auc": 0.7,
+          "cv_balanced_accuracy": 0.5
+        },
+        "49": {
+          "n_positive": 10,
+          "cv_auc": 0.5625954198473283,
+          "cv_balanced_accuracy": 0.4961832061068702
+        }
+      },
+      "mean_auc": 0.6001128127212444,
+      "max_auc": 0.7,
+      "n_sites_auc_above_0_70": 0
+    },
+    "predict_site_multiclass": {
+      "n": 62,
+      "n_classes": 4,
+      "chance_balanced_accuracy": 0.25,
+      "cv_balanced_accuracy": 0.3957792207792208,
+      "ratio_over_chance": 1.5831168831168831
+    }
+  },
+  "D3_stage_structure": {
+    "stage_distribution_by_stain_batch": {
+      "I": {
+        "dark_hematoxylin": 0.5571,
+        "light_hematoxylin": 0.507
+      },
+      "II": {
+        "dark_hematoxylin": 0.2571,
+        "light_hematoxylin": 0.1549
+      },
+      "III": {
+        "dark_hematoxylin": 0.1714,
+        "light_hematoxylin": 0.2254
+      },
+      "IV": {
+        "dark_hematoxylin": 0.0143,
+        "light_hematoxylin": 0.1127
+      }
+    },
+    "stage_counts_by_stain_batch": {
+      "I": {
+        "dark_hematoxylin": 39,
+        "light_hematoxylin": 36
+      },
+      "II": {
+        "dark_hematoxylin": 18,
+        "light_hematoxylin": 11
+      },
+      "III": {
+        "dark_hematoxylin": 12,
+        "light_hematoxylin": 16
+      },
+      "IV": {
+        "dark_hematoxylin": 1,
+        "light_hematoxylin": 8
+      }
+    },
+    "late_stage_by_stain_batch": {
+      "contingency": {
+        "0": {
+          "dark_hematoxylin": 57,
+          "light_hematoxylin": 47
+        },
+        "1": {
+          "dark_hematoxylin": 13,
+          "light_hematoxylin": 24
+        }
+      },
+      "odds_ratio": 2.2389525368248773,
+      "fisher_p": 0.055061757501386976
+    },
+    "pathologist_tissue_composition_by_stain_batch": {
+      "percent_tumor_nuclei": {
+        "light_mean": 72.06896551724138,
+        "dark_mean": 72.71212121212122,
+        "n_light": 29,
+        "n_dark": 33,
+        "mannwhitney_p": 0.8196591767051362
+      },
+      "percent_stromal_cells": {
+        "light_mean": 15.051724137931034,
+        "dark_mean": 11.151515151515152,
+        "n_light": 29,
+        "n_dark": 33,
+        "mannwhitney_p": 0.5625000818795058
+      },
+      "percent_lymphocyte_infiltration": {
+        "light_mean": 10.18421052631579,
+        "dark_mean": 15.0625,
+        "n_light": 19,
+        "n_dark": 16,
+        "mannwhitney_p": 0.11867158290427254
+      },
+      "percent_necrosis": {
+        "light_mean": 2.2413793103448274,
+        "dark_mean": 3.984848484848485,
+        "n_light": 29,
+        "n_dark": 33,
+        "mannwhitney_p": 0.11747473286453593
+      }
+    }
+  },
+  "D4_normalization_perturbation": {
+    "cache_file": "ws1_h1_1_tile_cache_528649c095_afb3276036_s42_mraw_macenko_vahadane_a2.pkl",
+    "n_tiles_compared": 392,
+    "macenko": {
+      "nucleus_count": {
+        "raw_mean": 218.9923469387755,
+        "macenko_mean": 210.41326530612244,
+        "mean_abs_relative_change": 0.1003844899103575,
+        "pearson_r": 0.9231146881419592,
+        "spearman_r": 0.9255769756320285,
+        "wilcoxon_p": 2.521141418364446e-13
+      },
+      "median_area_px": {
+        "raw_mean": 124.21045918367346,
+        "macenko_mean": 121.9859693877551,
+        "mean_abs_relative_change": 0.06875301885615068,
+        "pearson_r": 0.9608067528960013,
+        "spearman_r": 0.9699199140124785,
+        "wilcoxon_p": 9.492804117050849e-06
+      },
+      "mean_eccentricity": {
+        "raw_mean": 0.7334885428815088,
+        "macenko_mean": 0.7337518572673262,
+        "mean_abs_relative_change": 0.009976595347441702,
+        "pearson_r": 0.8837505016448083,
+        "spearman_r": 0.8774557947971754,
+        "wilcoxon_p": 0.10065381589043373
+      },
+      "mean_solidity": {
+        "raw_mean": 0.9096832173626413,
+        "macenko_mean": 0.9102342454110308,
+        "mean_abs_relative_change": 0.004026717603814338,
+        "pearson_r": 0.9106451891239199,
+        "spearman_r": 0.9228971376137576,
+        "wilcoxon_p": 0.01967813205514963
+      },
+      "mean_hematoxylin": {
+        "raw_mean": 0.09989694239328925,
+        "macenko_mean": 0.08862451954950518,
+        "mean_abs_relative_change": 0.23563492200893804,
+        "pearson_r": 0.5726555865498426,
+        "spearman_r": 0.6971945100642315,
+        "wilcoxon_p": 1.6251893898506798e-13
+      }
+    },
+    "vahadane": {
+      "nucleus_count": {
+        "raw_mean": 218.9923469387755,
+        "vahadane_mean": 218.61989795918367,
+        "mean_abs_relative_change": 0.078484191483733,
+        "pearson_r": 0.9190974006416021,
+        "spearman_r": 0.9170549995279584,
+        "wilcoxon_p": 1.3316140482689166e-05
+      },
+      "median_area_px": {
+        "raw_mean": 124.21045918367346,
+        "vahadane_mean": 125.35969387755102,
+        "mean_abs_relative_change": 0.06845195707398498,
+        "pearson_r": 0.9679022242797461,
+        "spearman_r": 0.9649333267056445,
+        "wilcoxon_p": 0.009166998005887812
+      },
+      "mean_eccentricity": {
+        "raw_mean": 0.7334885428815088,
+        "vahadane_mean": 0.7331838481725258,
+        "mean_abs_relative_change": 0.010413094691801104,
+        "pearson_r": 0.8845659829548139,
+        "spearman_r": 0.8782223808873033,
+        "wilcoxon_p": 0.7522172882641904
+      },
+      "mean_solidity": {
+        "raw_mean": 0.9096832173626413,
+        "vahadane_mean": 0.9088535409210621,
+        "mean_abs_relative_change": 0.003827099760878731,
+        "pearson_r": 0.9295265023975188,
+        "spearman_r": 0.9421655817986005,
+        "wilcoxon_p": 9.854704367125757e-05
+      },
+      "mean_hematoxylin": {
+        "raw_mean": 0.09989694239328925,
+        "vahadane_mean": 0.08408225107402344,
+        "mean_abs_relative_change": 0.2449776829164839,
+        "pearson_r": 0.5485120265145003,
+        "spearman_r": 0.635748092798354,
+        "wilcoxon_p": 2.8467592695461395e-23
+      }
+    },
+    "interpretation": "A colour-only intervention should leave nucleus count and shape essentially fixed (relative change near 0, rank correlation near 1). Departures mean the A1/A2 arms changed the measured morphology, so their survival deltas confound colour with segmentation behaviour."
+  },
+  "D5_normalization_failures": {
+    "total_tiles_processed": 846,
+    "macenko_failures": 20,
+    "vahadane_failures": 14,
+    "macenko_failure_rate": 0.02364,
+    "vahadane_failure_rate": 0.01655,
+    "macenko_reasons": {
+      "COLLAPSED_STAIN_ANGLE_SPAN": 6,
+      "EMPTY_OR_LOW_TISSUE": 14
+    },
+    "vahadane_reasons": {
+      "EMPTY_OR_LOW_TISSUE": 14
+    },
+    "failures_by_preparation": {
+      "DX_FFPE": 30,
+      "FROZEN_BS_TS": 4
+    },
+    "failures_by_stain_batch": {
+      "dark_hematoxylin": 19,
+      "light_hematoxylin": 15
+    },
+    "n_distinct_patients_affected": 9,
+    "cohort_preparation_baseline_fraction": {
+      "FROZEN_BS_TS": 0.5177,
+      "DX_FFPE": 0.4823
+    },
+    "interpretation": "Failures are a selection mechanism: tiles that cannot be normalized are dropped or fall back to raw, so the A1/A2 arms are evaluated on a slightly different tile population than A0. If failures concentrate in one preparation group, the arms are not comparing like with like."
+  },
+  "D6_partition_stability": {
+    "n_patients": 141,
+    "n_events": 44,
+    "features_used": [
+      "n_nuclei",
+      "nuclei_per_10k_tissue_px",
+      "area_rel_mean",
+      "area_cv",
+      "eccentricity_mean",
+      "solidity_mean",
+      "frac_small_round",
+      "frac_large",
+      "frac_elongated",
+      "frac_other",
+      "mean_degree",
+      "edge_len_rel_mean",
+      "large_small_round_contact",
+      "same_class_edge_frac"
+    ],
+    "observed_hematoxylin_split_cross_c": [
+      0.47865459249676584,
+      0.4215962441314554
+    ],
+    "observed_mean_cross_c": 0.4501254183141106,
+    "random_repartition": {
+      "n_splits_evaluated": 400,
+      "mean_c": 0.530065405635279,
+      "sd_c": 0.0661942930057332,
+      "p05": 0.41594490122765865,
+      "p50": 0.5329307722044552,
+      "p95": 0.635616807729758
+    },
+    "observed_percentile_within_random": 0.11,
+    "interpretation": "If random repartitions produce a C-index spread that comfortably spans the observed hematoxylin-split value, then the reported cross-stain degradation is within partition noise and is not evidence of a specifically STAIN-driven effect."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "run_id": "RUN-H2.3-20261225T055752Z-62ea137c",
+  "hypothesis_id": "H2.3",
+  "workstream": "WS2",
+  "code_commit_sha": "1465204dfcb150cbff15533a13b24c5718244ec7",
+  "raw_manifest_sha256": "43e4ad342382d66745385145f088873722ba7c6e9927c040a3663c72721f2f07",
+  "seed": 42,
+  "timestamp_utc": "2026-12-25T05:57:52Z",
+  "provenance_origins_used": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "dataset_boundaries_verified": [
+    "GDC-LONGITUDINAL-FOLLOWUPS:CALIBRATION_CV",
+    "GDC-LONGITUDINAL-HELDOUT:BENCHMARK_TEST"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "phase3.0-dev",
+  "parameter_version": "v2.4-baseline",
+  "metrics": {
+    "heldout_next_state_logloss_ratio_vs_persistence": 0.6663244411673424,
+    "conformal_coverage_abs_error": 0.003225806451612856,
+    "unidentifiable_transition_point_estimates": 0,
+    "empirical_coverage": 0.9032258064516129
+  },
+  "status": "COMPLETED",
+  "notes": "3.2B-P3-106"
+}

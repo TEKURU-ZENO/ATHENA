@@ -1,0 +1,1302 @@
+{
+  "stage": "3.1B-P3-102G-VALIDATION",
+  "hypothesis_id": "H1.1",
+  "pixel_space_only_policy": true,
+  "test_partition_opened": false,
+  "normalization_failures": {
+    "total_tiles_processed": 684,
+    "macenko_failures": 20,
+    "macenko_failure_rate": 0.02924,
+    "macenko_failure_reasons": {
+      "COLLAPSED_STAIN_ANGLE_SPAN": 6,
+      "EMPTY_OR_LOW_TISSUE": 14
+    },
+    "vahadane_failures": 14,
+    "vahadane_failure_rate": 0.02047,
+    "vahadane_failure_reasons": {
+      "EMPTY_OR_LOW_TISSUE": 14
+    },
+    "failure_records_sample": [
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-05-4384_1ad420dd_L15_20_28.png",
+        "patient_key": "TCGA-LUAD:TCGA-05-4384",
+        "prep": "BS",
+        "method": "macenko",
+        "reason": "COLLAPSED_STAIN_ANGLE_SPAN"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-05-4384_1ad420dd_L15_18_30.png",
+        "patient_key": "TCGA-LUAD:TCGA-05-4384",
+        "prep": "BS",
+        "method": "macenko",
+        "reason": "COLLAPSED_STAIN_ANGLE_SPAN"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-05-4384_1ad420dd_L15_20_33.png",
+        "patient_key": "TCGA-LUAD:TCGA-05-4384",
+        "prep": "BS",
+        "method": "macenko",
+        "reason": "COLLAPSED_STAIN_ANGLE_SPAN"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-05-4384_1ad420dd_L15_15_32.png",
+        "patient_key": "TCGA-LUAD:TCGA-05-4384",
+        "prep": "BS",
+        "method": "macenko",
+        "reason": "COLLAPSED_STAIN_ANGLE_SPAN"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-49-4501_910fdcf7_L18_130_30.png",
+        "patient_key": "TCGA-LUAD:TCGA-49-4501",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-49-4501_910fdcf7_L18_130_30.png",
+        "patient_key": "TCGA-LUAD:TCGA-49-4501",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-49-6742_284ce9f3_L18_155_65.png",
+        "patient_key": "TCGA-LUAD:TCGA-49-6742",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-49-6742_284ce9f3_L18_155_65.png",
+        "patient_key": "TCGA-LUAD:TCGA-49-6742",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-49-6742_284ce9f3_L18_24_7.png",
+        "patient_key": "TCGA-LUAD:TCGA-49-6742",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-49-6742_284ce9f3_L18_24_7.png",
+        "patient_key": "TCGA-LUAD:TCGA-49-6742",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-49-6745_94a35fa3_L18_138_52.png",
+        "patient_key": "TCGA-LUAD:TCGA-49-6745",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-49-6745_94a35fa3_L18_138_52.png",
+        "patient_key": "TCGA-LUAD:TCGA-49-6745",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-49-6745_94a35fa3_L18_120_47.png",
+        "patient_key": "TCGA-LUAD:TCGA-49-6745",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-49-6745_94a35fa3_L18_120_47.png",
+        "patient_key": "TCGA-LUAD:TCGA-49-6745",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-73-4676_cd2bf553_L15_14_20.png",
+        "patient_key": "TCGA-LUAD:TCGA-73-4676",
+        "prep": "TS",
+        "method": "macenko",
+        "reason": "COLLAPSED_STAIN_ANGLE_SPAN"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-78-7159_8e574fba_L18_14_33.png",
+        "patient_key": "TCGA-LUAD:TCGA-78-7159",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-78-7159_8e574fba_L18_14_33.png",
+        "patient_key": "TCGA-LUAD:TCGA-78-7159",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-78-7159_8e574fba_L18_58_16.png",
+        "patient_key": "TCGA-LUAD:TCGA-78-7159",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-78-7159_8e574fba_L18_58_16.png",
+        "patient_key": "TCGA-LUAD:TCGA-78-7159",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-78-7159_8e574fba_L18_20_30.png",
+        "patient_key": "TCGA-LUAD:TCGA-78-7159",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-78-7159_8e574fba_L18_20_30.png",
+        "patient_key": "TCGA-LUAD:TCGA-78-7159",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-86-8076_64cc65c6_L17_13_9.png",
+        "patient_key": "TCGA-LUAD:TCGA-86-8076",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "COLLAPSED_STAIN_ANGLE_SPAN"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A4YF_3c403eb4_L18_98_25.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A4YF",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A4YF_3c403eb4_L18_98_25.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A4YF",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A55O_96ede129_L18_77_23.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A55O",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A55O_96ede129_L18_77_23.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A55O",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A55O_96ede129_L18_94_11.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A55O",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A55O_96ede129_L18_94_11.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A55O",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A55O_96ede129_L18_25_26.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A55O",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A55O_96ede129_L18_25_26.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A55O",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A55O_96ede129_L18_19_34.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A55O",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A55O_96ede129_L18_19_34.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A55O",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A55O_96ede129_L18_92_13.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A55O",
+        "prep": "DX",
+        "method": "macenko",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      },
+      {
+        "tile_path": "data/raw/wsi_fullres_tiles/TCGA-NJ-A55O_96ede129_L18_92_13.png",
+        "patient_key": "TCGA-LUAD:TCGA-NJ-A55O",
+        "prep": "DX",
+        "method": "vahadane",
+        "reason": "EMPTY_OR_LOW_TISSUE"
+      }
+    ]
+  },
+  "template_sensitivity_trainval": {
+    "macenko_val_c_by_template": {
+      "T1_all_train_median": 0.363,
+      "T2_dx_ffpe_train": 0.363,
+      "T3_light_train_half": 0.3151
+    },
+    "vahadane_val_c_by_template": {
+      "T1_all_train_median": 0.3973,
+      "T2_dx_ffpe_train": 0.4178,
+      "T3_light_train_half": 0.3973
+    },
+    "macenko_val_c_sd": 0.0226,
+    "vahadane_val_c_sd": 0.0097
+  },
+  "validation_results": {
+    "clinical_only_reference_eval_split": {
+      "n_train": 86,
+      "n_eval": 28,
+      "events_eval": 9,
+      "selected_penalty": 0.5,
+      "c_index": 0.6096,
+      "ci95": [
+        0.383,
+        0.8333
+      ],
+      "uno_c_index": 0.633,
+      "uno_ci95": [
+        0.3875,
+        0.8474
+      ],
+      "integrated_brier_score": 0.1496,
+      "integrated_brier_km_null": 0.1434
+    },
+    "arms": {
+      "A0": {
+        "description": "Original RGB (unnormalized baseline)",
+        "wsi_only_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 0.5,
+          "c_index": 0.5137,
+          "ci95": [
+            0.2649,
+            0.7837
+          ],
+          "uno_c_index": 0.4186,
+          "uno_ci95": [
+            0.1987,
+            0.7208
+          ],
+          "integrated_brier_score": 0.1509,
+          "integrated_brier_km_null": 0.1434
+        },
+        "wsi_plus_clinical_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 0.5,
+          "c_index": 0.5068,
+          "ci95": [
+            0.2813,
+            0.7502
+          ],
+          "uno_c_index": 0.4659,
+          "uno_ci95": [
+            0.253,
+            0.7128
+          ],
+          "integrated_brier_score": 0.1592,
+          "integrated_brier_km_null": 0.1434
+        },
+        "cross_stain_light_to_dark": {
+          "n_train": 59,
+          "n_eval": 55,
+          "events_eval": 17,
+          "selected_penalty": 0.5,
+          "c_index": 0.5933,
+          "ci95": [
+            0.4241,
+            0.7363
+          ],
+          "uno_c_index": 0.5085,
+          "uno_ci95": [
+            0.3235,
+            0.6844
+          ],
+          "integrated_brier_score": 0.1802,
+          "integrated_brier_km_null": 0.1657
+        },
+        "cross_stain_dark_to_light": {
+          "n_train": 55,
+          "n_eval": 59,
+          "events_eval": 19,
+          "selected_penalty": 25.0,
+          "c_index": 0.5197,
+          "ci95": [
+            0.3617,
+            0.6716
+          ],
+          "uno_c_index": 0.4317,
+          "uno_ci95": [
+            0.3103,
+            0.6436
+          ],
+          "integrated_brier_score": 0.1693,
+          "integrated_brier_km_null": 0.1639
+        },
+        "mean_cross_stain_c_index": 0.5565,
+        "preparation_stratified_cross_stain": {
+          "DX": {
+            "n": 35,
+            "events": 10,
+            "c_index": 0.6684,
+            "ci95": [
+              0.4315,
+              0.8431
+            ]
+          },
+          "BS": {
+            "n": 29,
+            "events": 11,
+            "c_index": 0.4725,
+            "ci95": [
+              0.289,
+              0.6729
+            ]
+          },
+          "TS": {
+            "n": 50,
+            "events": 15,
+            "c_index": 0.5592,
+            "ci95": [
+              0.3778,
+              0.7234
+            ]
+          }
+        },
+        "representation_and_morphology": {
+          "mean_cross_stain_ks": 0.2356,
+          "mean_cross_stain_w1": 0.3603,
+          "mean_tss_variance_fraction": 0.2496,
+          "max_tss_variance_fraction": 0.3476,
+          "mean_abs_corr_with_raw_hematoxylin": 0.1019,
+          "perturbation_cosine_similarity_mean": 0.9445,
+          "morphology_preservation": {
+            "nuclei_count_ratio_vs_A0": 1.0,
+            "median_area_ratio_vs_A0": 1.0,
+            "tissue_fraction_abs_diff_vs_A0": 0.0
+          }
+        }
+      },
+      "A1": {
+        "description": "Macenko stain normalization",
+        "wsi_only_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 25.0,
+          "c_index": 0.5685,
+          "ci95": [
+            0.3556,
+            0.8013
+          ],
+          "uno_c_index": 0.4659,
+          "uno_ci95": [
+            0.2296,
+            0.7341
+          ],
+          "integrated_brier_score": 0.1458,
+          "integrated_brier_km_null": 0.1434
+        },
+        "wsi_plus_clinical_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 0.5,
+          "c_index": 0.5616,
+          "ci95": [
+            0.3425,
+            0.7591
+          ],
+          "uno_c_index": 0.5165,
+          "uno_ci95": [
+            0.2691,
+            0.7578
+          ],
+          "integrated_brier_score": 0.1503,
+          "integrated_brier_km_null": 0.1434
+        },
+        "cross_stain_light_to_dark": {
+          "n_train": 59,
+          "n_eval": 55,
+          "events_eval": 17,
+          "selected_penalty": 0.5,
+          "c_index": 0.5521,
+          "ci95": [
+            0.3579,
+            0.7241
+          ],
+          "uno_c_index": 0.4411,
+          "uno_ci95": [
+            0.2738,
+            0.6021
+          ],
+          "integrated_brier_score": 0.1758,
+          "integrated_brier_km_null": 0.1657
+        },
+        "cross_stain_dark_to_light": {
+          "n_train": 55,
+          "n_eval": 59,
+          "events_eval": 19,
+          "selected_penalty": 25.0,
+          "c_index": 0.4694,
+          "ci95": [
+            0.308,
+            0.6355
+          ],
+          "uno_c_index": 0.399,
+          "uno_ci95": [
+            0.2824,
+            0.6222
+          ],
+          "integrated_brier_score": 0.1699,
+          "integrated_brier_km_null": 0.1639
+        },
+        "mean_cross_stain_c_index": 0.5108,
+        "preparation_stratified_cross_stain": {
+          "DX": {
+            "n": 35,
+            "events": 10,
+            "c_index": 0.5816,
+            "ci95": [
+              0.358,
+              0.7849
+            ]
+          },
+          "BS": {
+            "n": 29,
+            "events": 11,
+            "c_index": 0.5092,
+            "ci95": [
+              0.2781,
+              0.7108
+            ]
+          },
+          "TS": {
+            "n": 50,
+            "events": 15,
+            "c_index": 0.4937,
+            "ci95": [
+              0.3072,
+              0.6604
+            ]
+          }
+        },
+        "representation_and_morphology": {
+          "mean_cross_stain_ks": 0.2142,
+          "mean_cross_stain_w1": 0.3565,
+          "mean_tss_variance_fraction": 0.2412,
+          "max_tss_variance_fraction": 0.3777,
+          "mean_abs_corr_with_raw_hematoxylin": 0.1111,
+          "perturbation_cosine_similarity_mean": 0.9053,
+          "morphology_preservation": {
+            "nuclei_count_ratio_vs_A0": 0.9887,
+            "median_area_ratio_vs_A0": 0.9808,
+            "tissue_fraction_abs_diff_vs_A0": 0.0246
+          }
+        }
+      },
+      "A2": {
+        "description": "Vahadane sparse-NMF stain normalization",
+        "wsi_only_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 25.0,
+          "c_index": 0.637,
+          "ci95": [
+            0.4158,
+            0.8646
+          ],
+          "uno_c_index": 0.5268,
+          "uno_ci95": [
+            0.3096,
+            0.816
+          ],
+          "integrated_brier_score": 0.1452,
+          "integrated_brier_km_null": 0.1434
+        },
+        "wsi_plus_clinical_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 2.0,
+          "c_index": 0.6438,
+          "ci95": [
+            0.435,
+            0.8159
+          ],
+          "uno_c_index": 0.5537,
+          "uno_ci95": [
+            0.3383,
+            0.7824
+          ],
+          "integrated_brier_score": 0.1385,
+          "integrated_brier_km_null": 0.1434
+        },
+        "cross_stain_light_to_dark": {
+          "n_train": 59,
+          "n_eval": 55,
+          "events_eval": 17,
+          "selected_penalty": 0.5,
+          "c_index": 0.5521,
+          "ci95": [
+            0.3589,
+            0.7064
+          ],
+          "uno_c_index": 0.4279,
+          "uno_ci95": [
+            0.2578,
+            0.6043
+          ],
+          "integrated_brier_score": 0.1789,
+          "integrated_brier_km_null": 0.1657
+        },
+        "cross_stain_dark_to_light": {
+          "n_train": 55,
+          "n_eval": 59,
+          "events_eval": 19,
+          "selected_penalty": 25.0,
+          "c_index": 0.5007,
+          "ci95": [
+            0.3303,
+            0.6703
+          ],
+          "uno_c_index": 0.425,
+          "uno_ci95": [
+            0.2903,
+            0.6605
+          ],
+          "integrated_brier_score": 0.1698,
+          "integrated_brier_km_null": 0.1639
+        },
+        "mean_cross_stain_c_index": 0.5264,
+        "preparation_stratified_cross_stain": {
+          "DX": {
+            "n": 35,
+            "events": 10,
+            "c_index": 0.602,
+            "ci95": [
+              0.3693,
+              0.797
+            ]
+          },
+          "BS": {
+            "n": 29,
+            "events": 11,
+            "c_index": 0.4037,
+            "ci95": [
+              0.2169,
+              0.5935
+            ]
+          },
+          "TS": {
+            "n": 50,
+            "events": 15,
+            "c_index": 0.5214,
+            "ci95": [
+              0.3437,
+              0.6737
+            ]
+          }
+        },
+        "representation_and_morphology": {
+          "mean_cross_stain_ks": 0.2062,
+          "mean_cross_stain_w1": 0.3096,
+          "mean_tss_variance_fraction": 0.2432,
+          "max_tss_variance_fraction": 0.3834,
+          "mean_abs_corr_with_raw_hematoxylin": 0.1125,
+          "perturbation_cosine_similarity_mean": 0.8967,
+          "morphology_preservation": {
+            "nuclei_count_ratio_vs_A0": 1.0049,
+            "median_area_ratio_vs_A0": 1.0107,
+            "tissue_fraction_abs_diff_vs_A0": 0.0265
+          }
+        }
+      },
+      "A3": {
+        "description": "Deterministic HED stain augmentation (multi-view pooled)",
+        "wsi_only_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 25.0,
+          "c_index": 0.5137,
+          "ci95": [
+            0.2784,
+            0.7818
+          ],
+          "uno_c_index": 0.4625,
+          "uno_ci95": [
+            0.2351,
+            0.7295
+          ],
+          "integrated_brier_score": 0.1462,
+          "integrated_brier_km_null": 0.1434
+        },
+        "wsi_plus_clinical_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 2.0,
+          "c_index": 0.5616,
+          "ci95": [
+            0.3333,
+            0.7895
+          ],
+          "uno_c_index": 0.5099,
+          "uno_ci95": [
+            0.2894,
+            0.7712
+          ],
+          "integrated_brier_score": 0.1468,
+          "integrated_brier_km_null": 0.1434
+        },
+        "cross_stain_light_to_dark": {
+          "n_train": 59,
+          "n_eval": 55,
+          "events_eval": 17,
+          "selected_penalty": 0.5,
+          "c_index": 0.5324,
+          "ci95": [
+            0.3792,
+            0.6735
+          ],
+          "uno_c_index": 0.4451,
+          "uno_ci95": [
+            0.2812,
+            0.6065
+          ],
+          "integrated_brier_score": 0.1802,
+          "integrated_brier_km_null": 0.1657
+        },
+        "cross_stain_dark_to_light": {
+          "n_train": 55,
+          "n_eval": 59,
+          "events_eval": 19,
+          "selected_penalty": 25.0,
+          "c_index": 0.517,
+          "ci95": [
+            0.3543,
+            0.6724
+          ],
+          "uno_c_index": 0.4593,
+          "uno_ci95": [
+            0.3296,
+            0.6447
+          ],
+          "integrated_brier_score": 0.1692,
+          "integrated_brier_km_null": 0.1639
+        },
+        "mean_cross_stain_c_index": 0.5247,
+        "preparation_stratified_cross_stain": {
+          "DX": {
+            "n": 35,
+            "events": 10,
+            "c_index": 0.6429,
+            "ci95": [
+              0.392,
+              0.8317
+            ]
+          },
+          "BS": {
+            "n": 29,
+            "events": 11,
+            "c_index": 0.4679,
+            "ci95": [
+              0.2808,
+              0.6623
+            ]
+          },
+          "TS": {
+            "n": 50,
+            "events": 15,
+            "c_index": 0.5516,
+            "ci95": [
+              0.3782,
+              0.7015
+            ]
+          }
+        },
+        "representation_and_morphology": {
+          "mean_cross_stain_ks": 0.2307,
+          "mean_cross_stain_w1": 0.3586,
+          "mean_tss_variance_fraction": 0.2564,
+          "max_tss_variance_fraction": 0.3542,
+          "mean_abs_corr_with_raw_hematoxylin": 0.1111,
+          "perturbation_cosine_similarity_mean": 0.9424,
+          "morphology_preservation": {
+            "nuclei_count_ratio_vs_A0": 1.0136,
+            "median_area_ratio_vs_A0": 0.993,
+            "tissue_fraction_abs_diff_vs_A0": 0.0714
+          }
+        }
+      },
+      "A4": {
+        "description": "Macenko normalization + deterministic HED stain augmentation",
+        "wsi_only_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 0.5,
+          "c_index": 0.5205,
+          "ci95": [
+            0.3053,
+            0.7423
+          ],
+          "uno_c_index": 0.4276,
+          "uno_ci95": [
+            0.2278,
+            0.6831
+          ],
+          "integrated_brier_score": 0.1463,
+          "integrated_brier_km_null": 0.1434
+        },
+        "wsi_plus_clinical_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 0.5,
+          "c_index": 0.5205,
+          "ci95": [
+            0.2839,
+            0.7531
+          ],
+          "uno_c_index": 0.5004,
+          "uno_ci95": [
+            0.2405,
+            0.7286
+          ],
+          "integrated_brier_score": 0.1487,
+          "integrated_brier_km_null": 0.1434
+        },
+        "cross_stain_light_to_dark": {
+          "n_train": 59,
+          "n_eval": 55,
+          "events_eval": 17,
+          "selected_penalty": 0.5,
+          "c_index": 0.5069,
+          "ci95": [
+            0.329,
+            0.6902
+          ],
+          "uno_c_index": 0.4509,
+          "uno_ci95": [
+            0.2897,
+            0.6318
+          ],
+          "integrated_brier_score": 0.177,
+          "integrated_brier_km_null": 0.1657
+        },
+        "cross_stain_dark_to_light": {
+          "n_train": 55,
+          "n_eval": 59,
+          "events_eval": 19,
+          "selected_penalty": 25.0,
+          "c_index": 0.4966,
+          "ci95": [
+            0.3395,
+            0.653
+          ],
+          "uno_c_index": 0.4208,
+          "uno_ci95": [
+            0.3031,
+            0.6375
+          ],
+          "integrated_brier_score": 0.1699,
+          "integrated_brier_km_null": 0.1639
+        },
+        "mean_cross_stain_c_index": 0.5018,
+        "preparation_stratified_cross_stain": {
+          "DX": {
+            "n": 35,
+            "events": 10,
+            "c_index": 0.5408,
+            "ci95": [
+              0.3179,
+              0.7757
+            ]
+          },
+          "BS": {
+            "n": 29,
+            "events": 11,
+            "c_index": 0.5229,
+            "ci95": [
+              0.3025,
+              0.7273
+            ]
+          },
+          "TS": {
+            "n": 50,
+            "events": 15,
+            "c_index": 0.4736,
+            "ci95": [
+              0.3005,
+              0.6508
+            ]
+          }
+        },
+        "representation_and_morphology": {
+          "mean_cross_stain_ks": 0.2142,
+          "mean_cross_stain_w1": 0.327,
+          "mean_tss_variance_fraction": 0.2347,
+          "max_tss_variance_fraction": 0.3744,
+          "mean_abs_corr_with_raw_hematoxylin": 0.1142,
+          "perturbation_cosine_similarity_mean": 0.9168,
+          "morphology_preservation": {
+            "nuclei_count_ratio_vs_A0": 1.0067,
+            "median_area_ratio_vs_A0": 0.981,
+            "tissue_fraction_abs_diff_vs_A0": 0.0622
+          }
+        }
+      },
+      "A5": {
+        "description": "Vahadane normalization + deterministic HED stain augmentation",
+        "wsi_only_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 25.0,
+          "c_index": 0.6164,
+          "ci95": [
+            0.396,
+            0.8363
+          ],
+          "uno_c_index": 0.5157,
+          "uno_ci95": [
+            0.3122,
+            0.7947
+          ],
+          "integrated_brier_score": 0.1451,
+          "integrated_brier_km_null": 0.1434
+        },
+        "wsi_plus_clinical_eval_split": {
+          "n_train": 86,
+          "n_eval": 28,
+          "events_eval": 9,
+          "selected_penalty": 2.0,
+          "c_index": 0.6507,
+          "ci95": [
+            0.4604,
+            0.8167
+          ],
+          "uno_c_index": 0.5421,
+          "uno_ci95": [
+            0.3389,
+            0.7711
+          ],
+          "integrated_brier_score": 0.1385,
+          "integrated_brier_km_null": 0.1434
+        },
+        "cross_stain_light_to_dark": {
+          "n_train": 59,
+          "n_eval": 55,
+          "events_eval": 17,
+          "selected_penalty": 0.5,
+          "c_index": 0.5521,
+          "ci95": [
+            0.3693,
+            0.6986
+          ],
+          "uno_c_index": 0.4356,
+          "uno_ci95": [
+            0.2647,
+            0.618
+          ],
+          "integrated_brier_score": 0.1743,
+          "integrated_brier_km_null": 0.1657
+        },
+        "cross_stain_dark_to_light": {
+          "n_train": 55,
+          "n_eval": 59,
+          "events_eval": 19,
+          "selected_penalty": 25.0,
+          "c_index": 0.5075,
+          "ci95": [
+            0.3567,
+            0.6674
+          ],
+          "uno_c_index": 0.4279,
+          "uno_ci95": [
+            0.2987,
+            0.6593
+          ],
+          "integrated_brier_score": 0.1695,
+          "integrated_brier_km_null": 0.1639
+        },
+        "mean_cross_stain_c_index": 0.5298,
+        "preparation_stratified_cross_stain": {
+          "DX": {
+            "n": 35,
+            "events": 10,
+            "c_index": 0.5561,
+            "ci95": [
+              0.3436,
+              0.7449
+            ]
+          },
+          "BS": {
+            "n": 29,
+            "events": 11,
+            "c_index": 0.3853,
+            "ci95": [
+              0.2061,
+              0.5625
+            ]
+          },
+          "TS": {
+            "n": 50,
+            "events": 15,
+            "c_index": 0.6196,
+            "ci95": [
+              0.3965,
+              0.8134
+            ]
+          }
+        },
+        "representation_and_morphology": {
+          "mean_cross_stain_ks": 0.1883,
+          "mean_cross_stain_w1": 0.2741,
+          "mean_tss_variance_fraction": 0.2486,
+          "max_tss_variance_fraction": 0.3571,
+          "mean_abs_corr_with_raw_hematoxylin": 0.1155,
+          "perturbation_cosine_similarity_mean": 0.9098,
+          "morphology_preservation": {
+            "nuclei_count_ratio_vs_A0": 1.0196,
+            "median_area_ratio_vs_A0": 1.0018,
+            "tissue_fraction_abs_diff_vs_A0": 0.0692
+          }
+        }
+      }
+    },
+    "paired_patient_comparisons_vs_A0": {
+      "A1": {
+        "eval_split_delta_c_vs_A0": {
+          "observed_a": 0.5685,
+          "observed_b": 0.5137,
+          "observed_difference": 0.0548,
+          "bootstrap_ci95": [
+            -0.0769,
+            0.1737
+          ],
+          "p_value_two_sided": 0.342,
+          "n_boot": 1000,
+          "significant_at_005": false
+        },
+        "light_to_dark_delta_c_vs_A0": {
+          "observed_a": 0.5521,
+          "observed_b": 0.5933,
+          "observed_difference": -0.0413,
+          "bootstrap_ci95": [
+            -0.1724,
+            0.1111
+          ],
+          "p_value_two_sided": 0.544,
+          "n_boot": 1000,
+          "significant_at_005": false
+        },
+        "dark_to_light_delta_c_vs_A0": {
+          "observed_a": 0.4694,
+          "observed_b": 0.5197,
+          "observed_difference": -0.0503,
+          "bootstrap_ci95": [
+            -0.1423,
+            0.027
+          ],
+          "p_value_two_sided": 0.224,
+          "n_boot": 1000,
+          "significant_at_005": false
+        }
+      },
+      "A2": {
+        "eval_split_delta_c_vs_A0": {
+          "observed_a": 0.637,
+          "observed_b": 0.5137,
+          "observed_difference": 0.1233,
+          "bootstrap_ci95": [
+            0.0425,
+            0.227
+          ],
+          "p_value_two_sided": 0.0,
+          "n_boot": 1000,
+          "significant_at_005": true
+        },
+        "light_to_dark_delta_c_vs_A0": {
+          "observed_a": 0.5521,
+          "observed_b": 0.5933,
+          "observed_difference": -0.0413,
+          "bootstrap_ci95": [
+            -0.1764,
+            0.1006
+          ],
+          "p_value_two_sided": 0.556,
+          "n_boot": 1000,
+          "significant_at_005": false
+        },
+        "dark_to_light_delta_c_vs_A0": {
+          "observed_a": 0.5007,
+          "observed_b": 0.5197,
+          "observed_difference": -0.019,
+          "bootstrap_ci95": [
+            -0.087,
+            0.0377
+          ],
+          "p_value_two_sided": 0.558,
+          "n_boot": 1000,
+          "significant_at_005": false
+        }
+      },
+      "A3": {
+        "eval_split_delta_c_vs_A0": {
+          "observed_a": 0.5137,
+          "observed_b": 0.5137,
+          "observed_difference": 0.0,
+          "bootstrap_ci95": [
+            -0.1145,
+            0.1488
+          ],
+          "p_value_two_sided": 0.992,
+          "n_boot": 1000,
+          "significant_at_005": false
+        },
+        "light_to_dark_delta_c_vs_A0": {
+          "observed_a": 0.5324,
+          "observed_b": 0.5933,
+          "observed_difference": -0.0609,
+          "bootstrap_ci95": [
+            -0.1352,
+            0.0057
+          ],
+          "p_value_two_sided": 0.08,
+          "n_boot": 1000,
+          "significant_at_005": false
+        },
+        "dark_to_light_delta_c_vs_A0": {
+          "observed_a": 0.517,
+          "observed_b": 0.5197,
+          "observed_difference": -0.0027,
+          "bootstrap_ci95": [
+            -0.0561,
+            0.0504
+          ],
+          "p_value_two_sided": 1.0,
+          "n_boot": 1000,
+          "significant_at_005": false
+        }
+      },
+      "A4": {
+        "eval_split_delta_c_vs_A0": {
+          "observed_a": 0.5205,
+          "observed_b": 0.5137,
+          "observed_difference": 0.0068,
+          "bootstrap_ci95": [
+            -0.1243,
+            0.1452
+          ],
+          "p_value_two_sided": 0.968,
+          "n_boot": 1000,
+          "significant_at_005": false
+        },
+        "light_to_dark_delta_c_vs_A0": {
+          "observed_a": 0.5069,
+          "observed_b": 0.5933,
+          "observed_difference": -0.0864,
+          "bootstrap_ci95": [
+            -0.2402,
+            0.071
+          ],
+          "p_value_two_sided": 0.288,
+          "n_boot": 1000,
+          "significant_at_005": false
+        },
+        "dark_to_light_delta_c_vs_A0": {
+          "observed_a": 0.4966,
+          "observed_b": 0.5197,
+          "observed_difference": -0.0231,
+          "bootstrap_ci95": [
+            -0.1148,
+            0.0711
+          ],
+          "p_value_two_sided": 0.654,
+          "n_boot": 1000,
+          "significant_at_005": false
+        }
+      },
+      "A5": {
+        "eval_split_delta_c_vs_A0": {
+          "observed_a": 0.6164,
+          "observed_b": 0.5137,
+          "observed_difference": 0.1027,
+          "bootstrap_ci95": [
+            -0.0222,
+            0.2747
+          ],
+          "p_value_two_sided": 0.138,
+          "n_boot": 1000,
+          "significant_at_005": false
+        },
+        "light_to_dark_delta_c_vs_A0": {
+          "observed_a": 0.5521,
+          "observed_b": 0.5933,
+          "observed_difference": -0.0413,
+          "bootstrap_ci95": [
+            -0.1638,
+            0.1013
+          ],
+          "p_value_two_sided": 0.528,
+          "n_boot": 1000,
+          "significant_at_005": false
+        },
+        "dark_to_light_delta_c_vs_A0": {
+          "observed_a": 0.5075,
+          "observed_b": 0.5197,
+          "observed_difference": -0.0122,
+          "bootstrap_ci95": [
+            -0.0826,
+            0.0565
+          ],
+          "p_value_two_sided": 0.758,
+          "n_boot": 1000,
+          "significant_at_005": false
+        }
+      }
+    }
+  },
+  "frozen_configuration": {
+    "contract_id": "H1.1-FROZEN-VALIDATION-CONFIG",
+    "frozen_at_utc": "2026-12-03T04:22:07Z",
+    "seed": 42,
+    "selected_arm": "A0",
+    "arm_ranking_on_trainval": [
+      {
+        "arm": "A0",
+        "mean_cross_stain_c": 0.5565,
+        "val_split_c": 0.5137,
+        "mean_cross_stain_ks": 0.2356
+      },
+      {
+        "arm": "A5",
+        "mean_cross_stain_c": 0.5298,
+        "val_split_c": 0.6164,
+        "mean_cross_stain_ks": 0.1883
+      },
+      {
+        "arm": "A2",
+        "mean_cross_stain_c": 0.5264,
+        "val_split_c": 0.637,
+        "mean_cross_stain_ks": 0.2062
+      },
+      {
+        "arm": "A3",
+        "mean_cross_stain_c": 0.5247,
+        "val_split_c": 0.5137,
+        "mean_cross_stain_ks": 0.2307
+      },
+      {
+        "arm": "A1",
+        "mean_cross_stain_c": 0.5108,
+        "val_split_c": 0.5685,
+        "mean_cross_stain_ks": 0.2142
+      },
+      {
+        "arm": "A4",
+        "mean_cross_stain_c": 0.5018,
+        "val_split_c": 0.5205,
+        "mean_cross_stain_ks": 0.2142
+      }
+    ],
+    "reference_templates": {
+      "macenko": {
+        "method": "macenko",
+        "template_id": "H1.1_train_macenko",
+        "stain_matrix": [
+          [
+            0.597589,
+            0.301637
+          ],
+          [
+            0.717038,
+            0.823068
+          ],
+          [
+            0.358809,
+            0.481221
+          ]
+        ],
+        "max_concentrations": [
+          0.99063,
+          0.684864
+        ],
+        "n_source_patients": 30,
+        "n_source_tiles": 36,
+        "template_sha256": "528649c0954fa86b1a6603872bfd643adccb18fb240a329fef18094273fb00da"
+      },
+      "vahadane": {
+        "method": "vahadane",
+        "template_id": "H1.1_train_vahadane",
+        "stain_matrix": [
+          [
+            0.508846,
+            0.0
+          ],
+          [
+            0.75425,
+            0.87154
+          ],
+          [
+            0.414949,
+            0.490324
+          ]
+        ],
+        "max_concentrations": [
+          1.303544,
+          0.290033
+        ],
+        "n_source_patients": 30,
+        "n_source_tiles": 36,
+        "template_sha256": "afb3276036bf8d4744c144e25cad1172cbeabbd3701804d55668d01b234325cf"
+      }
+    },
+    "n_aug_views": 2,
+    "cox_penalties": [
+      0.5,
+      2.0,
+      8.0,
+      25.0
+    ],
+    "validation_test_set_untouched": true,
+    "validation_n_train": 86,
+    "validation_n_val": 28
+  }
+}

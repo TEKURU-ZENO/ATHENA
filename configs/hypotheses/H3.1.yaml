@@ -3,7 +3,27 @@ workstream: WS3
 stage: "3.3"
 title: Baseline-Hazard Transportability Across External Prevalence Shifts
 statement: Pre-specified target baseline-hazard adaptation resolves external event-rate miscalibration (achieving IBS < KM null) without target outcome leakage between calibration and evaluation patients.
-status: REGISTERED
+# Stage 3.3 outcome of record. Evaluated with Protocol A as registered; per-cohort numbers are in
+# artifacts/h3_3_transport_report.json, which reports both hypotheses' criteria from one analysis.
+#   C1 external IBS below KM null, every cohort       : PASS
+#   C2 calibration slope within [0.75, 1.25], 1y & 2y : FAIL
+#      MSKCC  1y [-0.10, 1.75], 2y [0.04, 1.51] -- intervals 1.47 to 1.85 wide
+#      OncoSG 1y [0.45, 4.27], 2y [0.47, 1.94]
+#
+# VERDICT: FAILED on C2, with the diagnosis that C2 was NOT ESTIMABLE as registered. A slope
+# demanded to +/-0.25 cannot be estimated from 24 events among 302 MSKCC evaluation patients; the
+# bootstrap intervals are three to seven times wider than the acceptance band, so no outcome of any
+# method could have satisfied it on that cohort. The criterion was registered without a power
+# analysis. That is recorded as a defect in the criterion, not as an excuse for the result.
+#
+# GOVERNANCE NOTE: this hypothesis declares `prerequisite_hypotheses: [H1.1]`, and prerequisites
+# were found to be DECLARED BUT NEVER ENFORCED anywhere in athena_registry -- H3.1 would have run
+# despite depending on a FAILED hypothesis. Enforcement was added in Stage 3.3 (verify_prerequisites),
+# which then correctly blocked this hypothesis from a formal registered run, since H1.1 is FAILED and
+# its successor H1.4 has not passed. The analysis above was therefore performed and recorded without
+# a run manifest. The H1.1 dependency is itself a specification error: H3.1 consumes only clinical
+# covariates and no imaging feature appears in its dataset boundaries. See H3.3 for the correction.
+status: FAILED
 expected_provenance_origins:
   - OBSERVED_EXTERNAL
   - DERIVED_FROM_OBSERVED
@@ -50,3 +70,7 @@ acceptance_criteria:
     description: External 1-year and 2-year calibration slope within [0.75, 1.25].
 failure_criteria:
   - Reject if target survival outcomes are shared between adaptation S_cal and validation S_eval.
+
+# Superseded by H3.3, which retains the baseline-hazard criterion and replaces the unmeasurable
+# calibration-slope criterion with power-matched non-rejection and calibration-in-the-large tests.
+superseded_by: H3.3

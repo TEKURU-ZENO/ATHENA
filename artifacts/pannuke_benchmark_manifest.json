@@ -1,0 +1,63 @@
+{
+  "dataset": "RationAI/PanNuke",
+  "license": "CC-BY-NC-SA-4.0",
+  "source_paper": "Gamper et al., PanNuke: An Open Pan-Cancer Histology Dataset for Nuclei Instance Segmentation and Classification",
+  "classes": [
+    "Neoplastic",
+    "Inflammatory",
+    "Connective",
+    "Dead",
+    "Epithelial"
+  ],
+  "survival_linkage": "NONE_PROHIBITED (pathology phenotyping benchmark only; never merged into LUAD survival cohort)",
+  "splits": {
+    "fold1": {
+      "role": "BENCHMARK_TRAIN",
+      "file": "data/raw/pannuke_fold1.parquet",
+      "sha256": "84428c1abae5015baf6b324f4927fe8558bbb6610137eb047a335aae7d040f25",
+      "n_patches": 2656,
+      "total_gt_nuclei": 63218,
+      "class_instance_counts": {
+        "Neoplastic": 26201,
+        "Inflammatory": 10820,
+        "Connective": 16388,
+        "Dead": 967,
+        "Epithelial": 8842
+      },
+      "n_distinct_tissues": 19,
+      "lung_tissue_index_10_patches": 80
+    },
+    "fold2": {
+      "role": "BENCHMARK_TRAIN",
+      "file": "data/raw/pannuke_fold2.parquet",
+      "sha256": "a779daf86cd3ebd25e885e50ec131b7d05e53ad3a6ada21e387d4bc2f9d2b3d8",
+      "n_patches": 2523,
+      "total_gt_nuclei": 59872,
+      "class_instance_counts": {
+        "Neoplastic": 22731,
+        "Inflammatory": 10631,
+        "Connective": 16756,
+        "Dead": 884,
+        "Epithelial": 8870
+      },
+      "n_distinct_tissues": 19,
+      "lung_tissue_index_10_patches": 53
+    },
+    "fold3": {
+      "role": "BENCHMARK_TEST",
+      "file": "data/raw/pannuke_fold3.parquet",
+      "sha256": "5684f09517e81ff18e570608a54741e4e6715a93cbe08e32dbec3d60513457a0",
+      "n_patches": 2722,
+      "total_gt_nuclei": 66654,
+      "class_instance_counts": {
+        "Neoplastic": 28471,
+        "Inflammatory": 10825,
+        "Connective": 17441,
+        "Dead": 1057,
+        "Epithelial": 8860
+      },
+      "n_distinct_tissues": 19,
+      "lung_tissue_index_10_patches": 51
+    }
+  }
+}

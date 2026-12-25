@@ -1,0 +1,42 @@
+{
+  "run_id": "RUN-H1.2-20261225T053153Z-a128c613",
+  "hypothesis_id": "H1.2",
+  "workstream": "WS1",
+  "code_commit_sha": "d21a3e62026d9afa87f45e00366347c601327314",
+  "raw_manifest_sha256": "43e4ad342382d66745385145f088873722ba7c6e9927c040a3663c72721f2f07",
+  "seed": 42,
+  "timestamp_utc": "2026-12-25T05:31:53Z",
+  "provenance_origins_used": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "dataset_boundaries_verified": [
+    "PANNUKE-FOLD1:BENCHMARK_TRAIN",
+    "PANNUKE-FOLD2:BENCHMARK_TRAIN",
+    "PANNUKE-FOLD3:BENCHMARK_TEST",
+    "MONUSEG-2018-TEST:BENCHMARK_TEST",
+    "TCGA-LUAD-WSI:CALIBRATION_CV",
+    "IMAGENET-1K-PRETRAIN:PRETRAINING_EXTERNAL"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "ws1-h1.2-phenotype-unet-locked-test-v1",
+  "parameter_version": "frozen-epoch35-seed42",
+  "metrics": {
+    "mpq": 0.4117390236691467,
+    "binary_pq": 0.6286775027663889,
+    "mean_aji": 0.6708177964813922,
+    "detection_f1": 0.7799939177712341,
+    "multiclass_detection_f1": 0.6471936448126747,
+    "per_class_pq": {
+      "Neoplastic": 0.48761890114566475,
+      "Inflammatory": 0.36060835382735357,
+      "Connective": 0.3547748290846287,
+      "Dead": 0.07221493169981122,
+      "Epithelial": 0.4216572254934522
+    },
+    "calibration_ece": 0.03918910863105711,
+    "verdict": "FAILED"
+  },
+  "status": "COMPLETED",
+  "notes": "P3-103: single locked evaluation on PanNuke fold3 (2,722 patches). Primary mpq=0.4117 vs threshold 0.55; verdict FAILED."
+}

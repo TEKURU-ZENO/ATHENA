@@ -1,0 +1,31 @@
+{
+  "fold": 2,
+  "parquet_sha256": "a779daf86cd3ebd25e885e50ec131b7d05e53ad3a6ada21e387d4bc2f9d2b3d8",
+  "n_patches": 2523,
+  "annotated_instances": 59872,
+  "class_instance_counts_annotated": {
+    "Neoplastic": 22731,
+    "Inflammatory": 10631,
+    "Connective": 16756,
+    "Dead": 884,
+    "Epithelial": 8870
+  },
+  "n_lung_patches": 53,
+  "lung_tissue_index": 10,
+  "patch_hw": 256,
+  "type_map_encoding": {
+    "0": "Background",
+    "1": "Neoplastic",
+    "2": "Inflammatory",
+    "3": "Connective",
+    "4": "Dead",
+    "5": "Epithelial"
+  },
+  "cache_sha256": {
+    "images": "d7c93f1734d218e1313d276ab2c3c02130289e3076108f724324d9f71860aa39",
+    "inst": "4e6f0dd8f50350072767701dcb8cabd6fa03f3773572e1e31d161e8474a6f025",
+    "type": "4819aa0921b547bb07137e665a88a190dad6cc7a2de33eb637060a82072ea751",
+    "tissue": "60948cf06dbdf097de5f592de75b49ad146cc1e63032c7e7584d0e994fc9541a"
+  },
+  "instances_painted": 59872
+}

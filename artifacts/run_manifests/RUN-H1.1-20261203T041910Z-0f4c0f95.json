@@ -1,0 +1,25 @@
+{
+  "run_id": "RUN-H1.1-20261203T041910Z-0f4c0f95",
+  "hypothesis_id": "H1.1",
+  "workstream": "WS1",
+  "code_commit_sha": "ce63c32399e3c381ad75c730693fd044353ca912",
+  "raw_manifest_sha256": "43e4ad342382d66745385145f088873722ba7c6e9927c040a3663c72721f2f07",
+  "seed": 42,
+  "timestamp_utc": "2026-12-03T04:19:11Z",
+  "provenance_origins_used": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "dataset_boundaries_verified": [
+    "TCGA-LUAD-WSI:CALIBRATION_CV"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "ws1-h1.1-validation-v1",
+  "parameter_version": "macenko+vahadane+hed-aug-v1",
+  "metrics": {
+    "selected_arm_on_val": "A0",
+    "best_trainval_cross_stain_c": 0.5565
+  },
+  "status": "COMPLETED",
+  "notes": "P3-102G: Strictly excludes test (n=27) partition."
+}

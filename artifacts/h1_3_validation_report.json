@@ -1,0 +1,221 @@
+{
+  "stage": "3.1D-P3-105",
+  "hypothesis_id": "H1.3",
+  "phase": "TRAIN_AND_SELECT",
+  "test_fold3_opened": false,
+  "protocol": "fold1 + 90% of fold2 train; the withheld patch-disjoint 10% of fold2 selects the epoch. This matches the published PanNuke 2-fold-train arrangement that the HoVer-Net reference values come from.",
+  "config": {
+    "seed": 42,
+    "arch": "resnet34_unet",
+    "pretrained": true,
+    "width": 32,
+    "epochs": 30,
+    "batch_size": 8,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "stain_aug_prob": 0.5,
+    "amp": true,
+    "num_workers": 0,
+    "val_every": 4,
+    "val_subset": 400,
+    "seg_thresh": 0.5,
+    "marker_thresh": 0.5,
+    "min_area": 15
+  },
+  "class_weights": [
+    0.10523796081542969,
+    0.3189786374568939,
+    0.7165699601173401,
+    0.4982740879058838,
+    3.7490522861480713,
+    0.6118870377540588
+  ],
+  "selected_epoch": 28,
+  "selection_metric": "mpq_patch_first on the withheld 10% of fold2",
+  "selection_mpq": 0.4138226294200316,
+  "n_train_patches": 4927,
+  "n_selection_patches": 252,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 2.501637585764009,
+      "seconds": 156.6877727508545
+    },
+    {
+      "epoch": 2,
+      "loss": 2.0279780800749614,
+      "seconds": 146.79860639572144
+    },
+    {
+      "epoch": 3,
+      "loss": 1.9517717454491592,
+      "seconds": 136.72009325027466
+    },
+    {
+      "epoch": 4,
+      "loss": 1.897198283187742,
+      "seconds": 135.4418659210205,
+      "sel_mpq": 0.31750247723941666,
+      "sel_bpq": 0.5689393773564856,
+      "sel_mcf1": 0.5779389734289995
+    },
+    {
+      "epoch": 5,
+      "loss": 1.8483237797651835,
+      "seconds": 131.1061728000641
+    },
+    {
+      "epoch": 6,
+      "loss": 1.8146882179306774,
+      "seconds": 132.93004870414734
+    },
+    {
+      "epoch": 7,
+      "loss": 1.7947970190668494,
+      "seconds": 131.5156865119934
+    },
+    {
+      "epoch": 8,
+      "loss": 1.769287305343442,
+      "seconds": 126.65754747390747,
+      "sel_mpq": 0.33881813213707096,
+      "sel_bpq": 0.5886718957175734,
+      "sel_mcf1": 0.5808241534067726
+    },
+    {
+      "epoch": 9,
+      "loss": 1.7481778664317558,
+      "seconds": 139.54342532157898
+    },
+    {
+      "epoch": 10,
+      "loss": 1.7204248835400837,
+      "seconds": 121.8106141090393
+    },
+    {
+      "epoch": 11,
+      "loss": 1.7049588591102662,
+      "seconds": 119.6480188369751
+    },
+    {
+      "epoch": 12,
+      "loss": 1.683560729608303,
+      "seconds": 121.35225248336792,
+      "sel_mpq": 0.3549567647091435,
+      "sel_bpq": 0.5951336417085014,
+      "sel_mcf1": 0.6017898895428526
+    },
+    {
+      "epoch": 13,
+      "loss": 1.6674247483897016,
+      "seconds": 123.02342391014099
+    },
+    {
+      "epoch": 14,
+      "loss": 1.653305172920227,
+      "seconds": 113.09014701843262
+    },
+    {
+      "epoch": 15,
+      "loss": 1.629065200371471,
+      "seconds": 117.3764009475708
+    },
+    {
+      "epoch": 16,
+      "loss": 1.6201525502088594,
+      "seconds": 120.50960612297058,
+      "sel_mpq": 0.36744359321241327,
+      "sel_bpq": 0.6026291395482337,
+      "sel_mcf1": 0.6180020113979215
+    },
+    {
+      "epoch": 17,
+      "loss": 1.6039527612003854,
+      "seconds": 128.37080836296082
+    },
+    {
+      "epoch": 18,
+      "loss": 1.5916332091742416,
+      "seconds": 115.62653732299805
+    },
+    {
+      "epoch": 19,
+      "loss": 1.5800494486723489,
+      "seconds": 125.75147151947021
+    },
+    {
+      "epoch": 20,
+      "loss": 1.5677326417550808,
+      "seconds": 117.53831553459167,
+      "sel_mpq": 0.38919993956901583,
+      "sel_bpq": 0.629323809967892,
+      "sel_mcf1": 0.6205234732031575
+    },
+    {
+      "epoch": 21,
+      "loss": 1.557890637327985,
+      "seconds": 122.98858308792114
+    },
+    {
+      "epoch": 22,
+      "loss": 1.547162132922227,
+      "seconds": 128.0395050048828
+    },
+    {
+      "epoch": 23,
+      "loss": 1.5330681360834013,
+      "seconds": 124.88778233528137
+    },
+    {
+      "epoch": 24,
+      "loss": 1.5228576625265726,
+      "seconds": 116.04043674468994,
+      "sel_mpq": 0.3991981727919751,
+      "sel_bpq": 0.6204389544739528,
+      "sel_mcf1": 0.6383226557949914
+    },
+    {
+      "epoch": 25,
+      "loss": 1.5234876082195499,
+      "seconds": 151.22130131721497
+    },
+    {
+      "epoch": 26,
+      "loss": 1.5153361936894858,
+      "seconds": 141.43915843963623
+    },
+    {
+      "epoch": 27,
+      "loss": 1.504190386795416,
+      "seconds": 147.13953280448914
+    },
+    {
+      "epoch": 28,
+      "loss": 1.5057930229155998,
+      "seconds": 128.58605408668518,
+      "sel_mpq": 0.4138226294200316,
+      "sel_bpq": 0.631842425178047,
+      "sel_mcf1": 0.6502955131940399
+    },
+    {
+      "epoch": 29,
+      "loss": 1.5064339246207137,
+      "seconds": 131.8344943523407
+    },
+    {
+      "epoch": 30,
+      "loss": 1.4981232778812812,
+      "seconds": 131.85174775123596,
+      "sel_mpq": 0.406673720503782,
+      "sel_bpq": 0.630829489070794,
+      "sel_mcf1": 0.6499793473771169
+    }
+  ],
+  "literature_reference": {
+    "hovernet_pannuke_mpq": 0.4629,
+    "hovernet_pannuke_bpq": 0.6596,
+    "source": "Gamper et al. PanNuke / Graham et al. HoVer-Net published benchmark values",
+    "protocol_note": "Published values average over three 2-fold-train / 1-fold-test splits. H1.3 matches that arrangement; H1.2 did not, which is why its 0.4117 was not a like-for-like comparison.",
+    "non_inferiority_margin": "threshold 0.44 = 0.4629 x 0.95, a 5% relative non-inferiority margin registered before training. Exceeding published SOTA is neither claimed nor required."
+  }
+}

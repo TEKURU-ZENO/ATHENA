@@ -1,0 +1,51 @@
+{
+  "contract_id": "H1.3-FROZEN-LOCKED-TEST-CONFIG",
+  "hypothesis_id": "H1.3",
+  "stage": "3.1D-P3-105",
+  "frozen_at_utc": "2026-12-25T07:24:59Z",
+  "checkpoint": "artifacts/h1_3_phenotype_unet.pt",
+  "checkpoint_sha256": "d66e6565e5d54ee2cc8f1e024ba30ab3c829e548dc8afe838d4f4826818060cc",
+  "pretraining": {
+    "dataset_id": "IMAGENET-1K-PRETRAIN",
+    "used": true,
+    "weights_enum": "torchvision.models.ResNet34_Weights.IMAGENET1K_V1",
+    "weights_url": "https://download.pytorch.org/models/resnet34-b627a593.pth",
+    "torchvision_version": "0.29.1+cu130",
+    "role": "PRETRAINING_EXTERNAL",
+    "note": "Encoder initialisation only; ATHENA performs no tuning or evaluation on ImageNet. The HoVer-Net reference values compared against are also ImageNet-pretrained."
+  },
+  "selected_epoch": 28,
+  "config": {
+    "seed": 42,
+    "arch": "resnet34_unet",
+    "pretrained": true,
+    "width": 32,
+    "epochs": 30,
+    "batch_size": 8,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "stain_aug_prob": 0.5,
+    "amp": true,
+    "num_workers": 0,
+    "val_every": 4,
+    "val_subset": 400,
+    "seg_thresh": 0.5,
+    "marker_thresh": 0.5,
+    "min_area": 15
+  },
+  "primary_metric": "mpq",
+  "registered_thresholds": {
+    "multiclass_phenotype_pq": 0.44,
+    "slide_mean_contact_icc_k": 0.85,
+    "cross_stain_contact_pearson_r": 0.8
+  },
+  "selection_mpq_fold2_withheld": 0.4138226294200316,
+  "locked_test_policy": "ONE evaluation on PanNuke fold3; no tuning, no reselection.",
+  "literature_reference": {
+    "hovernet_pannuke_mpq": 0.4629,
+    "hovernet_pannuke_bpq": 0.6596,
+    "source": "Gamper et al. PanNuke / Graham et al. HoVer-Net published benchmark values",
+    "protocol_note": "Published values average over three 2-fold-train / 1-fold-test splits. H1.3 matches that arrangement; H1.2 did not, which is why its 0.4117 was not a like-for-like comparison.",
+    "non_inferiority_margin": "threshold 0.44 = 0.4629 x 0.95, a 5% relative non-inferiority margin registered before training. Exceeding published SOTA is neither claimed nor required."
+  }
+}
