@@ -1,0 +1,97 @@
+{
+  "stage": "3.3B-P3-108",
+  "hypothesis_id": "H3.3",
+  "run_id": "RUN-H3.3-20261225T063710Z-fc97ed60",
+  "protocol": "Protocol A. Source beta fixed; calibration slope gamma and Breslow baseline H0 both fitted on S_cal only and applied unchanged to S_eval. Ridge penalty selected by cross-validation within the source cohort only.",
+  "adaptation_fraction": 0.5,
+  "split_seed": 3301,
+  "v24_anchor": {
+    "mskcc_ibs": 0.0717,
+    "mskcc_km_null": 0.0474
+  },
+  "per_cohort": {
+    "MSKCC-LUAD": {
+      "n_cal": 302,
+      "n_eval": 302,
+      "events_eval": 24,
+      "c_index_eval": 0.740417575568713,
+      "ibs_source_baseline": 0.0717,
+      "ibs_adapted_baseline": 0.0428,
+      "ibs_km_null": 0.0464,
+      "external_ibs_minus_km_null": -0.003599999999999999,
+      "selected_penalty": 2.0,
+      "adaptation_gamma_from_s_cal": 4.618889619787724,
+      "calibration_slopes_s_eval": {
+        "1y": 0.6726870798930115,
+        "2y": 0.6581491499451694
+      },
+      "van_houwelingen_slope_s_eval": 0.8976378337763545,
+      "slope_ci95": {
+        "1y": [
+          -0.09545926076251231,
+          1.7532617927198988
+        ],
+        "2y": [
+          0.041602299642908985,
+          1.5080851992184692
+        ],
+        "van_houwelingen": [
+          0.4733744538333534,
+          1.3899469208375388
+        ]
+      },
+      "slope_estimable_within_band": false,
+      "slope_ci_excludes_one": false,
+      "observed_events": 24.0,
+      "expected_events": 28.499255164230654,
+      "abs_log_observed_over_expected": 0.17182412199674685,
+      "passes_ibs": true
+    },
+    "ONCOSG-LUAD": {
+      "n_cal": 151,
+      "n_eval": 151,
+      "events_eval": 44,
+      "c_index_eval": 0.7541137752703339,
+      "ibs_source_baseline": 0.1708,
+      "ibs_adapted_baseline": 0.138,
+      "ibs_km_null": 0.1698,
+      "external_ibs_minus_km_null": -0.031799999999999995,
+      "selected_penalty": 2.0,
+      "adaptation_gamma_from_s_cal": 2.566554769951602,
+      "calibration_slopes_s_eval": {
+        "1y": 2.601546623995891,
+        "2y": 1.2153125757050607
+      },
+      "van_houwelingen_slope_s_eval": 2.0042772739754384,
+      "slope_ci95": {
+        "1y": [
+          0.44726762847841367,
+          4.266519235158733
+        ],
+        "2y": [
+          0.4725876203748772,
+          1.9377665917978948
+        ],
+        "van_houwelingen": [
+          1.2837828388294035,
+          2.975797706725262
+        ]
+      },
+      "slope_estimable_within_band": false,
+      "slope_ci_excludes_one": true,
+      "observed_events": 44.0,
+      "expected_events": 49.550511558402306,
+      "abs_log_observed_over_expected": 0.11880295088925227,
+      "passes_ibs": true
+    }
+  },
+  "acceptance_gate": {
+    "external_ibs_minus_km_null_all_cohorts_negative": true,
+    "calibration_slope_ci_excludes_one_count": 1,
+    "calibration_slope_ci_excludes_one_passes": false,
+    "calibration_in_the_large_abs_log_oe_max": 0.17182412199674685,
+    "calibration_in_the_large_passes": true,
+    "ibs_criterion_is_confirmatory_not_first_read": true
+  },
+  "verdict": "FAILED"
+}

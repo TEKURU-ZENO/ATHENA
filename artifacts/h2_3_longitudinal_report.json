@@ -1,0 +1,233 @@
+{
+  "stage": "3.2B-P3-106",
+  "hypothesis_id": "H2.3",
+  "timestamp_utc": "2026-12-25T05:58:21Z",
+  "data_provenance": {
+    "followups_sha256": "66dfebea962cb553dd2840dfc149e9c0159e0e7010f000a7aad096a5c6cc385f",
+    "origin": "OBSERVED_EXTERNAL",
+    "note": "Real observed clinical follow-up records. No simulated or synthetic trajectory contributes to any number in this report."
+  },
+  "design": {
+    "state_space": [
+      "CR",
+      "TF",
+      "WT",
+      "PD",
+      "DEATH"
+    ],
+    "state_space_note": "Clinician-recorded response categories plus death as an absorbing state. These carry NO kinetic interpretation: no growth rate, no tumour volume, no burden.",
+    "model": "continuous-time Markov chain, transition probabilities expm(Q*dt)",
+    "why_continuous_time": "Observed follow-up spacing runs 3 to 1603 days (median 361). A discrete-step model would treat a 3-day and a 4-year gap as the same step and misstate rates.",
+    "n_trajectories": 330,
+    "n_fit_patients": 231,
+    "n_heldout_patients": 99,
+    "split_seed": 20261225,
+    "patient_disjoint": true,
+    "missing_handling": "disease_response values of Unknown and Not Reported are dropped as missing and are never recoded as an observed clinical state."
+  },
+  "observed_transition_counts": {
+    "CR->TF": 36,
+    "CR->WT": 0,
+    "CR->PD": 0,
+    "CR->DEATH": 2,
+    "TF->CR": 42,
+    "TF->WT": 51,
+    "TF->PD": 3,
+    "TF->DEATH": 13,
+    "WT->CR": 0,
+    "WT->TF": 6,
+    "WT->PD": 7,
+    "WT->DEATH": 9,
+    "PD->CR": 0,
+    "PD->TF": 0,
+    "PD->WT": 7,
+    "PD->DEATH": 1,
+    "DEATH->CR": 0,
+    "DEATH->TF": 0,
+    "DEATH->WT": 0,
+    "DEATH->PD": 0
+  },
+  "transition_rates": {
+    "identified_transitions": {
+      "CR->TF": {
+        "rate_per_day": 0.030420751275615773,
+        "mean_sojourn_days": 32.87229795674263,
+        "n_observed": 22,
+        "rate_ci95_per_day": [
+          0.007471157901518581,
+          0.12386595496593349
+        ],
+        "sojourn_ci95_days": [
+          8.073243372442631,
+          133.84806119500445
+        ],
+        "ci_orders_of_magnitude": 1.219564040030457
+      },
+      "TF->CR": {
+        "rate_per_day": 0.0022593504063420328,
+        "mean_sojourn_days": 442.60509445236295,
+        "n_observed": 26,
+        "rate_ci95_per_day": [
+          0.000531458383287326,
+          0.009605012206342672
+        ],
+        "sojourn_ci95_days": [
+          104.11230912748344,
+          1881.6148760595675
+        ],
+        "ci_orders_of_magnitude": 1.2570286590573896
+      },
+      "TF->WT": {
+        "rate_per_day": 0.00016647575430711077,
+        "mean_sojourn_days": 6006.88072663856,
+        "n_observed": 35,
+        "rate_ci95_per_day": [
+          4.78556361270674e-05,
+          0.0005791204341853107
+        ],
+        "sojourn_ci95_days": [
+          1726.7565448744183,
+          20896.180281561334
+        ],
+        "ci_orders_of_magnitude": 1.0828357957070478
+      },
+      "TF->DEATH": {
+        "rate_per_day": 4.808407388948066e-05,
+        "mean_sojourn_days": 20796.906732538104,
+        "n_observed": 7,
+        "rate_ci95_per_day": [
+          1.9682944268440938e-05,
+          0.00011746607267064991
+        ],
+        "sojourn_ci95_days": [
+          8513.096396810584,
+          50805.40727859353
+        ],
+        "ci_orders_of_magnitude": 0.7758223861200283
+      },
+      "WT->DEATH": {
+        "rate_per_day": 0.00026899770902222416,
+        "mean_sojourn_days": 3717.503779622828,
+        "n_observed": 7,
+        "rate_ci95_per_day": [
+          0.00012113950260113007,
+          0.0005973259416250084
+        ],
+        "sojourn_ci95_days": [
+          1674.1278593719337,
+          8254.945567117355
+        ],
+        "ci_orders_of_magnitude": 0.6929255902735005
+      },
+      "PD->WT": {
+        "rate_per_day": 0.02505403468517054,
+        "mean_sojourn_days": 39.91373096453399,
+        "n_observed": 5,
+        "rate_ci95_per_day": [
+          0.00274690094235203,
+          0.22851375684055691
+        ],
+        "sojourn_ci95_days": [
+          4.376104151566418,
+          364.04661871197703
+        ],
+        "ci_orders_of_magnitude": 1.9200693519661385
+      }
+    },
+    "unidentified_transitions": [
+      {
+        "transition": "CR->WT",
+        "n_observed": 0,
+        "reason": "never observed",
+        "point_estimate_emitted": false
+      },
+      {
+        "transition": "CR->PD",
+        "n_observed": 0,
+        "reason": "never observed",
+        "point_estimate_emitted": false
+      },
+      {
+        "transition": "CR->DEATH",
+        "n_observed": 1,
+        "reason": "observed 1 times, below the declared minimum support of 5",
+        "point_estimate_emitted": false
+      },
+      {
+        "transition": "TF->PD",
+        "n_observed": 3,
+        "reason": "observed 3 times, below the declared minimum support of 5",
+        "point_estimate_emitted": false
+      },
+      {
+        "transition": "WT->CR",
+        "n_observed": 0,
+        "reason": "never observed",
+        "point_estimate_emitted": false
+      },
+      {
+        "transition": "WT->TF",
+        "n_observed": 2,
+        "reason": "observed 2 times, below the declared minimum support of 5",
+        "point_estimate_emitted": false
+      },
+      {
+        "transition": "WT->PD",
+        "n_observed": 3,
+        "reason": "observed 3 times, below the declared minimum support of 5",
+        "point_estimate_emitted": false
+      },
+      {
+        "transition": "PD->CR",
+        "n_observed": 0,
+        "reason": "never observed",
+        "point_estimate_emitted": false
+      },
+      {
+        "transition": "PD->TF",
+        "n_observed": 0,
+        "reason": "never observed",
+        "point_estimate_emitted": false
+      },
+      {
+        "transition": "PD->DEATH",
+        "n_observed": 1,
+        "reason": "observed 1 times, below the declared minimum support of 5",
+        "point_estimate_emitted": false
+      }
+    ],
+    "n_identified": 6,
+    "n_unidentified": 10,
+    "unidentifiable_transition_point_estimates": 0,
+    "min_transition_support": 5,
+    "max_ci_orders_of_magnitude": 2.0,
+    "all_reported_rates_carry_intervals": true,
+    "note": "An unidentified transition carries a small prior-dominated rate in Q so the model does not claim the event is impossible, but its value is NOT reported here and is not an estimate. CR->WT and CR->PD in particular are plausible clinical events that simply never appear in the observed transition pairs; asserting a rate for them would be inventing evidence, and asserting zero would be asserting impossibility. Both are refused."
+  },
+  "heldout_forecast": {
+    "n_heldout_transitions": 211,
+    "model_mean_neg_log_likelihood": 0.9231295194753802,
+    "persistence_mean_neg_log_likelihood": 1.3854054608264674,
+    "heldout_next_state_logloss_ratio_vs_persistence": 0.6663244411673424,
+    "baseline_definition": "last-observation-carried-forward with eps=0.05 smoothing spread over the other states, so the baseline log-loss is finite and the comparison is well defined"
+  },
+  "conformal_calibration": {
+    "nominal_coverage": 0.9,
+    "empirical_coverage": 0.9032258064516129,
+    "conformal_coverage_abs_error": 0.003225806451612856,
+    "mean_set_size": 2.4301075268817205,
+    "n_calibration": 118,
+    "n_test": 93,
+    "quantile_threshold": 0.9407452108139028
+  },
+  "h2_3_acceptance_gate_evaluation": {
+    "heldout_next_state_logloss_ratio_vs_persistence": 0.6663244411673424,
+    "criterion_1_lt_1_0": true,
+    "conformal_coverage_abs_error": 0.003225806451612856,
+    "criterion_2_le_0_05": true,
+    "unidentifiable_transition_point_estimates": 0,
+    "criterion_3_eq_0": true,
+    "verdict": "PASSED"
+  },
+  "interpretation_caveat": "This model forecasts transitions between observed response categories. It does not estimate tumour growth kinetics and does not supersede H2.1's mechanistic question, which remains unanswerable because no ATHENA-accessible cohort records continuous tumour burden. Rates are reported only where both the observation count and the width of the 95% interval support a number; all others are listed as unidentified."
+}

@@ -149,6 +149,7 @@ def verify_dataset_boundaries(
         if not b.allow_hyperparam_tuning or b.role in {
             DatasetRole.HISTORICAL_FROZEN_REFERENCE,
             DatasetRole.UNTOUCHED_EXTERNAL_HOLDOUT,
+            DatasetRole.PRETRAINING_EXTERNAL,
         }:
             raise DatasetBoundaryViolationError(
                 f"Boundary violation in '{spec.hypothesis_id}': hyperparameter tuning / model selection "
@@ -190,6 +191,39 @@ def verify_dataset_boundaries(
     return [f"{b.dataset_id}:{b.role.value}" for b in spec.dataset_boundaries]
 
 
+def _resolve_supersessions(registry: dict[str, HypothesisSpec]) -> dict[str, str]:
+    """Return {superseded_id: reason} for hypotheses a registered successor now answers for.
+
+    Supersession is only honoured when it is declared from BOTH sides and both hypotheses sit in
+    the same workstream. A one-sided `superseded_by` is ignored, so a failed hypothesis cannot be
+    retired by editing its own file: the successor has to exist and claim it.
+
+    What this does NOT do: it does not change the superseded hypothesis's status, erase its
+    metrics, or mark it passed. A FAILED hypothesis stays FAILED in the registry forever. It only
+    stops that hypothesis from gating its workstream, on the grounds that a declared successor is
+    now carrying the objective and must pass its own pre-registered criteria to do so. A successor
+    that is itself FAILED, BLOCKED or PENDING gates the workstream exactly as any hypothesis does,
+    so supersession can never, by itself, open a gate.
+    """
+    out: dict[str, str] = {}
+    for succ_id, succ in registry.items():
+        for old_id in succ.supersedes:
+            old = registry.get(old_id)
+            if old is None:
+                continue
+            if old.workstream != succ.workstream:
+                continue
+            # Reciprocity: the superseded hypothesis must point back at this successor.
+            if old.superseded_by != succ_id:
+                continue
+            out[old_id] = (
+                f"Objective carried by successor {succ_id} ({succ.stage}); this hypothesis keeps "
+                f"its own recorded status {old.status.value} and no longer gates "
+                f"{old.workstream}. {succ.supersession_rationale}".strip()
+            )
+    return out
+
+
 def evaluate_workstream_gates(hypotheses_dir: Path | None = None) -> dict[str, Any]:
     """Evaluate aggregate WS1-WS4 gate status and determine whether WS5 is unlocked."""
     registry = load_hypothesis_registry(hypotheses_dir)
@@ -197,10 +231,15 @@ def evaluate_workstream_gates(hypotheses_dir: Path | None = None) -> dict[str, A
     per_hypothesis: list[GateEvaluationResult] = []
     by_ws: dict[str, list[GateEvaluationResult]] = {ws: [] for ws in (*PREREQUISITE_WORKSTREAMS, "WS5")}
 
+    superseded = _resolve_supersessions(registry)
+
     for h_id, spec in sorted(registry.items()):
         if spec.workstream not in by_ws:
             continue
-        if spec.status == HypothesisStatus.PASSED:
+        if h_id in superseded:
+            g_status = GateStatus.SUPERSEDED
+            reason = superseded[h_id]
+        elif spec.status == HypothesisStatus.PASSED:
             g_status = GateStatus.PASSED
             reason = "Hypothesis acceptance criteria verified."
         elif spec.status == HypothesisStatus.FAILED:
@@ -229,16 +268,27 @@ def evaluate_workstream_gates(hypotheses_dir: Path | None = None) -> dict[str, A
     workstream_summary: dict[str, dict[str, Any]] = {}
     blocking: list[str] = []
     for ws in PREREQUISITE_WORKSTREAMS:
-        items = by_ws[ws]
-        if not items:
+        all_items = by_ws[ws]
+        # Superseded hypotheses stay in the report as history but do not gate: a registered
+        # successor is carrying their objective and must pass on its own merits.
+        items = [i for i in all_items if i.status != GateStatus.SUPERSEDED]
+        if not all_items:
             ws_status = GateStatus.PENDING
             blocking.append(f"{ws} (no hypotheses registered)")
+        elif not items:
+            ws_status = GateStatus.PENDING
+            blocking.append(f"{ws} (every hypothesis superseded with no active successor)")
         elif any(i.status == GateStatus.BLOCKED for i in items) and not all(i.status == GateStatus.PASSED for i in items):
             ws_status = GateStatus.BLOCKED
             blocking.extend(f"{ws}:{i.hypothesis_id} ({i.status.value})" for i in items if i.status != GateStatus.PASSED)
         elif any(i.status == GateStatus.FAILED for i in items):
             ws_status = GateStatus.FAILED
-            blocking.extend(f"{ws}:{i.hypothesis_id} (FAILED)" for i in items if i.status != GateStatus.PASSED)
+            # Report each hypothesis's OWN status. Hardcoding "(FAILED)" here labelled every
+            # not-yet-passed sibling as failed the moment one hypothesis in the workstream
+            # failed, so an unrun hypothesis was reported as having failed its thresholds.
+            blocking.extend(
+                f"{ws}:{i.hypothesis_id} ({i.status.value})" for i in items if i.status != GateStatus.PASSED
+            )
         elif all(i.status == GateStatus.PASSED for i in items):
             ws_status = GateStatus.PASSED
         else:
@@ -247,7 +297,11 @@ def evaluate_workstream_gates(hypotheses_dir: Path | None = None) -> dict[str, A
 
         workstream_summary[ws] = {
             "status": ws_status.value,
-            "hypotheses": [i.model_dump(mode="json") for i in items],
+            "hypotheses": [i.model_dump(mode="json") for i in all_items],
+            "active_hypotheses": [i.hypothesis_id for i in items],
+            "superseded_hypotheses": [
+                i.hypothesis_id for i in all_items if i.status == GateStatus.SUPERSEDED
+            ],
         }
 
     ws5_unlocked = len(blocking) == 0
@@ -272,6 +326,64 @@ def require_ws1_to_ws4_gates(action: str = "WS5 Scientific Intelligence", hypoth
     return gate_report
 
 
+class PrerequisiteNotSatisfiedError(RuntimeError):
+    """Raised when a hypothesis is run before its declared prerequisites hold."""
+
+
+def verify_prerequisites(spec: HypothesisSpec, hypotheses_dir: Path | None = None) -> dict[str, Any]:
+    """Enforce `prerequisite_hypotheses` and `prerequisite_workstreams`.
+
+    These fields were declared throughout the registry but nothing checked them, so a hypothesis
+    could be run and recorded before the work it depends on had passed. A declared prerequisite
+    that is never enforced is decoration, and in a governance layer that is worse than no
+    declaration at all, because it reads as a guarantee.
+
+    A prerequisite hypothesis counts as satisfied when it PASSED, or when it was superseded and
+    the successor that took over its objective has itself PASSED. Supersession alone is never
+    enough: retiring a prerequisite cannot satisfy it.
+    """
+    registry = load_hypothesis_registry(hypotheses_dir)
+    superseded = _resolve_supersessions(registry)
+    unmet: list[str] = []
+    satisfied: list[str] = []
+
+    def _passed_via_chain(hid: str, seen: set[str] | None = None) -> tuple[bool, str]:
+        seen = seen or set()
+        if hid in seen:
+            return False, f"{hid} (supersession cycle)"
+        seen.add(hid)
+        sp = registry.get(hid)
+        if sp is None:
+            return False, f"{hid} (not registered)"
+        if sp.status == HypothesisStatus.PASSED:
+            return True, hid
+        if hid in superseded and sp.superseded_by:
+            ok, via = _passed_via_chain(sp.superseded_by, seen)
+            return ok, (f"{hid} via successor {via}" if ok
+                        else f"{hid} (superseded by {sp.superseded_by}, which has not passed)")
+        return False, f"{hid} (status {sp.status.value})"
+
+    for hid in spec.prerequisite_hypotheses:
+        ok, detail = _passed_via_chain(hid)
+        (satisfied if ok else unmet).append(detail)
+
+    gates = evaluate_workstream_gates(hypotheses_dir)
+    for ws in spec.prerequisite_workstreams:
+        st = gates["workstreams"].get(ws, {}).get("status")
+        if st == GateStatus.PASSED.value:
+            satisfied.append(f"{ws} (gate PASSED)")
+        else:
+            unmet.append(f"{ws} (gate {st})")
+
+    if unmet:
+        raise PrerequisiteNotSatisfiedError(
+            f"Hypothesis '{spec.hypothesis_id}' declares prerequisites that are not satisfied: "
+            f"{'; '.join(unmet)}. Run and pass them first; supersession does not satisfy a "
+            f"prerequisite by itself."
+        )
+    return {"satisfied": satisfied, "n_checked": len(satisfied)}
+
+
 def prepare_registered_run(
     hypothesis_id: str | None,
     *,
@@ -291,6 +403,7 @@ def prepare_registered_run(
     spec = get_hypothesis(hypothesis_id, hypotheses_dir=hypotheses_dir)
     if spec.workstream == "WS5":
         require_ws1_to_ws4_gates(action=f"Experiment '{spec.hypothesis_id}'", hypotheses_dir=hypotheses_dir)
+    verify_prerequisites(spec, hypotheses_dir=hypotheses_dir)
 
     boundaries = verify_dataset_boundaries(
         spec,

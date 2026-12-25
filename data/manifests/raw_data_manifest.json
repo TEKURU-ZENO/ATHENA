@@ -49,8 +49,9 @@
       "name": "NCI_GDC_REAL_WSI_FULLRES_TILES_PNG",
       "endpoint": "https://api.gdc.cancer.gov/tile/{file_id}?level={max_level}&x={tx}&y={ty}",
       "file": "data/manifests/wsi_fullres_tiles_manifest.json",
-      "sha256": "e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a",
-      "record_count": 1014
+      "sha256": "737561226ef36176c588553f639957dd871fa479d32896897ce568daade3bb5e",
+      "record_count": 4056,
+      "provenance_note": "Stage 3.1D (P3-105) expanded sampling from 6 to 24 tiles per slide for the H1.3 reliability analysis. The original 1,014 tiles are PRESERVED BYTE-IDENTICALLY as a nested subset, tagged sampling_wave=p24-6tile, so every result computed on the 6-tile sampling remains exactly reproducible; the 3,042 added tiles are tagged p3-105-dense. All 4056 tiles verify individually on disk against their recorded per-tile digests and dimensions."
     },
     {
       "name": "MONUSEG_2018_TEST_PARQUET",

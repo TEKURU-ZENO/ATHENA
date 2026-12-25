@@ -1,0 +1,30 @@
+{
+  "run_id": "RUN-H3.3-20261225T063710Z-fc97ed60",
+  "hypothesis_id": "H3.3",
+  "workstream": "WS3",
+  "code_commit_sha": "1465204dfcb150cbff15533a13b24c5718244ec7",
+  "raw_manifest_sha256": "43e4ad342382d66745385145f088873722ba7c6e9927c040a3663c72721f2f07",
+  "seed": 42,
+  "timestamp_utc": "2026-12-25T06:37:10Z",
+  "provenance_origins_used": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "dataset_boundaries_verified": [
+    "TCGA-LUAD:CALIBRATION_CV",
+    "CPTAC-LUAD:CALIBRATION_CV",
+    "ONCOSG-LUAD:HISTORICAL_FROZEN_REFERENCE",
+    "MSKCC-LUAD:HISTORICAL_FROZEN_REFERENCE"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "phase3.0-dev",
+  "parameter_version": "v2.4-baseline",
+  "metrics": {
+    "external_ibs_minus_km_null_mskcc": -0.003599999999999999,
+    "external_ibs_minus_km_null_oncosg": -0.031799999999999995,
+    "calibration_slope_ci_excludes_one_count": 1.0,
+    "calibration_in_the_large_abs_log_oe_max": 0.17182412199674685
+  },
+  "status": "COMPLETED",
+  "notes": "3.3B-P3-108"
+}

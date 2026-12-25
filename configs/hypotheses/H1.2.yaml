@@ -3,7 +3,25 @@ workstream: WS1
 stage: "3.1C"
 title: Multi-Class Cell Phenotypes & Tumour-Stroma Compartment Graphs
 statement: Multi-class cell phenotyping and tumour-stroma-immune compartment graphs achieve validated nuclear PQ/F1 and remain reproducible across slide tiles and stain batches.
-status: REGISTERED
+# Stage 3.1C outcome of record, set from the single locked PanNuke fold3 evaluation
+# (artifacts/h1_2_report.json). Primary criterion multiclass_phenotype_pq: mPQ 0.4117
+# (patch-first, the published PanNuke ordering) against the registered threshold 0.55 -> FAILED.
+# Secondary bPQ 0.6287 does exceed the v2.4 MoNuSeg baseline 0.4956 by 26.9%, and mPQ reaches
+# 88.9% of HoVer-Net's published 0.4629, so the segmentation layer improved materially; the
+# registered threshold was simply set above published state of the art. Not re-run, not retuned.
+#
+# Second criterion composite_contact_tile_pearson_r (artifacts/h1_2_luad_stability.json, n=169
+# slides): cross-tile r 0.4377 against 0.85 -> FAILED; cross-stain r 0.9128 against 0.80 -> PASSED.
+# The split is the informative part: phenotype composition is stable under colour perturbation but
+# not under tile resampling, and the v2.4 heuristic baseline scored 0.8572 cross-tile on the
+# analogous feature. Local spatial contact is genuinely heterogeneous within a slide, so 3 tiles do
+# not characterise one. Any successor spatial hypothesis must sample more tiles or model
+# intra-slide heterogeneity rather than average it away.
+#
+# Positive finding retained despite the FAIL: slide preparation is recoverable from the learned
+# phenotype descriptors at AUC 0.521 vs 0.675 for the Phase 2 morphology features, i.e. near
+# chance. The acquisition leak diagnosed in docs/H1_1_FAILURE_ANALYSIS.md is largely removed.
+status: FAILED
 expected_provenance_origins:
   - OBSERVED_EXTERNAL
   - DERIVED_FROM_OBSERVED
@@ -39,10 +57,31 @@ dataset_boundaries:
   - dataset_id: TCGA-LUAD-WSI
     role: CALIBRATION_CV
     manifest_source_name: NCI_GDC_REAL_WSI_FULLRES_TILES_PNG
-    expected_sha256: e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a
+    # MANIFEST DIGEST UPDATED IN STAGE 3.1D (P3-105), AND WHY THIS DOES NOT ALTER THE RECORD:
+    # the WSI tile manifest grew from 1,014 tiles (6 per slide) to 4,056 (24 per slide) so that
+    # H1.3 could estimate slide-mean reliability from more than three tiles per half. The 1,014
+    # tiles THIS hypothesis was evaluated against are preserved BYTE-IDENTICALLY as a nested
+    # subset, tagged sampling_wave=p24-6tile in the manifest, and every one still verifies against
+    # its own per-tile digest and dimensions. Only the manifest FILE's digest changed.
+    #   superseded manifest digest (what this hypothesis read): e4d677762fced5506cb6ff8454f22ba0c38bccabc169f7cc8602d3032c9a903a
+    # It is recorded here rather than discarded so the historical state stays auditable.
+    expected_sha256: 737561226ef36176c588553f639957dd871fa479d32896897ce568daade3bb5e
     allow_hyperparam_tuning: true
     allow_evaluation: true
     notes: "Pixel-space spatial graphs only (UNCALIBRATED_PIXEL_SPACE_ONLY; MPP=null)."
+  - dataset_id: IMAGENET-1K-PRETRAIN
+    role: PRETRAINING_EXTERNAL
+    allow_hyperparam_tuning: false
+    allow_evaluation: false
+    notes: >-
+      ImageNet-1k via torchvision ResNet34_Weights.IMAGENET1K_V1, used to initialise the
+      phenotype encoder. Declared because it is an external data origin feeding every reported
+      H1.2 number, even though ATHENA never tunes or evaluates on it. No manifest_source_name:
+      the weights are resolved from the torchvision download cache and are not vendored in this
+      repository, so the exact weights enum and torchvision version are pinned in
+      artifacts/h1_2_frozen_config.json alongside checkpoint_sha256. The HoVer-Net reference
+      values this hypothesis is compared against are also ImageNet-pretrained, so the
+      comparison is like-for-like; that is stated rather than left implicit.
 acceptance_criteria:
   - metric_name: multiclass_phenotype_pq
     comparator: ge
@@ -59,3 +98,11 @@ acceptance_criteria:
 failure_criteria:
   - Cell phenotypes collapse to size/intensity proxies without PanNuke multi-class validation.
   - Physical micron claims made without verified MPP calibration.
+
+# Superseded by H1.3 (Stage 3.1D). This does NOT change the result above: H1.2 remains FAILED with
+# mPQ 0.4117 against its registered 0.55 and cross-tile r 0.4377 against its registered 0.85, and
+# those numbers stand permanently as the recorded outcome of its single locked fold3 read. The
+# declaration only transfers responsibility for the WS1 phenotyping objective to a successor that
+# must pass its own pre-registered, SOTA-anchored criteria. See H1.3.yaml for why each of the two
+# failed criteria was mis-specified rather than mis-measured.
+superseded_by: H1.3

@@ -20,3 +20,4 @@ data/raw/pannuke_fold2.parquet
 data/raw/pannuke_fold3.parquet
 data/processed/ws1_h1_1_tile_cache*.pkl
 artifacts/*.pt
+data/processed/pannuke_cache/*.npy

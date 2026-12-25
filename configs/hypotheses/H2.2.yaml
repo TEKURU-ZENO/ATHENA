@@ -3,7 +3,29 @@ workstream: WS2
 stage: "3.2"
 title: Three-Level Structural, Practical & Posterior Mechanistic Identifiability
 statement: Separating structural identifiability, practical FIM/profile identifiability, and posterior uncertainty prevents non-identifiable mechanistic parameters from being emitted as biological point estimates.
-status: REGISTERED
+# Stage 3.2 outcome of record (artifacts/h2_2_identifiability.json, 2164s of ODE solves):
+#   C1 unidentifiable_point_estimate_violations : 0  PASS (== 0 required)
+#      All three partitions present: structural_identifiability, practical_identifiability,
+#      posterior_uncertainty. 0 of 7 parameters emitted as point estimates.
+#
+# VERDICT: PASSED.
+#
+# THE SUBSTANTIVE FINDING IS NEGATIVE, AND IT IS THE POINT OF THE HYPOTHESIS
+#
+# Under realistic clinical surveillance -- 4 visits at roughly 1-year spacing, snapped to the
+# simulator's 14-day cycle grid, with an optimistic 0.25 log-scale burden noise -- NONE of the 7
+# mechanistic parameters (r_S, r_R, alpha, beta, K, R0_fraction, E_max) clears all three
+# identifiability levels. Every one is reported as `interval_or_unidentified`; not one is emitted
+# as a recovered biological quantity.
+#
+# This is what the hypothesis was registered to establish. It bounds what an empirical WS2
+# mechanistic study could EVER recover on this observation schedule, independently of whether
+# continuous tumour-burden data becomes available, and it is therefore a standing constraint on
+# any future mechanistic claim rather than a result about this particular fit. Read together with
+# H2.1's permanent block and H2.3's categorical multi-state model, the WS2 position is that the
+# mechanistic parameters are not identifiable from realistic clinical surveillance, and the
+# answerable longitudinal question is the discrete response-transition one.
+status: PASSED
 expected_provenance_origins:
   - PRIOR_HEURISTIC
   - INFERRED_MECHANISTIC

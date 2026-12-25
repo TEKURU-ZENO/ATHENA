@@ -103,4 +103,24 @@ def test_p3_102g_and_h_published_reports_and_honest_gate_verdict() -> None:
 
     ws_gates = evaluate_workstream_gates()
     assert ws_gates["ws5_unlocked"] is False
-    assert any("WS1:H1.1 (FAILED)" in b for b in ws_gates["blocking_gates"])
+
+    # Stage 3.3 introduced hypothesis supersession, which deliberately changed WHICH hypothesis
+    # carries a workstream gate. H1.1 no longer appears in blocking_gates because its successor
+    # H1.4 carries the WS1 objective. The protections this assertion originally existed for are
+    # unchanged and are checked explicitly below: H1.1 must keep its own FAILED status, must be
+    # recorded as superseded rather than quietly dropped, and WS1 must still be blocked.
+    from athena_contracts import HypothesisStatus
+    from athena_registry import load_hypothesis_registry
+
+    assert load_hypothesis_registry()["H1.1"].status == HypothesisStatus.FAILED, (
+        "supersession must never launder a failed hypothesis into a passing one"
+    )
+    ws1 = ws_gates["workstreams"]["WS1"]
+    assert ws1["status"] != "PASSED"
+    assert "H1.1" in ws1["superseded_hypotheses"]
+    h11 = next(h for h in ws1["hypotheses"] if h["hypothesis_id"] == "H1.1")
+    assert h11["status"] == "SUPERSEDED"
+    assert "H1.4" in h11["reason"], "the record must name the successor that took over the gate"
+    assert any(b.startswith("WS1:") for b in ws_gates["blocking_gates"]), (
+        "WS1 must still block WS5 through whichever hypothesis now carries its objective"
+    )

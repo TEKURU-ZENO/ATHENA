@@ -1,0 +1,478 @@
+{
+  "stage": "3.1D-P3-105",
+  "hypothesis_id": "H1.3",
+  "timestamp_utc": "2026-12-25T07:28:10Z",
+  "frozen_config": {
+    "contract_id": "H1.3-FROZEN-LOCKED-TEST-CONFIG",
+    "hypothesis_id": "H1.3",
+    "stage": "3.1D-P3-105",
+    "frozen_at_utc": "2026-12-25T07:24:59Z",
+    "checkpoint": "artifacts/h1_3_phenotype_unet.pt",
+    "checkpoint_sha256": "d66e6565e5d54ee2cc8f1e024ba30ab3c829e548dc8afe838d4f4826818060cc",
+    "pretraining": {
+      "dataset_id": "IMAGENET-1K-PRETRAIN",
+      "used": true,
+      "weights_enum": "torchvision.models.ResNet34_Weights.IMAGENET1K_V1",
+      "weights_url": "https://download.pytorch.org/models/resnet34-b627a593.pth",
+      "torchvision_version": "0.29.1+cu130",
+      "role": "PRETRAINING_EXTERNAL",
+      "note": "Encoder initialisation only; ATHENA performs no tuning or evaluation on ImageNet. The HoVer-Net reference values compared against are also ImageNet-pretrained."
+    },
+    "selected_epoch": 28,
+    "config": {
+      "seed": 42,
+      "arch": "resnet34_unet",
+      "pretrained": true,
+      "width": 32,
+      "epochs": 30,
+      "batch_size": 8,
+      "lr": 0.0003,
+      "weight_decay": 0.0001,
+      "stain_aug_prob": 0.5,
+      "amp": true,
+      "num_workers": 0,
+      "val_every": 4,
+      "val_subset": 400,
+      "seg_thresh": 0.5,
+      "marker_thresh": 0.5,
+      "min_area": 15
+    },
+    "primary_metric": "mpq",
+    "registered_thresholds": {
+      "multiclass_phenotype_pq": 0.44,
+      "slide_mean_contact_icc_k": 0.85,
+      "cross_stain_contact_pearson_r": 0.8
+    },
+    "selection_mpq_fold2_withheld": 0.4138226294200316,
+    "locked_test_policy": "ONE evaluation on PanNuke fold3; no tuning, no reselection.",
+    "literature_reference": {
+      "hovernet_pannuke_mpq": 0.4629,
+      "hovernet_pannuke_bpq": 0.6596,
+      "source": "Gamper et al. PanNuke / Graham et al. HoVer-Net published benchmark values",
+      "protocol_note": "Published values average over three 2-fold-train / 1-fold-test splits. H1.3 matches that arrangement; H1.2 did not, which is why its 0.4117 was not a like-for-like comparison.",
+      "non_inferiority_margin": "threshold 0.44 = 0.4629 x 0.95, a 5% relative non-inferiority margin registered before training. Exceeding published SOTA is neither claimed nor required."
+    }
+  },
+  "locked_test_fold3": {
+    "overall": {
+      "n_patches": 2722,
+      "binary_pq": 0.6333189071351842,
+      "binary_dq": 0.7693240561771219,
+      "binary_sq": 0.8206055191281496,
+      "mean_aji": 0.6753482185318191,
+      "mpq": 0.41119375493906346,
+      "mpq_patch_first": 0.41119375493906346,
+      "mpq_class_first": 0.33902608712772525,
+      "mpq_aggregation": {
+        "primary": "patch_first",
+        "patch_first": "mean over classes defined within a patch, then mean over patches (PanNuke convention)",
+        "class_first": "mean over patches where a class is defined, then mean over classes (rare-class-weighted)",
+        "n_classes_averaged_class_first": 5,
+        "n_patches_contributing_per_class": {
+          "Neoplastic": 1615,
+          "Inflammatory": 1816,
+          "Connective": 2361,
+          "Dead": 216,
+          "Epithelial": 649
+        }
+      },
+      "per_class_pq": {
+        "Neoplastic": 0.4890792250703279,
+        "Inflammatory": 0.3564786672460636,
+        "Connective": 0.3584781527609151,
+        "Dead": 0.07260352889657622,
+        "Epithelial": 0.4184908616647434
+      },
+      "detection": {
+        "precision": 0.7695307952031668,
+        "recall": 0.7932907252377952,
+        "f1": 0.7812301464178598,
+        "tp": 52876,
+        "fp": 15836,
+        "fn": 13778
+      },
+      "multiclass_detection": {
+        "precision": 0.6371521713820002,
+        "recall": 0.6568247967113752,
+        "f1": 0.6468389403542987,
+        "tp": 43780,
+        "fp": 24932,
+        "fn": 22874
+      },
+      "phenotype_classification": {
+        "accuracy_on_matched": 0.8279748846357515,
+        "per_class": {
+          "Neoplastic": {
+            "precision": 0.9072955390334573,
+            "recall": 0.8683180645735125,
+            "f1": 0.8873789937735764,
+            "support_matched": 22486
+          },
+          "Inflammatory": {
+            "precision": 0.745253164556962,
+            "recall": 0.8103225806451613,
+            "f1": 0.7764269524005769,
+            "support_matched": 9300
+          },
+          "Connective": {
+            "precision": 0.7895465277212408,
+            "recall": 0.7346969696969697,
+            "f1": 0.7611348742298789,
+            "support_matched": 13200
+          },
+          "Dead": {
+            "precision": 0.38169642857142855,
+            "recall": 0.8535773710482529,
+            "f1": 0.5275064267352185,
+            "support_matched": 601
+          },
+          "Epithelial": {
+            "precision": 0.8544046212419588,
+            "recall": 0.8928522431060502,
+            "f1": 0.8732054206359855,
+            "support_matched": 7289
+          }
+        },
+        "confusion_matrix": [
+          [
+            19525,
+            778,
+            1246,
+            426,
+            511
+          ],
+          [
+            398,
+            7536,
+            1042,
+            153,
+            171
+          ],
+          [
+            1223,
+            1601,
+            9698,
+            252,
+            426
+          ],
+          [
+            21,
+            42,
+            24,
+            513,
+            1
+          ],
+          [
+            353,
+            155,
+            273,
+            0,
+            6508
+          ]
+        ],
+        "confusion_labels": [
+          "Neoplastic",
+          "Inflammatory",
+          "Connective",
+          "Dead",
+          "Epithelial"
+        ]
+      },
+      "calibration": {
+        "ece": 0.030434976175130964,
+        "n": 52876,
+        "bins": [
+          {
+            "lo": 0.0,
+            "hi": 0.1,
+            "n": 0,
+            "acc": null,
+            "conf": null
+          },
+          {
+            "lo": 0.1,
+            "hi": 0.2,
+            "n": 0,
+            "acc": null,
+            "conf": null
+          },
+          {
+            "lo": 0.2,
+            "hi": 0.30000000000000004,
+            "n": 17,
+            "acc": 0.29411764705882354,
+            "conf": 0.2830447063726537
+          },
+          {
+            "lo": 0.30000000000000004,
+            "hi": 0.4,
+            "n": 561,
+            "acc": 0.3778966131907308,
+            "conf": 0.36324778087636367
+          },
+          {
+            "lo": 0.4,
+            "hi": 0.5,
+            "n": 1954,
+            "acc": 0.4728761514841351,
+            "conf": 0.45902245141710696
+          },
+          {
+            "lo": 0.5,
+            "hi": 0.6000000000000001,
+            "n": 3467,
+            "acc": 0.51687337755985,
+            "conf": 0.5494912566731566
+          },
+          {
+            "lo": 0.6000000000000001,
+            "hi": 0.7000000000000001,
+            "n": 3759,
+            "acc": 0.6052141527001862,
+            "conf": 0.6512732863838477
+          },
+          {
+            "lo": 0.7000000000000001,
+            "hi": 0.8,
+            "n": 4675,
+            "acc": 0.6887700534759358,
+            "conf": 0.7517076616108737
+          },
+          {
+            "lo": 0.8,
+            "hi": 0.9,
+            "n": 7453,
+            "acc": 0.7913591842211191,
+            "conf": 0.8553289035878756
+          },
+          {
+            "lo": 0.9,
+            "hi": 1.0,
+            "n": 30990,
+            "acc": 0.9504356243949661,
+            "conf": 0.9671049154085588
+          }
+        ]
+      }
+    },
+    "lung_subset": {
+      "n_patches": 51,
+      "binary_pq": 0.6072410669546988,
+      "binary_dq": 0.7458304478912434,
+      "binary_sq": 0.8133175913724644,
+      "mean_aji": 0.6599894417731951,
+      "mpq": 0.28455049590904236,
+      "mpq_patch_first": 0.28455049590904236,
+      "mpq_class_first": 0.25924116578735784,
+      "mpq_aggregation": {
+        "primary": "patch_first",
+        "patch_first": "mean over classes defined within a patch, then mean over patches (PanNuke convention)",
+        "class_first": "mean over patches where a class is defined, then mean over classes (rare-class-weighted)",
+        "n_classes_averaged_class_first": 4,
+        "n_patches_contributing_per_class": {
+          "Neoplastic": 51,
+          "Inflammatory": 36,
+          "Connective": 48,
+          "Dead": 23,
+          "Epithelial": 0
+        }
+      },
+      "per_class_pq": {
+        "Neoplastic": 0.40076463708933,
+        "Inflammatory": 0.27389478689538155,
+        "Connective": 0.17461162605993819,
+        "Dead": 0.18769361310478153,
+        "Epithelial": NaN
+      },
+      "detection": {
+        "precision": 0.7121803207628955,
+        "recall": 0.7849976110845676,
+        "f1": 0.7468181818181818,
+        "tp": 1643,
+        "fp": 664,
+        "fn": 450
+      },
+      "multiclass_detection": {
+        "precision": 0.4256610316428262,
+        "recall": 0.46918299092212135,
+        "f1": 0.44636363636363635,
+        "tp": 982,
+        "fp": 1325,
+        "fn": 1111
+      },
+      "phenotype_classification": {
+        "accuracy_on_matched": 0.5976871576384662,
+        "per_class": {
+          "Neoplastic": {
+            "precision": 0.8975265017667845,
+            "recall": 0.5497835497835498,
+            "f1": 0.6818791946308725,
+            "support_matched": 924
+          },
+          "Inflammatory": {
+            "precision": 0.5333333333333333,
+            "recall": 0.5925925925925926,
+            "f1": 0.5614035087719299,
+            "support_matched": 81
+          },
+          "Connective": {
+            "precision": 0.6538461538461539,
+            "recall": 0.2910958904109589,
+            "f1": 0.4028436018957346,
+            "support_matched": 292
+          },
+          "Dead": {
+            "precision": 0.39789964994165694,
+            "recall": 0.9855491329479769,
+            "f1": 0.5669160432252701,
+            "support_matched": 346
+          },
+          "Epithelial": {
+            "precision": NaN,
+            "recall": NaN,
+            "f1": NaN,
+            "support_matched": 0
+          }
+        },
+        "confusion_matrix": [
+          [
+            508,
+            19,
+            37,
+            360,
+            0
+          ],
+          [
+            10,
+            48,
+            7,
+            16,
+            0
+          ],
+          [
+            44,
+            23,
+            85,
+            140,
+            0
+          ],
+          [
+            4,
+            0,
+            1,
+            341,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "confusion_labels": [
+          "Neoplastic",
+          "Inflammatory",
+          "Connective",
+          "Dead",
+          "Epithelial"
+        ]
+      },
+      "calibration": {
+        "ece": 0.2637093184528304,
+        "n": 1643,
+        "bins": [
+          {
+            "lo": 0.0,
+            "hi": 0.1,
+            "n": 0,
+            "acc": null,
+            "conf": null
+          },
+          {
+            "lo": 0.1,
+            "hi": 0.2,
+            "n": 0,
+            "acc": null,
+            "conf": null
+          },
+          {
+            "lo": 0.2,
+            "hi": 0.30000000000000004,
+            "n": 2,
+            "acc": 0.5,
+            "conf": 0.2802684009075165
+          },
+          {
+            "lo": 0.30000000000000004,
+            "hi": 0.4,
+            "n": 17,
+            "acc": 0.35294117647058826,
+            "conf": 0.36716001349336963
+          },
+          {
+            "lo": 0.4,
+            "hi": 0.5,
+            "n": 43,
+            "acc": 0.4883720930232558,
+            "conf": 0.46018797020579494
+          },
+          {
+            "lo": 0.5,
+            "hi": 0.6000000000000001,
+            "n": 107,
+            "acc": 0.4672897196261682,
+            "conf": 0.5495491111389944
+          },
+          {
+            "lo": 0.6000000000000001,
+            "hi": 0.7000000000000001,
+            "n": 126,
+            "acc": 0.48412698412698413,
+            "conf": 0.6489672230349647
+          },
+          {
+            "lo": 0.7000000000000001,
+            "hi": 0.8,
+            "n": 147,
+            "acc": 0.5306122448979592,
+            "conf": 0.7519612348809535
+          },
+          {
+            "lo": 0.8,
+            "hi": 0.9,
+            "n": 249,
+            "acc": 0.5100401606425703,
+            "conf": 0.8548127858035536
+          },
+          {
+            "lo": 0.9,
+            "hi": 1.0,
+            "n": 952,
+            "acc": 0.6701680672268907,
+            "conf": 0.9678813018092588
+          }
+        ]
+      }
+    },
+    "lung_subset_caveat": "Lung is 51 of 2722 evaluated patches. Reported as a DIAGNOSTIC; it is not a registered acceptance criterion and the sample is too small for a confident LUAD-specific claim."
+  },
+  "h1_3_phenotype_gate": {
+    "primary_metric": "mpq_patch_first",
+    "primary_value": 0.41119375493906346,
+    "registered_threshold": 0.44,
+    "multiclass_phenotype_pq_ge_threshold": false,
+    "secondary_binary_pq": 0.6333189071351842,
+    "secondary_multiclass_detection_f1": 0.6468389403542987,
+    "secondary_mean_aji": 0.6753482185318191,
+    "h1_2_locked_mpq_for_contrast": 0.4117390236691467,
+    "literature_reference": {
+      "hovernet_pannuke_mpq": 0.4629,
+      "hovernet_pannuke_bpq": 0.6596,
+      "source": "Gamper et al. PanNuke / Graham et al. HoVer-Net published benchmark values",
+      "protocol_note": "Published values average over three 2-fold-train / 1-fold-test splits. H1.3 matches that arrangement; H1.2 did not, which is why its 0.4117 was not a like-for-like comparison.",
+      "non_inferiority_margin": "threshold 0.44 = 0.4629 x 0.95, a 5% relative non-inferiority margin registered before training. Exceeding published SOTA is neither claimed nor required."
+    }
+  }
+}

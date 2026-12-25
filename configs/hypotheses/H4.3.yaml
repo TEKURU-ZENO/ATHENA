@@ -1,0 +1,128 @@
+hypothesis_id: H4.3
+workstream: WS4
+stage: "3.4B"
+title: Non-Degenerate Support-Aware Policy Stability Against Constant-Dose Baselines
+statement: A support-aware offline policy achieves cross-seed action disagreement below 0.25 on well-supported states while remaining non-trivial, meaning it issues recommendations on a substantial fraction of supported states and strictly outperforms the best constant-dose policy.
+status: REGISTERED
+
+# ---------------------------------------------------------------------------------------------
+# Successor to H4.2. Registered BEFORE any run of these criteria. At the time of writing no
+# hyperparameter setting is known that satisfies them, and the evidence below suggests they may be
+# unsatisfiable by the current method. That is deliberate: the criteria describe what a useful
+# stable policy would have to do, not what the available method happens to achieve.
+#
+# WHY H4.2 IS SUPERSEDED: ITS CRITERION IS SATISFIABLE BY DEGENERACY
+#
+# H4.2 asks for cross-seed supported-state action disagreement below 0.25, against a v2.4 anchor of
+# 0.855. That criterion is met. It is met by a policy that is worthless, and H4.2 as written cannot
+# tell the difference. Measured on 300 evaluation states, 106 of them well-supported (ESS >= 5):
+#
+#   alpha_cql   distinct actions   supported disagreement   mean return   mean TTP (days)
+#   1.0         5                  0.736                    10.50         165.7
+#   5.0         2                  0.028                    4.67          94.2
+#   20.0        2                  0.000                    4.67          94.2
+#
+# At alpha_cql >= 5 the policy collapses onto maximum dose for 98 of 106 supported states. Its
+# return and TTP are then IDENTICAL to the MTD baseline to three figures. Every seed agrees because
+# every seed has learned the same degenerate thing, so the disagreement rate reports stability that
+# carries no information about the policy.
+#
+# THE FINDING THAT MAKES THIS DECISIVE: A CONSTANT DOSE BEATS EVERY LEARNED POLICY
+#
+# The v2.4 RL benchmark compared CQL against MTD and AT50 only. Neither is a constant-low-dose
+# policy, and the constant-dose family was never evaluated. Sweeping it on 40 held-out simulated
+# patients (seed 777) shows the comparison was being made against the wrong baseline:
+#
+#   constant dose   mean return   mean TTP (days)
+#   0.00            11.85         174.3
+#   0.25            19.45         281.8      <-- best
+#   0.50             8.82         137.6
+#   0.75             6.09         106.0
+#   1.00 (= MTD)     4.67          94.2      <-- worst
+#
+# Maximum dose is the WORST of the five constant policies, and the policy that H4.2's criterion
+# rewards for being stable is exactly that one. The best learned policy (alpha_cql = 1, return
+# 10.50) does beat MTD but reaches only 54% of the return of a constant 0.25 dose, while
+# disagreeing with itself across seeds on 74% of supported states.
+#
+# Raising the discount factor does not help. Since the per-step reward is nearly action-invariant
+# (0.748, 0.850, 0.869, 0.827, 0.799 by dose) almost all value difference lives in episode length,
+# so a discount of 0.97 per 14-day cycle -- which values a year of extra survival at 0.45 -- was a
+# plausible culprit. Raising it to 0.995 changed return from 10.50 to 10.49 and disagreement from
+# 0.736 to 0.764. That hypothesis is refuted and is recorded as refuted.
+#
+# WHAT THIS HYPOTHESIS THEREFORE REQUIRES
+#
+# Stability is necessary but not sufficient. A stability criterion that a collapsed policy can
+# satisfy measures convergence, not correctness. H4.3 adds the two guards H4.2 lacks: the policy
+# must actually issue recommendations, and it must beat the strongest trivial policy rather than
+# the conveniently weak ones. All three criteria must hold AT THE SAME hyperparameter setting;
+# satisfying them at different settings is not a pass.
+# ---------------------------------------------------------------------------------------------
+
+supersedes:
+  - H4.2
+supersession_rationale: >-
+  H4.2's acceptance criterion is satisfiable by a policy that collapses onto maximum dose, whose
+  return and time-to-progression are identical to the MTD baseline and which is the worst of the
+  five constant-dose policies. Cross-seed agreement then reflects shared degeneracy rather than
+  identified structure. H4.3 retains the disagreement threshold unchanged and adds a non-triviality
+  guard and a strictly stronger baseline, so that stability can no longer be obtained by giving up.
+  H4.2 retains its recorded numbers and its status.
+
+expected_provenance_origins:
+  - SIMULATED_MECHANISTIC
+  - SIMULATOR_TRAINED
+
+prerequisite_workstreams:
+  - WS2
+
+dataset_boundaries:
+  - dataset_id: LV-PKPD-SIMULATOR
+    role: SYNTHETIC_SIMULATOR
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+    notes: >-
+      Hyperparameter search is permitted on the simulator and is used: alpha_cql and the discount
+      factor are selected here. Evaluation patients are drawn with a fixed seed (777) held apart
+      from every training seed, and the constant-dose reference policies are evaluated on exactly
+      the same patients so the comparison is paired.
+
+acceptance_criteria:
+  - metric_name: cross_seed_supported_action_disagreement
+    comparator: lt
+    threshold: 0.25
+    baseline_reference: v2.4_cql_observable_disagreement
+    baseline_value: 0.855
+    description: >-
+      Fraction of well-supported states (behaviour-kernel ESS >= 5) on which any two of five
+      training seeds choose different actions, counting only states where every seed issued a
+      recommendation rather than abstaining. Definition unchanged from H4.2 and from v2.4.
+  - metric_name: mean_return_minus_best_constant_dose
+    comparator: gt
+    threshold: 0.0
+    baseline_reference: best_constant_dose_0.25_return_19.45
+    baseline_value: 19.45
+    description: >-
+      Mean undiscounted return minus that of the BEST constant-dose policy, on the same held-out
+      simulated patients. Must be strictly positive. This is the guard against degenerate collapse:
+      a policy that stabilises by reverting to a fixed dose cannot exceed the best fixed dose.
+  - metric_name: supported_state_abstention_rate
+    comparator: le
+    threshold: 0.5
+    description: >-
+      Fraction of well-supported states on which the policy declines to recommend. Abstention is
+      the correct response to unsupported states, but a policy that abstains on most SUPPORTED
+      states would drive disagreement towards zero without deciding anything, which would reproduce
+      the degeneracy this hypothesis exists to exclude.
+
+failure_criteria:
+  - Fail if the disagreement threshold is met only at a setting whose return does not exceed the
+    best constant-dose policy; report that explicitly as degenerate stability rather than a pass.
+  - Fail if policy actions flip across adjacent seeds on well-supported states.
+  - >-
+    Report a negative finding if no setting satisfies all three criteria simultaneously. The
+    conclusion that offline reinforcement learning on this simulator cannot be made both stable and
+    better than a constant dose is a publishable result and must not be avoided by weakening a
+    threshold, by reverting to the MTD-only comparison, or by reporting the criteria from different
+    hyperparameter settings as though they held together.

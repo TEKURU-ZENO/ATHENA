@@ -1,0 +1,103 @@
+hypothesis_id: H1.4
+workstream: WS1
+stage: "3.1E"
+title: Acquisition-Invariant Learned Phenotype Representation
+statement: Nuclear phenotype descriptors produced by a learned segmentation-classification model are invariant to slide acquisition domain and to stain perturbation, to a degree the Phase 2 hand-built morphology features were not.
+status: REGISTERED
+# Pre-registered BEFORE the H1.3 model exists and BEFORE any dense-tile descriptor is computed.
+#
+# Successor to H1.1, which FAILED. Two things must be said plainly about that.
+#
+# FIRST, this hypothesis asks a NARROWER question than H1.1 did, and does not rescue H1.1's claim.
+# H1.1 asked whether survival prediction transfers across acquisition domains. That question is
+# not answerable on this cohort: 141 matched patients with 44 events, and a 27-patient / 8-event
+# cross-stain test partition. The Stage 3.1B closeout established that the observed C-index of
+# 0.450 sits at the 11th percentile of 400 random repartitions of the same patients (mean 0.530,
+# sd 0.066), i.e. the reported degradation was inside partition noise. An experiment that cannot
+# distinguish its own effect from resampling cannot be repaired by changing the model, and no
+# larger imaging cohort is available -- the external cohorts that would supply the power
+# (MSKCC n=604, OncoSG n=302) carry no whole-slide imaging. H1.1's actual question therefore
+# remains open and stays FAILED. WS1 passes, if it passes, on this narrower basis, and the
+# write-up must say so rather than implying survival transfer was demonstrated.
+#
+# SECOND, the Stage 3.1B closeout recorded a decision of record that no replacement stain
+# hypothesis would be registered, on the grounds that the binding constraint was representation
+# quality rather than colour handling. That decision was correct on the evidence then available,
+# where the only representation was the Phase 2 heuristic one from which slide preparation was
+# recoverable at AUC 0.675 against a 0.499 permutation null. Stage 3.1C then produced a different
+# representation and new evidence about it. Revisiting a decision because new evidence bears on it
+# is ordinary science; revisiting it to obtain a passing gate would not be, so the criteria below
+# are set against a priori bars and the prior observations enter only as baseline_reference.
+#
+# WHAT IS DELIBERATELY NOT A CRITERION: the fraction of phenotype-composition variance explained
+# by tissue source site. Site effects in composition confound technical batch with genuine
+# population differences between contributing institutions, so a threshold on it would not be a
+# clean test of invariance. It is computed and reported as a diagnostic instead.
+supersedes:
+  - H1.1
+supersession_rationale: >-
+  H1.1's survival-transfer question is unanswerable at the available imaging cohort size, as its
+  own closeout diagnostics established by showing the reported degradation lies within partition
+  noise; it retains its FAILED status and all recorded metrics permanently. The WS1 objective of
+  acquisition-robust biological representation is carried here as the narrower property that is
+  measurable with adequate power on this data: invariance of the learned phenotype descriptors
+  themselves, measured without any survival label and therefore without reusing the H1.1 holdout.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+prerequisite_hypotheses:
+  - H1.3
+prerequisite_workstreams: []
+dataset_boundaries:
+  - dataset_id: TCGA-LUAD-WSI-DENSE
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_REAL_WSI_FULLRES_TILES_PNG
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+    notes: >-
+      24 native-magnification tiles per slide over 169 slides. No survival label is read by this
+      hypothesis, so the H1.1 survival holdout is not reused and no historical holdout is consumed
+      for model selection. Pixel-space only; MPP is uncalibrated.
+  - dataset_id: IMAGENET-1K-PRETRAIN
+    role: PRETRAINING_EXTERNAL
+    allow_hyperparam_tuning: false
+    allow_evaluation: false
+    notes: Encoder initialisation for the H1.3 model whose descriptors this hypothesis evaluates.
+acceptance_criteria:
+  - metric_name: acquisition_domain_auc
+    comparator: le
+    threshold: 0.60
+    baseline_reference: h1_1_heuristic_morphology_preparation_auc
+    baseline_value: 0.675
+    description: >-
+      Cross-validated AUC for predicting slide preparation (DX FFPE vs frozen TS/BS) from the
+      learned phenotype descriptors alone, folded around chance so an inverted-sign separation
+      counts as leakage rather than improvement. The 0.60 threshold is an a priori bar meaning
+      leakage reduced to within 0.10 of the 0.50 chance level; it is not derived from any observed
+      value. The Phase 2 heuristic baseline of 0.675 is recorded for contrast only.
+  - metric_name: cross_stain_contact_pearson_r
+    comparator: ge
+    threshold: 0.80
+    baseline_reference: h1_2_cross_stain_r
+    baseline_value: 0.9128
+    description: >-
+      Pearson correlation of slide-level composite contact descriptors between original tiles and
+      HED-space stain-perturbed tiles. Carried forward from the one H1.2 criterion that passed, so
+      a gain in acquisition invariance cannot be claimed while stain robustness silently regresses.
+  - metric_name: permutation_null_separation_margin
+    comparator: ge
+    threshold: 0.0
+    description: >-
+      Observed acquisition AUC must not exceed the 95th percentile of a label-permutation null
+      computed on the same descriptors and folds. This guards against declaring invariance from an
+      under-powered probe: a probe too weak to detect anything would otherwise pass criterion one
+      trivially. Reported as (permutation p95 minus observed AUC); must be >= 0.
+failure_criteria:
+  - Fail if any survival label, event indicator, or H1.1 partition is read by this hypothesis.
+  - Fail if the acquisition probe is reported without its permutation null.
+  - >-
+    Fail if this hypothesis is described as demonstrating survival transfer, stain-invariant
+    prognosis, or any outcome-level claim. It evaluates representation invariance only.
+  - >-
+    Fail if descriptors are computed with a model that read PanNuke fold3 during training or
+    selection.

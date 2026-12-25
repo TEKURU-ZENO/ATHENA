@@ -30,3 +30,11 @@ acceptance_criteria:
 failure_criteria:
   - Blocked until verified longitudinal dataset with N >= 30 patients and >= 3 quantitative scans + dosing is ingested (Stage 3.0D).
   - Reject if ODE overfits training timepoints without improving held-out forecast error.
+
+# Superseded by H2.3 (Stage 3.2B). H2.1 remains BLOCKED_MISSING_LONGITUDINAL_DATA and that block is
+# permanent, not provisional: calibrating a continuous tumour-burden ODE requires continuous burden
+# measurements, and no ATHENA-accessible cohort contains any. GDC follow-ups record categorical
+# disease_response only. H2.3 carries the WS2 longitudinal-forecasting objective in the form the
+# observed records can support -- a discrete multi-state response-transition model on 363 patients
+# with repeated dated states -- and makes no mechanistic kinetic claim.
+superseded_by: H2.3

@@ -1,0 +1,145 @@
+{
+  "stage": "3.1C-P3-104-LUAD-STABILITY",
+  "hypothesis_id": "H1.2",
+  "timestamp_utc": "2026-12-25T05:29:33Z",
+  "pixel_space_only_policy": true,
+  "mpp_calibration_status": "UNCALIBRATED_PIXEL_SPACE_ONLY",
+  "n_slides_evaluated": 169,
+  "min_tiles_per_slide": 4,
+  "primary_stability_metric": "neoplastic_inflammatory_contact",
+  "cross_tile_reproducibility": {
+    "frac_neoplastic": {
+      "n": 167,
+      "pearson_r": 0.6592651384666927,
+      "spearman_r": 0.6778925281988103,
+      "mean_abs_diff": 0.1568732488079978
+    },
+    "frac_inflammatory": {
+      "n": 167,
+      "pearson_r": 0.46467210175168167,
+      "spearman_r": 0.5894271249450195,
+      "mean_abs_diff": 0.08279035471953582
+    },
+    "frac_connective": {
+      "n": 167,
+      "pearson_r": 0.6977300084108035,
+      "spearman_r": 0.7239731910229944,
+      "mean_abs_diff": 0.13645441919053006
+    },
+    "frac_dead": {
+      "n": 167,
+      "pearson_r": 0.9128185715464621,
+      "spearman_r": 0.7896602863619131,
+      "mean_abs_diff": 0.09105569944374624
+    },
+    "frac_epithelial": {
+      "n": 167,
+      "pearson_r": 0.2543463392636504,
+      "spearman_r": 0.25602982242770894,
+      "mean_abs_diff": 0.019990484149559087
+    },
+    "nuclei_per_10k_px": {
+      "n": 167,
+      "pearson_r": 0.7433823966923914,
+      "spearman_r": 0.6481773194970651,
+      "mean_abs_diff": 1.4343566285397953
+    },
+    "neoplastic_inflammatory_contact": {
+      "n": 166,
+      "pearson_r": 0.43770581153826965,
+      "spearman_r": 0.4834290250990198,
+      "mean_abs_diff": 0.03909822905137954
+    },
+    "neoplastic_connective_contact": {
+      "n": 166,
+      "pearson_r": 0.47974857235941676,
+      "spearman_r": 0.5607999748624497,
+      "mean_abs_diff": 0.06231975497348664
+    },
+    "mean_degree": {
+      "n": 166,
+      "pearson_r": 0.4996202339482775,
+      "spearman_r": 0.5569263098250489,
+      "mean_abs_diff": 0.2693296732144014
+    }
+  },
+  "cross_stain_reproducibility": {
+    "frac_neoplastic": {
+      "n": 169,
+      "pearson_r": 0.9775432970882124,
+      "spearman_r": 0.9772444036770831,
+      "mean_abs_diff": 0.03518835563637819
+    },
+    "frac_inflammatory": {
+      "n": 169,
+      "pearson_r": 0.9214095210083786,
+      "spearman_r": 0.9112002029337408,
+      "mean_abs_diff": 0.02829534107350443
+    },
+    "frac_connective": {
+      "n": 169,
+      "pearson_r": 0.9708764033855994,
+      "spearman_r": 0.970014495096163,
+      "mean_abs_diff": 0.03702511713808254
+    },
+    "frac_dead": {
+      "n": 169,
+      "pearson_r": 0.9907730477682486,
+      "spearman_r": 0.9426322262191285,
+      "mean_abs_diff": 0.03481444870907258
+    },
+    "frac_epithelial": {
+      "n": 169,
+      "pearson_r": 0.8381444716698528,
+      "spearman_r": 0.734898789026856,
+      "mean_abs_diff": 0.009433823584905396
+    },
+    "nuclei_per_10k_px": {
+      "n": 169,
+      "pearson_r": 0.9892689108921947,
+      "spearman_r": 0.9840260079932689,
+      "mean_abs_diff": 0.23452487922984472
+    },
+    "neoplastic_inflammatory_contact": {
+      "n": 169,
+      "pearson_r": 0.9127959152744971,
+      "spearman_r": 0.900668542610773,
+      "mean_abs_diff": 0.013416547290226942
+    },
+    "neoplastic_connective_contact": {
+      "n": 169,
+      "pearson_r": 0.8777506937182934,
+      "spearman_r": 0.9069488316892095,
+      "mean_abs_diff": 0.022554984494645457
+    },
+    "mean_degree": {
+      "n": 169,
+      "pearson_r": 0.9553354686438758,
+      "spearman_r": 0.9661578240763761,
+      "mean_abs_diff": 0.05992368059059759
+    }
+  },
+  "registered_criterion": {
+    "metric_name": "composite_contact_tile_pearson_r",
+    "cross_tile_threshold": 0.85,
+    "cross_stain_threshold": 0.8,
+    "cross_tile_value": 0.43770581153826965,
+    "cross_stain_value": 0.9127959152744971,
+    "cross_tile_pass": false,
+    "cross_stain_pass": true,
+    "v2_4_baseline_large_small_round_contact_3tile_r": 0.8572
+  },
+  "caveat": "TCGA-LUAD has no nuclear ground truth. These are REPRODUCIBILITY measurements of phenotype composition under tile resampling and colour perturbation, not accuracy. All quantities are pixel-space; MPP is uncalibrated so no micron claim is made. Tiles are native-magnification (verified max DeepZoom level) but TCGA mixes 20x and 40x objectives, so a residual per-slide scale difference of up to 2x relative to PanNuke's 40x training data cannot be excluded. Reproducibility is affected less than absolute composition would be, since both compared views share any such offset.",
+  "acquisition_readout_probe": {
+    "status": "OK",
+    "n": 169,
+    "target": "slide_preparation_DX_vs_frozen",
+    "raw_cv_auc": 0.5209269662921348,
+    "cv_auc_from_h1_2_phenotype_features": 0.5209269662921348,
+    "auc_folded_around_chance": true,
+    "separability_above_chance": 0.020926966292134752,
+    "h1_1_heuristic_feature_baseline_auc": 0.675,
+    "improved_over_h1_1": true,
+    "interpretation": "Lower is better, floor 0.5. The AUC is folded as max(auc, 1-auc) because an inverted-sign AUC still means preparation is recoverable. An AUC at or above the 0.675 H1.1 baseline means the new phenotype representation still encodes how the slide was prepared."
+  }
+}

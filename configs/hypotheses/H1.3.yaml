@@ -1,0 +1,157 @@
+hypothesis_id: H1.3
+workstream: WS1
+stage: "3.1D"
+title: SOTA-Anchored Multi-Class Nuclear Phenotyping with Adequately Powered Slide-Level Sampling
+statement: Multi-class nuclear phenotyping trained on the published PanNuke protocol reaches mPQ non-inferior to published state of the art within a pre-registered margin, and slide-level phenotype composition becomes reliable once tile sampling is adequate to estimate it.
+# Stage 3.1D outcome of record (artifacts/h1_3_report.json, artifacts/h1_3_stability.json):
+#   C1 multiclass_phenotype_pq (locked fold3, ONE read) : 0.4112  FAIL (>= 0.44 required)
+#   C2 slide_mean_contact_icc_k                         : NOT COMPUTED -- see below
+#   C3 cross_stain_contact_pearson_r                    : 0.9444  PASS (>= 0.80 required)
+#
+# VERDICT: FAILED on C1.
+#
+# THE CENTRAL FINDING, WHICH REFUTES THIS HYPOTHESIS'S OWN RATIONALE
+#
+# H1.3 was registered on the argument that H1.2's 0.4117 was not a like-for-like comparison against
+# HoVer-Net's published 0.4629, because H1.2 trained on ONE fold where the published figure comes
+# from TWO. Training on fold1 + 90% of fold2 (4,927 patches against H1.2's 2,656, an 86% increase)
+# produced mPQ 0.4112 on the same locked fold3. The change is -0.0005.
+#
+# That argument is therefore refuted by its own experiment, and is recorded as refuted. Per-class
+# PQ moved by at most 0.004 anywhere (Neoplastic +0.0015, Inflammatory -0.0041, Connective +0.0037,
+# Dead +0.0004, Epithelial -0.0032) and multiclass detection F1 by -0.0004. Segmentation improved
+# very slightly (bPQ 0.6287 -> 0.6333, AJI 0.6708 -> 0.6753, ECE 0.0392 -> 0.0304) while phenotype
+# classification was unchanged (accuracy on matched 0.8297 -> 0.8280).
+#
+# The remaining ~0.05 mPQ gap to published SOTA is NOT a training-data-quantity problem. Dead
+# remains the bottleneck at PQ 0.073. The diagnosis that the evidence supports is architectural:
+# instance separation here uses a single normalised distance transform with marker-controlled
+# watershed, whereas the HoVer-Net reference uses horizontal/vertical distance maps with a
+# dedicated branch. Testing that belongs in a successor hypothesis.
+#
+# NO SUCH SUCCESSOR IS REGISTERED HERE, DELIBERATELY. fold3 has now been read twice, once each for
+# H1.2 and H1.3. Registering further successors until one clears 0.44 would be selection against a
+# BENCHMARK_TEST split laundered through pre-registration, which is the pattern the H1.1 closeout
+# exists to stop. A third read should be made by someone acting on the architectural diagnosis
+# above, not on knowledge of which thresholds the previous two attempts missed.
+#
+# C2 WAS NOT COMPUTED, AND IS NOT REPORTED AS ZERO
+#
+# The ICC(2,k) run returned ms_between = ms_within = NaN and hence an ICC of 0.0. That is a
+# computation failure, not a reliability of zero: tiles containing no neoplastic or no inflammatory
+# nucleus have an undefined contact value, and a single non-finite value propagates through every
+# sum in the variance decomposition. icc_2k now filters non-finite values, reports how many were
+# discarded, and returns None with a reason rather than a zero that is indistinguishable from a
+# measured result. The reliability analysis needs re-running on the 4,056-tile sampling to yield a
+# C2 value; it is recorded as NOT COMPUTED rather than guessed or reported as a failure.
+status: FAILED
+# Pre-registered BEFORE any fold3 evaluation and BEFORE any dense-tile reliability measurement.
+# Successor to H1.2, which FAILED on two counts. Both failures were diagnosed, and this hypothesis
+# is the corrected form of each:
+#
+#   1. H1.2 registered mPQ >= 0.55, roughly 19% ABOVE the best published mPQ on this benchmark
+#      (HoVer-Net 0.4629). The recorded 0.4117 was 88.9% of published SOTA, so the FAIL measured a
+#      mis-set threshold rather than a weak model. Phase 3 rules forbid moving a threshold after
+#      seeing a result, so H1.2 stays FAILED and this hypothesis registers a new threshold the only
+#      defensible way: anchored to the published value, with an explicit non-inferiority margin,
+#      fixed before training.
+#   2. H1.2 registered a 0.85 cross-tile correlation but measured it as a 3-vs-3 split-half over
+#      six tiles per slide. That estimates the reliability of a 3-tile mean, which is a property of
+#      the sampling design, not only of the representation. Inverting Spearman-Brown on the
+#      observed 3-tile r of 0.438 implies a per-tile reliability near 0.206, from which no 3-tile
+#      mean could ever have reached 0.85. The design was under-powered for its own criterion. This
+#      hypothesis raises sampling to 24 tiles per slide and measures reliability with ICC(2,k),
+#      which estimates the reliability of the k-tile mean directly instead of by splitting.
+supersedes:
+  - H1.2
+supersession_rationale: >-
+  H1.2's two failures were a threshold registered above published SOTA and a tile-sampling design
+  under-powered for its own reliability criterion. Neither is a finding about whether multi-class
+  phenotyping works, so the objective is carried forward here with both defects corrected. H1.2
+  retains its FAILED status and all of its recorded metrics permanently.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+prerequisite_workstreams: []
+dataset_boundaries:
+  - dataset_id: PANNUKE-FOLD1
+    role: BENCHMARK_TRAIN
+    allow_hyperparam_tuning: false
+    allow_evaluation: false
+    notes: >-
+      Gradient updates only. Under the published PanNuke protocol two folds train and one tests,
+      so fold1 and most of fold2 form the training union.
+  - dataset_id: PANNUKE-FOLD2
+    role: BENCHMARK_TRAIN
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+    notes: >-
+      Training union plus a patch-disjoint 10% selection slice used for epoch selection. This is
+      the only split any selection decision may read.
+  - dataset_id: PANNUKE-FOLD3
+    role: BENCHMARK_TEST
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+    notes: >-
+      ONE locked evaluation. Never read during training, selection, or threshold setting. H1.2
+      already consumed one locked read of fold3; this is a separate model and a separate single
+      read, recorded as such.
+  - dataset_id: TCGA-LUAD-WSI-DENSE
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_REAL_WSI_FULLRES_TILES_PNG
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+    notes: >-
+      24 full-resolution tiles per slide at native DeepZoom level, nesting the 6-tile Phase 2.4
+      sample so prior results stay reproducible. Pixel-space only; MPP is uncalibrated.
+  - dataset_id: IMAGENET-1K-PRETRAIN
+    role: PRETRAINING_EXTERNAL
+    allow_hyperparam_tuning: false
+    allow_evaluation: false
+    notes: >-
+      ImageNet-1k via torchvision ResNet34_Weights.IMAGENET1K_V1 for encoder initialisation.
+      Declared because it is an external data origin feeding every reported number. The HoVer-Net
+      reference this hypothesis is anchored to is also ImageNet-pretrained, so the comparison is
+      like-for-like.
+acceptance_criteria:
+  - metric_name: multiclass_phenotype_pq
+    comparator: ge
+    threshold: 0.44
+    baseline_reference: hovernet_pannuke_published_mpq
+    baseline_value: 0.4629
+    description: >-
+      Patch-first mPQ on the single locked fold3 read, the published PanNuke ordering. The
+      threshold is a pre-registered non-inferiority margin of 5% relative below HoVer-Net's
+      published 0.4629 (0.4629 x 0.95 = 0.4398, rounded to 0.44). Non-inferiority to published
+      SOTA is the strongest claim this cohort and compute budget can support honestly; exceeding
+      SOTA is not claimed and is not required to pass.
+  - metric_name: slide_mean_contact_icc_k
+    comparator: ge
+    threshold: 0.85
+    baseline_reference: h1_2_three_tile_split_half_r
+    baseline_value: 0.4377
+    description: >-
+      ICC(2,k) reliability of the slide-level mean neoplastic-inflammatory contact descriptor at
+      the achieved tiles-per-slide k, estimated from two-way random-effects variance components
+      rather than by split-half. Threshold held at H1.2's 0.85 deliberately: the bar is unchanged,
+      only the sampling design is now adequate to estimate it. Inverting Spearman-Brown on H1.2's
+      3-tile r of 0.438 projects ICC ~0.86 at k=24, so this is a genuine test rather than a
+      formality, and a miss must be reported as a miss.
+  - metric_name: cross_stain_contact_pearson_r
+    comparator: ge
+    threshold: 0.80
+    baseline_reference: h1_2_cross_stain_r
+    baseline_value: 0.9128
+    description: >-
+      Carried forward unchanged from H1.2, which passed this criterion. Retained so a regression
+      in stain robustness cannot hide behind an improvement in tile reliability.
+failure_criteria:
+  - Fail if fold3 is read more than once, or read before the configuration is frozen.
+  - Fail if the checkpoint evaluated does not match the frozen config's SHA-256 and epoch.
+  - Fail if any acceptance threshold is edited after any locked-test metric exists.
+  - >-
+    Fail if slide-level reliability is reported without stating the tiles-per-slide it was
+    measured at, since reliability of a k-tile mean is meaningless without k.
+  - >-
+    Fail if lung-subset metrics are promoted to an acceptance criterion. Lung is under 2% of
+    PanNuke and Epithelial has zero ground-truth instances in every lung patch of folds 2 and 3.

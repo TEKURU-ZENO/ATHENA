@@ -145,6 +145,10 @@ class DatasetRole(str, Enum):
     BENCHMARK_TRAIN = "BENCHMARK_TRAIN"
     BENCHMARK_TEST = "BENCHMARK_TEST"
     SYNTHETIC_SIMULATOR = "SYNTHETIC_SIMULATOR"
+    # A corpus a model's weights were pretrained on before ATHENA ever saw it (e.g. ImageNet).
+    # It is an external data origin that feeds every downstream number, so it must be declared
+    # even though ATHENA neither tunes nor evaluates on it.
+    PRETRAINING_EXTERNAL = "PRETRAINING_EXTERNAL"
 
 
 class HypothesisStatus(str, Enum):
@@ -161,6 +165,12 @@ class GateStatus(str, Enum):
     FAILED = "FAILED"
     PENDING = "PENDING"
     BLOCKED = "BLOCKED"
+    # A hypothesis whose scientific objective has been taken over by a registered successor.
+    # The superseded hypothesis keeps its own status and numbers forever; this status only says
+    # that it no longer gates its workstream, because a declared successor now answers for it.
+    # Without this, one negative result locks a workstream permanently and no research programme
+    # could ever recover from a failed hypothesis -- which is a defect, not a safeguard.
+    SUPERSEDED = "SUPERSEDED"
 
 
 class StructuralIdentifiability(BaseModel):
@@ -232,6 +242,14 @@ class HypothesisSpec(BaseModel):
     acceptance_criteria: list[MetricThresholdSpec] = Field(default_factory=list)
     failure_criteria: list[str] = Field(default_factory=list)
     target_adaptation_protocol: str | None = None
+    # Supersession. `superseded_by` names the successor that now answers for this hypothesis's
+    # objective; `supersedes` is the successor's reciprocal declaration. BOTH must be present and
+    # agree, and both hypotheses must sit in the same workstream, or the registry refuses the
+    # supersession and the original keeps gating. This is deliberately hard to assert by accident:
+    # it never rewrites a FAILED status, and the successor must still pass its own criteria.
+    superseded_by: str | None = None
+    supersedes: list[str] = Field(default_factory=list)
+    supersession_rationale: str = ""
 
 
 class GateEvaluationResult(BaseModel):

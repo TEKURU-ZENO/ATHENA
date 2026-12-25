@@ -1,0 +1,104 @@
+hypothesis_id: H2.3
+workstream: WS2
+stage: "3.2B"
+title: Multi-State Disease-Response Transition Forecasting from Observed Clinical Follow-Up
+statement: Patient disease-response trajectories observed in GDC follow-up records support a calibrated multi-state transition model whose held-out next-state forecasts beat a persistence baseline, with conformal interval coverage within tolerance.
+# Stage 3.2B outcome of record (artifacts/h2_3_longitudinal_report.json), one evaluation per
+# criterion on a patient-disjoint held-out partition fixed by seed before fitting:
+#   C1 held-out next-state log-loss ratio vs persistence : 0.6663  (< 1.00 required)  PASS
+#      model mean NLL 0.9231 vs persistence 1.3854 over 211 held-out transitions
+#   C2 conformal coverage absolute error                 : 0.0032  (<= 0.05 required) PASS
+#      empirical 0.9032 against nominal 0.90, mean prediction-set size 2.43
+#   C3 unidentifiable transition point estimates         : 0       (== 0 required)    PASS
+#      6 of 16 transitions reported, each with a 95% interval; 10 refused as unidentified
+# The claim is transitions between observed response categories only. No kinetic or tumour-burden
+# interpretation is made or implied, and no simulated trajectory contributed to any number.
+status: PASSED
+# Pre-registered BEFORE fitting any transition model.
+#
+# Successor to H2.1, which is BLOCKED_MISSING_LONGITUDINAL_DATA. That block is correct and is not
+# overturned here: H2.1 asked for calibration of a CONTINUOUS tumour-burden ODE, and the GDC
+# follow-up records carry no continuous burden at all. There are no RECIST diameters, no volumes,
+# no lesion counts. A continuous-burden ODE cannot be calibrated against a three-level categorical
+# response however it is fitted, so H2.1 stays blocked permanently.
+#
+# What the Stage 3.0D audit's conclusion understated is that the same records DO carry real
+# longitudinal structure of a different kind, which a different model class can use:
+#
+#   TCGA-LUAD : 350 cases, 1,503 follow-up records, 187 cases with >=2 distinct dated
+#               disease-response timepoints, 102 cases with progression_or_recurrence = Yes
+#   CPTAC-3   : 339 cases, 1,535 follow-up records, 176 cases with >=2 distinct dated
+#               timepoints (median 5, max 6), 58 cases with progression, and a richer state
+#               space including CR-Complete Response and PD-Progressive Disease
+#
+# That is 363 patients with repeated, dated, observed response states and 160 progression events.
+# It is enough to identify a discrete multi-state transition model, which is the answerable form of
+# the WS2 objective. The claim is correspondingly weaker than H2.1's: transitions between observed
+# response categories, not mechanistic growth-kinetic parameters. It is stated that way throughout.
+supersedes:
+  - H2.1
+supersession_rationale: >-
+  H2.1 requires continuous tumour-burden trajectories that do not exist in any ATHENA-accessible
+  cohort, so it is permanently unanswerable rather than merely unrun; it retains its
+  BLOCKED_MISSING_LONGITUDINAL_DATA status. The WS2 objective of empirically grounded longitudinal
+  forecasting is carried here in the form the observed data can actually support: a discrete
+  multi-state response-transition model fitted to real dated follow-up records. No simulated
+  trajectory is used as evidence for any claim in this hypothesis.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+prerequisite_workstreams: []
+dataset_boundaries:
+  - dataset_id: GDC-LONGITUDINAL-FOLLOWUPS
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_LONGITUDINAL_FOLLOWUPS
+    expected_sha256: 66dfebea962cb553dd2840dfc149e9c0159e0e7010f000a7aad096a5c6cc385f
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+    notes: >-
+      Real observed clinical follow-up for TCGA-LUAD and CPTAC-3. Patient-level split only; a
+      patient's whole trajectory sits entirely in train or entirely in test, never both.
+  - dataset_id: GDC-LONGITUDINAL-HELDOUT
+    role: BENCHMARK_TEST
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+    require_disjoint_adaptation_split: true
+    notes: >-
+      Patient-disjoint held-out partition of the same records, fixed by seeded split before any
+      model is fitted. Evaluated once per registered metric.
+acceptance_criteria:
+  - metric_name: heldout_next_state_logloss_ratio_vs_persistence
+    comparator: lt
+    threshold: 1.0
+    description: >-
+      Ratio of held-out next-state negative log-likelihood to a last-observation-carried-forward
+      persistence baseline. Must be strictly below 1.0, i.e. the transition model must beat simply
+      predicting the patient's current state. Persistence is a strong baseline here because most
+      observed transitions are self-transitions, so this is a demanding comparison rather than a
+      straw man.
+  - metric_name: conformal_coverage_abs_error
+    comparator: le
+    threshold: 0.05
+    description: >-
+      Absolute deviation of empirical held-out coverage from the nominal 90% level for conformal
+      prediction sets over next state. Carried forward unchanged from H2.1, whose calibration
+      requirement is model-class independent and remains the right bar.
+  - metric_name: unidentifiable_transition_point_estimates
+    comparator: eq
+    threshold: 0.0
+    description: >-
+      Zero transition intensities emitted as point estimates where the observed transition count
+      is too small to identify them. A transition never observed, or observed too few times to
+      support an interval, must be reported as unidentified rather than as a number.
+failure_criteria:
+  - Fail if any simulated or synthetic trajectory contributes to a reported transition estimate.
+  - Fail if a patient's follow-up records appear in both the fitting and held-out partitions.
+  - >-
+    Fail if disease_response values of Unknown or Not Reported are silently recoded as an observed
+    clinical state rather than treated as missing.
+  - >-
+    Fail if any mechanistic growth-kinetic or tumour-burden claim is made from this model. The
+    state space is observed response categories; it carries no kinetic interpretation.
+  - >-
+    Fail if time between follow-ups is ignored. Transitions are irregularly spaced and a
+    discrete-step model that assumes uniform spacing would misstate transition rates.

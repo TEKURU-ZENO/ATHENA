@@ -1,0 +1,177 @@
+hypothesis_id: H3.3
+workstream: WS3
+stage: "3.3B"
+title: Baseline-Hazard Transportability with Power-Matched External Calibration Assessment
+statement: Pre-specified target baseline-hazard and slope adaptation on a disjoint calibration split resolves external event-rate miscalibration (IBS below the KM null on every target cohort) and leaves calibration unrejected at the precision the target event counts can actually support.
+# Stage 3.3B outcome of record (artifacts/h3_3_transport_report.json):
+#   C1 external IBS below KM null, every cohort  : TRUE   PASS (confirmatory, see DISCLOSURE)
+#      MSKCC  source-baseline 0.0717 -> adapted 0.0428 vs KM null 0.0464  (-0.0036)
+#      OncoSG source-baseline 0.1708 -> adapted 0.1380 vs KM null 0.1698  (-0.0318)
+#   C2 slope 95% CI excludes 1.0, count          : 1      FAIL (0 required)
+#      MSKCC  van Houwelingen CI [0.473, 1.390] contains 1.0 -- calibration not rejected
+#      OncoSG van Houwelingen CI [1.284, 2.976] EXCLUDES 1.0 -- residual miscalibration
+#   C3 max |log(observed/expected events)|       : 0.1718 PASS (<= 0.2231)
+#      MSKCC  O=24 E=28.5 ; OncoSG O=44 E=49.6
+#
+# VERDICT: FAILED on C2. Baseline-hazard transport works and is now demonstrated twice over; SLOPE
+# transport does not. The adaptation slope gamma fitted on OncoSG's S_cal (2.567) did not carry to
+# its S_eval, where a residual slope of 2.0 remains: with ~75 patients and ~22 events per half, the
+# slope estimate is not stable between two halves of the same cohort. OncoSG's interval is wide
+# (1.69) AND excludes 1.0, so this is reported as genuine miscalibration rather than dismissed as
+# low power -- a wide interval that excludes 1.0 still rejects calibration at the 5% level.
+#
+# No further method adjustment was made against these cohorts after this result. A shrinkage
+# estimator for gamma would very likely stabilise it, and that is precisely why it was NOT tried
+# here: choosing an estimator after seeing which one fails is locked-test tuning on a
+# HISTORICAL_FROZEN_REFERENCE split, which the Stage 3.1B closeout exists to prevent repeating.
+# Any such estimator belongs in a successor hypothesis registered before it is run.
+status: FAILED
+
+# ---------------------------------------------------------------------------------------------
+# Successor to H3.1. H3.1 is recorded FAILED on its second acceptance criterion and is NOT
+# overturned here; its numbers stand. What follows is the reasoning for a successor, and a full
+# disclosure of what had already been observed when these criteria were fixed.
+#
+# WHAT H3.1 ESTABLISHED (Stage 3.3, artifacts/h3_1_transport_report.json)
+#
+# Criterion 1 PASSED on both target cohorts. The Phase 2.4 defect was real and is now explained.
+# Transporting a Cox model's coefficients is easy; transporting its BASELINE HAZARD is not, because
+# H0 encodes the source cohort's event rate, follow-up intensity and censoring. MSKCC has a
+# different event rate, so the source H0 is the wrong baseline and every predicted probability
+# inherits that error. This is why v2.4 could report a strong C-index (0.7600, which depends only
+# on the ordering of risk scores and is invariant to H0) alongside an IBS of 0.0717 against a KM
+# null of 0.0474. Re-estimating H0 on a disjoint target calibration split, with beta held fixed,
+# reproduced the 0.0717 figure exactly from the source baseline and reduced it to 0.0428 on MSKCC
+# against a KM null of 0.0464, and to 0.1380 on OncoSG against 0.1698.
+#
+# Criterion 2 FAILED, for two diagnosably different reasons:
+#   MSKCC  : every slope interval CONTAINED 1.0 -- 1y [-0.10, 1.75], 2y [0.04, 1.51],
+#            van Houwelingen [0.47, 1.39] -- but the intervals are 0.92 to 1.85 wide against an
+#            acceptance band only 0.50 wide. Calibration was not rejected; it was NOT MEASURABLE.
+#            24 events among 302 evaluation patients cannot pin a slope to +/-0.25.
+#   OncoSG : the van Houwelingen interval [1.28, 2.98] EXCLUDED 1.0. This is genuine residual
+#            miscalibration, and it is reported as such rather than attributed to power.
+#
+# WHY A SUCCESSOR IS JUSTIFIED, AND WHY THIS IS NOT MOVING THE GOALPOSTS
+#
+# H3.1's second criterion was registered without a power analysis. A slope demanded to +/-0.25 from
+# 24 events is not a demanding criterion, it is an unanswerable one: no result, however good the
+# transport, could have satisfied it on MSKCC. A criterion that cannot be met by any outcome tests
+# the cohort's size, not the method. H3.3 therefore replaces it with two quantities that ARE
+# estimable at these event counts, and deliberately makes the weaker claim the data can carry:
+# that calibration is NOT REJECTED, and that the overall event rate is right. It does not claim,
+# and must not be read as claiming, that the slope has been shown to equal 1.
+#
+# DISCLOSURE -- READ THIS BEFORE TRUSTING CRITERION 1
+#
+# Criterion 1 was ALREADY OBSERVED TO PASS at these exact protocol settings during H3.1 diagnosis,
+# on these same frozen cohorts. Its re-reading here is therefore CONFIRMATORY, not a first read,
+# and it is not independent evidence. The honest reading of this hypothesis is that criterion 2 is
+# its genuinely new test. The protocol settings (adaptation fraction 0.5, split seed 3301) were
+# fixed before the diagnostic runs and are unchanged, so no setting was selected after seeing an
+# outcome; but the outcome was seen, and that is recorded here rather than left to be discovered.
+# No further tuning of any kind is permitted on ONCOSG-LUAD or MSKCC-LUAD under this hypothesis.
+# ---------------------------------------------------------------------------------------------
+
+supersedes:
+  - H3.1
+supersession_rationale: >-
+  H3.1's baseline-hazard transportability claim is carried forward unchanged and was met. Its
+  calibration-slope criterion was registered without a power analysis and demanded a slope to
+  +/-0.25 from 24 and 44 events, which no outcome could have satisfied on MSKCC; it is replaced by
+  a non-rejection criterion and a calibration-in-the-large criterion that the available event
+  counts can actually estimate. H3.1 retains its FAILED status and its recorded numbers. The claim
+  made here is weaker than H3.1's by design: calibration is not rejected, rather than demonstrated.
+
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+
+# H3.1 declared `prerequisite_hypotheses: [H1.1]`. That was a specification error and is corrected
+# here rather than inherited. H3.1 and H3.3 fit a Cox model on CLINICAL covariates only -- age,
+# stage, sex, pack-years -- and no imaging-derived feature enters the model or appears in the
+# dataset boundaries below, which can be checked against this file. There is no path by which the
+# outcome of a stain-invariance hypothesis could alter the validity of a baseline-hazard transport
+# result. Dropping the dependency also unblocks this hypothesis, which is a benefit to whoever
+# drops it, so the justification is stated explicitly here for audit rather than left implicit.
+# H3.2 keeps its WS1 prerequisite, because H3.2 genuinely does consume imaging features.
+prerequisite_hypotheses: []
+prerequisite_workstreams: []
+
+dataset_boundaries:
+  - dataset_id: TCGA-LUAD
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_TCGA_LUAD_STRICT
+    expected_sha256: a9925603fc5c3c8be88a8c60fa29c6e257b6f93bdeaabf6b34bd5d0bf50e0f46
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+    notes: >-
+      Source cohort. The ridge penalty is selected here by cross-validation within the source
+      cohort only, never against any target-cohort outcome.
+  - dataset_id: CPTAC-LUAD
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_CPTAC3_LUNG_STRICT
+    expected_sha256: 5aa8b529605e7f5a48f68c41b144050a50d54e269bcac57607e952022763ef82
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+  - dataset_id: ONCOSG-LUAD
+    role: HISTORICAL_FROZEN_REFERENCE
+    manifest_source_name: CBIOPORTAL_ONCOSG_LUAD_2020
+    expected_sha256: d99218ada87ff7b8e164133b8883ef6acf1e2241912f82d07753dbff27f7ea9c
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+    require_disjoint_adaptation_split: true
+    notes: >-
+      Adaptation uses S_cal outcomes; all reported metrics are read from S_eval only. The two are
+      patient-disjoint by construction and the disjointness is asserted at runtime.
+  - dataset_id: MSKCC-LUAD
+    role: HISTORICAL_FROZEN_REFERENCE
+    manifest_source_name: CBIOPORTAL_MSKCC_LUAD_2020
+    expected_sha256: 5454afdfb2ada8720e67877744759a825ac92d64c2c4ffcce7a69f12fb9d24b5
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+    require_disjoint_adaptation_split: true
+
+target_adaptation_protocol: >-
+  Protocol A, fixed before any run and unchanged from H3.1. Each target cohort is split
+  patient-disjointly into S_cal (fraction 0.5, seed 3301) and S_eval. The source coefficients beta
+  are held FIXED. Two quantities are estimated on S_cal alone: the calibration slope gamma on the
+  transported linear predictor, and the Breslow cumulative baseline hazard H0 given gamma * beta'x.
+  Both are then applied unchanged to S_eval, from which every reported metric is read exactly once.
+
+acceptance_criteria:
+  - metric_name: external_ibs_minus_km_null
+    comparator: lt
+    threshold: 0.0
+    baseline_reference: v2.4_mskcc_clinical_ibs_0.0717_vs_km_0.0474
+    baseline_value: 0.0243
+    description: >-
+      External S_eval IBS strictly below that cohort's own KM null IBS, on EVERY target cohort.
+      Already observed to pass during H3.1 diagnosis; this reading is confirmatory, see DISCLOSURE.
+  - metric_name: calibration_slope_ci_excludes_one_count
+    comparator: eq
+    threshold: 0.0
+    description: >-
+      Across target cohorts, the number whose van Houwelingen calibration-slope 95% bootstrap
+      interval EXCLUDES 1.0 must be zero. This is a non-rejection criterion matched to the
+      available power: it can be failed by genuine miscalibration, as OncoSG failed it under H3.1,
+      but cannot be failed merely because a cohort is small. It does not establish that the slope
+      equals 1 and must not be reported as though it did.
+  - metric_name: calibration_in_the_large_abs_log_oe_max
+    comparator: le
+    threshold: 0.2231
+    description: >-
+      Maximum across target cohorts of |log(observed events / expected events)| on S_eval, i.e. a
+      ratio within roughly [0.80, 1.25]. Calibration-in-the-large depends on the TOTAL event count
+      rather than on event counts within risk strata, so it remains estimable at 24 events where a
+      slope across five strata does not. This is the quantity that actually guards against the
+      transported baseline predicting the wrong number of events.
+
+failure_criteria:
+  - Reject if target survival outcomes are shared between adaptation S_cal and validation S_eval.
+  - Reject if any target cohort's slope interval excludes 1.0, which indicates residual
+    miscalibration rather than insufficient power.
+  - >-
+    Report a negative finding rather than relaxing a threshold if calibration-in-the-large fails;
+    a baseline hazard that predicts the wrong total number of events is not transportable, and no
+    power argument excuses it.
