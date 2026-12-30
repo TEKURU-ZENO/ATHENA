@@ -1,0 +1,22 @@
+capability_id: MECHANISTIC_INFERENCE_VALIDATED
+title: Empirical Mechanistic Tumour-Burden ODE Calibration
+workstream: WS-LONG
+declared_status: UNAVAILABLE_MISSING_DATA
+failure_class: DATA_UNAVAILABILITY
+required_hypotheses:
+  - H2.1
+  - H2.2
+required_tests:
+  - tests/registry/test_phase3_governance.py
+evidence_artifacts:
+  - artifacts/longitudinal_feasibility_audit.json
+  - artifacts/h2_2_identifiability.json
+permitted_claims:
+  - Forward simulation under explicitly labelled PRIOR_HEURISTIC / SIMULATED_MECHANISTIC assumptions.
+  - Schedule identifiability bounds from H2.2 (Jacobian rank 2/7, FIM condition number 8.22e24, 0/7 identifiable under annual surveillance).
+prohibited_claims:
+  - Patient-specific empirical tumour-growth or drug-sensitivity parameter recovery (INFERRED_MECHANISTIC).
+  - Validated individualized mechanistic digital twin.
+notes: >-
+  Data-availability limitation (not merely a model failure): Stage 3.0D audited 689 GDC cases and found 0 patients
+  with serial quantitative tumour-burden measurements and dosing schedules. Requires P4.2D cohort acquisition and P4.2E reduced ODE redesign.

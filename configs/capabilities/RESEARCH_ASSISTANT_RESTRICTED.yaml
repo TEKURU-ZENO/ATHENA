@@ -1,0 +1,15 @@
+capability_id: RESEARCH_ASSISTANT_RESTRICTED
+title: Evidence-Grounded Restricted Research Assistant (Advisory Only)
+workstream: WS5
+declared_status: LOCKED_PENDING
+failure_class: NOT_YET_IMPLEMENTED
+required_hypotheses: []
+required_tests:
+  - tests/registry/test_intelligence_gating.py
+evidence_artifacts: []
+permitted_claims:
+  - None active yet; software architecture pending Phase 5.0 evidence ledger and hybrid retrieval implementation.
+prohibited_claims:
+  - Autonomous scientific discovery, validated biological hypothesis generation, or overriding locked capability gates.
+notes: >-
+  Separates bounded advisory evidence retrieval (Phase 5.0) from full autonomous scientific claims (SCIENTIFIC_AUTONOMY_ENABLED).

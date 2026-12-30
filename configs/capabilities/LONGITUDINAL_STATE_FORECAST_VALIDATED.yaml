@@ -1,0 +1,21 @@
+capability_id: LONGITUDINAL_STATE_FORECAST_VALIDATED
+title: Categorical Disease-Response Transition Forecasting
+workstream: WS-LONG
+declared_status: ACTIVE
+failure_class: NONE
+required_hypotheses:
+  - H2.3
+required_tests:
+  - tests/registry/test_intelligence_gating.py
+evidence_artifacts:
+  - artifacts/h2_3_longitudinal_report.json
+permitted_claims:
+  - Continuous-time Markov forecasting of categorical clinical disease-response states (CR, TF, WT, PD, DEATH) on patient-disjoint splits.
+  - Calibrated 90% conformal prediction sets for next observed categorical state (H2.3 empirical coverage 90.32%, NLL ratio 0.6663 vs persistence).
+  - Rate estimates only for transitions meeting support and CI-width guards (6/16 identified; 10/16 explicitly unidentified).
+prohibited_claims:
+  - Continuous tumour-volume growth kinetics, carrying capacity, or mechanistic drug-kill parameters.
+  - Individualized clinical treatment dosing recommendations.
+notes: >-
+  Validated empirically by H2.3 on NCI_GDC_LONGITUDINAL_FOLLOWUPS (231 fit, 99 held-out patients).
+  Distinct from H2.1 continuous tumour-burden ODE calibration, which remains blocked by missing data.

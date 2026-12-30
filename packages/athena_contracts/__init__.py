@@ -250,6 +250,68 @@ class HypothesisSpec(BaseModel):
     superseded_by: str | None = None
     supersedes: list[str] = Field(default_factory=list)
     supersession_rationale: str = ""
+    # Phase 4 pre-registration metadata (mandatory when programme_phase >= 4 or hypothesis_id starts with 'P4-').
+    programme_phase: int = Field(default=3, ge=2)
+    builds_on: list[str] = Field(default_factory=list)
+    uses_new_dataset: bool | None = None
+    consumed_splits_acknowledged: list[str] = Field(default_factory=list)
+    power_or_precision_justification: str = ""
+    locked_evaluation_protocol: str = ""
+    failure_interpretation: str = ""
+
+
+class FailureClass(str, Enum):
+    """Distinguishes empirical scientific failure from data unavailability or global lockouts."""
+
+    NONE = "NONE"
+    SCIENTIFIC_FAILURE = "SCIENTIFIC_FAILURE"
+    DATA_UNAVAILABILITY = "DATA_UNAVAILABILITY"
+    PARTIAL_SCOPE_ONLY = "PARTIAL_SCOPE_ONLY"
+    NOT_YET_IMPLEMENTED = "NOT_YET_IMPLEMENTED"
+    GLOBAL_LOCKOUT = "GLOBAL_LOCKOUT"
+
+
+class CapabilityGateStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    LOCKED_SCIENTIFIC_FAILURE = "LOCKED_SCIENTIFIC_FAILURE"
+    UNAVAILABLE_MISSING_DATA = "UNAVAILABLE_MISSING_DATA"
+    PARTIAL_REFUSAL_ONLY = "PARTIAL_REFUSAL_ONLY"
+    LOCKED_PENDING = "LOCKED_PENDING"
+    LOCKED_GLOBAL_WS5 = "LOCKED_GLOBAL_WS5"
+
+
+class CapabilityGateSpec(BaseModel):
+    """Declarative capability-specific evidence gate introduced in Phase 4.0 (P4-003)."""
+
+    capability_id: str
+    title: str
+    workstream: str
+    declared_status: CapabilityGateStatus
+    failure_class: FailureClass
+    required_hypotheses: list[str] = Field(default_factory=list)
+    required_workstreams: list[str] = Field(default_factory=list)
+    required_tests: list[str] = Field(default_factory=list)
+    evidence_artifacts: list[str] = Field(default_factory=list)
+    permitted_claims: list[str] = Field(default_factory=list)
+    prohibited_claims: list[str] = Field(default_factory=list)
+    notes: str = ""
+
+
+class CapabilityGateEvaluation(BaseModel):
+    capability_id: str
+    title: str
+    workstream: str
+    status: CapabilityGateStatus
+    active: bool
+    failure_class: FailureClass
+    reason: str
+    required_hypotheses_satisfied: list[str] = Field(default_factory=list)
+    required_hypotheses_unmet: list[str] = Field(default_factory=list)
+    evidence_artifacts_verified: list[str] = Field(default_factory=list)
+    evidence_artifacts_missing: list[str] = Field(default_factory=list)
+    permitted_claims: list[str] = Field(default_factory=list)
+    prohibited_claims: list[str] = Field(default_factory=list)
+    checked_at_utc: str
 
 
 class GateEvaluationResult(BaseModel):

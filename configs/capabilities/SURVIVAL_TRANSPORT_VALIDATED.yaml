@@ -1,0 +1,20 @@
+capability_id: SURVIVAL_TRANSPORT_VALIDATED
+title: Calibrated External Survival Transportability
+workstream: WS-VALID
+declared_status: LOCKED_SCIENTIFIC_FAILURE
+failure_class: SCIENTIFIC_FAILURE
+required_hypotheses:
+  - H3.3
+required_tests:
+  - tests/scientific/test_causal_and_transport.py
+evidence_artifacts:
+  - artifacts/h3_3_transport_report.json
+permitted_claims:
+  - Internal nested-CV survival baselines (TCGA-LUAD + CPTAC-LUAD) and historical reference diagnostics on OncoSG/MSKCC.
+  - Protocol A baseline-hazard adaptation lowers IBS below KM null on MSKCC (0.0428 vs 0.0464) and OncoSG (0.1380 vs 0.1698).
+prohibited_claims:
+  - Solved external calibration slope transport (OncoSG van Houwelingen slope 2.004, 95% CI [1.284, 2.976] excludes 1.0).
+  - Proven incremental clinical survival utility from omics or WSI fusion.
+notes: >-
+  H3.1 and H3.3 failed calibration-slope criteria; OncoSG and MSKCC are permanently HISTORICAL_FROZEN_REFERENCE.
+  Activation requires a shrunk transport estimator (P4-H3.2) validated on a genuinely untouched external LUAD cohort (>= 60 events).

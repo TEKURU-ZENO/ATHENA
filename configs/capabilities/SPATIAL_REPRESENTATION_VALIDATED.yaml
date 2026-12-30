@@ -1,0 +1,23 @@
+capability_id: SPATIAL_REPRESENTATION_VALIDATED
+title: Acquisition-Invariant & Calibrated Spatial TME Representation
+workstream: WS-BIO
+declared_status: LOCKED_SCIENTIFIC_FAILURE
+failure_class: SCIENTIFIC_FAILURE
+required_hypotheses:
+  - H1.3
+  - H1.4
+required_tests:
+  - tests/registry/test_h1_1_closeout.py
+  - tests/registry/test_ws1_contract.py
+  - tests/scientific/test_reliability_statistics.py
+evidence_artifacts:
+  - artifacts/h1_1_report.json
+  - artifacts/ws1_dataset_measurement_contract.json
+permitted_claims:
+  - Exploratory pixel-space nuclear morphology and Delaunay graph features derived from observed H&E tiles (DERIVED_FROM_OBSERVED).
+prohibited_claims:
+  - "Stain-invariant cross-cohort survival transfer (H1.1 failed: cross-stain C = 0.4938)."
+  - Physical micrometer (um / um^2) spatial distances or areas until native SVS MPP headers are verified.
+  - Validated tumour microenvironment (TME) compartment graphs.
+notes: >-
+  H1.1 failed; H1.3 failed; H1.4 remains governance-blocked by H1.3. Zero TCGA-LUAD tiles currently carry verified MPP.

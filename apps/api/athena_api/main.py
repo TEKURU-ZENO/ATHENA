@@ -38,6 +38,7 @@ from athena_experiments import ARTIFACTS_DIR, run_full_phase2_benchmark
 from athena_knowledge import build_patient_knowledge_graph
 from athena_registry import (
     WorkstreamGateLockedError,
+    evaluate_capability_gates,
     evaluate_workstream_gates,
     load_hypothesis_registry,
     require_ws1_to_ws4_gates,
@@ -339,6 +340,13 @@ def get_hypothesis_registry() -> dict[str, Any]:
         "hypotheses": [spec.model_dump(mode="json") for spec in registry.values()],
         "longitudinal_feasibility_audit": longitudinal_audit,
     }
+
+
+@app.get("/api/v1/capabilities")
+def get_capability_gates() -> dict[str, Any]:
+    report = evaluate_capability_gates()
+    report["provenance_origins"] = [o.value for o in ProvenanceOrigin]
+    return report
 
 
 @app.post("/api/v1/intelligence/synthesize")
