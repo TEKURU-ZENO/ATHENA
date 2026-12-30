@@ -3,7 +3,13 @@ workstream: WS4
 stage: "3.4B"
 title: Non-Degenerate Support-Aware Policy Stability Against Constant-Dose Baselines
 statement: A support-aware offline policy achieves cross-seed action disagreement below 0.25 on well-supported states while remaining non-trivial, meaning it issues recommendations on a substantial fraction of supported states and strictly outperforms the best constant-dose policy.
-status: REGISTERED
+# Stage 3.4B outcome of record (artifacts/h4_3_policy_report.json):
+#   settings_satisfying_all_three_simultaneously : 0 / 6
+#   best_disagreement                            : 0.0263 (at alpha_cql=5.0, return 4.66 vs 19.45 best constant)
+#   best_return_margin                           : -5.4187 (at alpha_cql=1.0, return 14.03 vs 19.45, disagree 0.5602-0.5940)
+#   supported_state_abstention_rate              : 0.5567 (> 0.50 across all evaluated settings)
+# VERDICT: FAILED. Negative finding recorded per registered failure criteria.
+status: FAILED
 
 # ---------------------------------------------------------------------------------------------
 # Successor to H4.2. Registered BEFORE any run of these criteria. At the time of writing no

@@ -1,0 +1,150 @@
+{
+  "stage": "3.4-P3-111",
+  "hypothesis_id": "H4.2",
+  "run_id": "RUN-H4.2-20261230T053617Z-2c7ecdf9",
+  "constant_dose_returns": {
+    "0.0": 11.85,
+    "0.25": 19.45,
+    "0.5": 8.825,
+    "0.75": 6.087436766419823,
+    "1.0": 4.665422358108808
+  },
+  "best_constant_dose": "0.25",
+  "best_constant_dose_return": 19.45,
+  "per_setting": [
+    {
+      "stage": "3.4-P3-111",
+      "hypothesis_id": "H4.2",
+      "variant": "observable",
+      "alpha_cql": 1.0,
+      "gamma": 0.97,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_eval_states": 600,
+      "ess_threshold": 5.0,
+      "n_supported_states": 266,
+      "n_states_with_action_issued": 266,
+      "abstention_rate": 0.5566666666666666,
+      "ess_median": 3.4458782908011845,
+      "all_states_action_disagreement": 0.7216666666666667,
+      "cross_seed_supported_action_disagreement": 0.5939849624060151,
+      "adjacent_seed_disagreements": [
+        0.4849624060150376,
+        0.22932330827067668,
+        0.40977443609022557,
+        0.34962406015037595
+      ],
+      "max_adjacent_seed_disagreement": 0.4849624060150376,
+      "v24_baseline_observable_disagreement": 0.855,
+      "registered_threshold": 0.25,
+      "criterion_met": false,
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC",
+        "SIMULATOR_TRAINED"
+      ],
+      "mean_return": 14.029089238617535,
+      "mean_return_minus_best_constant_dose": -5.420910761382464
+    },
+    {
+      "stage": "3.4-P3-111",
+      "hypothesis_id": "H4.2",
+      "variant": "observable",
+      "alpha_cql": 5.0,
+      "gamma": 0.97,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_eval_states": 600,
+      "ess_threshold": 5.0,
+      "n_supported_states": 266,
+      "n_states_with_action_issued": 266,
+      "abstention_rate": 0.5566666666666666,
+      "ess_median": 3.4458782908011845,
+      "all_states_action_disagreement": 0.29833333333333334,
+      "cross_seed_supported_action_disagreement": 0.02631578947368421,
+      "adjacent_seed_disagreements": [
+        0.0,
+        0.015037593984962405,
+        0.02631578947368421,
+        0.011278195488721804
+      ],
+      "max_adjacent_seed_disagreement": 0.02631578947368421,
+      "v24_baseline_observable_disagreement": 0.855,
+      "registered_threshold": 0.25,
+      "criterion_met": true,
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC",
+        "SIMULATOR_TRAINED"
+      ],
+      "mean_return": 4.658179654371947,
+      "mean_return_minus_best_constant_dose": -14.791820345628052
+    },
+    {
+      "stage": "3.4-P3-111",
+      "hypothesis_id": "H4.2",
+      "variant": "observable",
+      "alpha_cql": 20.0,
+      "gamma": 0.97,
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_eval_states": 600,
+      "ess_threshold": 5.0,
+      "n_supported_states": 266,
+      "n_states_with_action_issued": 266,
+      "abstention_rate": 0.5566666666666666,
+      "ess_median": 3.4458782908011845,
+      "all_states_action_disagreement": 0.275,
+      "cross_seed_supported_action_disagreement": 0.06390977443609022,
+      "adjacent_seed_disagreements": [
+        0.018796992481203006,
+        0.04887218045112782,
+        0.045112781954887216,
+        0.018796992481203006
+      ],
+      "max_adjacent_seed_disagreement": 0.04887218045112782,
+      "v24_baseline_observable_disagreement": 0.855,
+      "registered_threshold": 0.25,
+      "criterion_met": true,
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC",
+        "SIMULATOR_TRAINED"
+      ],
+      "mean_return": 4.505584849960048,
+      "mean_return_minus_best_constant_dose": -14.944415150039951
+    }
+  ],
+  "acceptance_gate": {
+    "cross_seed_supported_action_disagreement_best": 0.02631578947368421,
+    "criterion_met_numerically": true,
+    "settings_meeting_criterion": [
+      {
+        "alpha_cql": 5.0,
+        "disagreement": 0.02631578947368421,
+        "mean_return": 4.658179654371947,
+        "beats_best_constant_dose": false
+      },
+      {
+        "alpha_cql": 20.0,
+        "disagreement": 0.06390977443609022,
+        "mean_return": 4.505584849960048,
+        "beats_best_constant_dose": false
+      }
+    ],
+    "any_meeting_setting_beats_best_constant_dose": false
+  },
+  "verdict": "DEGENERATE"
+}

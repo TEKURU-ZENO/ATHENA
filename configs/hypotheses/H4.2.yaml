@@ -3,7 +3,12 @@ workstream: WS4
 stage: "3.4"
 title: Support-Aware Finite-Horizon Policy Stability & Bounded OPE
 statement: Support-aware policy regularization and ESS-gated off-policy evaluation reduce cross-seed offline RL action disagreement below 0.25 on well-supported states while abstaining on unsupported tails.
-status: REGISTERED
+# Stage 3.4 outcome of record (artifacts/h4_2_policy_report.json):
+#   cross_seed_supported_action_disagreement_best : 0.0263 at alpha_cql=5.0 (< 0.25 met numerically)
+#   VERDICT NOTE: DEGENERATE -- collapses onto MTD (mean return 4.66 vs best constant dose 0.25 at 19.45).
+#   Superseded by H4.3 (Stage 3.4B), which adds non-triviality and best-constant-dose guards.
+status: PASSED
+superseded_by: H4.3
 expected_provenance_origins:
   - SIMULATED_MECHANISTIC
   - SIMULATOR_TRAINED

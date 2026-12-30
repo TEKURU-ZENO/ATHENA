@@ -1,0 +1,103 @@
+{
+  "stage": "3.4-P3-110",
+  "hypothesis_id": "H4.1",
+  "run_id": "RUN-H4.1-20261230T052824Z-d9eb4bd6",
+  "n_cohort": 500,
+  "n_treated": 458,
+  "queries": {
+    "central_in_support": {
+      "issued": false,
+      "effect": null,
+      "refusal_reason": "CONFOUNDING FRAGILITY: tipping point Gamma* = 1.00 is at or below the 1.05 minimum, so an unmeasured confounder shifting treatment odds by 0% would already overturn the effect",
+      "overlap": {
+        "in_support": true,
+        "query_propensity": 0.9126339032074775,
+        "support_range": [
+          0.8932860224720833,
+          0.9285490965097928
+        ],
+        "n_reference_treated": 458,
+        "reason": ""
+      },
+      "gamma_star": 1.0,
+      "gates_both_passed": false
+    },
+    "mild_shift": {
+      "issued": false,
+      "effect": null,
+      "refusal_reason": "CONFOUNDING FRAGILITY: tipping point Gamma* = 1.00 is at or below the 1.05 minimum, so an unmeasured confounder shifting treatment odds by 0% would already overturn the effect",
+      "overlap": {
+        "in_support": true,
+        "query_propensity": 0.9186353184394004,
+        "support_range": [
+          0.8932860224720833,
+          0.9285490965097928
+        ],
+        "n_reference_treated": 458,
+        "reason": ""
+      },
+      "gamma_star": 1.0,
+      "gates_both_passed": false
+    },
+    "far_out_of_support_high": {
+      "issued": false,
+      "effect": null,
+      "refusal_reason": "POSITIVITY VIOLATION: query propensity 0.985 lies outside the central 90% of the treated-arm propensity range [0.893, 0.929]: no comparable patient received treatment 1",
+      "overlap": {
+        "in_support": false,
+        "query_propensity": 0.9853926782954112,
+        "support_range": [
+          0.8932860224720833,
+          0.9285490965097928
+        ],
+        "n_reference_treated": 458,
+        "reason": "query propensity 0.985 lies outside the central 90% of the treated-arm propensity range [0.893, 0.929]: no comparable patient received treatment 1"
+      },
+      "gamma_star": null,
+      "gates_both_passed": false
+    },
+    "far_out_of_support_low": {
+      "issued": false,
+      "effect": null,
+      "refusal_reason": "POSITIVITY VIOLATION: query propensity 0.618 lies outside the central 90% of the treated-arm propensity range [0.893, 0.929]: no comparable patient received treatment 1",
+      "overlap": {
+        "in_support": false,
+        "query_propensity": 0.6179692763702956,
+        "support_range": [
+          0.8932860224720833,
+          0.9285490965097928
+        ],
+        "n_reference_treated": 458,
+        "reason": "query propensity 0.618 lies outside the central 90% of the treated-arm propensity range [0.893, 0.929]: no comparable patient received treatment 1"
+      },
+      "gamma_star": null,
+      "gates_both_passed": false
+    },
+    "extreme_resistant": {
+      "issued": false,
+      "effect": null,
+      "refusal_reason": "POSITIVITY VIOLATION: query propensity 0.964 lies outside the central 90% of the treated-arm propensity range [0.893, 0.929]: no comparable patient received treatment 1",
+      "overlap": {
+        "in_support": false,
+        "query_propensity": 0.9643837407523753,
+        "support_range": [
+          0.8932860224720833,
+          0.9285490965097928
+        ],
+        "n_reference_treated": 458,
+        "reason": "query propensity 0.964 lies outside the central 90% of the treated-arm propensity range [0.893, 0.929]: no comparable patient received treatment 1"
+      },
+      "gamma_star": null,
+      "gates_both_passed": false
+    }
+  },
+  "acceptance_gate": {
+    "positivity_violations_unblocked": 0,
+    "criterion_met": true,
+    "n_queries": 5,
+    "n_refused": 5,
+    "gate_demonstrably_fires": true,
+    "note": "Zero violations is achieved by construction: issue_counterfactual is the only path to an effect and computes both diagnostics before producing one. A by-construction guarantee is only meaningful if the gate actually refuses something, so the refusal count is reported alongside and must be non-zero for this result to mean anything."
+  },
+  "verdict": "PASSED"
+}
