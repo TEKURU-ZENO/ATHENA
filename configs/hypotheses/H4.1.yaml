@@ -3,7 +3,10 @@ workstream: WS4
 stage: "3.4"
 title: Positivity-Gated Counterfactuals & Marginal Confounding Sensitivity Bounds
 statement: Explicit causal DAG overlap diagnostics and marginal sensitivity tipping points Gamma* bound counterfactual treatment-effect claims against unmeasured confounding.
-status: REGISTERED
+# Stage 3.4 outcome of record (artifacts/h4_1_causal_gating_report.json):
+#   positivity_violations_unblocked : 0   PASS (== 0 required)
+#   n_queries / n_refused           : 5 / 5 (overlap and marginal sensitivity Gamma* <= 1.05 gates both fire)
+status: PASSED
 expected_provenance_origins:
   - PRIOR_HEURISTIC
   - INFERRED_MECHANISTIC

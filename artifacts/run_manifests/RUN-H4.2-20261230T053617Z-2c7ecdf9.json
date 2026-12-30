@@ -1,0 +1,24 @@
+{
+  "run_id": "RUN-H4.2-20261230T053617Z-2c7ecdf9",
+  "hypothesis_id": "H4.2",
+  "workstream": "WS4",
+  "code_commit_sha": "88b68ce5059f39bc7acb163d62471fa3ceb77d72",
+  "raw_manifest_sha256": "69792fa2dca6891445d73841a3fdb5f6fc3cf4a2bae0ffe701f68580ff0f3ac3",
+  "seed": 42,
+  "timestamp_utc": "2026-12-30T05:36:17Z",
+  "provenance_origins_used": [
+    "SIMULATED_MECHANISTIC",
+    "SIMULATOR_TRAINED"
+  ],
+  "dataset_boundaries_verified": [
+    "LV-PKPD-SIMULATOR:SYNTHETIC_SIMULATOR"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "phase3.0-dev",
+  "parameter_version": "v2.4-baseline",
+  "metrics": {
+    "cross_seed_supported_action_disagreement": 0.02631578947368421
+  },
+  "status": "COMPLETED",
+  "notes": "3.4-P3-111"
+}
