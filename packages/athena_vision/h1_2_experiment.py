@@ -451,7 +451,6 @@ def run_h1_2_locked_test(out_dir: Path | None = None, allow_retest: bool = False
         raise FileNotFoundError("freeze_h1_2_config() must run before the locked test")
     frozen = json.loads(frozen_path.read_text())
 
-    build_fold_cache(3, verbose=False)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cfg = TrainConfig(**frozen["config"])
     ckpt = out_dir / "h1_2_phenotype_unet.pt"
@@ -469,6 +468,8 @@ def run_h1_2_locked_test(out_dir: Path | None = None, allow_retest: bool = False
             f"checkpoint changed since freeze: expected {expected_digest}, got {actual_digest}. "
             "The locked test must score the frozen model; re-freeze or restore the checkpoint."
         )
+
+    build_fold_cache(3, verbose=False)
 
     model = build_model(cfg.arch, width=cfg.width, pretrained=False).to(device)
     state = torch.load(ckpt, map_location=device, weights_only=False)
