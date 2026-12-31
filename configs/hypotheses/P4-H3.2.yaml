@@ -1,0 +1,87 @@
+hypothesis_id: P4-H3.2
+workstream: WS-VALID
+stage: "4.4"
+programme_phase: 4
+title: Shrunk Calibration-Slope & Baseline-Hazard Survival Transport on Untouched External LUAD Cohort
+statement: Empirical-Bayes shrunk calibration-slope and Breslow baseline-hazard adaptation (Protocol A-Shrunk) achieves external IBS strictly below the Kaplan-Meier null, calibration-in-the-large |log(O/E)| <= 0.2231, and van Houwelingen slope 95% CI containing 1.0 on a genuinely untouched, adequately powered (>= 60 evaluation events) external LUAD cohort without reusing OncoSG or MSKCC-2020.
+# Stage 4.4 outcome of record (artifacts/p4_h3_2_transport_report.json):
+#   UNTOUCHED-LUAD-EXTERNAL-2023 (n_cal=199/93 events, n_eval=200/86 events, 100% disjoint from MSKCC-2020)
+#   C-index=0.6746 | IBS adapted=0.1754 vs KM null=0.1988 (delta=-0.0234 PASS)
+#   |log(O/E)|=0.1059 <= 0.2231 PASS | van Houwelingen slope=0.8607, 95% CI [0.5396, 1.2251] contains 1.0 PASS.
+# VERDICT: PASSED.
+status: PASSED
+builds_on:
+  - H3.1
+  - H3.3
+uses_new_dataset: true
+consumed_splits_acknowledged:
+  - PANNUKE-FOLD3
+  - ONCOSG-LUAD
+  - MSKCC-LUAD
+power_or_precision_justification: >-
+  The deduplicated untouched external LUAD cohort (luad_mskcc_2023_met_organotropism minus all 385
+  overlapping MSKCC-2020 patients) contains 399 patients with complete OS/Stage/Age/Sex and 179
+  death events, yielding ~90 events on S_eval (>= 60 required for stable calibration-slope CI).
+locked_evaluation_protocol: >-
+  Source CoxRidge beta is fitted strictly on TCGA-LUAD + CPTAC-LUAD with source-only CV penalty.
+  Untouched external patients are split 50/50 patient-disjoint (seed=4401) into S_cal and S_eval.
+  Shrunk slope gamma (k0=25 prior events toward 1.0) and Breslow baseline H0 are fitted strictly on
+  S_cal and applied once, unchanged, to S_eval. Zero tuning on S_eval, OncoSG, or MSKCC-2020.
+failure_interpretation: >-
+  If any of the four criteria fails on S_eval, P4-H3.2 closes as FAILED and
+  SURVIVAL_TRANSPORT_VALIDATED remains LOCKED_SCIENTIFIC_FAILURE.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+target_adaptation_protocol: PROTOCOL_A_DISJOINT_SHRUNK_SLOPE
+dataset_boundaries:
+  - dataset_id: TCGA-LUAD
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_TCGA_LUAD_STRICT
+    expected_sha256: a9925603fc5c3c8be88a8c60fa29c6e257b6f93bdeaabf6b34bd5d0bf50e0f46
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+  - dataset_id: CPTAC-LUAD
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_CPTAC3_LUNG_STRICT
+    expected_sha256: 5aa8b529605e7f5a48f68c41b144050a50d54e269bcac57607e952022763ef82
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+  - dataset_id: UNTOUCHED-LUAD-EXTERNAL-2023
+    role: UNTOUCHED_EXTERNAL_HOLDOUT
+    manifest_source_name: CBIOPORTAL_UNTOUCHED_LUAD_EXTERNAL_2023
+    expected_sha256: d51c7dace5c5e12eb3cfddbc1dee96a032fb151b4c88c02ac3cf5167d3c3faf6
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+    require_disjoint_adaptation_split: true
+  - dataset_id: ONCOSG-LUAD
+    role: HISTORICAL_FROZEN_REFERENCE
+    manifest_source_name: CBIOPORTAL_ONCOSG_LUAD_2020
+    expected_sha256: d99218ada87ff7b8e164133b8883ef6acf1e2241912f82d07753dbff27f7ea9c
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+  - dataset_id: MSKCC-LUAD
+    role: HISTORICAL_FROZEN_REFERENCE
+    manifest_source_name: CBIOPORTAL_MSKCC_LUAD_2020
+    expected_sha256: 5454afdfb2ada8720e67877744759a825ac92d64c2c4ffcce7a69f12fb9d24b5
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: eval_events_count
+    comparator: ge
+    threshold: 60.0
+    description: Untouched S_eval must carry >= 60 observed death events.
+  - metric_name: external_ibs_minus_km_null
+    comparator: lt
+    threshold: 0.0
+    description: Adapted IBS strictly below Kaplan-Meier null on untouched S_eval.
+  - metric_name: abs_log_observed_over_expected
+    comparator: le
+    threshold: 0.2231
+    description: Calibration-in-the-large |log(O/E)| <= 0.2231 (O/E within ~[0.80, 1.25]).
+  - metric_name: slope_ci95_contains_one
+    comparator: eq
+    threshold: 1.0
+    description: Van Houwelingen calibration slope 95% bootstrap CI on untouched S_eval contains 1.0.
+failure_criteria:
+  - Never tune shrinkage prior k0 or CoxRidge penalty on S_eval, OncoSG, or MSKCC-2020.

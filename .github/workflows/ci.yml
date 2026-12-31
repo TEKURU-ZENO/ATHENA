@@ -30,6 +30,7 @@ jobs:
             "pandas>=2.2.0" \
             "scikit-learn>=1.4.0" \
             "torch>=2.2.0" \
+            "torchvision>=0.17.0" \
             "fastapi>=0.110.0" \
             "pydantic>=2.6.0" \
             "requests>=2.31.0" \
@@ -53,5 +54,6 @@ jobs:
             tests/registry/test_h1_2_phenotyping.py \
             tests/scientific/test_causal_and_transport.py \
             tests/scientific/test_phenotype_metrics.py \
+            tests/scientific/test_phase4_workstreams.py \
             tests/scientific/test_reliability_statistics.py \
             tests/integration/test_api_gateway.py

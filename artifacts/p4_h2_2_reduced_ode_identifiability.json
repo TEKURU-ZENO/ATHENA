@@ -1,0 +1,493 @@
+{
+  "stage": "4.2E-P4-204",
+  "hypothesis_id": "P4-H2.2",
+  "origin": "SIMULATED_MECHANISTIC",
+  "h2_2_phase3_7param_anchor": {
+    "n_parameters": 7,
+    "jacobian_rank": 2,
+    "fim_condition_number": 8.215591352170292e+24,
+    "n_point_estimates_allowed": 0
+  },
+  "cadence_sweep": {
+    "tier1a_2param": {
+      "annual_gdc_4visits": {
+        "model_tier": "tier1a_2param",
+        "n_parameters": 2,
+        "observation_days": [
+          364.0,
+          728.0,
+          1092.0,
+          1456.0
+        ],
+        "noise_sd": 0.15,
+        "aic": 4.830571146249916,
+        "posterior_ess": 4.4468312581812866,
+        "n_both_sided_profile_bounded": 2,
+        "n_point_estimates_allowed": 2,
+        "all_params_identifiable": true,
+        "identifiability_report": {
+          "origin": "SIMULATED_MECHANISTIC",
+          "structural_identifiability": {
+            "method": "SVD of log-parameter sensitivity Jacobian d log(B)/d log(theta)",
+            "jacobian_rank": 2,
+            "n_parameters": 2,
+            "structurally_identifiable": true,
+            "structurally_identifiable_params": [
+              "g",
+              "kappa"
+            ],
+            "structurally_unidentifiable_params": [],
+            "notes": "Singular values: [48.07923, 0.29417]. Null participation: {'g': 0.0, 'kappa': 0.0}."
+          },
+          "practical_identifiability": {
+            "fim_condition_number": 26712.68286352665,
+            "classification": "PRACTICALLY_WEAK",
+            "profile_bounds_95": {
+              "g": [
+                0.012431769828087092,
+                0.03254928098910343
+              ],
+              "kappa": [
+                0.024723526470339388,
+                0.05233970594843238
+              ]
+            },
+            "n_observations": 4,
+            "notes": "2/2 parameters bounded on both sides at 95% profile likelihood."
+          },
+          "posterior_uncertainty": {
+            "parameter_intervals": {
+              "g": {
+                "p05": 0.007487071400734946,
+                "median": 0.008234206733211428,
+                "p95": 0.008954128331968519
+              },
+              "kappa": {
+                "p05": 0.016320350224449044,
+                "median": 0.017845257683160313,
+                "p95": 0.018883971338383734
+              }
+            },
+            "prior_variance_shrinkage_ratio": {
+              "g": 0.9597131670182939,
+              "kappa": 0.9858655158915721
+            },
+            "point_estimate_allowed": {
+              "g": true,
+              "kappa": true
+            }
+          },
+          "warning": "SIMULATED_MECHANISTIC schedule probe; does not represent empirical patient calibration."
+        }
+      },
+      "quarterly_recist_5visits": {
+        "model_tier": "tier1a_2param",
+        "n_parameters": 2,
+        "observation_days": [
+          84.0,
+          168.0,
+          252.0,
+          336.0,
+          420.0
+        ],
+        "noise_sd": 0.15,
+        "aic": 7.230515646400843,
+        "posterior_ess": 20.43524783749515,
+        "n_both_sided_profile_bounded": 1,
+        "n_point_estimates_allowed": 1,
+        "all_params_identifiable": false,
+        "identifiability_report": {
+          "origin": "SIMULATED_MECHANISTIC",
+          "structural_identifiability": {
+            "method": "SVD of log-parameter sensitivity Jacobian d log(B)/d log(theta)",
+            "jacobian_rank": 1,
+            "n_parameters": 2,
+            "structurally_identifiable": false,
+            "structurally_identifiable_params": [
+              "kappa"
+            ],
+            "structurally_unidentifiable_params": [
+              "g"
+            ],
+            "notes": "Singular values: [14.91792, 0.0]. Null participation: {'g': 0.6076374909207934, 'kappa': 0.39236250907920667}."
+          },
+          "practical_identifiability": {
+            "fim_condition_number": 2.1750223568701696e+16,
+            "classification": "PRACTICALLY_WEAK",
+            "profile_bounds_95": {
+              "g": [
+                null,
+                0.09778344405135013
+              ],
+              "kappa": [
+                0.0055165644207607716,
+                0.3166367693790531
+              ]
+            },
+            "n_observations": 5,
+            "notes": "1/2 parameters bounded on both sides at 95% profile likelihood."
+          },
+          "posterior_uncertainty": {
+            "parameter_intervals": {
+              "g": {
+                "p05": 0.0039507857381265755,
+                "median": 0.00898917726764733,
+                "p95": 0.035973609297578674
+              },
+              "kappa": {
+                "p05": 0.010968928130504233,
+                "median": 0.018307129971738254,
+                "p95": 0.058876942227323044
+              }
+            },
+            "prior_variance_shrinkage_ratio": {
+              "g": 0.6978772698471608,
+              "kappa": 0.824144040372256
+            },
+            "point_estimate_allowed": {
+              "g": false,
+              "kappa": true
+            }
+          },
+          "warning": "SIMULATED_MECHANISTIC schedule probe; does not represent empirical patient calibration."
+        }
+      },
+      "bimonthly_trial_6visits": {
+        "model_tier": "tier1a_2param",
+        "n_parameters": 2,
+        "observation_days": [
+          56.0,
+          112.0,
+          168.0,
+          224.0,
+          280.0,
+          336.0
+        ],
+        "noise_sd": 0.15,
+        "aic": 9.65788568768265,
+        "posterior_ess": 16.873525401322294,
+        "n_both_sided_profile_bounded": 2,
+        "n_point_estimates_allowed": 2,
+        "all_params_identifiable": true,
+        "identifiability_report": {
+          "origin": "SIMULATED_MECHANISTIC",
+          "structural_identifiability": {
+            "method": "SVD of log-parameter sensitivity Jacobian d log(B)/d log(theta)",
+            "jacobian_rank": 2,
+            "n_parameters": 2,
+            "structurally_identifiable": true,
+            "structurally_identifiable_params": [
+              "g",
+              "kappa"
+            ],
+            "structurally_unidentifiable_params": [],
+            "notes": "Singular values: [13.16888, 0.41374]. Null participation: {'g': 0.0, 'kappa': 0.0}."
+          },
+          "practical_identifiability": {
+            "fim_condition_number": 1013.0911136107449,
+            "classification": "IDENTIFIABLE",
+            "profile_bounds_95": {
+              "g": [
+                0.0062510864396285665,
+                0.02154740257196477
+              ],
+              "kappa": [
+                0.015764416484854486,
+                0.033373269960326066
+              ]
+            },
+            "n_observations": 6,
+            "notes": "2/2 parameters bounded on both sides at 95% profile likelihood."
+          },
+          "posterior_uncertainty": {
+            "parameter_intervals": {
+              "g": {
+                "p05": 0.005936091933833467,
+                "median": 0.008954128331968519,
+                "p95": 0.014271085315930274
+              },
+              "kappa": {
+                "p05": 0.014606551369496656,
+                "median": 0.019297432329122996,
+                "p95": 0.02599609694771775
+              }
+            },
+            "prior_variance_shrinkage_ratio": {
+              "g": 0.925628764128402,
+              "kappa": 0.9682417094544563
+            },
+            "point_estimate_allowed": {
+              "g": true,
+              "kappa": true
+            }
+          },
+          "warning": "SIMULATED_MECHANISTIC schedule probe; does not represent empirical patient calibration."
+        }
+      }
+    },
+    "tier1b_3param": {
+      "annual_gdc_4visits": {
+        "model_tier": "tier1b_3param",
+        "n_parameters": 3,
+        "observation_days": [
+          364.0,
+          728.0,
+          1092.0,
+          1456.0
+        ],
+        "noise_sd": 0.15,
+        "aic": 6.021386388964949,
+        "posterior_ess": 3.9882689567605025,
+        "n_both_sided_profile_bounded": 2,
+        "n_point_estimates_allowed": 2,
+        "all_params_identifiable": false,
+        "identifiability_report": {
+          "origin": "SIMULATED_MECHANISTIC",
+          "structural_identifiability": {
+            "method": "SVD of log-parameter sensitivity Jacobian d log(B)/d log(theta)",
+            "jacobian_rank": 3,
+            "n_parameters": 3,
+            "structurally_identifiable": true,
+            "structurally_identifiable_params": [
+              "g",
+              "kappa",
+              "K"
+            ],
+            "structurally_unidentifiable_params": [],
+            "notes": "Singular values: [25.15886, 0.46529, 0.13651]. Null participation: {'g': 0.0, 'kappa': 0.0, 'K': 0.0}."
+          },
+          "practical_identifiability": {
+            "fim_condition_number": 33967.76189219284,
+            "classification": "PRACTICALLY_WEAK",
+            "profile_bounds_95": {
+              "g": [
+                0.016366806321570428,
+                0.0428521268670402
+              ],
+              "kappa": [
+                0.024723526470339388,
+                0.06081006262521797
+              ],
+              "K": [
+                72.30627747959626,
+                null
+              ]
+            },
+            "n_observations": 4,
+            "notes": "2/3 parameters bounded on both sides at 95% profile likelihood."
+          },
+          "posterior_uncertainty": {
+            "parameter_intervals": {
+              "g": {
+                "p05": 0.01448653704768955,
+                "median": 0.028127504053587438,
+                "p95": 0.03416283720103311
+              },
+              "kappa": {
+                "p05": 0.016616328147946526,
+                "median": 0.039601372049282976,
+                "p95": 0.04865795412339354
+              },
+              "K": {
+                "p05": 30.17039697415132,
+                "median": 174.95808265153906,
+                "p95": 198.30987069261153
+              }
+            },
+            "prior_variance_shrinkage_ratio": {
+              "g": 0.8604077455594006,
+              "kappa": 0.8456780527173298,
+              "K": 0.669694457791146
+            },
+            "point_estimate_allowed": {
+              "g": true,
+              "kappa": true,
+              "K": false
+            }
+          },
+          "warning": "SIMULATED_MECHANISTIC schedule probe; does not represent empirical patient calibration."
+        }
+      },
+      "quarterly_recist_5visits": {
+        "model_tier": "tier1b_3param",
+        "n_parameters": 3,
+        "observation_days": [
+          84.0,
+          168.0,
+          252.0,
+          336.0,
+          420.0
+        ],
+        "noise_sd": 0.15,
+        "aic": 9.135790850518598,
+        "posterior_ess": 48.421567541462515,
+        "n_both_sided_profile_bounded": 1,
+        "n_point_estimates_allowed": 1,
+        "all_params_identifiable": false,
+        "identifiability_report": {
+          "origin": "SIMULATED_MECHANISTIC",
+          "structural_identifiability": {
+            "method": "SVD of log-parameter sensitivity Jacobian d log(B)/d log(theta)",
+            "jacobian_rank": 2,
+            "n_parameters": 3,
+            "structurally_identifiable": false,
+            "structurally_identifiable_params": [
+              "g",
+              "kappa",
+              "K"
+            ],
+            "structurally_unidentifiable_params": [],
+            "notes": "Singular values: [10.4181, 0.10483, 0.0]. Null participation: {'g': 0.3747225081980861, 'kappa': 0.40409236309189667, 'K': 0.22118512871001716}."
+          },
+          "practical_identifiability": {
+            "fim_condition_number": 2711863080290872.0,
+            "classification": "PRACTICALLY_WEAK",
+            "profile_bounds_95": {
+              "g": [
+                null,
+                null
+              ],
+              "kappa": [
+                0.001661557273173934,
+                0.3166367693790531
+              ],
+              "K": [
+                null,
+                null
+              ]
+            },
+            "n_observations": 5,
+            "notes": "1/3 parameters bounded on both sides at 95% profile likelihood."
+          },
+          "posterior_uncertainty": {
+            "parameter_intervals": {
+              "g": {
+                "p05": 0.006369241147926171,
+                "median": 0.01678152723280334,
+                "p95": 0.043311929252240505
+              },
+              "kappa": {
+                "p05": 0.006767700292211003,
+                "median": 0.02082909471313914,
+                "p95": 0.05795243770538279
+              },
+              "K": {
+                "p05": 34.590814930989964,
+                "median": 126.6509699276601,
+                "p95": 487.33850243179637
+              }
+            },
+            "prior_variance_shrinkage_ratio": {
+              "g": 0.5477610682624692,
+              "kappa": 0.6487926370271824,
+              "K": 0.2842251270355236
+            },
+            "point_estimate_allowed": {
+              "g": false,
+              "kappa": true,
+              "K": false
+            }
+          },
+          "warning": "SIMULATED_MECHANISTIC schedule probe; does not represent empirical patient calibration."
+        }
+      },
+      "bimonthly_trial_6visits": {
+        "model_tier": "tier1b_3param",
+        "n_parameters": 3,
+        "observation_days": [
+          56.0,
+          112.0,
+          168.0,
+          224.0,
+          280.0,
+          336.0
+        ],
+        "noise_sd": 0.15,
+        "aic": 10.759181853252393,
+        "posterior_ess": 17.712231768213805,
+        "n_both_sided_profile_bounded": 2,
+        "n_point_estimates_allowed": 2,
+        "all_params_identifiable": false,
+        "identifiability_report": {
+          "origin": "SIMULATED_MECHANISTIC",
+          "structural_identifiability": {
+            "method": "SVD of log-parameter sensitivity Jacobian d log(B)/d log(theta)",
+            "jacobian_rank": 3,
+            "n_parameters": 3,
+            "structurally_identifiable": true,
+            "structurally_identifiable_params": [
+              "g",
+              "kappa",
+              "K"
+            ],
+            "structurally_unidentifiable_params": [],
+            "notes": "Singular values: [9.65487, 0.43243, 0.06022]. Null participation: {'g': 0.0, 'kappa': 0.0, 'K': 0.0}."
+          },
+          "practical_identifiability": {
+            "fim_condition_number": 25701.02207806354,
+            "classification": "PRACTICALLY_WEAK",
+            "profile_bounds_95": {
+              "g": [
+                0.00822974704902003,
+                0.028367816449713115
+              ],
+              "kappa": [
+                0.015764416484854486,
+                0.033373269960326066
+              ],
+              "K": [
+                null,
+                null
+              ]
+            },
+            "n_observations": 6,
+            "notes": "2/3 parameters bounded on both sides at 95% profile likelihood."
+          },
+          "posterior_uncertainty": {
+            "parameter_intervals": {
+              "g": {
+                "p05": 0.0076143989066861035,
+                "median": 0.015674899252099327,
+                "p95": 0.03596007774759675
+              },
+              "kappa": {
+                "p05": 0.012917179986993085,
+                "median": 0.020924997957773788,
+                "p95": 0.028925457461630867
+              },
+              "K": {
+                "p05": 45.30155188629598,
+                "median": 255.45573181915032,
+                "p95": 1157.2295953578446
+              }
+            },
+            "prior_variance_shrinkage_ratio": {
+              "g": 0.8309399212077553,
+              "kappa": 0.9334772662328817,
+              "K": 0.0
+            },
+            "point_estimate_allowed": {
+              "g": true,
+              "kappa": true,
+              "K": false
+            }
+          },
+          "warning": "SIMULATED_MECHANISTIC schedule probe; does not represent empirical patient calibration."
+        }
+      }
+    }
+  },
+  "schedule_identifiability_summary": {
+    "tier1a_2param_quarterly_identifiable": false,
+    "tier1b_3param_bimonthly_identifiable": false
+  },
+  "warning": "Schedule identifiability establishes which reduced model CAN be recovered once serial quantitative imaging/RECIST + dosing observations exist. It does NOT unlock MECHANISTIC_INFERENCE_VALIDATED without an admissible empirical cohort (P4.2D).",
+  "run_id": "RUN-P4-H2.2-20261231T061330Z-e796b845",
+  "empirical_cohort_admissible": false,
+  "acceptance_gate": {
+    "criterion_1_reduced_ode_quarterly_identifiable": false,
+    "criterion_2_empirical_cohort_admissible": false,
+    "verdict": "FAILED"
+  },
+  "verdict": "FAILED"
+}

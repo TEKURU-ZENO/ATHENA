@@ -1,0 +1,54 @@
+hypothesis_id: P4-H2.2
+workstream: WS-LONG
+stage: "4.2E"
+programme_phase: 4
+title: Reduced-Parameter Mechanistic ODE Identifiability & Quantitative Longitudinal Cohort Feasibility
+statement: A reduced 2-3 parameter aggregate growth/response ODE achieves structural rank == p and finite two-sided 95% profile-likelihood bounds under realistic quarterly clinical imaging cadence, paired with a live quantitative cohort feasibility audit for empirical mechanistic calibration.
+# Stage 4.2E outcome of record (artifacts/p4_h2_2_reduced_ode_identifiability.json & p4_longitudinal_cohort_feasibility.json):
+#   criterion_1_reduced_ode_quarterly_identifiable : false
+#   criterion_2_empirical_cohort_admissible        : false (0/6 public TCIA collections carry linked RECIST + dosing tables)
+# VERDICT: FAILED. MECHANISTIC_INFERENCE_VALIDATED remains UNAVAILABLE_MISSING_DATA.
+status: FAILED
+builds_on:
+  - H2.1
+  - H2.2
+uses_new_dataset: true
+consumed_splits_acknowledged:
+  - PANNUKE-FOLD3
+  - ONCOSG-LUAD
+  - MSKCC-LUAD
+power_or_precision_justification: >-
+  Three-tier identifiability (SVD Jacobian rank, 41-point 95% profile-likelihood grid, and 1,500-draw
+  importance sampling) directly quantifies finite-sample parameter constraint under 4-6 visits at
+  0.15 log-burden noise SD; cohort admission requires N >= 30 patients with >= 3 quantitative scans
+  plus explicit treatment start/stop dates and dosing.
+locked_evaluation_protocol: >-
+  Evaluate Tier-1A (2-param) and Tier-1B (3-param) ODEs across fixed annual, quarterly, and
+  bi-monthly schedules with fixed seed (4220); audit public TCIA NBIA collections live for both
+  multi-timepoint CT availability and linked dosing/RECIST completeness.
+failure_interpretation: >-
+  If reduced ODEs achieve schedule identifiability but no publicly admissible quantitative cohort
+  contains serial lesion measurements + dosing dates, P4-H2.2 reports schedule identifiability as a
+  SIMULATED_MECHANISTIC design bound while keeping MECHANISTIC_INFERENCE_VALIDATED strictly
+  UNAVAILABLE_MISSING_DATA.
+expected_provenance_origins:
+  - SIMULATED_MECHANISTIC
+  - OBSERVED_EXTERNAL
+prerequisite_hypotheses:
+  - H2.2
+dataset_boundaries:
+  - dataset_id: LV-PKPD-SIMULATOR
+    role: SYNTHETIC_SIMULATOR
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: reduced_ode_quarterly_identifiable
+    comparator: eq
+    threshold: 1.0
+    description: Tier-1A reduced ODE achieves full rank, two-sided 95% profile bounds, and >= 25% posterior shrinkage at quarterly cadence.
+  - metric_name: empirical_cohort_admissible
+    comparator: eq
+    threshold: 1.0
+    description: Live TCIA / public cohort audit identifies >= 30 patients with >= 3 dated quantitative burden measurements AND treatment dosing dates.
+failure_criteria:
+  - Keep MECHANISTIC_INFERENCE_VALIDATED locked as UNAVAILABLE_MISSING_DATA whenever empirical_cohort_admissible == 0.

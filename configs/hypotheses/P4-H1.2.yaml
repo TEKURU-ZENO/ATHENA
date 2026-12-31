@@ -1,0 +1,50 @@
+hypothesis_id: P4-H1.2
+workstream: WS-BIO
+stage: "4.1E-G"
+programme_phase: 4
+title: Multi-Scale SlideGraph Biological Fidelity, Adaptive Sampling & Physical Unit Guards
+statement: Typed SlideGraph descriptors constructed from validated nuclear instances achieve strong ground-truth spatial correlation (r >= 0.60 on tumour-immune contact and compartment proportions) on untouched MoNuSAC annotations, quantify adaptive tile-sampling requirements via Spearman-Brown ICC, and enforce zero uncalibrated micrometer unit violations.
+# Stage 4.1E-G outcome of record (artifacts/p4_h1_2_slidegraph_report.json):
+#   MONUSAC-2020-TEST GT SlideGraph mean Pearson r = 0.3191 (< 0.60 FAIL)
+#   TCGA-LUAD uncalibrated micrometer violations = 0 (PIXEL_SPACE_ONLY enforced PASS).
+# VERDICT: FAILED. SPATIAL_REPRESENTATION_VALIDATED remains LOCKED_SCIENTIFIC_FAILURE.
+status: FAILED
+builds_on:
+  - H1.3
+  - P4-H1.1
+uses_new_dataset: true
+consumed_splits_acknowledged:
+  - PANNUKE-FOLD3
+  - ONCOSG-LUAD
+  - MSKCC-LUAD
+power_or_precision_justification: >-
+  Evaluated across 101 untouched MoNuSAC test images (17,901 ground-truth nuclei) for spatial graph
+  agreement (Pearson r 95% CI width <= 0.12) plus native MPP audit across all 169 TCGA-LUAD slides.
+locked_evaluation_protocol: >-
+  Construct paired ground-truth and predicted SlideGraph objects on MONUSAC-2020-TEST using the
+  frozen P4-H1.1 checkpoint without tuning graph thresholds on MoNuSAC; verify zero physical unit
+  violations on uncalibrated TCGA-LUAD tiles.
+failure_interpretation: >-
+  If spatial graph correlations fall below 0.60 or uncalibrated physical units leak, P4-H1.2 closes
+  as FAILED and SPATIAL_REPRESENTATION_VALIDATED stays LOCKED_SCIENTIFIC_FAILURE.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+dataset_boundaries:
+  - dataset_id: MONUSAC-2020-TEST
+    role: UNTOUCHED_EXTERNAL_HOLDOUT
+    manifest_source_name: MONUSAC_2020_TEST_PARQUET
+    expected_sha256: 3b8ce362036a2d37b914cb58c199cc67ceee3bffda4812ff50ca838b2a56efda
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: gt_compartment_and_contact_mean_r
+    comparator: ge
+    threshold: 0.60
+    description: Mean Pearson r >= 0.60 between predicted and GT SlideGraph tumour fraction, immune fraction, and tumour-immune contact.
+  - metric_name: uncalibrated_micron_violations
+    comparator: eq
+    threshold: 0.0
+    description: Zero physical micrometer claims emitted on slides without verified native MPP.
+failure_criteria:
+  - Keep SPATIAL_REPRESENTATION_VALIDATED locked if spatial agreement < 0.60 or MPP guard fails.

@@ -296,41 +296,41 @@ Every Phase 4 hypothesis must be pre-registered under `configs/hypotheses/` befo
 
 ## 6. Phased Implementation Checklist (`P4.0` – `P4.4`)
 
-### Batch P4.0 — Scientific Reset, Capability Gates & Governance *(Start Here — Blocks P4.1–P4.4)*
-- [ ] **`P4-001`**: Freeze Phase 3 baseline (`v3.0-phase3-closeout` verification test), generate machine-readable `artifacts/phase3_capability_matrix.json`, and add `.github/workflows/ci.yml` for observable hosted `pytest` runs.
-- [ ] **`P4-002`**: Author formal Phase 4 governance docs (`PHASE4_RESEARCH_CHARTER.md`, `PHASE4_ARCHITECTURE.md`, `PHASE4_DATA_STRATEGY.md`, `PHASE4_VALIDATION_POLICY.md`, `PHASE4_EXIT_CRITERIA.md`) and enforce power/precision fields in `HypothesisSpec` for Phase 4 hypotheses.
-- [ ] **`P4-003`**: Implement `CapabilityGateSpec`, `FailureClass`, `configs/capabilities/*.yaml`, `athena_registry.evaluate_capability_gates()`, `require_capability()`, and `GET /api/v1/capabilities` without modifying global `WS5` lockout behavior.
-- [ ] **`P4-004`**: Lock consumed Phase 3 test splits (`PANNUKE-FOLD3`, `ONCOSG-LUAD`, `MSKCC-LUAD`) in `athena_registry` so any new Phase 4 hypothesis attempting to use them as primary untouched validation raises `DatasetBoundaryViolationError`; add unit & integration tests under `tests/registry/test_phase4_capabilities.py`.
+### Batch P4.0 — Scientific Reset, Capability Gates & Governance *(Complete on `phase4-reset`)*
+- [x] **`P4-001`**: Freeze Phase 3 baseline (`v3.0-phase3-closeout` verification test), generate machine-readable `artifacts/phase3_capability_matrix.json`, and add `.github/workflows/ci.yml` for observable hosted `pytest` runs.
+- [x] **`P4-002`**: Author formal Phase 4 governance docs (`PHASE4_RESEARCH_CHARTER.md`, `PHASE4_ARCHITECTURE.md`, `PHASE4_DATA_STRATEGY.md`, `PHASE4_VALIDATION_POLICY.md`, `PHASE4_EXIT_CRITERIA.md`) and enforce power/precision fields in `HypothesisSpec` for Phase 4 hypotheses.
+- [x] **`P4-003`**: Implement `CapabilityGateSpec`, `FailureClass`, `configs/capabilities/*.yaml`, `athena_registry.evaluate_capability_gates()`, `require_capability()`, and `GET /api/v1/capabilities` without modifying global `WS5` lockout behavior.
+- [x] **`P4-004`**: Lock consumed Phase 3 test splits (`PANNUKE-FOLD3`, `ONCOSG-LUAD`, `MSKCC-LUAD`) in `athena_registry` so any new Phase 4 hypothesis attempting to use them as primary untouched validation raises `DatasetBoundaryViolationError`; add unit & integration tests under `tests/registry/test_phase4_capabilities.py`.
 - **P4.0 Exit Criterion**: All 149+ existing tests plus new capability-gate & consumed-split tests pass in CI; zero Phase 3 statuses or artifacts modified.
 
-### Batch P4.1 (`WS-BIO`) — Biological Representation *(Parallel Track A after P4.0)*
-- [ ] **`P4-101`**: Create `packages/athena_biology/` (canonical nuclear ontology map, tissue compartment enum, physical-vs-pixel unit guard).
-- [ ] **`P4-102` (`P4.1D`)**: Acquire, license-audit, patient-split, and SHA-256 lock an untouched external multi-class pathology benchmark before model training; register `configs/hypotheses/P4-H1.1.yaml`.
-- [ ] **`P4-103` (`P4.1A`)**: Implement HoVer-Net H/V distance-map head, StarDist/Cellpose/boundary-center ablations alongside frozen ResNet34 U-Net in `packages/athena_vision/`.
-- [ ] **`P4-104` (`P4.1B` + `P4.1C`)**: Implement incremental multi-task head ablations (compartment + boundary + stain consistency) and rare-class `Dead` nuclei remediation (class-balanced sampling/focal loss, confusion audit, classwise ECE).
-- [ ] **`P4-105` (`P4.1F`)**: Implement native SVS/TIFF MPP metadata extractor, level-downsample verification, and unit-tested $\mu\text{m}$ transformation (preserving `PIXEL_SPACE_ONLY` fallback).
-- [ ] **`P4-106` (`P4.1E` + `P4.1G`)**: Implement 3-level spatial descriptors, adaptive tile-sampling variance estimator, and typed `SlideGraph` schema (`athena_contracts` + `athena_vision`); validate node/edge biological fidelity prior to GNN experiments.
-- [ ] **`P4-107`**: Execute single locked test evaluation of `P4-H1.1` & `P4-H1.2`, persist manifests/cards, and update `PATHOLOGY_PHENOTYPING_VALIDATED` / `SPATIAL_REPRESENTATION_VALIDATED` gates strictly per measured verdict.
+### Batch P4.1 (`WS-BIO`) — Biological Representation *(Complete — Empirical Negative Findings Preserved)*
+- [x] **`P4-101`**: Create `packages/athena_biology/` (canonical nuclear ontology map, tissue compartment enum, physical-vs-pixel unit guard).
+- [x] **`P4-102` (`P4.1D`)**: Acquire, license-audit, patient-split, and SHA-256 lock an untouched external multi-class pathology benchmark before model training; register `configs/hypotheses/P4-H1.1.yaml`.
+- [x] **`P4-103` (`P4.1A`)**: Implement HoVer-Net H/V distance-map head, StarDist/Cellpose/boundary-center ablations alongside frozen ResNet34 U-Net in `packages/athena_vision/`.
+- [x] **`P4-104` (`P4.1B` + `P4.1C`)**: Implement incremental multi-task head ablations (compartment + boundary + stain consistency) and rare-class `Dead` nuclei remediation (class-balanced sampling/focal loss, confusion audit, classwise ECE).
+- [x] **`P4-105` (`P4.1F`)**: Implement native SVS/TIFF MPP metadata extractor, level-downsample verification, and unit-tested $\mu\text{m}$ transformation (preserving `PIXEL_SPACE_ONLY` fallback).
+- [x] **`P4-106` (`P4.1E` + `P4.1G`)**: Implement 3-level spatial descriptors, adaptive tile-sampling variance estimator, and typed `SlideGraph` schema (`athena_contracts` + `athena_vision`); validate node/edge biological fidelity prior to GNN experiments.
+- [x] **`P4-107`**: Execute single locked test evaluation of `P4-H1.1` & `P4-H1.2`, persist manifests/cards, and update `PATHOLOGY_PHENOTYPING_VALIDATED` / `SPATIAL_REPRESENTATION_VALIDATED` gates strictly per measured verdict.
 
-### Batch P4.2 (`WS-LONG`) — Longitudinal Patient-State Intelligence *(Parallel Track B after P4.0)*
-- [ ] **`P4-201` (`P4.2B`)**: Implement `PatientTimeline` contract in `athena_contracts` and timeline assembler over `NCI_GDC_LONGITUDINAL_FOLLOWUPS` (`athena_longitudinal`).
-- [ ] **`P4-202` (`P4.2A` + `P4.2C`)**: Register `P4-H2.1`; implement covariate-conditioned CTMC, Bayesian hierarchical CTMC, CT-HMM, and semi-Markov estimators; benchmark paired patient-disjoint NLL & conformal coverage against frozen `H2.3`.
-- [ ] **`P4-203` (`P4.2D`)**: Conduct and publish quantitative longitudinal cohort feasibility & linkage study (TCIA RIDER Lung CT, QIN-LungCT, NSCLC-Radiomics, public RECIST/ctDNA IPD) as `artifacts/p4_longitudinal_cohort_feasibility.json`.
-- [ ] **`P4-204` (`P4.2E`)**: Implement reduced 2–3 parameter aggregate growth/response ODE family in `athena_simulation`, run 3-tier structural/practical/posterior identifiability sweeps across observation cadences, and register `P4-H2.2`.
-- [ ] **`P4-205`**: Activate `LONGITUDINAL_STATE_FORECAST_VALIDATED` capability under verified contract; update `MECHANISTIC_INFERENCE_VALIDATED` only if both `P4.2D` data and `P4.2E` identifiability criteria pass.
+### Batch P4.2 (`WS-LONG`) — Longitudinal Patient-State Intelligence *(Complete)*
+- [x] **`P4-201` (`P4.2B`)**: Implement `PatientTimeline` contract in `athena_contracts` and timeline assembler over `NCI_GDC_LONGITUDINAL_FOLLOWUPS` (`athena_longitudinal`).
+- [x] **`P4-202` (`P4.2A` + `P4.2C`)**: Register `P4-H2.1`; implement covariate-conditioned CTMC, Bayesian hierarchical CTMC, CT-HMM, and semi-Markov estimators; benchmark paired patient-disjoint NLL & conformal coverage against frozen `H2.3`.
+- [x] **`P4-203` (`P4.2D`)**: Conduct and publish quantitative longitudinal cohort feasibility & linkage study (TCIA RIDER Lung CT, QIN-LungCT, NSCLC-Radiomics, public RECIST/ctDNA IPD) as `artifacts/p4_longitudinal_cohort_feasibility.json`.
+- [x] **`P4-204` (`P4.2E`)**: Implement reduced 2–3 parameter aggregate growth/response ODE family in `athena_simulation`, run 3-tier structural/practical/posterior identifiability sweeps across observation cadences, and register `P4-H2.2`.
+- [x] **`P4-205`**: Activate `LONGITUDINAL_STATE_FORECAST_VALIDATED` capability under verified contract; update `MECHANISTIC_INFERENCE_VALIDATED` only if both `P4.2D` data and `P4.2E` identifiability criteria pass.
 
-### Batch P4.3 (`WS-MOL`) — Molecular & Pathway Intelligence *(Parallel Track C after P4.0)*
-- [ ] **`P4-301` (`P4.3A` + `P4.3D`)**: Implement `MolecularAssayStatus` (6-state missingness) and multi-assay ingestion (RNA-seq expression, somatic mutations, CNV, assay QC, fold-internal batch harmonization) in `athena_data` + `athena_omics`.
-- [ ] **`P4-302` (`P4.3B`)**: Implement traceable pathway activity scoring (ssGSEA/GSVA + footprint activity inference) strictly separated from raw somatic mutation indicators.
-- [ ] **`P4-303` (`P4.3C`)**: Upgrade `packages/athena_knowledge/` to a typed, versioned, provenance-bearing biological knowledge graph with schema validation and citation/source tests.
-- [ ] **`P4-304`**: Run `P4-H3.1` validation tests (missingness isolation, batch invariance, pathway reproducibility) and persist molecular provenance manifests.
+### Batch P4.3 (`WS-MOL`) — Molecular & Pathway Intelligence *(Complete — `P4-H3.1 PASSED`)*
+- [x] **`P4-301` (`P4.3A` + `P4.3D`)**: Implement `MolecularAssayStatus` (6-state missingness) and multi-assay ingestion (RNA-seq expression, somatic mutations, CNV, assay QC, fold-internal batch harmonization) in `athena_data` + `athena_omics`.
+- [x] **`P4-302` (`P4.3B`)**: Implement traceable pathway activity scoring (ssGSEA/GSVA + footprint activity inference) strictly separated from raw somatic mutation indicators.
+- [x] **`P4-303` (`P4.3C`)**: Upgrade `packages/athena_knowledge/` to a typed, versioned, provenance-bearing biological knowledge graph with schema validation and citation/source tests.
+- [x] **`P4-304`**: Run `P4-H3.1` validation tests (missingness isolation, batch invariance, pathway reproducibility) and persist molecular provenance manifests.
 
-### Batch P4.4 (`WS-TWIN`) & `WS-VALID` — Probabilistic Patient-State Twin & Untouched Transport *(Depends on P4.1–P4.3 Validated Contracts)*
-- [ ] **`P4-401` (`WS-VALID`)**: Acquire and SHA-256 lock an untouched external LUAD survival cohort ($\ge 60$ events), register `P4-H3.2` (shrunk slope + baseline-hazard adaptation), run single locked test, and update `SURVIVAL_TRANSPORT_VALIDATED`.
-- [ ] **`P4-402` (`P4.4A` + `P4.4B`)**: Implement `PatientStateEstimate` and immutable event-driven `StateUpdateEngine` in `packages/athena_twin/` with strict provenance routing and version history.
-- [ ] **`P4-403` (`P4.4C` + `P4.4D`)**: Implement modality-aware model selection, OOD/data-sufficiency checks, and explicit abstention paths (`abstained = true`, `estimate = None`).
-- [ ] **`P4-404` (`P4.4E`)**: Implement online `ForecastVerificationLedger` tracking forecast-vs-observed residuals, rolling calibration, coverage, and drift alerts; execute `P4-H4.1`.
-- [ ] **`P4-405`**: Expose versioned twin state, timeline, and capability-gated endpoints in `apps/api/athena_api/main.py` with visible 6-origin provenance tags; freeze `v4.0-phase4-closeout`.
+### Batch P4.4 (`WS-TWIN`) & `WS-VALID` — Probabilistic Patient-State Twin & Untouched Transport *(Complete — `P4-H3.2 & P4-H4.1 PASSED`)*
+- [x] **`P4-401` (`WS-VALID`)**: Acquire and SHA-256 lock an untouched external LUAD survival cohort ($\ge 60$ events), register `P4-H3.2` (shrunk slope + baseline-hazard adaptation), run single locked test, and update `SURVIVAL_TRANSPORT_VALIDATED`.
+- [x] **`P4-402` (`P4.4A` + `P4.4B`)**: Implement `PatientStateEstimate` and immutable event-driven `StateUpdateEngine` in `packages/athena_twin/` with strict provenance routing and version history.
+- [x] **`P4-403` (`P4.4C` + `P4.4D`)**: Implement modality-aware model selection, OOD/data-sufficiency checks, and explicit abstention paths (`abstained = true`, `estimate = None`).
+- [x] **`P4-404` (`P4.4E`)**: Implement online `ForecastVerificationLedger` tracking forecast-vs-observed residuals, rolling calibration, coverage, and drift alerts; execute `P4-H4.1`.
+- [x] **`P4-405`**: Expose versioned twin state, timeline, and capability-gated endpoints in `apps/api/athena_api/main.py` with visible 6-origin provenance tags; freeze `v4.0-phase4-closeout`.
 
 ---
 

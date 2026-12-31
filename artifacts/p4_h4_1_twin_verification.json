@@ -1,0 +1,41 @@
+{
+  "stage": "4.4-WS-TWIN-P4-402-404",
+  "hypothesis_id": "P4-H4.1",
+  "n_eval_patients": 50,
+  "ledger_summary": {
+    "n_verified_forecasts": 117,
+    "mean_neg_log_likelihood": 0.8805951906064954,
+    "empirical_conformal_coverage": 0.8888888888888888,
+    "mean_conformal_set_size": 2.393162393162393,
+    "n_drift_alerts": 24,
+    "drift_rate": 0.20512820512820512
+  },
+  "static_baseline_mean_nll": 1.1554339564564398,
+  "paired_vs_static_baseline": {
+    "observed_delta_nll": -0.30229752739385674,
+    "bootstrap_ci95": [
+      -0.517895756814911,
+      -0.09181259034789861
+    ],
+    "p_value_two_sided": 0.006
+  },
+  "integrity_checks": {
+    "immutable_version_history": true,
+    "provenance_mixing_violations": 0,
+    "unsupported_abstention_verified": true,
+    "modality_dropout_zero_imputation": true
+  },
+  "acceptance_gate": {
+    "criterion_1_sequential_beats_static_p_lt_005": true,
+    "criterion_2_conformal_abs_error_le_005": true,
+    "criterion_3_integrity_and_abstention": true,
+    "conformal_coverage_abs_error": 0.011111111111111183,
+    "verdict": "PASSED"
+  },
+  "verdict": "PASSED",
+  "provenance_origins": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "run_id": "RUN-P4-H4.1-20261231T074012Z-fdf18c81"
+}

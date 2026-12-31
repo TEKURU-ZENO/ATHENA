@@ -1,0 +1,66 @@
+{
+  "benchmark_id": "STAGE-4.1D-P4-102-MONUSAC-BENCHMARK",
+  "generated_utc": "2026-12-31T07:32:33Z",
+  "dataset": "RationAI/MoNuSAC",
+  "license": "CC-BY-NC-SA-4.0",
+  "source_paper": "Verma et al., MoNuSAC2020: A Multi-Organ Nuclei Segmentation and Classification Challenge, IEEE TMI 2021",
+  "survival_linkage": "NONE_PROHIBITED (independent pathology phenotyping benchmark only)",
+  "patient_overlap_train_vs_test": [
+    "TCGA-A2-A0ES",
+    "TCGA-MP-A4T7"
+  ],
+  "patient_disjoint_train_test": false,
+  "test_overlap_tcga_luad_survival_patients": [
+    "TCGA-49-6743",
+    "TCGA-50-6591",
+    "TCGA-55-7570",
+    "TCGA-55-7573",
+    "TCGA-73-4662"
+  ],
+  "splits": {
+    "train": {
+      "role": "BENCHMARK_TRAIN",
+      "file": "data/raw/monusac_train.parquet",
+      "sha256": "beca9e43dad6e59a3980d3ee20402fd5841cee6330b384d65960d17e0a3bbaf2",
+      "n_images": 209,
+      "n_patients": 46,
+      "tissue_counts": {
+        "Lung": 39,
+        "Kidney": 55,
+        "Prostate": 57,
+        "Breast": 58
+      },
+      "n_lung_images": 39,
+      "total_gt_nuclei": 31411,
+      "class_instance_counts": {
+        "Ambiguous": 0,
+        "Epithelial": 14539,
+        "Lymphocyte": 15654,
+        "Macrophage": 587,
+        "Neutrophil": 631
+      }
+    },
+    "test": {
+      "role": "UNTOUCHED_EXTERNAL_HOLDOUT",
+      "file": "data/raw/monusac_test.parquet",
+      "sha256": "3b8ce362036a2d37b914cb58c199cc67ceee3bffda4812ff50ca838b2a56efda",
+      "n_images": 101,
+      "n_patients": 25,
+      "tissue_counts": {
+        "Prostate": 26,
+        "Kidney": 31,
+        "Breast": 22,
+        "Lung": 22
+      },
+      "n_lung_images": 22,
+      "total_gt_nuclei": 17901,
+      "class_instance_counts": {
+        "Ambiguous": 2403,
+        "Epithelial": 7213,
+        "Lymphocyte": 7806,
+        "Macrophage": 307,
+        "Neutrophil": 172
+      }
+    }
+  }
+}

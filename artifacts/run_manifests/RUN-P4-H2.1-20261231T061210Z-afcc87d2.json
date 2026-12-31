@@ -1,0 +1,31 @@
+{
+  "run_id": "RUN-P4-H2.1-20261231T061210Z-afcc87d2",
+  "hypothesis_id": "P4-H2.1",
+  "workstream": "WS-LONG",
+  "code_commit_sha": "a0980f84a5009785e60f0b4381b24b38c4f81630",
+  "raw_manifest_sha256": "69792fa2dca6891445d73841a3fdb5f6fc3cf4a2bae0ffe701f68580ff0f3ac3",
+  "seed": 20261225,
+  "timestamp_utc": "2026-12-31T06:12:10Z",
+  "provenance_origins_used": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "dataset_boundaries_verified": [
+    "GDC-LONGITUDINAL-FOLLOWUPS:CALIBRATION_CV"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "p4-ws-long-v1",
+  "parameter_version": "h2.3-matched-split",
+  "metrics": {
+    "criterion_1_strict_nll_gain_p_lt_005": false,
+    "criterion_2_conformal_abs_error_le_005": true,
+    "criterion_3_zero_unidentifiable_rate_point_estimates": true,
+    "best_candidate_nll": 0.9132939308690455,
+    "h2_3_baseline_nll": 0.9231295194753802,
+    "paired_delta_nll": -0.021136241577579675,
+    "paired_p_value": 0.334,
+    "verdict": "FAILED"
+  },
+  "status": "FAILED",
+  "notes": ""
+}

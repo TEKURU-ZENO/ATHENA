@@ -35,12 +35,14 @@ from athena_data import (
     missingness_report,
 )
 from athena_experiments import ARTIFACTS_DIR, run_full_phase2_benchmark
-from athena_knowledge import build_patient_knowledge_graph
+from athena_knowledge import build_patient_knowledge_graph, build_typed_knowledge_graph
 from athena_registry import (
+    CapabilityGateLockedError,
     WorkstreamGateLockedError,
     evaluate_capability_gates,
     evaluate_workstream_gates,
     load_hypothesis_registry,
+    require_capability,
     require_ws1_to_ws4_gates,
 )
 from athena_rl import CQLAgent, build_simulator_dataset, state_vector
@@ -347,6 +349,69 @@ def get_capability_gates() -> dict[str, Any]:
     report = evaluate_capability_gates()
     report["provenance_origins"] = [o.value for o in ProvenanceOrigin]
     return report
+
+
+@app.get("/api/v1/knowledge/graph")
+def get_biological_knowledge_graph() -> dict[str, Any]:
+    kg = build_typed_knowledge_graph()
+    return {
+        "audit": kg.audit_provenance(),
+        "entities": [e.model_dump(mode="json") for e in kg.entities.values()],
+        "edges": [e.model_dump(mode="json") for e in kg.edges],
+    }
+
+
+@app.get("/api/v1/patients/{patient_key}/timeline")
+def get_patient_timeline(patient_key: str) -> dict[str, Any]:
+    try:
+        cap = require_capability("LONGITUDINAL_STATE_FORECAST_VALIDATED", action="Patient longitudinal timeline")
+    except CapabilityGateLockedError as exc:
+        raise HTTPException(status_code=423, detail=str(exc)) from exc
+    from athena_longitudinal.p4_longitudinal import build_patient_timelines
+
+    if "timelines_by_key" not in _STATE:
+        _STATE["timelines_by_key"] = {tl.patient_key: tl for tl in build_patient_timelines(min_observations=1)}
+    tl = _STATE["timelines_by_key"].get(patient_key)
+    if tl is None:
+        raise HTTPException(status_code=404, detail=f"No longitudinal timeline found for '{patient_key}'")
+    return {
+        "capability_gate": cap["capability_id"],
+        "semantic_guard": "Categorical disease-response timeline only; no tumour-growth kinetics.",
+        "timeline": tl.model_dump(mode="json"),
+    }
+
+
+@app.get("/api/v1/patients/{patient_key}/twin/state")
+def get_probabilistic_twin_state(patient_key: str) -> dict[str, Any]:
+    row = find_patient_row(patient_key)
+    rec = build_patient_record(row)
+    from athena_longitudinal import fit_ctmc, load_trajectories
+    from athena_twin.p4_probabilistic_twin import StateUpdateEngine
+
+    if "twin_ctmc_fit" not in _STATE:
+        _STATE["twin_ctmc_fit"] = fit_ctmc(load_trajectories(min_observations=2))
+    engine = StateUpdateEngine(ctmc_fit=_STATE["twin_ctmc_fit"])
+    clin = {
+        "age_years": rec.age_years,
+        "sex": rec.sex,
+        "stage_numeric": rec.stage_numeric,
+        "cohort": rec.cohort,
+    }
+    mol = {"driver_mutations": rec.driver_mutations} if rec.driver_mutations is not None else None
+    path = rec.pathology_features if rec.pathology_features is not None else None
+    est = engine.ingest_evidence(
+        patient_key=rec.patient_key,
+        timestamp_day=0.0,
+        evidence_id=f"{rec.patient_key}:baseline",
+        clinical_state=clin,
+        molecular_state=mol,
+        pathology_state=path,
+    )
+    return {
+        "patient_key": rec.patient_key,
+        "state_estimate": est.model_dump(mode="json"),
+        "provenance_origins": [o.value for o in est.provenance_origins],
+    }
 
 
 @app.post("/api/v1/intelligence/synthesize")

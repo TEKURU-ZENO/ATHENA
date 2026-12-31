@@ -157,3 +157,176 @@ def build_patient_knowledge_graph(row: pd.Series | dict[str, Any]) -> dict[str, 
         "edges": edges,
         "pathway_activations": pathways,
     }
+
+
+# ------------------------------------------------------------------ Phase 4.3C Typed Biological Knowledge Graph
+
+class BiologicalKnowledgeGraph:
+    """Typed, versioned, provenance-bearing biological knowledge graph (P4.3C)."""
+
+    def __init__(self, version: str = "athena-kg-v4.3") -> None:
+        self.version = version
+        self.entities: dict[str, Any] = {}
+        self.edges: list[Any] = []
+
+    def add_entity(self, entity: Any) -> None:
+        self.entities[entity.entity_id] = entity
+
+    def add_edge(self, edge: Any) -> None:
+        if edge.source_id not in self.entities or edge.target_id not in self.entities:
+            raise ValueError(f"Edge endpoints ({edge.source_id} -> {edge.target_id}) must exist in KG.")
+        if not edge.source_db.strip() or not edge.version.strip():
+            raise ValueError("Every KG edge must carry non-empty source_db and version.")
+        self.edges.append(edge)
+
+    def query_neighbors(self, entity_id: str, relation_type: str | None = None) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for e in self.edges:
+            if e.source_id == entity_id and (relation_type is None or e.relation_type == relation_type):
+                out.append(e.model_dump(mode="json"))
+        return out
+
+    def audit_provenance(self) -> dict[str, Any]:
+        missing = [
+            idx for idx, e in enumerate(self.edges)
+            if not e.source_db.strip() or not e.version.strip() or not e.biological_context.strip()
+        ]
+        entity_types: dict[str, int] = {}
+        for ent in self.entities.values():
+            entity_types[ent.entity_type] = entity_types.get(ent.entity_type, 0) + 1
+        return {
+            "kg_version": self.version,
+            "n_entities": len(self.entities),
+            "n_edges": len(self.edges),
+            "entity_type_counts": entity_types,
+            "n_edges_missing_provenance": len(missing),
+            "all_edges_provenance_verified": len(missing) == 0 and len(self.edges) > 0,
+        }
+
+
+def build_typed_knowledge_graph(version: str = "athena-kg-v4.3") -> BiologicalKnowledgeGraph:
+    """Construct the canonical LUAD Gene-Protein-Pathway-Phenotype-Compartment-Drug knowledge graph."""
+    from athena_contracts import KnowledgeGraphEdge, KnowledgeGraphEntity, ProvenanceOrigin
+
+    kg = BiologicalKnowledgeGraph(version=version)
+
+    # 1. Tissue compartments & cell phenotypes
+    for comp in ("Tumour", "Stroma", "Immune", "Necrosis"):
+        kg.add_entity(KnowledgeGraphEntity(entity_id=f"COMP::{comp}", entity_type="TissueCompartment", name=comp))
+    for pheno, comp in (
+        ("Neoplastic", "Tumour"),
+        ("Inflammatory", "Immune"),
+        ("Connective", "Stroma"),
+        ("Dead", "Necrosis"),
+        ("Epithelial", "Tumour"),
+    ):
+        kg.add_entity(KnowledgeGraphEntity(entity_id=f"PHENO::{pheno}", entity_type="CellPhenotype", name=pheno))
+        kg.add_edge(KnowledgeGraphEdge(
+            source_id=f"PHENO::{pheno}",
+            target_id=f"COMP::{comp}",
+            relation_type="RESIDES_IN_COMPARTMENT",
+            source_db="PanNuke/WHO-Pathology-Ontology",
+            provenance_origin=ProvenanceOrigin.PRIOR_HEURISTIC,
+            evidence_strength="high",
+            version=version,
+            biological_context="LUAD",
+            citation="Gamper et al. 2020; WHO Classification of Thoracic Tumours 5th Ed",
+        ))
+
+    # 2. Canonical pathways
+    pathway_sources = {
+        "RTK_RAS_MAPK_Signaling": ("Reactome:R-HSA-5683057", "PMID:29625050"),
+        "PI3K_AKT_mTOR_Pathway": ("Reactome:R-HSA-1257604", "PMID:29625050"),
+        "TP53_DNA_Damage_Repair": ("Reactome:R-HSA-3700989", "PMID:29625050"),
+        "NRF2_Oxidative_Stress_Resistance": ("Reactome:R-HSA-9755511", "PMID:29625050"),
+        "Cell_Cycle_Proliferation": ("Reactome:R-HSA-1640170", "PMID:29625050"),
+        "Chromatin_SWI_SNF_Remodeling": ("Reactome:R-HSA-4839726", "PMID:29625050"),
+        "Immune_Evasion_Microenvironment": ("Reactome:R-HSA-389948", "PMID:29625048"),
+        "Apoptosis_Efflux_Resistance": ("Reactome:R-HSA-109581", "PMID:29625050"),
+    }
+    for pname, (src_db, pmid) in pathway_sources.items():
+        kg.add_entity(KnowledgeGraphEntity(
+            entity_id=f"PATH::{pname}",
+            entity_type="Pathway",
+            name=pname,
+            attributes={"reactome_id": src_db, "citation": pmid},
+        ))
+
+    # Link immune evasion pathway to immune compartment/inflammatory cells
+    kg.add_edge(KnowledgeGraphEdge(
+        source_id="PATH::Immune_Evasion_Microenvironment",
+        target_id="PHENO::Inflammatory",
+        relation_type="MODULATES_CELL_INFILTRATION",
+        source_db="TCGA-PanCan-Immune-Atlas",
+        provenance_origin=ProvenanceOrigin.PRIOR_HEURISTIC,
+        evidence_strength="high",
+        version=version,
+        biological_context="LUAD",
+        citation="Thorsson et al. Immunity 2018 (PMID:29628290)",
+    ))
+
+    # 3. Genes, Proteins, Mutations, and Drug Targets from BIOMEDICAL_KNOWLEDGE_SUBSTRATE
+    for gene, info in BIOMEDICAL_KNOWLEDGE_SUBSTRATE.items():
+        gid = f"GENE::{gene}"
+        pid = f"PROT::{gene}"
+        mid = f"MUT::{gene}_DRIVER"
+        kg.add_entity(KnowledgeGraphEntity(entity_id=gid, entity_type="Gene", name=gene))
+        kg.add_entity(KnowledgeGraphEntity(entity_id=pid, entity_type="Protein", name=info["protein"]))
+        kg.add_entity(KnowledgeGraphEntity(
+            entity_id=mid,
+            entity_type="Mutation",
+            name=f"{gene} somatic driver",
+            attributes={"resistance_mechanism": info["resistance_mechanism"]},
+        ))
+        kg.add_edge(KnowledgeGraphEdge(
+            source_id=gid,
+            target_id=pid,
+            relation_type="ENCODES_PROTEIN",
+            source_db="UniProt/HGNC",
+            provenance_origin=ProvenanceOrigin.OBSERVED_EXTERNAL,
+            evidence_strength="high",
+            version=version,
+            biological_context="Homo_sapiens",
+            citation="HGNC/UniProtKB",
+        ))
+        kg.add_edge(KnowledgeGraphEdge(
+            source_id=mid,
+            target_id=gid,
+            relation_type="ALTERS_GENE",
+            source_db="OncoKB/cBioPortal",
+            provenance_origin=ProvenanceOrigin.OBSERVED_EXTERNAL,
+            evidence_strength="high",
+            version=version,
+            biological_context="LUAD",
+            citation="Chakravarty et al. JCO PO 2017",
+        ))
+        for pname in info["pathways"]:
+            src_db, pmid = pathway_sources.get(pname, ("Reactome", "PMID:29625050"))
+            kg.add_edge(KnowledgeGraphEdge(
+                source_id=gid,
+                target_id=f"PATH::{pname}",
+                relation_type="PARTICIPATES_IN_PATHWAY",
+                source_db=src_db,
+                provenance_origin=ProvenanceOrigin.PRIOR_HEURISTIC,
+                evidence_strength="high",
+                version=version,
+                biological_context="LUAD",
+                citation=pmid,
+            ))
+        for drug in info["targeted_therapies"]:
+            did = f"DRUG::{drug}"
+            if did not in kg.entities:
+                kg.add_entity(KnowledgeGraphEntity(entity_id=did, entity_type="DrugTarget", name=drug))
+            kg.add_edge(KnowledgeGraphEdge(
+                source_id=did,
+                target_id=pid,
+                relation_type="INHIBITS_OR_TARGETS",
+                source_db="OncoKB/ChEMBL",
+                provenance_origin=ProvenanceOrigin.PRIOR_HEURISTIC,
+                evidence_strength="moderate",
+                version=version,
+                biological_context="LUAD",
+                citation="OncoKB Therapeutic Level Curations",
+            ))
+
+    return kg

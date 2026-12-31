@@ -1,0 +1,32 @@
+{
+  "run_id": "RUN-P4-H3.2-20261231T074012Z-adb4d8c9",
+  "hypothesis_id": "P4-H3.2",
+  "workstream": "WS-VALID",
+  "code_commit_sha": "a0980f84a5009785e60f0b4381b24b38c4f81630",
+  "raw_manifest_sha256": "3644f832acf20f5f85c252c189c5ce598a4219a9a9887c0f44cbfe4f76086654",
+  "seed": 4401,
+  "timestamp_utc": "2026-12-31T07:40:12Z",
+  "provenance_origins_used": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "dataset_boundaries_verified": [
+    "TCGA-LUAD:CALIBRATION_CV",
+    "CPTAC-LUAD:CALIBRATION_CV",
+    "UNTOUCHED-LUAD-EXTERNAL-2023:UNTOUCHED_EXTERNAL_HOLDOUT",
+    "ONCOSG-LUAD:HISTORICAL_FROZEN_REFERENCE",
+    "MSKCC-LUAD:HISTORICAL_FROZEN_REFERENCE"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "p4-protocol-a-shrunk-v1",
+  "parameter_version": "eb-shrink-k0-25",
+  "metrics": {
+    "criterion_1_eval_events_ge_60": true,
+    "criterion_2_ibs_lt_km_null": true,
+    "criterion_3_abs_log_oe_le_02231": true,
+    "criterion_4_slope_ci95_contains_one": true,
+    "verdict": "PASSED"
+  },
+  "status": "PASSED",
+  "notes": ""
+}

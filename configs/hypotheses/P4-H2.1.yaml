@@ -1,0 +1,62 @@
+hypothesis_id: P4-H2.1
+workstream: WS-LONG
+stage: "4.2"
+programme_phase: 4
+title: Generalized Longitudinal Disease-Response State Estimation vs Frozen H2.3 CTMC
+statement: Covariate-conditioned CTMC, Bayesian hierarchical CTMC, CT-HMM, or semi-Markov sojourn models strictly reduce patient-disjoint held-out next-state NLL compared to the frozen H2.3 homogeneous CTMC while preserving calibrated 90% conformal coverage and zero unidentifiable transition point estimates.
+# Stage 4.2 outcome of record (artifacts/p4_h2_1_longitudinal_report.json):
+#   best_candidate_nll = 0.9133 vs H2.3 baseline 0.9231 (paired_delta_nll = -0.0211, p = 0.334 FAIL)
+#   conformal coverage abs error <= 0.05 PASS; unidentifiable point estimates = 0 PASS.
+# VERDICT: FAILED. Homogeneous H2.3 CTMC remains the active LONGITUDINAL_STATE_FORECAST_VALIDATED baseline.
+status: FAILED
+builds_on:
+  - H2.3
+uses_new_dataset: false
+consumed_splits_acknowledged:
+  - PANNUKE-FOLD3
+  - ONCOSG-LUAD
+  - MSKCC-LUAD
+power_or_precision_justification: >-
+  Evaluated on the exact patient-disjoint H2.3 held-out split (99 patients, 211 transitions) using
+  paired patient-level bootstrap (2,000 resamples) so within-patient correlation is respected and
+  a meaningful NLL improvement (> 0.03 nats) is detectable at alpha = 0.05.
+locked_evaluation_protocol: >-
+  All model parameters (covariate betas, Laplace posterior draws, CT-HMM emission epsilon, and
+  semi-Markov sojourn alpha) are fitted strictly on the 231 training patients (split_seed=20261225).
+  Held-out NLL and split-conformal coverage are read once on the 99 held-out patients without
+  post-hoc re-tuning.
+failure_interpretation: >-
+  If no generalized estimator achieves statistically significant paired NLL reduction over H2.3
+  (p < 0.05) with conformal coverage error <= 0.05, P4-H2.1 closes as FAILED and the homogeneous
+  H2.3 CTMC remains the active LONGITUDINAL_STATE_FORECAST_VALIDATED baseline.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+prerequisite_hypotheses:
+  - H2.3
+dataset_boundaries:
+  - dataset_id: GDC-LONGITUDINAL-FOLLOWUPS
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_LONGITUDINAL_FOLLOWUPS
+    expected_sha256: 66dfebea962cb553dd2840dfc149e9c0159e0e7010f000a7aad096a5c6cc385f
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: paired_delta_nll_vs_h2_3
+    comparator: lt
+    threshold: 0.0
+    baseline_reference: H2.3_homogeneous_ctmc_nll
+    baseline_value: 0.9231
+    p_value_max: 0.05
+    description: Strictly lower patient-disjoint held-out NLL than H2.3 (paired patient bootstrap p < 0.05).
+  - metric_name: conformal_coverage_abs_error
+    comparator: le
+    threshold: 0.05
+    description: Split-conformal empirical coverage within +-5% of nominal 90%.
+  - metric_name: unidentifiable_transition_point_estimates
+    comparator: eq
+    threshold: 0.0
+    description: Zero unidentifiable transition rates emitted as point estimates.
+failure_criteria:
+  - Fail and retain H2.3 homogeneous CTMC if added complexity does not significantly beat H2.3 out-of-sample.
+  - Never interpret categorical response transitions as tumour-growth kinetics.

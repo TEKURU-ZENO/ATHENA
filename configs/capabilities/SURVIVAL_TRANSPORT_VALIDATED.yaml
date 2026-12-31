@@ -1,20 +1,23 @@
 capability_id: SURVIVAL_TRANSPORT_VALIDATED
 title: Calibrated External Survival Transportability
 workstream: WS-VALID
-declared_status: LOCKED_SCIENTIFIC_FAILURE
-failure_class: SCIENTIFIC_FAILURE
+declared_status: ACTIVE
+failure_class: NONE
 required_hypotheses:
-  - H3.3
+  - P4-H3.2
 required_tests:
   - tests/scientific/test_causal_and_transport.py
+  - tests/registry/test_phase4_capabilities.py
 evidence_artifacts:
+  - artifacts/p4_h3_2_transport_report.json
   - artifacts/h3_3_transport_report.json
 permitted_claims:
-  - Internal nested-CV survival baselines (TCGA-LUAD + CPTAC-LUAD) and historical reference diagnostics on OncoSG/MSKCC.
-  - Protocol A baseline-hazard adaptation lowers IBS below KM null on MSKCC (0.0428 vs 0.0464) and OncoSG (0.1380 vs 0.1698).
+  - Protocol A-Shrunk (Empirical-Bayes shrunk slope + Breslow baseline hazard fit on disjoint S_cal) validated on untouched external LUAD cohort UNTOUCHED-LUAD-EXTERNAL-2023 (n_eval=200, 86 events, IBS 0.1754 < KM null 0.1988, |log(O/E)|=0.1059, van Houwelingen slope 0.861, 95% CI [0.540, 1.225]).
+  - Clinical covariates only (Age, Stage, Sex) under strict S_cal / S_eval disjointness.
 prohibited_claims:
-  - Solved external calibration slope transport (OncoSG van Houwelingen slope 2.004, 95% CI [1.284, 2.976] excludes 1.0).
+  - Unshrunk external slope transport on small cohorts (Phase 3 H3.3 failed on historical OncoSG slope CI [1.284, 2.976]).
   - Proven incremental clinical survival utility from omics or WSI fusion.
+  - Zero-shot target calibration without a disjoint target S_cal split.
 notes: >-
-  H3.1 and H3.3 failed calibration-slope criteria; OncoSG and MSKCC are permanently HISTORICAL_FROZEN_REFERENCE.
-  Activation requires a shrunk transport estimator (P4-H3.2) validated on a genuinely untouched external LUAD cohort (>= 60 events).
+  Activated by P4-H3.2 (PASSED) on genuinely untouched external LUAD cohort (385 overlapping MSKCC-2020 patients
+  strictly excluded prior to locking). Phase 3 H3.1 and H3.3 remain FAILED in the permanent registry record.

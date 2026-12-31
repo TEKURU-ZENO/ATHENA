@@ -153,7 +153,10 @@ def test_p4_003_capability_gates_and_api_surface() -> None:
 
     report = evaluate_capability_gates()
     assert report["global_ws5_unlocked"] is False
-    assert report["active_capabilities"] == ["LONGITUDINAL_STATE_FORECAST_VALIDATED"]
+    assert report["active_capabilities"] == [
+        "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+        "SURVIVAL_TRANSPORT_VALIDATED",
+    ]
 
     caps = report["capabilities"]
     # H2.3 categorical transition capability is active, with kinetic overclaims explicitly prohibited.
@@ -162,7 +165,12 @@ def test_p4_003_capability_gates_and_api_surface() -> None:
     assert long_cap["status"] == CapabilityGateStatus.ACTIVE.value
     assert any("kinetics" in c.lower() for c in long_cap["prohibited_claims"])
 
-    # Scientific failures vs data unavailability vs partial refusal vs global lockout are distinct.
+    # P4-H3.2 shrunk survival transport capability is active under strict disjoint S_cal scope.
+    trans_cap = require_capability("SURVIVAL_TRANSPORT_VALIDATED", action="Protocol A-Shrunk external transport")
+    assert trans_cap["active"] is True
+    assert trans_cap["status"] == CapabilityGateStatus.ACTIVE.value
+
+    # Scientific failures vs data unavailability vs partial refusal vs global lockout remain distinct.
     assert caps["PATHOLOGY_PHENOTYPING_VALIDATED"]["status"] == CapabilityGateStatus.LOCKED_SCIENTIFIC_FAILURE.value
     assert caps["PATHOLOGY_PHENOTYPING_VALIDATED"]["failure_class"] == FailureClass.SCIENTIFIC_FAILURE.value
     assert caps["MECHANISTIC_INFERENCE_VALIDATED"]["status"] == CapabilityGateStatus.UNAVAILABLE_MISSING_DATA.value
@@ -174,8 +182,8 @@ def test_p4_003_capability_gates_and_api_surface() -> None:
 
     for locked_id in (
         "PATHOLOGY_PHENOTYPING_VALIDATED",
+        "SPATIAL_REPRESENTATION_VALIDATED",
         "MECHANISTIC_INFERENCE_VALIDATED",
-        "SURVIVAL_TRANSPORT_VALIDATED",
         "POLICY_EVALUATION_VALIDATED",
         "SCIENTIFIC_AUTONOMY_ENABLED",
     ):
@@ -183,7 +191,10 @@ def test_p4_003_capability_gates_and_api_surface() -> None:
             require_capability(locked_id)
 
     api_resp = get_capability_gates()
-    assert api_resp["active_capabilities"] == ["LONGITUDINAL_STATE_FORECAST_VALIDATED"]
+    assert api_resp["active_capabilities"] == [
+        "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+        "SURVIVAL_TRANSPORT_VALIDATED",
+    ]
     assert api_resp["global_ws5_unlocked"] is False
     assert len(api_resp["provenance_origins"]) == 6
 
