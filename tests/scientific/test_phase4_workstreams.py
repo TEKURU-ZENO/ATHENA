@@ -210,10 +210,57 @@ def test_p4_4_probabilistic_twin_immutability_abstention_and_api() -> None:
     assert s_empty.abstained is True
     assert select_modality_submodel(["clinical"]) == "clinical_baseline_only"
 
-    # API surface check for P4-405
+    # API surface check for P4-405 & Phase 4 hardening Findings 1-3, 6
     kg_resp = get_biological_knowledge_graph()
     assert kg_resp["audit"]["all_edges_provenance_verified"] is True
+    assert "epistemic_status_counts" in kg_resp["audit"]
+    assert all(e["source_id_ref"] and e["last_reviewed_utc"] for e in kg_resp["edges"])
+
+    # Duplicate evidence ingestion must be idempotent (Finding 2): version stays at 3 (after e1, e2, e3)
+    s2_dup = engine.ingest_evidence(patient_key="P-TEST", timestamp_day=180.0, evidence_id="e2", disease_response="WT")
+    assert s2_dup.state_version == 3 and len(engine.get_history("P-TEST")) == 3
+
+    # Locked pathology capability must NEVER activate multimodal pathology submodel (Finding 1)
+    assert (
+        select_modality_submodel(
+            ["clinical", "longitudinal", "molecular", "pathology"],
+            active_capabilities=["LONGITUDINAL_STATE_FORECAST_VALIDATED"],
+        )
+        == "clinical_longitudinal_molecular_ctmc"
+    )
+
     pkey = list_patients(cohort=None, wsi_only=False, limit=1)["patients"][0]["patient_key"]
     twin_resp = get_probabilistic_twin_state(pkey)
-    assert twin_resp["state_estimate"]["state_version"] == 1
+    assert twin_resp["model_name"] == "Probabilistic Patient-State Model — Categorical Longitudinal Evidence"
+    assert twin_resp["capability_gate_verified"] == "LONGITUDINAL_STATE_FORECAST_VALIDATED"
+    assert twin_resp["version_count"] >= 1
     assert twin_resp["state_estimate"]["mechanistic_latent_state"] is None
+
+
+def test_p4_hardening_twin_api_returns_423_when_capability_locked(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Finding 1 regression guard: twin-state API must return HTTP 423 when required capability is locked."""
+    import athena_api.main as api_mod
+    from athena_registry import CapabilityGateLockedError
+    from fastapi import HTTPException
+
+    def _always_locked(*args, **kwargs):
+        raise CapabilityGateLockedError("LONGITUDINAL_STATE_FORECAST_VALIDATED locked for test")
+
+    monkeypatch.setattr(api_mod, "require_capability", _always_locked)
+    pkey = list_patients(cohort=None, wsi_only=False, limit=1)["patients"][0]["patient_key"]
+    with pytest.raises(HTTPException) as exc_info:
+        api_mod.get_probabilistic_twin_state(pkey)
+    assert exc_info.value.status_code == 423
+
+
+def test_p4_hardening_molecular_biological_preservation() -> None:
+    """Finding 4 guard: batch harmonization must preserve known LUAD mutation-expression contrasts."""
+    from athena_omics.p4_molecular import run_p4_h3_1_molecular_validation
+
+    report = run_p4_h3_1_molecular_validation()
+    bp = report["biological_preservation"]
+    assert bp["median_within_cohort_gene_spearman"] > 0.90
+    assert "mut_KEAP1_vs_NQO1" in bp["known_mutation_expression_contrasts"]
+    assert bp["known_mutation_expression_contrasts"]["mut_KEAP1_vs_NQO1"]["direction_preserved"] is True
+    # PI3K_AKT_mTOR_Pathway negative agreement must be surfaced transparently in warnings
+    assert any("PI3K_AKT_mTOR_Pathway" in w for w in report["pathway_agreement_warnings"])

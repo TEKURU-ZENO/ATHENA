@@ -189,26 +189,36 @@ class BiologicalKnowledgeGraph:
     def audit_provenance(self) -> dict[str, Any]:
         missing = [
             idx for idx, e in enumerate(self.edges)
-            if not e.source_db.strip() or not e.version.strip() or not e.biological_context.strip()
+            if not e.source_db.strip()
+            or not e.version.strip()
+            or not e.biological_context.strip()
+            or not e.source_id_ref.strip()
+            or not e.relation_epistemic_status.strip()
+            or not e.last_reviewed_utc.strip()
         ]
         entity_types: dict[str, int] = {}
         for ent in self.entities.values():
             entity_types[ent.entity_type] = entity_types.get(ent.entity_type, 0) + 1
+        epistemic_counts: dict[str, int] = {}
+        for e in self.edges:
+            epistemic_counts[e.relation_epistemic_status] = epistemic_counts.get(e.relation_epistemic_status, 0) + 1
         return {
             "kg_version": self.version,
             "n_entities": len(self.entities),
             "n_edges": len(self.edges),
             "entity_type_counts": entity_types,
+            "epistemic_status_counts": epistemic_counts,
             "n_edges_missing_provenance": len(missing),
             "all_edges_provenance_verified": len(missing) == 0 and len(self.edges) > 0,
         }
 
 
-def build_typed_knowledge_graph(version: str = "athena-kg-v4.3") -> BiologicalKnowledgeGraph:
+def build_typed_knowledge_graph(version: str = "athena-kg-v4.4") -> BiologicalKnowledgeGraph:
     """Construct the canonical LUAD Gene-Protein-Pathway-Phenotype-Compartment-Drug knowledge graph."""
     from athena_contracts import KnowledgeGraphEdge, KnowledgeGraphEntity, ProvenanceOrigin
 
     kg = BiologicalKnowledgeGraph(version=version)
+    reviewed = "2026-12-31T00:00:00Z"
 
     # 1. Tissue compartments & cell phenotypes
     for comp in ("Tumour", "Stroma", "Immune", "Necrosis"):
@@ -226,11 +236,21 @@ def build_typed_knowledge_graph(version: str = "athena-kg-v4.3") -> BiologicalKn
             target_id=f"COMP::{comp}",
             relation_type="RESIDES_IN_COMPARTMENT",
             source_db="PanNuke/WHO-Pathology-Ontology",
+            source_id_ref=f"WHO-THORACIC-5ED:{pheno}->{comp}",
             provenance_origin=ProvenanceOrigin.PRIOR_HEURISTIC,
+            evidence_type="curated_database",
             evidence_strength="high",
+            uncertainty="low",
+            directionality="structural",
+            relation_epistemic_status="curated",
+            organism="Homo sapiens",
+            tissue="Lung",
+            disease="LUAD",
+            assay_context="H&E_histopathology",
             version=version,
             biological_context="LUAD",
             citation="Gamper et al. 2020; WHO Classification of Thoracic Tumours 5th Ed",
+            last_reviewed_utc=reviewed,
         ))
 
     # 2. Canonical pathways
@@ -252,17 +272,27 @@ def build_typed_knowledge_graph(version: str = "athena-kg-v4.3") -> BiologicalKn
             attributes={"reactome_id": src_db, "citation": pmid},
         ))
 
-    # Link immune evasion pathway to immune compartment/inflammatory cells
     kg.add_edge(KnowledgeGraphEdge(
         source_id="PATH::Immune_Evasion_Microenvironment",
         target_id="PHENO::Inflammatory",
         relation_type="MODULATES_CELL_INFILTRATION",
         source_db="TCGA-PanCan-Immune-Atlas",
+        source_id_ref="PMID:29628290",
         provenance_origin=ProvenanceOrigin.PRIOR_HEURISTIC,
+        evidence_type="literature_review",
         evidence_strength="high",
+        uncertainty="moderate",
+        directionality="directed_inhibiting",
+        relation_epistemic_status="curated",
+        organism="Homo sapiens",
+        tissue="Lung",
+        disease="LUAD",
+        assay_context="RNA_seq_and_histopathology",
         version=version,
         biological_context="LUAD",
         citation="Thorsson et al. Immunity 2018 (PMID:29628290)",
+        contradictory_evidence=["Context-dependent immune-hot vs STK11/KEAP1-cold LUAD subtypes"],
+        last_reviewed_utc=reviewed,
     ))
 
     # 3. Genes, Proteins, Mutations, and Drug Targets from BIOMEDICAL_KNOWLEDGE_SUBSTRATE
@@ -283,22 +313,42 @@ def build_typed_knowledge_graph(version: str = "athena-kg-v4.3") -> BiologicalKn
             target_id=pid,
             relation_type="ENCODES_PROTEIN",
             source_db="UniProt/HGNC",
+            source_id_ref=f"HGNC:{gene}",
             provenance_origin=ProvenanceOrigin.OBSERVED_EXTERNAL,
+            evidence_type="curated_database",
             evidence_strength="high",
+            uncertainty="low",
+            directionality="structural",
+            relation_epistemic_status="observed",
+            organism="Homo sapiens",
+            tissue="Ubiquitous",
+            disease="LUAD",
+            assay_context="genomic_annotation",
             version=version,
             biological_context="Homo_sapiens",
             citation="HGNC/UniProtKB",
+            last_reviewed_utc=reviewed,
         ))
         kg.add_edge(KnowledgeGraphEdge(
             source_id=mid,
             target_id=gid,
             relation_type="ALTERS_GENE",
             source_db="OncoKB/cBioPortal",
+            source_id_ref=f"ONCOKB:{gene}",
             provenance_origin=ProvenanceOrigin.OBSERVED_EXTERNAL,
+            evidence_type="observed_cohort",
             evidence_strength="high",
+            uncertainty="low",
+            directionality="associative",
+            relation_epistemic_status="observed",
+            organism="Homo sapiens",
+            tissue="Lung",
+            disease="LUAD",
+            assay_context="WES_targeted_sequencing",
             version=version,
             biological_context="LUAD",
             citation="Chakravarty et al. JCO PO 2017",
+            last_reviewed_utc=reviewed,
         ))
         for pname in info["pathways"]:
             src_db, pmid = pathway_sources.get(pname, ("Reactome", "PMID:29625050"))
@@ -307,11 +357,21 @@ def build_typed_knowledge_graph(version: str = "athena-kg-v4.3") -> BiologicalKn
                 target_id=f"PATH::{pname}",
                 relation_type="PARTICIPATES_IN_PATHWAY",
                 source_db=src_db,
+                source_id_ref=f"{src_db}:{gene}",
                 provenance_origin=ProvenanceOrigin.PRIOR_HEURISTIC,
+                evidence_type="curated_database",
                 evidence_strength="high",
+                uncertainty="moderate",
+                directionality="associative",
+                relation_epistemic_status="curated",
+                organism="Homo sapiens",
+                tissue="Lung",
+                disease="LUAD",
+                assay_context="pathway_curation",
                 version=version,
                 biological_context="LUAD",
                 citation=pmid,
+                last_reviewed_utc=reviewed,
             ))
         for drug in info["targeted_therapies"]:
             did = f"DRUG::{drug}"
@@ -322,11 +382,22 @@ def build_typed_knowledge_graph(version: str = "athena-kg-v4.3") -> BiologicalKn
                 target_id=pid,
                 relation_type="INHIBITS_OR_TARGETS",
                 source_db="OncoKB/ChEMBL",
+                source_id_ref=f"ONCOKB_DRUG:{drug}:{gene}",
                 provenance_origin=ProvenanceOrigin.PRIOR_HEURISTIC,
+                evidence_type="curated_database",
                 evidence_strength="moderate",
+                uncertainty="moderate",
+                directionality="directed_inhibiting",
+                relation_epistemic_status="curated",
+                organism="Homo sapiens",
+                tissue="Lung",
+                disease="LUAD",
+                assay_context="pharmacology_curation",
                 version=version,
                 biological_context="LUAD",
                 citation="OncoKB Therapeutic Level Curations",
+                contradictory_evidence=[f"Secondary resistance: {info['resistance_mechanism']}"],
+                last_reviewed_utc=reviewed,
             ))
 
     return kg

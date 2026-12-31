@@ -24,6 +24,30 @@
     "mean_ks_statistic_after": 0.20394662508756467,
     "ks_reduction_pct": 78.40744284164016
   },
+  "biological_preservation": {
+    "median_within_cohort_gene_spearman": 0.9990860852247514,
+    "known_mutation_expression_contrasts": {
+      "mut_KEAP1_vs_NQO1": {
+        "expected_direction": "+",
+        "raw_mean_shift": 3.1248666314857907,
+        "harmonized_mean_shift": 1.589003364783839,
+        "direction_preserved": true
+      },
+      "mut_KEAP1_vs_SLC7A11": {
+        "expected_direction": "+",
+        "raw_mean_shift": 3.1207910275621176,
+        "harmonized_mean_shift": 1.430361085753872,
+        "direction_preserved": true
+      },
+      "mut_TP53_vs_CDKN1A": {
+        "expected_direction": "-",
+        "raw_mean_shift": -0.1223323754595409,
+        "harmonized_mean_shift": -0.3321518578688963,
+        "direction_preserved": true
+      }
+    },
+    "all_contrasts_direction_preserved": true
+  },
   "pathway_method_spearman_agreement": {
     "RTK_RAS_MAPK_Signaling": 0.6681329934235661,
     "PI3K_AKT_mTOR_Pathway": -0.25537882980844673,
@@ -34,6 +58,9 @@
     "Immune_Evasion_Microenvironment": 0.8939046389110963,
     "Apoptosis_Efflux_Resistance": 0.41423726223554036
   },
+  "pathway_agreement_warnings": [
+    "PI3K_AKT_mTOR_Pathway: negative/weak agreement (Spearman r = -0.255) between rank-weighted ssGSEA and directional footprint; requires Phase 5 investigation."
+  ],
   "mutation_vs_transcriptional_activity_spearman": {
     "RTK_RAS_MAPK_Signaling": 0.1421156370706782,
     "PI3K_AKT_mTOR_Pathway": 0.0634138731608,
@@ -55,7 +82,7 @@
     "Apoptosis_Efflux_Resistance": 0.3057589512876205
   },
   "knowledge_graph_audit": {
-    "kg_version": "athena-kg-v4.3",
+    "kg_version": "athena-kg-v4.4",
     "n_entities": 68,
     "n_edges": 65,
     "entity_type_counts": {
@@ -66,6 +93,10 @@
       "Protein": 10,
       "Mutation": 10,
       "DrugTarget": 21
+    },
+    "epistemic_status_counts": {
+      "curated": 45,
+      "observed": 20
     },
     "n_edges_missing_provenance": 0,
     "all_edges_provenance_verified": true
@@ -82,5 +113,5 @@
     "OBSERVED_EXTERNAL",
     "DERIVED_FROM_OBSERVED"
   ],
-  "run_id": "RUN-P4-H3.1-20261231T064744Z-1e93df9b"
+  "run_id": "RUN-P4-H3.1-20261231T084505Z-b2bb5ded"
 }

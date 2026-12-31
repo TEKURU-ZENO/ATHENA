@@ -1,0 +1,37 @@
+{
+  "receipt_id": "ATHENA-V4.1-LOCAL-FULL-REPRODUCIBILITY-RECEIPT",
+  "generated_utc": "2026-12-31T08:50:00Z",
+  "baseline_tag": "v4.0-phase4-closeout",
+  "scope_separation_note": "Hosted GitHub Actions CI (.github/workflows/ci.yml) runs the repo-contained governance, capability-gate, API, and scientific unit suite without gitignored raw WSI PNG tiles or raw PanNuke/MoNuSAC/MoNuSeg parquet binaries. Full-data verification including SHA-256 checks on all local tiles and raw parquets runs locally and is recorded separately here so hosted CI never misrepresents unexecuted binary-data tests.",
+  "hosted_ci_scope": {
+    "workflow": ".github/workflows/ci.yml",
+    "test_files": [
+      "tests/registry/test_phase4_capabilities.py",
+      "tests/registry/test_supersession.py",
+      "tests/registry/test_prerequisite_enforcement.py",
+      "tests/registry/test_intelligence_gating.py",
+      "tests/registry/test_h1_1_closeout.py",
+      "tests/registry/test_h1_2_phenotyping.py",
+      "tests/scientific/test_causal_and_transport.py",
+      "tests/scientific/test_phenotype_metrics.py",
+      "tests/scientific/test_phase4_workstreams.py",
+      "tests/scientific/test_reliability_statistics.py",
+      "tests/integration/test_api_gateway.py"
+    ],
+    "excluded_due_to_gitignored_binaries": [
+      "tests/leakage/test_patient_splits.py (full WSI PNG SHA-256 checks)",
+      "tests/registry/test_h1_1_stain_invariance.py (local WSI tiles)",
+      "tests/registry/test_phase3_governance.py (full raw_data_manifest hash verification)",
+      "tests/registry/test_ws1_contract.py (local WSI + MoNuSeg/PanNuke binaries)",
+      "tests/scientific/test_biophysical_and_rl.py (local WSI tiles)"
+    ]
+  },
+  "local_full_data_verification": {
+    "command": "python -m pytest -p no:langsmith -p no:logfire -v -rs",
+    "hardware": "NVIDIA GeForce RTX 5050 Laptop GPU, 16 CPUs, Python 3.14.3, Windows",
+    "expected_skips": [
+      "tests/registry/test_prerequisite_enforcement.py:55 (WS2 passed)",
+      "tests/registry/test_prerequisite_enforcement.py:83 (WS2 passed)"
+    ]
+  }
+}

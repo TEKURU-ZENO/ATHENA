@@ -43,14 +43,24 @@ MAX_SUPPORTED_GAP_DAYS = 2200.0
 DRIFT_NLL_THRESHOLD = 1.60
 
 
-def select_modality_submodel(available_modalities: list[str]) -> str:
-    """Explicit modality-aware submodel routing without imputing absent modalities (P4.4C)."""
+def select_modality_submodel(
+    available_modalities: list[str],
+    active_capabilities: list[str] | None = None,
+) -> str:
+    """Capability-gated, modality-aware submodel routing without imputing absent modalities (P4.4C).
+
+    A locked pathology capability MUST NEVER silently activate a multimodal pathology submodel.
+    """
     mods = set(available_modalities)
-    if {"clinical", "longitudinal", "molecular", "pathology"} <= mods:
+    caps = set(active_capabilities) if active_capabilities is not None else set()
+    pathology_validated = "PATHOLOGY_PHENOTYPING_VALIDATED" in caps and "SPATIAL_REPRESENTATION_VALIDATED" in caps
+    longitudinal_validated = (active_capabilities is None) or ("LONGITUDINAL_STATE_FORECAST_VALIDATED" in caps)
+
+    if {"clinical", "longitudinal", "molecular", "pathology"} <= mods and pathology_validated and longitudinal_validated:
         return "multimodal_clinical_longitudinal_molecular_pathology"
-    if {"clinical", "longitudinal", "molecular"} <= mods:
+    if {"clinical", "longitudinal", "molecular"} <= mods and longitudinal_validated:
         return "clinical_longitudinal_molecular_ctmc"
-    if {"clinical", "longitudinal"} <= mods:
+    if {"clinical", "longitudinal"} <= mods and longitudinal_validated:
         return "clinical_longitudinal_ctmc_h2_3"
     if {"clinical", "molecular"} <= mods:
         return "clinical_molecular_multiassay"
@@ -156,8 +166,13 @@ class StateUpdateEngine:
         molecular_state: dict[str, Any] | None = None,
         pathology_state: dict[str, Any] | None = None,
     ) -> PatientStateEstimate:
-        """Ingest one timestamped evidence packet, verify prior forecast, and append immutable state version."""
+        """Ingest one timestamped evidence packet idempotently, verify prior forecast, and append immutable state version."""
         prev = self.latest(patient_key)
+        # Idempotency guard (Finding 2): duplicate (evidence_id, timestamp_day) returns prior immutable state unchanged.
+        for existing in self.histories.get(patient_key, []):
+            if evidence_id in existing.driving_evidence_ids and abs(existing.timestamp_day - float(timestamp_day)) < 1e-9:
+                return prev if prev is not None else existing
+
         next_version = 1 if prev is None else (prev.state_version + 1)
 
         ood_warnings: list[str] = []
@@ -234,7 +249,15 @@ class StateUpdateEngine:
             abstained = True
             abstention_reason = "INSUFFICIENT_EVIDENCE: zero admissible clinical, longitudinal, molecular, or pathology observations."
 
-        submodel = select_modality_submodel(avail) if not abstained else "abstain_insufficient_evidence"
+        submodel = (
+            select_modality_submodel(avail, active_capabilities=self.active_capabilities)
+            if not abstained
+            else "abstain_insufficient_evidence"
+        )
+        if merged_pathology is not None and "PATHOLOGY_PHENOTYPING_VALIDATED" not in self.active_capabilities:
+            ood_warnings.append(
+                "PATHOLOGY_EXPLORATORY_ONLY: PATHOLOGY_PHENOTYPING_VALIDATED is locked; pathology descriptors are NOT used to activate multimodal prediction."
+            )
 
         # Mechanistic latent state remains None unless MECHANISTIC_INFERENCE_VALIDATED is ACTIVE
         mech_state = None
@@ -277,6 +300,57 @@ class StateUpdateEngine:
         )
         self.histories.setdefault(patient_key, []).append(est)
         return est
+
+
+def build_patient_state_from_timeline(
+    engine: StateUpdateEngine,
+    *,
+    patient_key: str,
+    clinical_state: dict[str, Any] | None,
+    timeline: Any | None,
+    molecular_state: dict[str, Any] | None = None,
+    pathology_state: dict[str, Any] | None = None,
+) -> tuple[PatientStateEstimate, list[PatientStateEstimate]]:
+    """Deterministically reconstruct versioned patient state by replaying actual dated PatientTimeline events (Finding 2)."""
+    events = list(getattr(timeline, "disease_response_state", []) or []) if timeline is not None else []
+    events.sort(key=lambda e: int(e.day_from_diagnosis) if e.day_from_diagnosis is not None else 0)
+
+    if not events:
+        est = engine.ingest_evidence(
+            patient_key=patient_key,
+            timestamp_day=0.0,
+            evidence_id=f"{patient_key}:baseline:day0",
+            clinical_state=clinical_state,
+            molecular_state=molecular_state,
+            pathology_state=pathology_state,
+        )
+        # Explicit abstention notice when longitudinal disease-response evidence is absent
+        if est.longitudinal_response_state is None and not est.abstained:
+            est = est.model_copy(
+                update={
+                    "abstained": True,
+                    "abstention_reason": (
+                        "NO_LONGITUDINAL_RESPONSE_HISTORY: baseline clinical record exists, "
+                        "but zero dated categorical follow-up states are present to forecast state evolution."
+                    ),
+                }
+            )
+        return est, engine.get_history(patient_key)
+
+    latest_est: PatientStateEstimate | None = None
+    for idx, ev in enumerate(events):
+        day = float(ev.day_from_diagnosis) if ev.day_from_diagnosis is not None else 0.0
+        latest_est = engine.ingest_evidence(
+            patient_key=patient_key,
+            timestamp_day=day,
+            evidence_id=f"{patient_key}:fu:{idx}:day{int(day)}",
+            clinical_state=clinical_state if idx == 0 else None,
+            disease_response=str(ev.value),
+            molecular_state=molecular_state if idx == 0 else None,
+            pathology_state=pathology_state if idx == 0 else None,
+        )
+    assert latest_est is not None
+    return latest_est, engine.get_history(patient_key)
 
 
 def run_p4_h4_1_twin_verification() -> dict[str, Any]:

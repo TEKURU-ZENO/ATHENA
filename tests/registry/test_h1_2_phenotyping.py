@@ -82,7 +82,10 @@ def test_mpp_remains_uncalibrated_so_no_micron_claims() -> None:
 # decoded-cache integrity
 # --------------------------------------------------------------------------------------
 
-_CACHES_PRESENT = all((CACHE_DIR / f"fold{f}_meta.json").exists() for f in (1, 2, 3))
+_CACHES_PRESENT = all(
+    (CACHE_DIR / f"fold{f}_meta.json").exists() and (CACHE_DIR / f"fold{f}_images.npy").exists()
+    for f in (1, 2, 3)
+)
 requires_cache = pytest.mark.skipif(not _CACHES_PRESENT, reason="PanNuke caches not built")
 
 

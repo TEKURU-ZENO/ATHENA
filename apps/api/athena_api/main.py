@@ -383,13 +383,30 @@ def get_patient_timeline(patient_key: str) -> dict[str, Any]:
 
 @app.get("/api/v1/patients/{patient_key}/twin/state")
 def get_probabilistic_twin_state(patient_key: str) -> dict[str, Any]:
+    """Probabilistic Patient-State Model — Categorical Longitudinal Evidence (Findings 1-3 hardened).
+
+    Enforces `LONGITUDINAL_STATE_FORECAST_VALIDATED` (HTTP 423 when locked) and replays the
+    patient's actual dated `PatientTimeline` deterministically rather than returning a baseline-only snapshot.
+    """
+    try:
+        cap = require_capability(
+            "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+            action="Probabilistic Patient-State Model (Categorical Longitudinal Evidence)",
+        )
+    except CapabilityGateLockedError as exc:
+        raise HTTPException(status_code=423, detail=str(exc)) from exc
+
     row = find_patient_row(patient_key)
     rec = build_patient_record(row)
     from athena_longitudinal import fit_ctmc, load_trajectories
-    from athena_twin.p4_probabilistic_twin import StateUpdateEngine
+    from athena_longitudinal.p4_longitudinal import build_patient_timelines
+    from athena_twin.p4_probabilistic_twin import StateUpdateEngine, build_patient_state_from_timeline
 
     if "twin_ctmc_fit" not in _STATE:
         _STATE["twin_ctmc_fit"] = fit_ctmc(load_trajectories(min_observations=2))
+    if "timelines_by_key" not in _STATE:
+        _STATE["timelines_by_key"] = {tl.patient_key: tl for tl in build_patient_timelines(min_observations=1)}
+
     engine = StateUpdateEngine(ctmc_fit=_STATE["twin_ctmc_fit"])
     clin = {
         "age_years": rec.age_years,
@@ -399,16 +416,32 @@ def get_probabilistic_twin_state(patient_key: str) -> dict[str, Any]:
     }
     mol = {"driver_mutations": rec.driver_mutations} if rec.driver_mutations is not None else None
     path = rec.pathology_features if rec.pathology_features is not None else None
-    est = engine.ingest_evidence(
+    tl = _STATE["timelines_by_key"].get(rec.patient_key)
+
+    est, history = build_patient_state_from_timeline(
+        engine,
         patient_key=rec.patient_key,
-        timestamp_day=0.0,
-        evidence_id=f"{rec.patient_key}:baseline",
         clinical_state=clin,
+        timeline=tl,
         molecular_state=mol,
         pathology_state=path,
     )
     return {
         "patient_key": rec.patient_key,
+        "model_name": "Probabilistic Patient-State Model — Categorical Longitudinal Evidence",
+        "model_version": "p4.1-categorical-ctmc-h2.3",
+        "scope_disclaimer": (
+            "Categorical longitudinal response state estimation only; NOT an empirically validated "
+            "mechanistic tumour digital twin."
+        ),
+        "capability_gate_verified": cap["capability_id"],
+        "last_evidence_timestamp_day": est.timestamp_day,
+        "version_count": len(history),
+        "forecast_horizon_days": 365.0 if est.longitudinal_response_state is not None else None,
+        "modality_availability": {
+            "available": est.available_modalities,
+            "missing": est.missing_modalities,
+        },
         "state_estimate": est.model_dump(mode="json"),
         "provenance_origins": [o.value for o in est.provenance_origins],
     }

@@ -262,6 +262,58 @@ class FoldBatchHarmonizer:
         return out
 
 
+def evaluate_biological_preservation(
+    expr_raw: pd.DataFrame,
+    expr_harm: pd.DataFrame,
+    cohort_df: pd.DataFrame,
+    cohorts_np: np.ndarray,
+) -> dict[str, Any]:
+    """Audit whether batch harmonization preserves biological variation & known mutation-expression contrasts (Finding 4)."""
+    # 1. Within-cohort variance retention (harmonization should remove between-cohort shift, not within-cohort signal)
+    within_corrs: list[float] = []
+    for coh in sorted(set(cohorts_np)):
+        mask = cohorts_np == coh
+        raw_sub = expr_raw.to_numpy(dtype=float)[mask]
+        harm_sub = expr_harm.to_numpy(dtype=float)[mask]
+        for j in range(raw_sub.shape[1]):
+            ok = np.isfinite(raw_sub[:, j]) & np.isfinite(harm_sub[:, j])
+            if ok.sum() >= 15 and np.std(raw_sub[ok, j]) > 1e-8 and np.std(harm_sub[ok, j]) > 1e-8:
+                within_corrs.append(float(spearmanr(raw_sub[ok, j], harm_sub[ok, j]).statistic))
+
+    # 2. Known LUAD mutation-to-transcriptional-target biological contrasts
+    contrasts: dict[str, dict[str, Any]] = {}
+    for mut_col, target_gene, expected_sign in (
+        ("mut_KEAP1", "NQO1", 1),
+        ("mut_KEAP1", "SLC7A11", 1),
+        ("mut_TP53", "CDKN1A", -1),
+    ):
+        if mut_col not in cohort_df.columns or target_gene not in expr_raw.columns:
+            continue
+        m_vals = cohort_df[mut_col].to_numpy(dtype=float)
+        r_vals = expr_raw[target_gene].to_numpy(dtype=float)
+        h_vals = expr_harm[target_gene].to_numpy(dtype=float)
+        ok = np.isfinite(m_vals) & np.isfinite(r_vals) & np.isfinite(h_vals)
+        if ok.sum() < 20 or np.sum(m_vals[ok] > 0.5) < 5 or np.sum(m_vals[ok] <= 0.5) < 5:
+            continue
+        mut_mask = m_vals[ok] > 0.5
+        raw_diff = float(r_vals[ok][mut_mask].mean() - r_vals[ok][~mut_mask].mean())
+        harm_diff = float(h_vals[ok][mut_mask].mean() - h_vals[ok][~mut_mask].mean())
+        direction_preserved = bool((raw_diff * harm_diff) > 0 and (harm_diff * expected_sign) > 0)
+        contrasts[f"{mut_col}_vs_{target_gene}"] = {
+            "expected_direction": "+" if expected_sign > 0 else "-",
+            "raw_mean_shift": raw_diff,
+            "harmonized_mean_shift": harm_diff,
+            "direction_preserved": direction_preserved,
+        }
+
+    median_within_r = float(np.nanmedian(within_corrs)) if within_corrs else float("nan")
+    return {
+        "median_within_cohort_gene_spearman": median_within_r,
+        "known_mutation_expression_contrasts": contrasts,
+        "all_contrasts_direction_preserved": all(v["direction_preserved"] for v in contrasts.values()) if contrasts else False,
+    }
+
+
 def run_p4_h3_1_molecular_validation(multiassay_path: Path | None = None) -> dict[str, Any]:
     """Validate multi-assay missingness isolation, batch harmonization, and pathway separation (P4-H3.1)."""
     payload = load_multiassay_raw(multiassay_path)
@@ -364,6 +416,13 @@ def run_p4_h3_1_molecular_validation(multiassay_path: Path | None = None) -> dic
             else None
         )
 
+    bio_preservation = evaluate_biological_preservation(expr_df, harm_df, cohort_df, cohorts_np)
+    pathway_warnings = [
+        f"{p}: negative/weak agreement (Spearman r = {r:.3f}) between rank-weighted ssGSEA and directional footprint; requires Phase 5 investigation."
+        for p, r in method_agreements.items()
+        if np.isfinite(r) and r < 0.20
+    ]
+
     from athena_knowledge import build_typed_knowledge_graph
     kg = build_typed_knowledge_graph()
     kg_audit = kg.audit_provenance()
@@ -393,7 +452,9 @@ def run_p4_h3_1_molecular_validation(multiassay_path: Path | None = None) -> dic
             "mean_ks_statistic_after": mean_ks_after,
             "ks_reduction_pct": float(100.0 * (mean_ks_before - mean_ks_after) / max(mean_ks_before, 1e-8)),
         },
+        "biological_preservation": bio_preservation,
         "pathway_method_spearman_agreement": method_agreements,
+        "pathway_agreement_warnings": pathway_warnings,
         "mutation_vs_transcriptional_activity_spearman": mut_vs_expr_corr,
         "mean_pathway_bootstrap_se": {
             p: float(np.nanmean(se_harm[p].to_numpy(dtype=float))) for p in PATHWAY_NAMES

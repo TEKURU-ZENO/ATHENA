@@ -438,11 +438,22 @@ class KnowledgeGraphEdge(BaseModel):
     target_id: str
     relation_type: str
     source_db: str
+    source_id_ref: str = ""
     provenance_origin: ProvenanceOrigin
+    evidence_type: str = "curated_database"  # curated_database | experimental_assay | observed_cohort | literature_review | inferred
     evidence_strength: str  # high | moderate | exploratory
+    uncertainty: str = "moderate"  # low | moderate | high
+    directionality: str = "associative"  # directed_activating | directed_inhibiting | associative | structural
+    relation_epistemic_status: str = "curated"  # observed | curated | inferred | predicted
+    organism: str = "Homo sapiens"
+    tissue: str = "Lung"
+    disease: str = "LUAD"
+    assay_context: str = "curated_reference"
     version: str
     biological_context: str = "LUAD"
     citation: str = ""
+    contradictory_evidence: list[str] = Field(default_factory=list)
+    last_reviewed_utc: str = "2026-12-31T00:00:00Z"
 
 
 class SlideGraphNode(BaseModel):
