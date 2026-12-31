@@ -250,6 +250,68 @@ class HypothesisSpec(BaseModel):
     superseded_by: str | None = None
     supersedes: list[str] = Field(default_factory=list)
     supersession_rationale: str = ""
+    # Phase 4 pre-registration metadata (mandatory when programme_phase >= 4 or hypothesis_id starts with 'P4-').
+    programme_phase: int = Field(default=3, ge=2)
+    builds_on: list[str] = Field(default_factory=list)
+    uses_new_dataset: bool | None = None
+    consumed_splits_acknowledged: list[str] = Field(default_factory=list)
+    power_or_precision_justification: str = ""
+    locked_evaluation_protocol: str = ""
+    failure_interpretation: str = ""
+
+
+class FailureClass(str, Enum):
+    """Distinguishes empirical scientific failure from data unavailability or global lockouts."""
+
+    NONE = "NONE"
+    SCIENTIFIC_FAILURE = "SCIENTIFIC_FAILURE"
+    DATA_UNAVAILABILITY = "DATA_UNAVAILABILITY"
+    PARTIAL_SCOPE_ONLY = "PARTIAL_SCOPE_ONLY"
+    NOT_YET_IMPLEMENTED = "NOT_YET_IMPLEMENTED"
+    GLOBAL_LOCKOUT = "GLOBAL_LOCKOUT"
+
+
+class CapabilityGateStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    LOCKED_SCIENTIFIC_FAILURE = "LOCKED_SCIENTIFIC_FAILURE"
+    UNAVAILABLE_MISSING_DATA = "UNAVAILABLE_MISSING_DATA"
+    PARTIAL_REFUSAL_ONLY = "PARTIAL_REFUSAL_ONLY"
+    LOCKED_PENDING = "LOCKED_PENDING"
+    LOCKED_GLOBAL_WS5 = "LOCKED_GLOBAL_WS5"
+
+
+class CapabilityGateSpec(BaseModel):
+    """Declarative capability-specific evidence gate introduced in Phase 4.0 (P4-003)."""
+
+    capability_id: str
+    title: str
+    workstream: str
+    declared_status: CapabilityGateStatus
+    failure_class: FailureClass
+    required_hypotheses: list[str] = Field(default_factory=list)
+    required_workstreams: list[str] = Field(default_factory=list)
+    required_tests: list[str] = Field(default_factory=list)
+    evidence_artifacts: list[str] = Field(default_factory=list)
+    permitted_claims: list[str] = Field(default_factory=list)
+    prohibited_claims: list[str] = Field(default_factory=list)
+    notes: str = ""
+
+
+class CapabilityGateEvaluation(BaseModel):
+    capability_id: str
+    title: str
+    workstream: str
+    status: CapabilityGateStatus
+    active: bool
+    failure_class: FailureClass
+    reason: str
+    required_hypotheses_satisfied: list[str] = Field(default_factory=list)
+    required_hypotheses_unmet: list[str] = Field(default_factory=list)
+    evidence_artifacts_verified: list[str] = Field(default_factory=list)
+    evidence_artifacts_missing: list[str] = Field(default_factory=list)
+    permitted_claims: list[str] = Field(default_factory=list)
+    prohibited_claims: list[str] = Field(default_factory=list)
+    checked_at_utc: str
 
 
 class GateEvaluationResult(BaseModel):
@@ -293,6 +355,169 @@ class LongitudinalDatasetAudit(BaseModel):
     missingness_summary: dict[str, Any] = Field(default_factory=dict)
     feasible_for_ws2_inverse_ode: bool
     verdict: str
+
+
+# ------------------------------------------------------------------ Phase 4 Biological, Temporal, Molecular & Twin Contracts
+
+class TimelineEvent(BaseModel):
+    day_from_diagnosis: int | None
+    modality: str  # disease_response | clinical | molecular | imaging | survival
+    value: Any
+    measurement_semantics: str
+    uncertainty: float | None = None
+    origin: ProvenanceOrigin = ProvenanceOrigin.OBSERVED_EXTERNAL
+    source_dataset: str
+    manifest_sha256: str
+
+
+class TreatmentExposureRecord(BaseModel):
+    agent_or_type: str
+    start_day: int | None = None
+    end_day: int | None = None
+    dose_known: bool = False
+    dose_value: float | None = None
+    dose_units: str | None = None
+    origin: ProvenanceOrigin = ProvenanceOrigin.OBSERVED_EXTERNAL
+    source_dataset: str
+
+
+class MissingnessRecord(BaseModel):
+    day_from_diagnosis: int | None
+    field_name: str
+    raw_value: str | None
+    reason: str
+
+
+class PatientTimeline(BaseModel):
+    """Typed longitudinal patient evidence timeline (P4.2B). Never recodes missing states as observed."""
+
+    patient_key: str
+    submitter_id: str | None = None
+    cohort: str
+    baseline_clinical_state: dict[str, Any] = Field(default_factory=dict)
+    follow_up_observations: list[TimelineEvent] = Field(default_factory=list)
+    disease_response_state: list[TimelineEvent] = Field(default_factory=list)
+    treatment_exposure: list[TreatmentExposureRecord] = Field(default_factory=list)
+    molecular_measurements: list[TimelineEvent] = Field(default_factory=list)
+    imaging_measurements: list[TimelineEvent] = Field(default_factory=list)
+    missingness_history: list[MissingnessRecord] = Field(default_factory=list)
+    provenance_timeline: list[ProvenanceRecord] = Field(default_factory=list)
+
+
+class MolecularAssayStatus(str, Enum):
+    """Six-state molecular missingness and uncertainty taxonomy (P4.3D)."""
+
+    NOT_MEASURED = "NOT_MEASURED"
+    BELOW_DETECTION = "BELOW_DETECTION"
+    LOW_QUALITY_ASSAY = "LOW_QUALITY_ASSAY"
+    MISSING_DATA_ACCESS = "MISSING_DATA_ACCESS"
+    PATIENT_ABSENT = "PATIENT_ABSENT"
+    INFERRED_PATHWAY_ACTIVITY = "INFERRED_PATHWAY_ACTIVITY"
+
+
+class MolecularAssayRecord(BaseModel):
+    gene_or_pathway: str
+    assay_type: str  # mutation | rna_expression | cnv | pathway_activity
+    value: float | None = None
+    status: MolecularAssayStatus
+    uncertainty_se: float | None = None
+    origin: ProvenanceOrigin
+    source_dataset: str
+    assay_metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class KnowledgeGraphEntity(BaseModel):
+    entity_id: str
+    entity_type: str  # Gene | Protein | Mutation | Pathway | CellPhenotype | TissueCompartment | DrugTarget | ExperimentalEvidence
+    name: str
+    attributes: dict[str, Any] = Field(default_factory=dict)
+
+
+class KnowledgeGraphEdge(BaseModel):
+    source_id: str
+    target_id: str
+    relation_type: str
+    source_db: str
+    provenance_origin: ProvenanceOrigin
+    evidence_strength: str  # high | moderate | exploratory
+    version: str
+    biological_context: str = "LUAD"
+    citation: str = ""
+
+
+class SlideGraphNode(BaseModel):
+    node_id: int
+    phenotype: str
+    phenotype_probs: dict[str, float]
+    confidence: float
+    x: float
+    y: float
+    morphology: dict[str, float] = Field(default_factory=dict)
+    compartment: str = "unassigned"
+
+
+class SlideGraphEdge(BaseModel):
+    src_id: int
+    dst_id: int
+    distance: float
+    unit_space: str  # PIXEL_SPACE_ONLY | MICRON_CALIBRATED
+    interaction_type: str
+    confidence: float
+
+
+class SlideGraph(BaseModel):
+    """Formal biological spatial graph schema (P4.1G)."""
+
+    slide_id: str
+    patient_key: str
+    mpp_status: str  # UNCALIBRATED_PIXEL_SPACE_ONLY | VERIFIED_MICRON_CALIBRATED
+    unit_space: str  # PIXEL_SPACE_ONLY | MICRON_CALIBRATED
+    n_tiles_sampled: int
+    tissue_compartments: dict[str, float] = Field(default_factory=dict)
+    cell_nodes: list[SlideGraphNode] = Field(default_factory=list)
+    spatial_edges: list[SlideGraphEdge] = Field(default_factory=list)
+    aggregated_descriptors: dict[str, float | None] = Field(default_factory=dict)
+    sampling_uncertainty_se: dict[str, float | None] = Field(default_factory=dict)
+    origin: ProvenanceOrigin = ProvenanceOrigin.DERIVED_FROM_OBSERVED
+
+
+class PatientStateEstimate(BaseModel):
+    """Continuously versioned probabilistic patient-state estimate p(z_t, theta | E_1:t) (P4.4A)."""
+
+    patient_key: str
+    state_version: int = Field(..., ge=1)
+    timestamp_day: float
+    evidence_freshness_days: float = Field(default=0.0, ge=0.0)
+    available_modalities: list[str] = Field(default_factory=list)
+    missing_modalities: list[str] = Field(default_factory=list)
+    selected_submodel: str
+    abstained: bool = False
+    abstention_reason: str = ""
+    clinical_state: dict[str, Any] = Field(default_factory=dict)
+    molecular_state: dict[str, Any] | None = None
+    pathology_state: dict[str, Any] | None = None
+    longitudinal_response_state: dict[str, Any] | None = None
+    mechanistic_latent_state: dict[str, Any] | None = None
+    uncertainty_summary: dict[str, Any] = Field(default_factory=dict)
+    ood_warnings: list[str] = Field(default_factory=list)
+    driving_evidence_ids: list[str] = Field(default_factory=list)
+    capability_gates_active: list[str] = Field(default_factory=list)
+    provenance_origins: list[ProvenanceOrigin] = Field(default_factory=list)
+
+
+class ForecastVerificationRecord(BaseModel):
+    """Paired forecast-vs-observed ledger record for online twin verification (P4.4E)."""
+
+    patient_key: str
+    prior_state_version: int
+    forecast_day: float
+    observed_day: float
+    predicted_distribution: dict[str, float]
+    observed_state: str
+    neg_log_likelihood: float
+    covered_by_conformal_set: bool
+    conformal_set: list[str] = Field(default_factory=list)
+    drift_flag: bool = False
 
 
 def to_jsonable(obj: Any) -> Any:

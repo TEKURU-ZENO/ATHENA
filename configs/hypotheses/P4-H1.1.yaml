@@ -1,0 +1,76 @@
+hypothesis_id: P4-H1.1
+workstream: WS-BIO
+stage: "4.1"
+programme_phase: 4
+title: HoVer-Net Dual-Task & Multi-Task Pathology Architecture on Untouched External MoNuSAC Holdout
+statement: Replacing single-distance watershed with a ResNet34 HoVer-Net dual-task H/V gradient-energy branch, ablated compartment/boundary heads, and rare-class Dead balanced focal loss achieves statistically significant paired delta mPQ > +0.03 (p < 0.05) over the frozen H1.3 baseline on the untouched external MoNuSAC 2020 test benchmark while improving rare-class Dead PQ on historical PanNuke Fold3 without degrading major classes.
+# Stage 4.1 outcome of record (artifacts/p4_h1_1_report.json):
+#   MONUSAC-2020-TEST (101 images, 25 patients, untouched zero-shot):
+#     HoVerPhenotypeNet coarse mPQ=0.0986 vs H1.3 0.0674 (paired delta=+0.0293, CI [0.0022, 0.0606], p=0.025)
+#     Missed pre-registered > +0.03 margin by 0.0007; PANNUKE-FOLD3 ECE=0.1504 (> 0.05) and mPQ=0.2241.
+# VERDICT: FAILED. PATHOLOGY_PHENOTYPING_VALIDATED remains LOCKED_SCIENTIFIC_FAILURE.
+status: FAILED
+builds_on:
+  - H1.2
+  - H1.3
+uses_new_dataset: true
+consumed_splits_acknowledged:
+  - PANNUKE-FOLD3
+  - ONCOSG-LUAD
+  - MSKCC-LUAD
+power_or_precision_justification: >-
+  RationAI/MoNuSAC test provides 101 images across 25 patients (17,901 expert-annotated nuclei
+  across Breast, Kidney, Lung, and Prostate), supporting patient-level paired bootstrap 95% CIs
+  with precision sufficient to detect a >= 0.03 paired mPQ improvement at alpha = 0.05.
+locked_evaluation_protocol: >-
+  Train strictly on PanNuke Fold1 + 90% of Fold2 with epoch & temperature selected on the withheld
+  10% of Fold2. Freeze checkpoint SHA-256 before reading a single pixel of MONUSAC-2020-TEST
+  (single locked read). PANNUKE-FOLD3 is logged strictly as HISTORICAL_FROZEN_REFERENCE only.
+failure_interpretation: >-
+  If paired patient-level delta mPQ on MONUSAC-2020-TEST does not exceed +0.03 at p < 0.05,
+  P4-H1.1 closes as FAILED and PATHOLOGY_PHENOTYPING_VALIDATED remains LOCKED_SCIENTIFIC_FAILURE.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+dataset_boundaries:
+  - dataset_id: PANNUKE-FOLD1
+    role: BENCHMARK_TRAIN
+    manifest_source_name: PANNUKE_FOLD1_PARQUET
+    expected_sha256: 84428c1abae5015baf6b324f4927fe8558bbb6610137eb047a335aae7d040f25
+    allow_hyperparam_tuning: true
+    allow_evaluation: false
+  - dataset_id: PANNUKE-FOLD2
+    role: BENCHMARK_TRAIN
+    manifest_source_name: PANNUKE_FOLD2_PARQUET
+    expected_sha256: a779daf86cd3ebd25e885e50ec131b7d05e53ad3a6ada21e387d4bc2f9d2b3d8
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+  - dataset_id: PANNUKE-FOLD3
+    role: HISTORICAL_FROZEN_REFERENCE
+    manifest_source_name: PANNUKE_FOLD3_PARQUET
+    expected_sha256: 5684f09517e81ff18e570608a54741e4e6715a93cbe08e32dbec3d60513457a0
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+  - dataset_id: MONUSAC-2020-TEST
+    role: UNTOUCHED_EXTERNAL_HOLDOUT
+    manifest_source_name: MONUSAC_2020_TEST_PARQUET
+    expected_sha256: 3b8ce362036a2d37b914cb58c199cc67ceee3bffda4812ff50ca838b2a56efda
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+  - dataset_id: IMAGENET-1K
+    role: PRETRAINING_EXTERNAL
+    allow_hyperparam_tuning: false
+    allow_evaluation: false
+acceptance_criteria:
+  - metric_name: monusac_paired_delta_mpq_vs_h1_3
+    comparator: gt
+    threshold: 0.03
+    p_value_max: 0.05
+    description: Paired patient-level delta coarse-mPQ > +0.03 (p < 0.05) on untouched MONUSAC-2020-TEST.
+  - metric_name: classwise_ece_max
+    comparator: le
+    threshold: 0.05
+    description: Calibrated classwise ECE <= 0.05 on held-out pathology evaluation.
+failure_criteria:
+  - Never tune on MONUSAC-2020-TEST or PANNUKE-FOLD3.
+  - Never merge MoNuSAC or PanNuke into TCGA-LUAD survival models.

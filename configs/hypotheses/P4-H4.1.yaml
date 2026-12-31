@@ -1,0 +1,58 @@
+hypothesis_id: P4-H4.1
+workstream: WS-TWIN
+stage: "4.4"
+programme_phase: 4
+title: Versioned Probabilistic Patient-State Twin Sequential Forecast & Abstention Verification
+statement: An immutable, evidence-conditioned probabilistic patient-state twin p(z_t, theta | E_1:t) strictly reduces sequential held-out next-observation NLL versus a static baseline state (p < 0.05), maintains 90% conformal coverage within +-5%, enforces modality-dropout isolation with zero imputation leaks, and abstains cleanly on unsupported inputs.
+# Stage 4.4 outcome of record (artifacts/p4_h4_1_twin_verification.json):
+#   n_verified_forecasts=117 | mean NLL=0.8806 | paired delta_NLL=-0.3023 (CI [-0.5179, -0.0918], p=0.006 PASS)
+#   conformal coverage=88.89% (abs error=0.0111 <= 0.05 PASS) | immutability, abstention & dropout isolation PASS.
+# VERDICT: PASSED.
+status: PASSED
+builds_on:
+  - H2.3
+  - P4-H3.1
+uses_new_dataset: false
+consumed_splits_acknowledged:
+  - PANNUKE-FOLD3
+  - ONCOSG-LUAD
+  - MSKCC-LUAD
+power_or_precision_justification: >-
+  Evaluated sequentially across held-out patient trajectories (patient-disjoint from CTMC fitting
+  and conformal calibration) with 2,000 paired patient-level bootstrap resamples, providing > 95%
+  power to detect NLL reductions > 0.15 nats vs static baseline state.
+locked_evaluation_protocol: >-
+  CTMC transition kernel is fitted on the 231 training patients; conformal quantile is calibrated on
+  the first half of the 99 held-out patients; sequential StateUpdateEngine updates and
+  ForecastVerificationLedger metrics are evaluated once on the disjoint remaining held-out patients.
+failure_interpretation: >-
+  If sequential updates fail to beat static state NLL, lose conformal calibration, mix provenance,
+  impute dropped modalities, or fail to abstain on unsupported probes, P4-H4.1 closes as FAILED.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+prerequisite_hypotheses:
+  - H2.3
+dataset_boundaries:
+  - dataset_id: GDC-LONGITUDINAL-FOLLOWUPS
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_LONGITUDINAL_FOLLOWUPS
+    expected_sha256: 66dfebea962cb553dd2840dfc149e9c0159e0e7010f000a7aad096a5c6cc385f
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: sequential_delta_nll_vs_static
+    comparator: lt
+    threshold: 0.0
+    p_value_max: 0.05
+    description: Paired patient-level sequential twin NLL strictly lower than static baseline (p < 0.05).
+  - metric_name: conformal_coverage_abs_error
+    comparator: le
+    threshold: 0.05
+    description: Online ForecastVerificationLedger empirical coverage within +-5% of nominal 90%.
+  - metric_name: provenance_and_abstention_integrity
+    comparator: eq
+    threshold: 1.0
+    description: Zero provenance mixing violations, zero modality-dropout imputation leaks, immutable version chain, and verified abstention.
+failure_criteria:
+  - Never emit mechanistic_latent_state while MECHANISTIC_INFERENCE_VALIDATED is inactive.

@@ -1,0 +1,28 @@
+{
+  "run_id": "RUN-P4-H4.1-20261231T074012Z-fdf18c81",
+  "hypothesis_id": "P4-H4.1",
+  "workstream": "WS-TWIN",
+  "code_commit_sha": "a0980f84a5009785e60f0b4381b24b38c4f81630",
+  "raw_manifest_sha256": "3644f832acf20f5f85c252c189c5ce598a4219a9a9887c0f44cbfe4f76086654",
+  "seed": 20261225,
+  "timestamp_utc": "2026-12-31T07:40:13Z",
+  "provenance_origins_used": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "dataset_boundaries_verified": [
+    "GDC-LONGITUDINAL-FOLLOWUPS:CALIBRATION_CV"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "p4-probabilistic-twin-v1",
+  "parameter_version": "ctmc-h2.3-conformal-ledger",
+  "metrics": {
+    "criterion_1_sequential_beats_static_p_lt_005": true,
+    "criterion_2_conformal_abs_error_le_005": true,
+    "criterion_3_integrity_and_abstention": true,
+    "conformal_coverage_abs_error": 0.011111111111111183,
+    "verdict": "PASSED"
+  },
+  "status": "PASSED",
+  "notes": ""
+}

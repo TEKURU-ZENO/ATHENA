@@ -1,0 +1,47 @@
+{
+  "stage": "4.4-WS-VALID-P4-401",
+  "hypothesis_id": "P4-H3.2",
+  "protocol": "Protocol A-Shrunk: source CoxRidge beta fixed from TCGA+CPTAC; empirical-Bayes shrunk slope gamma (k0=25 prior events toward 1.0) and Breslow baseline H0 fitted strictly on S_cal and applied unchanged to disjoint S_eval.",
+  "source_selected_l2": 0.05,
+  "split_seed": 4401,
+  "untouched_external_cohort": {
+    "dataset_id": "UNTOUCHED-LUAD-EXTERNAL-2023",
+    "n_total": 399,
+    "n_cal": 199,
+    "events_cal": 93,
+    "n_eval": 200,
+    "events_eval": 86,
+    "c_index_eval": 0.674605274764047,
+    "raw_gamma_cal": 1.1091162447914673,
+    "shrinkage_weight": 0.788135593220339,
+    "shrunk_gamma_applied": 1.0859983963186988,
+    "ibs_source_baseline_unadapted": 0.1919,
+    "ibs_adapted_shrunk": 0.1754,
+    "ibs_km_null": 0.1988,
+    "external_ibs_minus_km_null": -0.023400000000000004,
+    "observed_events_eval": 86.0,
+    "expected_events_eval": 95.60702653930788,
+    "abs_log_observed_over_expected": 0.10589902046804703,
+    "van_houwelingen_slope_eval": 0.8606832108929227,
+    "van_houwelingen_slope_ci95": [
+      0.5396252474805456,
+      1.2250657169513937
+    ],
+    "slope_ci_contains_one": true
+  },
+  "acceptance_gate": {
+    "criterion_1_eval_events_ge_60": true,
+    "criterion_2_ibs_lt_km_null": true,
+    "criterion_3_abs_log_oe_le_02231": true,
+    "criterion_4_slope_ci95_contains_one": true,
+    "verdict": "PASSED"
+  },
+  "verdict": "PASSED",
+  "provenance_origins": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "run_id": "RUN-P4-H3.2-20261231T074012Z-adb4d8c9",
+  "n_cal_ids_verified_disjoint": 199,
+  "n_eval_ids_verified_disjoint": 200
+}

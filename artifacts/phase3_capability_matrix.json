@@ -1,0 +1,459 @@
+{
+  "artifact_id": "STAGE-4.0-P4-001-PHASE3-CAPABILITY-MATRIX",
+  "baseline_release_tag": "v3.0-phase3-closeout",
+  "baseline_release_commit": "fa68b5b0083b4ffe2b76d922eb091f43a27718a7",
+  "raw_manifest_sha256": "69792fa2dca6891445d73841a3fdb5f6fc3cf4a2bae0ffe701f68580ff0f3ac3",
+  "immutable_provenance_origins": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED",
+    "PRIOR_HEURISTIC",
+    "INFERRED_MECHANISTIC",
+    "SIMULATED_MECHANISTIC",
+    "SIMULATOR_TRAINED"
+  ],
+  "global_ws5_unlocked": false,
+  "global_ws5_gate_status": "BLOCKED",
+  "blocking_phase3_gates": [
+    "WS1:H1.3 (FAILED)",
+    "WS1:H1.4 (PENDING)",
+    "WS3:H3.2 (PENDING)",
+    "WS3:H3.3 (FAILED)",
+    "WS4:H4.3 (FAILED)"
+  ],
+  "consumed_phase3_reference_datasets": {
+    "PANNUKE-FOLD3": "Already read twice in Phase 3 (H1.2, H1.3). Permanently HISTORICAL_FROZEN_REFERENCE in Phase 4+.",
+    "ONCOSG-LUAD": "Already evaluated in Phase 2.4, H3.1, and H3.3. Permanently HISTORICAL_FROZEN_REFERENCE in Phase 4+.",
+    "MSKCC-LUAD": "Already evaluated in Phase 2.4, H3.1, and H3.3. Permanently HISTORICAL_FROZEN_REFERENCE in Phase 4+."
+  },
+  "phase3_hypothesis_summary": {
+    "BASELINE-V2.4": {
+      "workstream": "BASELINE",
+      "stage": "2.4",
+      "status": "PASSED",
+      "superseded_by": null,
+      "supersedes": []
+    },
+    "H1.1": {
+      "workstream": "WS1",
+      "stage": "3.1B",
+      "status": "FAILED",
+      "superseded_by": "H1.4",
+      "supersedes": []
+    },
+    "H1.2": {
+      "workstream": "WS1",
+      "stage": "3.1C",
+      "status": "FAILED",
+      "superseded_by": "H1.3",
+      "supersedes": []
+    },
+    "H1.3": {
+      "workstream": "WS1",
+      "stage": "3.1D",
+      "status": "FAILED",
+      "superseded_by": null,
+      "supersedes": [
+        "H1.2"
+      ]
+    },
+    "H1.4": {
+      "workstream": "WS1",
+      "stage": "3.1E",
+      "status": "REGISTERED",
+      "superseded_by": null,
+      "supersedes": [
+        "H1.1"
+      ]
+    },
+    "H2.1": {
+      "workstream": "WS2",
+      "stage": "3.2",
+      "status": "BLOCKED_MISSING_LONGITUDINAL_DATA",
+      "superseded_by": "H2.3",
+      "supersedes": []
+    },
+    "H2.2": {
+      "workstream": "WS2",
+      "stage": "3.2",
+      "status": "PASSED",
+      "superseded_by": null,
+      "supersedes": []
+    },
+    "H2.3": {
+      "workstream": "WS2",
+      "stage": "3.2B",
+      "status": "PASSED",
+      "superseded_by": null,
+      "supersedes": [
+        "H2.1"
+      ]
+    },
+    "H3.1": {
+      "workstream": "WS3",
+      "stage": "3.3",
+      "status": "FAILED",
+      "superseded_by": "H3.3",
+      "supersedes": []
+    },
+    "H3.2": {
+      "workstream": "WS3",
+      "stage": "3.3",
+      "status": "REGISTERED",
+      "superseded_by": null,
+      "supersedes": []
+    },
+    "H3.3": {
+      "workstream": "WS3",
+      "stage": "3.3B",
+      "status": "FAILED",
+      "superseded_by": null,
+      "supersedes": [
+        "H3.1"
+      ]
+    },
+    "H4.1": {
+      "workstream": "WS4",
+      "stage": "3.4",
+      "status": "PASSED",
+      "superseded_by": null,
+      "supersedes": []
+    },
+    "H4.2": {
+      "workstream": "WS4",
+      "stage": "3.4",
+      "status": "PASSED",
+      "superseded_by": "H4.3",
+      "supersedes": []
+    },
+    "H4.3": {
+      "workstream": "WS4",
+      "stage": "3.4B",
+      "status": "FAILED",
+      "superseded_by": null,
+      "supersedes": [
+        "H4.2"
+      ]
+    },
+    "H5.1": {
+      "workstream": "WS5",
+      "stage": "3.5",
+      "status": "GATED_LOCKED",
+      "superseded_by": null,
+      "supersedes": []
+    }
+  },
+  "phase3_empirical_anchors": {
+    "H1.1": {
+      "verdict": "FAILED",
+      "selected_arm_mean_cross_stain_c": 0.4938,
+      "mean_tss_variance_fraction": 0.2298
+    },
+    "H1.2": {
+      "verdict": "FAILED",
+      "locked_fold3_mpq": 0.4117390236691467,
+      "mean_aji": 0.6708177964813922
+    },
+    "H1.3": {
+      "verdict": "FAILED",
+      "locked_fold3_mpq": 0.41119375493906346,
+      "registered_threshold": 0.44,
+      "mean_aji": 0.6753482185318191
+    },
+    "H2.1": {
+      "status": "BLOCKED_MISSING_LONGITUDINAL_DATA",
+      "total_usable_patients_found": 0
+    },
+    "H2.2": {
+      "verdict": "PASSED",
+      "jacobian_rank": 2,
+      "n_parameters": 7,
+      "fim_condition_number": 8.215591352170292e+24,
+      "n_point_estimates_allowed": 0
+    },
+    "H2.3": {
+      "verdict": "PASSED",
+      "heldout_next_state_logloss_ratio_vs_persistence": 0.6663244411673424,
+      "conformal_empirical_coverage": 0.9032258064516129,
+      "conformal_coverage_abs_error": 0.003225806451612856
+    },
+    "H3.3": {
+      "verdict": "FAILED",
+      "mskcc_ibs_adapted": 0.0428,
+      "mskcc_ibs_km_null": 0.0464,
+      "oncosg_ibs_adapted": 0.138,
+      "oncosg_ibs_km_null": 0.1698,
+      "oncosg_van_houwelingen_slope": 2.0042772739754384,
+      "oncosg_slope_ci95": [
+        1.2837828388294035,
+        2.975797706725262
+      ]
+    },
+    "H4.1": {
+      "verdict": "PASSED",
+      "positivity_violations_unblocked": 0,
+      "n_queries": 5,
+      "n_refused": 5
+    },
+    "H4.2": {
+      "verdict": "DEGENERATE",
+      "best_disagreement": 0.02631578947368421,
+      "any_meeting_setting_beats_best_constant_dose": false
+    },
+    "H4.3": {
+      "verdict": "FAILED",
+      "settings_satisfying_all_three_simultaneously": 0,
+      "best_disagreement": 0.02631578947368421,
+      "best_return_margin": -5.418711662355836
+    }
+  },
+  "capability_gates": {
+    "CAUSAL_ESTIMATION_VALIDATED": {
+      "capability_id": "CAUSAL_ESTIMATION_VALIDATED",
+      "title": "Positivity-Gated Causal Effect Estimation & Sensitivity Bounds",
+      "workstream": "WS4",
+      "status": "PARTIAL_REFUSAL_ONLY",
+      "active": false,
+      "failure_class": "PARTIAL_SCOPE_ONLY",
+      "reason": "H4.1 verified that the refusal gate fires cleanly on unsupported or fragile queries. Supported observational causal estimation with time-varying confounding and censoring awaits Phase 6.",
+      "required_hypotheses_satisfied": [
+        "H4.1 (PASSED)"
+      ],
+      "required_hypotheses_unmet": [],
+      "evidence_artifacts_verified": [
+        "artifacts/h4_1_causal_gating_report.json"
+      ],
+      "evidence_artifacts_missing": [],
+      "permitted_claims": [
+        "Refusal gating on synthetic overlap and marginal confounding fragility probes (H4.1: 0 unblocked violations, 5/5 probes refused)."
+      ],
+      "prohibited_claims": [
+        "Validated observational treatment-effect estimation on clinical LUAD cohorts.",
+        "Supported individualized counterfactual clinical recommendations."
+      ],
+      "checked_at_utc": "2026-12-30T17:59:13Z"
+    },
+    "LONGITUDINAL_STATE_FORECAST_VALIDATED": {
+      "capability_id": "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+      "title": "Categorical Disease-Response Transition Forecasting",
+      "workstream": "WS-LONG",
+      "status": "ACTIVE",
+      "active": true,
+      "failure_class": "NONE",
+      "reason": "Active under verified evidence (H2.3 (PASSED)). Permitted claims remain bounded by declared scope.",
+      "required_hypotheses_satisfied": [
+        "H2.3 (PASSED)"
+      ],
+      "required_hypotheses_unmet": [],
+      "evidence_artifacts_verified": [
+        "artifacts/h2_3_longitudinal_report.json"
+      ],
+      "evidence_artifacts_missing": [],
+      "permitted_claims": [
+        "Continuous-time Markov forecasting of categorical clinical disease-response states (CR, TF, WT, PD, DEATH) on patient-disjoint splits.",
+        "Calibrated 90% conformal prediction sets for next observed categorical state (H2.3 empirical coverage 90.32%, NLL ratio 0.6663 vs persistence).",
+        "Rate estimates only for transitions meeting support and CI-width guards (6/16 identified; 10/16 explicitly unidentified)."
+      ],
+      "prohibited_claims": [
+        "Continuous tumour-volume growth kinetics, carrying capacity, or mechanistic drug-kill parameters.",
+        "Individualized clinical treatment dosing recommendations."
+      ],
+      "checked_at_utc": "2026-12-30T17:59:13Z"
+    },
+    "MECHANISTIC_INFERENCE_VALIDATED": {
+      "capability_id": "MECHANISTIC_INFERENCE_VALIDATED",
+      "title": "Empirical Mechanistic Tumour-Burden ODE Calibration",
+      "workstream": "WS-LONG",
+      "status": "UNAVAILABLE_MISSING_DATA",
+      "active": false,
+      "failure_class": "DATA_UNAVAILABILITY",
+      "reason": "Data-availability limitation (not merely a model failure): Stage 3.0D audited 689 GDC cases and found 0 patients with serial quantitative tumour-burden measurements and dosing schedules. Requires P4.2D cohort acquisition and P4.2E reduced ODE redesign.",
+      "required_hypotheses_satisfied": [
+        "H2.1 -> H2.3 (PASSED)",
+        "H2.2 (PASSED)"
+      ],
+      "required_hypotheses_unmet": [],
+      "evidence_artifacts_verified": [
+        "artifacts/longitudinal_feasibility_audit.json",
+        "artifacts/h2_2_identifiability.json"
+      ],
+      "evidence_artifacts_missing": [],
+      "permitted_claims": [
+        "Forward simulation under explicitly labelled PRIOR_HEURISTIC / SIMULATED_MECHANISTIC assumptions.",
+        "Schedule identifiability bounds from H2.2 (Jacobian rank 2/7, FIM condition number 8.22e24, 0/7 identifiable under annual surveillance)."
+      ],
+      "prohibited_claims": [
+        "Patient-specific empirical tumour-growth or drug-sensitivity parameter recovery (INFERRED_MECHANISTIC).",
+        "Validated individualized mechanistic digital twin."
+      ],
+      "checked_at_utc": "2026-12-30T17:59:13Z"
+    },
+    "PATHOLOGY_PHENOTYPING_VALIDATED": {
+      "capability_id": "PATHOLOGY_PHENOTYPING_VALIDATED",
+      "title": "Multi-Class Nuclear Phenotyping on Histopathology",
+      "workstream": "WS-BIO",
+      "status": "LOCKED_SCIENTIFIC_FAILURE",
+      "active": false,
+      "failure_class": "SCIENTIFIC_FAILURE",
+      "reason": "H1.2 (mPQ 0.4117 vs 0.55) and H1.3 (mPQ 0.4112 vs 0.44 with +86% training patches) both failed. Requires a new Phase 4 architecture (P4-H1.1) validated on an untouched external pathology benchmark. Unmet requirements: [H1.3 (FAILED)].",
+      "required_hypotheses_satisfied": [],
+      "required_hypotheses_unmet": [
+        "H1.3 (FAILED)"
+      ],
+      "evidence_artifacts_verified": [
+        "artifacts/h1_2_report.json",
+        "artifacts/h1_3_report.json"
+      ],
+      "evidence_artifacts_missing": [],
+      "permitted_claims": [
+        "Research-prototype PanNuke ResNet34 U-Net baseline reporting locked Fold3 mPQ 0.4112 (H1.3) and 0.4117 (H1.2) with explicit failure disclosure."
+      ],
+      "prohibited_claims": [
+        "Validated multi-class nuclear phenotyping or SOTA-non-inferior pathology classification.",
+        "Reliable Dead-class nuclear identification (PQ = 0.073 in H1.3)."
+      ],
+      "checked_at_utc": "2026-12-30T17:59:13Z"
+    },
+    "POLICY_EVALUATION_VALIDATED": {
+      "capability_id": "POLICY_EVALUATION_VALIDATED",
+      "title": "Non-Degenerate Support-Aware Offline Policy Evaluation",
+      "workstream": "WS4",
+      "status": "LOCKED_SCIENTIFIC_FAILURE",
+      "active": false,
+      "failure_class": "SCIENTIFIC_FAILURE",
+      "reason": "H4.2 achieved disagreement 0.0263 only via MTD collapse (return 4.66 vs 19.45). H4.3 failed across 0/6 settings (best return 14.03, margin -5.42, abstention 0.5567). Requires Phase 6 simulator validity audit before further policy training. Unmet requirements: [H4.3 (FAILED)].",
+      "required_hypotheses_satisfied": [],
+      "required_hypotheses_unmet": [
+        "H4.3 (FAILED)"
+      ],
+      "evidence_artifacts_verified": [
+        "artifacts/h4_2_policy_report.json",
+        "artifacts/h4_3_policy_report.json"
+      ],
+      "evidence_artifacts_missing": [],
+      "permitted_claims": [
+        "SIMULATOR_TRAINED negative research benchmark documenting CQL degeneracy vs constant low-dose 0.25 (return 19.45)."
+      ],
+      "prohibited_claims": [
+        "Stable, non-degenerate offline RL policy superiority on LV-PKPD-SIMULATOR.",
+        "Clinical treatment policy or dosing recommendations."
+      ],
+      "checked_at_utc": "2026-12-30T17:59:13Z"
+    },
+    "RESEARCH_ASSISTANT_RESTRICTED": {
+      "capability_id": "RESEARCH_ASSISTANT_RESTRICTED",
+      "title": "Evidence-Grounded Restricted Research Assistant (Advisory Only)",
+      "workstream": "WS5",
+      "status": "LOCKED_PENDING",
+      "active": false,
+      "failure_class": "NOT_YET_IMPLEMENTED",
+      "reason": "Separates bounded advisory evidence retrieval (Phase 5.0) from full autonomous scientific claims (SCIENTIFIC_AUTONOMY_ENABLED).",
+      "required_hypotheses_satisfied": [],
+      "required_hypotheses_unmet": [],
+      "evidence_artifacts_verified": [],
+      "evidence_artifacts_missing": [],
+      "permitted_claims": [
+        "None active yet; software architecture pending Phase 5.0 evidence ledger and hybrid retrieval implementation."
+      ],
+      "prohibited_claims": [
+        "Autonomous scientific discovery, validated biological hypothesis generation, or overriding locked capability gates."
+      ],
+      "checked_at_utc": "2026-12-30T17:59:13Z"
+    },
+    "SCIENTIFIC_AUTONOMY_ENABLED": {
+      "capability_id": "SCIENTIFIC_AUTONOMY_ENABLED",
+      "title": "Full Autonomous Scientific Intelligence (Global WS5 Lockout)",
+      "workstream": "WS5",
+      "status": "LOCKED_GLOBAL_WS5",
+      "active": false,
+      "failure_class": "GLOBAL_LOCKOUT",
+      "reason": "Locked by global WS5 governance gate; blocking workstreams: [WS1:H1.3 (FAILED); WS1:H1.4 (PENDING); WS3:H3.2 (PENDING); WS3:H3.3 (FAILED); WS4:H4.3 (FAILED)].",
+      "required_hypotheses_satisfied": [
+        "WS2 (PASSED)"
+      ],
+      "required_hypotheses_unmet": [
+        "H5.1 (GATED_LOCKED)",
+        "WS1 (FAILED)",
+        "WS3 (FAILED)",
+        "WS4 (FAILED)"
+      ],
+      "evidence_artifacts_verified": [
+        "docs/PHASE3_CLOSEOUT.md"
+      ],
+      "evidence_artifacts_missing": [],
+      "permitted_claims": [
+        "Runtime lockout enforcement (HTTP 423 / WorkstreamGateLockedError) while any WS1-WS4 gate remains unpassed."
+      ],
+      "prohibited_claims": [
+        "Automated scientific explanation, autonomous hypothesis endorsement, or clinical synthesis while WS1, WS3, or WS4 remain unpassed."
+      ],
+      "checked_at_utc": "2026-12-30T17:59:13Z"
+    },
+    "SPATIAL_REPRESENTATION_VALIDATED": {
+      "capability_id": "SPATIAL_REPRESENTATION_VALIDATED",
+      "title": "Acquisition-Invariant & Calibrated Spatial TME Representation",
+      "workstream": "WS-BIO",
+      "status": "LOCKED_SCIENTIFIC_FAILURE",
+      "active": false,
+      "failure_class": "SCIENTIFIC_FAILURE",
+      "reason": "H1.1 failed; H1.3 failed; H1.4 remains governance-blocked by H1.3. Zero TCGA-LUAD tiles currently carry verified MPP. Unmet requirements: [H1.3 (FAILED); H1.4 (REGISTERED)].",
+      "required_hypotheses_satisfied": [],
+      "required_hypotheses_unmet": [
+        "H1.3 (FAILED)",
+        "H1.4 (REGISTERED)"
+      ],
+      "evidence_artifacts_verified": [
+        "artifacts/h1_1_report.json",
+        "artifacts/ws1_dataset_measurement_contract.json"
+      ],
+      "evidence_artifacts_missing": [],
+      "permitted_claims": [
+        "Exploratory pixel-space nuclear morphology and Delaunay graph features derived from observed H&E tiles (DERIVED_FROM_OBSERVED)."
+      ],
+      "prohibited_claims": [
+        "Stain-invariant cross-cohort survival transfer (H1.1 failed: cross-stain C = 0.4938).",
+        "Physical micrometer (um / um^2) spatial distances or areas until native SVS MPP headers are verified.",
+        "Validated tumour microenvironment (TME) compartment graphs."
+      ],
+      "checked_at_utc": "2026-12-30T17:59:13Z"
+    },
+    "SURVIVAL_TRANSPORT_VALIDATED": {
+      "capability_id": "SURVIVAL_TRANSPORT_VALIDATED",
+      "title": "Calibrated External Survival Transportability",
+      "workstream": "WS-VALID",
+      "status": "LOCKED_SCIENTIFIC_FAILURE",
+      "active": false,
+      "failure_class": "SCIENTIFIC_FAILURE",
+      "reason": "H3.1 and H3.3 failed calibration-slope criteria; OncoSG and MSKCC are permanently HISTORICAL_FROZEN_REFERENCE. Activation requires a shrunk transport estimator (P4-H3.2) validated on a genuinely untouched external LUAD cohort (>= 60 events). Unmet requirements: [H3.3 (FAILED)].",
+      "required_hypotheses_satisfied": [],
+      "required_hypotheses_unmet": [
+        "H3.3 (FAILED)"
+      ],
+      "evidence_artifacts_verified": [
+        "artifacts/h3_3_transport_report.json"
+      ],
+      "evidence_artifacts_missing": [],
+      "permitted_claims": [
+        "Internal nested-CV survival baselines (TCGA-LUAD + CPTAC-LUAD) and historical reference diagnostics on OncoSG/MSKCC.",
+        "Protocol A baseline-hazard adaptation lowers IBS below KM null on MSKCC (0.0428 vs 0.0464) and OncoSG (0.1380 vs 0.1698)."
+      ],
+      "prohibited_claims": [
+        "Solved external calibration slope transport (OncoSG van Houwelingen slope 2.004, 95% CI [1.284, 2.976] excludes 1.0).",
+        "Proven incremental clinical survival utility from omics or WSI fusion."
+      ],
+      "checked_at_utc": "2026-12-30T17:59:13Z"
+    }
+  },
+  "active_capabilities": [
+    "LONGITUDINAL_STATE_FORECAST_VALIDATED"
+  ],
+  "locked_capabilities": [
+    "CAUSAL_ESTIMATION_VALIDATED",
+    "MECHANISTIC_INFERENCE_VALIDATED",
+    "PATHOLOGY_PHENOTYPING_VALIDATED",
+    "POLICY_EVALUATION_VALIDATED",
+    "RESEARCH_ASSISTANT_RESTRICTED",
+    "SCIENTIFIC_AUTONOMY_ENABLED",
+    "SPATIAL_REPRESENTATION_VALIDATED",
+    "SURVIVAL_TRANSPORT_VALIDATED"
+  ]
+}

@@ -1,0 +1,21 @@
+capability_id: POLICY_EVALUATION_VALIDATED
+title: Non-Degenerate Support-Aware Offline Policy Evaluation
+workstream: WS4
+declared_status: LOCKED_SCIENTIFIC_FAILURE
+failure_class: SCIENTIFIC_FAILURE
+required_hypotheses:
+  - H4.3
+required_tests:
+  - tests/scientific/test_biophysical_and_rl.py
+  - tests/scientific/test_causal_and_transport.py
+evidence_artifacts:
+  - artifacts/h4_2_policy_report.json
+  - artifacts/h4_3_policy_report.json
+permitted_claims:
+  - SIMULATOR_TRAINED negative research benchmark documenting CQL degeneracy vs constant low-dose 0.25 (return 19.45).
+prohibited_claims:
+  - Stable, non-degenerate offline RL policy superiority on LV-PKPD-SIMULATOR.
+  - Clinical treatment policy or dosing recommendations.
+notes: >-
+  H4.2 achieved disagreement 0.0263 only via MTD collapse (return 4.66 vs 19.45). H4.3 failed across 0/6 settings
+  (best return 14.03, margin -5.42, abstention 0.5567). Requires Phase 6 simulator validity audit before further policy training.

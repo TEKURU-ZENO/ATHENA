@@ -1,0 +1,158 @@
+{
+  "stage": "4.2-P4-201-202",
+  "hypothesis_id": "P4-H2.1",
+  "split_seed": 20261225,
+  "n_fit_patients": 231,
+  "n_heldout_patients": 99,
+  "n_heldout_transitions": 211,
+  "n_patient_timelines_assembled": 557,
+  "persistence_mean_nll": 1.3854054608264674,
+  "h2_3_baseline": {
+    "mean_neg_log_likelihood": 0.9231295194753802,
+    "frozen_h2_3_anchor_nll": 0.9231295194753802,
+    "logloss_ratio_vs_persistence": 0.6663244411673424,
+    "conformal": {
+      "nominal_coverage": 0.9,
+      "empirical_coverage": 0.8888888888888888,
+      "conformal_coverage_abs_error": 0.011111111111111183,
+      "mean_set_size": 2.393162393162393,
+      "n_calibration": 94,
+      "n_test": 117,
+      "quantile_threshold": 0.9399048687595618
+    },
+    "unidentifiable_transition_point_estimates": 0
+  },
+  "generalized_models": {
+    "covariate_ctmc": {
+      "mean_neg_log_likelihood": 0.9216708393081756,
+      "logloss_ratio_vs_persistence": 0.6652715507259155,
+      "conformal": {
+        "nominal_coverage": 0.9,
+        "empirical_coverage": 0.8974358974358975,
+        "conformal_coverage_abs_error": 0.002564102564102555,
+        "mean_set_size": 2.47008547008547,
+        "n_calibration": 94,
+        "n_test": 117,
+        "quantile_threshold": 0.9420068860693923
+      },
+      "paired_vs_h2_3": {
+        "n_paired_patients": 99,
+        "observed_delta_nll_vs_h2_3": 0.002642834705864293,
+        "bootstrap_ci95": [
+          -0.005002807657119593,
+          0.011370393035675443
+        ],
+        "p_value_two_sided": 0.557,
+        "strictly_improves_p_lt_005": false
+      },
+      "params": {
+        "beta_adverse": [
+          0.33176534538070845,
+          -0.24797932996759078,
+          0.0
+        ],
+        "beta_recovery": [
+          -0.4309546873718926,
+          0.010994459836549852,
+          0.0
+        ]
+      }
+    },
+    "bayesian_ctmc": {
+      "mean_neg_log_likelihood": 0.915650757965287,
+      "logloss_ratio_vs_persistence": 0.6609261937072581,
+      "conformal": {
+        "nominal_coverage": 0.9,
+        "empirical_coverage": 0.8888888888888888,
+        "conformal_coverage_abs_error": 0.011111111111111183,
+        "mean_set_size": 2.5641025641025643,
+        "n_calibration": 94,
+        "n_test": 117,
+        "quantile_threshold": 0.9280468856713289
+      },
+      "paired_vs_h2_3": {
+        "n_paired_patients": 99,
+        "observed_delta_nll_vs_h2_3": -0.0016955684062481891,
+        "bootstrap_ci95": [
+          -0.02498301902402452,
+          0.018541995448894923
+        ],
+        "p_value_two_sided": 0.885,
+        "strictly_improves_p_lt_005": false
+      },
+      "params": {
+        "n_posterior_draws": 40
+      }
+    },
+    "ct_hmm": {
+      "mean_neg_log_likelihood": 0.9139009033890242,
+      "logloss_ratio_vs_persistence": 0.6596631305638381,
+      "conformal": {
+        "nominal_coverage": 0.9,
+        "empirical_coverage": 0.8888888888888888,
+        "conformal_coverage_abs_error": 0.011111111111111183,
+        "mean_set_size": 2.393162393162393,
+        "n_calibration": 94,
+        "n_test": 117,
+        "quantile_threshold": 0.9374864410429099
+      },
+      "paired_vs_h2_3": {
+        "n_paired_patients": 99,
+        "observed_delta_nll_vs_h2_3": -0.006136085124421956,
+        "bootstrap_ci95": [
+          -0.015499316101348793,
+          0.001482876575558787
+        ],
+        "p_value_two_sided": 0.138,
+        "strictly_improves_p_lt_005": false
+      },
+      "params": {
+        "obs_error_eps": 0.01
+      }
+    },
+    "semi_markov_weibull": {
+      "mean_neg_log_likelihood": 0.9132939308690455,
+      "logloss_ratio_vs_persistence": 0.6592250115170021,
+      "conformal": {
+        "nominal_coverage": 0.9,
+        "empirical_coverage": 0.8632478632478633,
+        "conformal_coverage_abs_error": 0.03675213675213673,
+        "mean_set_size": 1.9487179487179487,
+        "n_calibration": 94,
+        "n_test": 117,
+        "quantile_threshold": 0.9360508447202651
+      },
+      "paired_vs_h2_3": {
+        "n_paired_patients": 99,
+        "observed_delta_nll_vs_h2_3": -0.021136241577579675,
+        "bootstrap_ci95": [
+          -0.06449193542569448,
+          0.018765039127067677
+        ],
+        "p_value_two_sided": 0.334,
+        "strictly_improves_p_lt_005": false
+      },
+      "params": {
+        "sojourn_alpha": -0.7603172249382955
+      }
+    }
+  },
+  "best_generalized_model": "semi_markov_weibull",
+  "acceptance_gate": {
+    "criterion_1_strict_nll_gain_p_lt_005": false,
+    "criterion_2_conformal_abs_error_le_005": true,
+    "criterion_3_zero_unidentifiable_rate_point_estimates": true,
+    "best_candidate_nll": 0.9132939308690455,
+    "h2_3_baseline_nll": 0.9231295194753802,
+    "paired_delta_nll": -0.021136241577579675,
+    "paired_p_value": 0.334,
+    "verdict": "FAILED"
+  },
+  "verdict": "FAILED",
+  "provenance_origins": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "semantic_guard": "Categorical clinical disease-response transition forecasting ONLY. No tumour-growth rate, lesion volume, or drug-kill kinetics are estimated or claimed.",
+  "run_id": "RUN-P4-H2.1-20261231T061210Z-afcc87d2"
+}

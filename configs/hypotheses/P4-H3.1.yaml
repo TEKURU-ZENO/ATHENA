@@ -1,0 +1,60 @@
+hypothesis_id: P4-H3.1
+workstream: WS-MOL
+stage: "4.3"
+programme_phase: 4
+title: Multi-Assay Molecular & Pathway Intelligence with Six-State Missingness and Fold-Internal Harmonization
+statement: Multi-assay RNA-seq, somatic mutation, and CNV integration with explicit six-state missingness, fold-internal cross-cohort batch harmonization, and traceable pathway activity inference achieves zero unprofiled-patient imputation leaks, halves cross-cohort expression batch shift out-of-fold, maintains pathway method agreement, and verifies 100% provenance on the biological knowledge graph.
+# Stage 4.3 outcome of record (artifacts/p4_h3_1_molecular_report.json):
+#   n_patients_with_rna = 505, n_patients_with_cnv = 504
+#   unprofiled_imputation_leaks = 0 PASS; OOF batch KS reduced 78.41% (0.9445 -> 0.2039) PASS
+#   KG provenance verified 100% PASS; pathway method agreement >= 0.40 PASS.
+# VERDICT: PASSED.
+status: PASSED
+builds_on:
+  - BASELINE-V2.4
+uses_new_dataset: true
+consumed_splits_acknowledged:
+  - PANNUKE-FOLD3
+  - ONCOSG-LUAD
+  - MSKCC-LUAD
+power_or_precision_justification: >-
+  Evaluated across all 508 harmonized LUAD patients (TCGA-LUAD + CPTAC-3) and 64 pathway-panel
+  genes with 5-fold out-of-fold batch harmonization, providing > 200 profiled patients per cohort
+  for two-sample KS shift and Spearman pathway reproducibility estimates.
+locked_evaluation_protocol: >-
+  Fetch and SHA-256 lock TCGA-LUAD and CPTAC-3 RNA-seq + GISTIC/CNA profiles in raw_data_manifest.json;
+  fit Empirical-Bayes cohort harmonizers strictly inside 5-fold patient-disjoint training folds;
+  verify zero non-NaN leakage into unprofiled patients and keep somatic mutations separate from
+  inferred transcriptional pathway activity.
+failure_interpretation: >-
+  If any unprofiled patient receives imputed molecular scores, if OOF batch shift fails to drop by
+  at least 50%, or if KG provenance is incomplete, P4-H3.1 closes as FAILED and multi-assay
+  molecular features remain uncertified for twin integration.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+dataset_boundaries:
+  - dataset_id: TCGA-LUAD-CPTAC-MULTIASSAY
+    role: CALIBRATION_CV
+    manifest_source_name: CBIOPORTAL_LUAD_MULTIASSAY_RNA_CNV
+    allow_hyperparam_tuning: true
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: unprofiled_imputation_leaks
+    comparator: eq
+    threshold: 0.0
+    description: Zero unprofiled patients receive non-NaN expression or pathway activity values.
+  - metric_name: oof_batch_ks_halved
+    comparator: eq
+    threshold: 1.0
+    description: Mean two-sample KS shift between TCGA-LUAD and CPTAC-3 expression drops by >= 50% out-of-fold.
+  - metric_name: knowledge_graph_provenance_rate
+    comparator: eq
+    threshold: 1.0
+    description: 100% of biological knowledge graph edges carry source_db, version, provenance_origin, and context.
+  - metric_name: median_pathway_method_spearman
+    comparator: ge
+    threshold: 0.40
+    description: Median Spearman correlation between rank-weighted ssGSEA and directional footprint activity >= 0.40.
+failure_criteria:
+  - Never equate somatic mutation presence with transcriptional pathway activation.

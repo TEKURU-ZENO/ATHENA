@@ -1,0 +1,28 @@
+{
+  "run_id": "RUN-P4-H3.1-20261231T064744Z-1e93df9b",
+  "hypothesis_id": "P4-H3.1",
+  "workstream": "WS-MOL",
+  "code_commit_sha": "a0980f84a5009785e60f0b4381b24b38c4f81630",
+  "raw_manifest_sha256": "a31a86ca0d7a2f5817d0b8923f89e6895475443d0f831a5448f870f309644bc2",
+  "seed": 4301,
+  "timestamp_utc": "2026-12-31T06:47:45Z",
+  "provenance_origins_used": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "dataset_boundaries_verified": [
+    "TCGA-LUAD-CPTAC-MULTIASSAY:CALIBRATION_CV"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "p4-ws-mol-v1",
+  "parameter_version": "64gene-8pathway-oof-eb",
+  "metrics": {
+    "criterion_1_zero_unprofiled_leaks": true,
+    "criterion_2_oof_batch_ks_halved": true,
+    "criterion_3_knowledge_graph_100pct_cited": true,
+    "criterion_4_pathway_method_agreement_ge_040": true,
+    "verdict": "PASSED"
+  },
+  "status": "PASSED",
+  "notes": ""
+}

@@ -1,0 +1,19 @@
+capability_id: CAUSAL_ESTIMATION_VALIDATED
+title: Positivity-Gated Causal Effect Estimation & Sensitivity Bounds
+workstream: WS4
+declared_status: PARTIAL_REFUSAL_ONLY
+failure_class: PARTIAL_SCOPE_ONLY
+required_hypotheses:
+  - H4.1
+required_tests:
+  - tests/scientific/test_causal_and_transport.py
+evidence_artifacts:
+  - artifacts/h4_1_causal_gating_report.json
+permitted_claims:
+  - "Refusal gating on synthetic overlap and marginal confounding fragility probes (H4.1: 0 unblocked violations, 5/5 probes refused)."
+prohibited_claims:
+  - Validated observational treatment-effect estimation on clinical LUAD cohorts.
+  - Supported individualized counterfactual clinical recommendations.
+notes: >-
+  H4.1 verified that the refusal gate fires cleanly on unsupported or fragile queries. Supported observational
+  causal estimation with time-varying confounding and censoring awaits Phase 6.

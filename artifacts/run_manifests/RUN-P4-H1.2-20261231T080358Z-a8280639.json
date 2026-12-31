@@ -1,0 +1,28 @@
+{
+  "run_id": "RUN-P4-H1.2-20261231T080358Z-a8280639",
+  "hypothesis_id": "P4-H1.2",
+  "workstream": "WS-BIO",
+  "code_commit_sha": "a0980f84a5009785e60f0b4381b24b38c4f81630",
+  "raw_manifest_sha256": "3644f832acf20f5f85c252c189c5ce598a4219a9a9887c0f44cbfe4f76086654",
+  "seed": 4102,
+  "timestamp_utc": "2026-12-31T08:03:58Z",
+  "provenance_origins_used": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "dataset_boundaries_verified": [
+    "MONUSAC-2020-TEST:UNTOUCHED_EXTERNAL_HOLDOUT"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "p4-slidegraph-v1",
+  "parameter_version": "hovernet-delaunay-60px",
+  "metrics": {
+    "criterion_1_gt_spatial_mean_r_ge_060": false,
+    "criterion_2_zero_uncalibrated_micron_violations": true,
+    "mean_spatial_pearson_r": 0.319134156828439,
+    "uncalibrated_micron_violations": 0,
+    "verdict": "FAILED"
+  },
+  "status": "FAILED",
+  "notes": ""
+}

@@ -1,0 +1,104 @@
+{
+  "stage": "4.1-P4-102-104-107",
+  "hypothesis_id": "P4-H1.1",
+  "run_id": "RUN-P4-H1.1-20261231T074526Z-7c7d15c5",
+  "frozen_config": {
+    "contract_id": "P4-H1.1-FROZEN-LOCKED-TEST-CONFIG",
+    "hypothesis_id": "P4-H1.1",
+    "frozen_at_utc": "2026-12-31T08:00:39Z",
+    "architecture": "HoVerPhenotypeNet(ResNet34 + HV gradient branch + Compartment + Boundary + CB-Focal Dead)",
+    "checkpoint": "artifacts/p4_h1_1_hovernet.pt",
+    "checkpoint_sha256": "d3bcc818fc1ad0fd0dd150c210b7b45a7e0d23b44264ddd89e0e13e27f099f38",
+    "selected_epoch": 10,
+    "selected_temperature": 0.8,
+    "selection_val_mpq": 0.21562760129751304,
+    "selection_val_ece": 0.20735966122001304,
+    "n_train_patches": 4927,
+    "n_dead_oversampled_patches": 125,
+    "history": [
+      {
+        "epoch": 2,
+        "train_loss": 0.8245709804447932,
+        "val_mpq": 0.11781399809676298,
+        "val_bpq": 0.34231867738088106,
+        "val_dead_pq": 0.0027818567466144557,
+        "elapsed_sec": 206.3
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.6836978451436816,
+        "val_mpq": 0.16917832243733258,
+        "val_bpq": 0.35017952629164417,
+        "val_dead_pq": 0.0,
+        "elapsed_sec": 384.4
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.6330729846263164,
+        "val_mpq": 0.17921921908328628,
+        "val_bpq": 0.3621883054470609,
+        "val_dead_pq": 0.009199945799868495,
+        "elapsed_sec": 551.5
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.5974556857095091,
+        "val_mpq": 0.21119624259154582,
+        "val_bpq": 0.39376565340252906,
+        "val_dead_pq": 0.01466375708220611,
+        "elapsed_sec": 715.6
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.5794681837776197,
+        "val_mpq": 0.21562760129751304,
+        "val_bpq": 0.39549352775206514,
+        "val_dead_pq": 0.017920103508036994,
+        "elapsed_sec": 880.1
+      }
+    ]
+  },
+  "untouched_external_monusac_test": {
+    "n_images_evaluated": 101,
+    "n_patients": 25,
+    "hovernet_mean_coarse_mpq": 0.09860455598105707,
+    "h1_3_baseline_mean_coarse_mpq": 0.06742921347622217,
+    "hovernet_mean_bpq": 0.16210719217390523,
+    "h1_3_baseline_mean_bpq": 0.12109528471692212,
+    "paired_patient_bootstrap": {
+      "n_patients": 25,
+      "observed_delta_mpq": 0.02928594208784077,
+      "bootstrap_ci95": [
+        0.0022074831775552024,
+        0.06062731809960962
+      ],
+      "p_value_two_sided": 0.025,
+      "meets_gt_003_and_p_lt_005": false
+    }
+  },
+  "historical_frozen_reference_pannuke_fold3_sample600": {
+    "role": "HISTORICAL_FROZEN_REFERENCE_NON_GATING",
+    "hovernet_mpq_patch_first": 0.22405789839024484,
+    "hovernet_binary_pq": 0.411055974434393,
+    "hovernet_mean_aji": 0.5437051630448705,
+    "hovernet_per_class_pq": {
+      "Neoplastic": 0.23905392635765688,
+      "Inflammatory": 0.13224699334822246,
+      "Connective": 0.2453758744945354,
+      "Dead": 0.0,
+      "Epithelial": 0.1801666683324299
+    },
+    "hovernet_ece": 0.15043040955081094,
+    "h1_3_frozen_anchor_mpq": 0.41119375493906346,
+    "h1_3_frozen_anchor_dead_pq": 0.073
+  },
+  "acceptance_gate": {
+    "criterion_1_monusac_delta_mpq_gt_003_p_lt_005": false,
+    "criterion_2_ece_le_005": false,
+    "observed_delta_mpq": 0.02928594208784077,
+    "observed_p_value": 0.025,
+    "observed_ece": 0.15043040955081094,
+    "verdict": "FAILED"
+  },
+  "verdict": "FAILED"
+}

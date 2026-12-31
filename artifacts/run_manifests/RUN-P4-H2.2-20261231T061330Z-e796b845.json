@@ -1,0 +1,26 @@
+{
+  "run_id": "RUN-P4-H2.2-20261231T061330Z-e796b845",
+  "hypothesis_id": "P4-H2.2",
+  "workstream": "WS-LONG",
+  "code_commit_sha": "a0980f84a5009785e60f0b4381b24b38c4f81630",
+  "raw_manifest_sha256": "69792fa2dca6891445d73841a3fdb5f6fc3cf4a2bae0ffe701f68580ff0f3ac3",
+  "seed": 4220,
+  "timestamp_utc": "2026-12-31T06:13:31Z",
+  "provenance_origins_used": [
+    "SIMULATED_MECHANISTIC",
+    "OBSERVED_EXTERNAL"
+  ],
+  "dataset_boundaries_verified": [
+    "LV-PKPD-SIMULATOR:SYNTHETIC_SIMULATOR"
+  ],
+  "ws5_gate_status": "BLOCKED",
+  "model_version": "p4-reduced-ode-v1",
+  "parameter_version": "tier1a-tier1b-cadence-sweep",
+  "metrics": {
+    "criterion_1_reduced_ode_quarterly_identifiable": false,
+    "criterion_2_empirical_cohort_admissible": false,
+    "verdict": "FAILED"
+  },
+  "status": "FAILED",
+  "notes": ""
+}

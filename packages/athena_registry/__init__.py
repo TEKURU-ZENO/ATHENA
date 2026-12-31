@@ -18,8 +18,12 @@ from typing import Any
 
 import yaml
 from athena_contracts import (
+    CapabilityGateEvaluation,
+    CapabilityGateSpec,
+    CapabilityGateStatus,
     DatasetBoundarySpec,
     DatasetRole,
+    FailureClass,
     GateEvaluationResult,
     GateStatus,
     HypothesisSpec,
@@ -30,9 +34,24 @@ from athena_contracts import (
 from athena_data import ROOT, load_raw_manifest_sha256, verify_full_manifest_integrity
 
 HYPOTHESES_DIR = ROOT / "configs" / "hypotheses"
+CAPABILITIES_DIR = ROOT / "configs" / "capabilities"
 ARTIFACTS_DIR = ROOT / "artifacts"
 RUN_MANIFESTS_DIR = ARTIFACTS_DIR / "run_manifests"
 PREREQUISITE_WORKSTREAMS = ("WS1", "WS2", "WS3", "WS4")
+
+# Datasets already evaluated in Phase 2.4 / Phase 3. Phase 4+ hypotheses MUST NEVER
+# declare them as untouched holdouts, benchmark test splits, or tunable sets.
+CONSUMED_PHASE3_REFERENCE_DATASETS: dict[str, str] = {
+    "PANNUKE-FOLD3": (
+        "Already read twice in Phase 3 (H1.2, H1.3). Permanently HISTORICAL_FROZEN_REFERENCE in Phase 4+."
+    ),
+    "ONCOSG-LUAD": (
+        "Already evaluated in Phase 2.4, H3.1, and H3.3. Permanently HISTORICAL_FROZEN_REFERENCE in Phase 4+."
+    ),
+    "MSKCC-LUAD": (
+        "Already evaluated in Phase 2.4, H3.1, and H3.3. Permanently HISTORICAL_FROZEN_REFERENCE in Phase 4+."
+    ),
+}
 
 
 class GovernanceError(RuntimeError):
@@ -57,6 +76,38 @@ class WorkstreamGateLockedError(GovernanceError):
 
 class ProvenanceViolationError(GovernanceError):
     """Raised when an unknown provenance origin or non-identifiable biological claim is emitted."""
+
+
+class CapabilityGateLockedError(GovernanceError):
+    """Raised when a capability-gated feature is invoked before its capability gate is ACTIVE."""
+
+
+class Phase4RegistrationError(GovernanceError):
+    """Raised when a Phase 4+ hypothesis omits mandatory pre-registration safeguards."""
+
+
+def _is_phase4_hypothesis(spec: HypothesisSpec) -> bool:
+    return spec.programme_phase >= 4 or spec.hypothesis_id.upper().startswith("P4-")
+
+
+def verify_phase4_preregistration(spec: HypothesisSpec) -> None:
+    """Enforce Phase 4.0 pre-registration requirements (power/precision, locked protocol, failure semantics)."""
+    if not _is_phase4_hypothesis(spec):
+        return
+    missing: list[str] = []
+    if spec.uses_new_dataset is None:
+        missing.append("uses_new_dataset (must explicitly declare true or false)")
+    if len(spec.power_or_precision_justification.strip()) < 20:
+        missing.append("power_or_precision_justification (>= 20 chars)")
+    if len(spec.locked_evaluation_protocol.strip()) < 20:
+        missing.append("locked_evaluation_protocol (>= 20 chars)")
+    if len(spec.failure_interpretation.strip()) < 20:
+        missing.append("failure_interpretation (>= 20 chars)")
+    if missing:
+        raise Phase4RegistrationError(
+            f"Phase 4 hypothesis '{spec.hypothesis_id}' is missing mandatory pre-registration fields: "
+            f"{'; '.join(missing)}."
+        )
 
 
 def _utc_now_iso() -> str:
@@ -157,6 +208,13 @@ def verify_dataset_boundaries(
             )
 
     for b in spec.dataset_boundaries:
+        if _is_phase4_hypothesis(spec) and b.dataset_id in CONSUMED_PHASE3_REFERENCE_DATASETS:
+            if b.role != DatasetRole.HISTORICAL_FROZEN_REFERENCE or b.allow_hyperparam_tuning:
+                raise DatasetBoundaryViolationError(
+                    f"Consumed-split lock violation in Phase 4 hypothesis '{spec.hypothesis_id}': "
+                    f"'{b.dataset_id}' cannot be declared with role={b.role.value} or allow_hyperparam_tuning="
+                    f"{b.allow_hyperparam_tuning}. {CONSUMED_PHASE3_REFERENCE_DATASETS[b.dataset_id]}"
+                )
         if b.require_disjoint_adaptation_split and adaptation_patient_ids and evaluation_patient_ids:
             overlap = adaptation_patient_ids & evaluation_patient_ids
             if overlap:
@@ -401,6 +459,7 @@ def prepare_registered_run(
 ) -> tuple[HypothesisSpec, VersionedRunManifest]:
     """Validate hypothesis registration, dataset boundaries, hashes, and WS5 lockout before execution."""
     spec = get_hypothesis(hypothesis_id, hypotheses_dir=hypotheses_dir)
+    verify_phase4_preregistration(spec)
     if spec.workstream == "WS5":
         require_ws1_to_ws4_gates(action=f"Experiment '{spec.hypothesis_id}'", hypotheses_dir=hypotheses_dir)
     verify_prerequisites(spec, hypotheses_dir=hypotheses_dir)
@@ -448,3 +507,200 @@ def save_run_manifest(
     out_path = target_dir / f"{updated.run_id}.json"
     out_path.write_text(json.dumps(updated.model_dump(mode="json"), indent=2) + "\n", encoding="utf-8")
     return out_path
+
+
+# ------------------------------------------------------------------ Phase 4.0 Capability Gates (P4-003)
+
+def load_capability_registry(capabilities_dir: Path | None = None) -> dict[str, CapabilityGateSpec]:
+    """Load and schema-validate every capability gate YAML under `configs/capabilities/`."""
+    target_dir = capabilities_dir or CAPABILITIES_DIR
+    if not target_dir.exists():
+        return {}
+    registry: dict[str, CapabilityGateSpec] = {}
+    for path in sorted(target_dir.glob("*.y*ml")):
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if not raw:
+            continue
+        spec = CapabilityGateSpec.model_validate(raw)
+        if spec.capability_id in registry:
+            raise ValueError(f"Duplicate capability_id '{spec.capability_id}' in {path}")
+        registry[spec.capability_id] = spec
+    return registry
+
+
+def evaluate_capability_gates(
+    capabilities_dir: Path | None = None,
+    hypotheses_dir: Path | None = None,
+    artifacts_root: Path | None = None,
+) -> dict[str, Any]:
+    """Evaluate capability-specific evidence gates independently of the global WS5 lockout.
+
+    Anti-spoofing rule: a capability YAML cannot self-declare `ACTIVE` unless every required
+    hypothesis has PASSED (directly or via passed reciprocal supersession), every required
+    workstream gate has PASSED, and every declared evidence artifact exists on disk.
+    `SCIENTIFIC_AUTONOMY_ENABLED` additionally remains locked whenever global WS5 is locked.
+    """
+    cap_registry = load_capability_registry(capabilities_dir)
+    hyp_registry = load_hypothesis_registry(hypotheses_dir)
+    ws_gates = evaluate_workstream_gates(hypotheses_dir)
+    superseded = _resolve_supersessions(hyp_registry)
+    root_dir = artifacts_root or ROOT
+    now = _utc_now_iso()
+
+    def _hyp_passed(hid: str, seen: set[str] | None = None) -> tuple[bool, HypothesisStatus | None, str]:
+        seen = seen or set()
+        if hid in seen:
+            return False, None, f"{hid} (supersession cycle)"
+        seen.add(hid)
+        sp = hyp_registry.get(hid)
+        if sp is None:
+            return False, None, f"{hid} (not registered)"
+        if sp.status == HypothesisStatus.PASSED:
+            return True, sp.status, f"{hid} (PASSED)"
+        if hid in superseded and sp.superseded_by:
+            ok, st, via = _hyp_passed(sp.superseded_by, seen)
+            return ok, st, f"{hid} -> {via}"
+        return False, sp.status, f"{hid} ({sp.status.value})"
+
+    evaluations: dict[str, dict[str, Any]] = {}
+    active_ids: list[str] = []
+    locked_ids: list[str] = []
+
+    for cap_id, spec in sorted(cap_registry.items()):
+        satisfied: list[str] = []
+        unmet: list[str] = []
+        unmet_statuses: list[HypothesisStatus | None] = []
+
+        for hid in spec.required_hypotheses:
+            ok, st, detail = _hyp_passed(hid)
+            if ok:
+                satisfied.append(detail)
+            else:
+                unmet.append(detail)
+                unmet_statuses.append(st)
+
+        for ws in spec.required_workstreams:
+            ws_st = ws_gates["workstreams"].get(ws, {}).get("status")
+            if ws_st == GateStatus.PASSED.value:
+                satisfied.append(f"{ws} (PASSED)")
+            else:
+                unmet.append(f"{ws} ({ws_st or 'UNKNOWN'})")
+
+        artifacts_ok: list[str] = []
+        artifacts_missing: list[str] = []
+        for rel_path in spec.evidence_artifacts:
+            if (root_dir / rel_path).exists():
+                artifacts_ok.append(rel_path)
+            else:
+                artifacts_missing.append(rel_path)
+
+        has_requirements = bool(spec.required_hypotheses or spec.required_workstreams)
+        ws5_blocks_autonomy = (cap_id == "SCIENTIFIC_AUTONOMY_ENABLED") and (not ws_gates["ws5_unlocked"])
+
+        if (
+            spec.declared_status == CapabilityGateStatus.ACTIVE
+            and has_requirements
+            and not unmet
+            and not artifacts_missing
+            and not ws5_blocks_autonomy
+        ):
+            live_status = CapabilityGateStatus.ACTIVE
+            is_active = True
+            failure_class = FailureClass.NONE
+            reason = (
+                f"Active under verified evidence ({', '.join(satisfied)}). "
+                f"Permitted claims remain bounded by declared scope."
+            )
+        else:
+            is_active = False
+            if ws5_blocks_autonomy:
+                live_status = CapabilityGateStatus.LOCKED_GLOBAL_WS5
+                failure_class = FailureClass.GLOBAL_LOCKOUT
+                reason = (
+                    f"Locked by global WS5 governance gate; blocking workstreams: "
+                    f"[{'; '.join(ws_gates['blocking_gates'])}]."
+                )
+            elif spec.declared_status != CapabilityGateStatus.ACTIVE:
+                live_status = spec.declared_status
+                failure_class = spec.failure_class
+                unmet_note = f" Unmet requirements: [{'; '.join(unmet)}]." if unmet else ""
+                reason = f"{spec.notes.strip() or f'Declared status is {live_status.value}.'}{unmet_note}".strip()
+            else:
+                # YAML claimed ACTIVE but live evidence/artifacts failed verification -> downgrade cleanly.
+                if HypothesisStatus.BLOCKED_MISSING_LONGITUDINAL_DATA in unmet_statuses:
+                    live_status = CapabilityGateStatus.UNAVAILABLE_MISSING_DATA
+                    failure_class = FailureClass.DATA_UNAVAILABILITY
+                elif HypothesisStatus.FAILED in unmet_statuses:
+                    live_status = CapabilityGateStatus.LOCKED_SCIENTIFIC_FAILURE
+                    failure_class = FailureClass.SCIENTIFIC_FAILURE
+                else:
+                    live_status = CapabilityGateStatus.LOCKED_PENDING
+                    failure_class = FailureClass.NOT_YET_IMPLEMENTED
+                problems: list[str] = []
+                if not has_requirements:
+                    problems.append("no required_hypotheses or required_workstreams declared")
+                if unmet:
+                    problems.append(f"unmet requirements: {', '.join(unmet)}")
+                if artifacts_missing:
+                    problems.append(f"missing evidence artifacts: {', '.join(artifacts_missing)}")
+                reason = (
+                    f"Capability '{cap_id}' declared ACTIVE but refused activation: {'; '.join(problems)}."
+                )
+
+        ev = CapabilityGateEvaluation(
+            capability_id=cap_id,
+            title=spec.title,
+            workstream=spec.workstream,
+            status=live_status,
+            active=is_active,
+            failure_class=failure_class,
+            reason=reason,
+            required_hypotheses_satisfied=satisfied,
+            required_hypotheses_unmet=unmet,
+            evidence_artifacts_verified=artifacts_ok,
+            evidence_artifacts_missing=artifacts_missing,
+            permitted_claims=spec.permitted_claims,
+            prohibited_claims=spec.prohibited_claims,
+            checked_at_utc=now,
+        )
+        evaluations[cap_id] = ev.model_dump(mode="json")
+        (active_ids if is_active else locked_ids).append(cap_id)
+
+    return {
+        "checked_at_utc": now,
+        "phase": "4.0-capability-gates",
+        "global_ws5_unlocked": ws_gates["ws5_unlocked"],
+        "global_ws5_gate_status": ws_gates["ws5_gate_status"],
+        "active_capabilities": active_ids,
+        "locked_capabilities": locked_ids,
+        "capabilities": evaluations,
+    }
+
+
+def require_capability(
+    capability_id: str,
+    *,
+    action: str = "",
+    capabilities_dir: Path | None = None,
+    hypotheses_dir: Path | None = None,
+    artifacts_root: Path | None = None,
+) -> dict[str, Any]:
+    """Enforce that a specific capability gate is ACTIVE before executing a dependent feature."""
+    report = evaluate_capability_gates(
+        capabilities_dir=capabilities_dir,
+        hypotheses_dir=hypotheses_dir,
+        artifacts_root=artifacts_root,
+    )
+    cap = report["capabilities"].get(capability_id)
+    if cap is None:
+        known = ", ".join(sorted(report["capabilities"].keys())) or "none"
+        raise CapabilityGateLockedError(
+            f"Unknown capability gate '{capability_id}'. Registered capabilities: [{known}]."
+        )
+    if not cap["active"]:
+        label = action or capability_id
+        raise CapabilityGateLockedError(
+            f"{label} is blocked by capability gate '{capability_id}' "
+            f"(status={cap['status']}, failure_class={cap['failure_class']}): {cap['reason']}"
+        )
+    return cap

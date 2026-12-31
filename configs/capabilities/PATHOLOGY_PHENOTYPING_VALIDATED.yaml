@@ -1,0 +1,21 @@
+capability_id: PATHOLOGY_PHENOTYPING_VALIDATED
+title: Multi-Class Nuclear Phenotyping on Histopathology
+workstream: WS-BIO
+declared_status: LOCKED_SCIENTIFIC_FAILURE
+failure_class: SCIENTIFIC_FAILURE
+required_hypotheses:
+  - H1.3
+required_tests:
+  - tests/registry/test_h1_2_phenotyping.py
+  - tests/scientific/test_phenotype_metrics.py
+evidence_artifacts:
+  - artifacts/h1_2_report.json
+  - artifacts/h1_3_report.json
+permitted_claims:
+  - Research-prototype PanNuke ResNet34 U-Net baseline reporting locked Fold3 mPQ 0.4112 (H1.3) and 0.4117 (H1.2) with explicit failure disclosure.
+prohibited_claims:
+  - Validated multi-class nuclear phenotyping or SOTA-non-inferior pathology classification.
+  - Reliable Dead-class nuclear identification (PQ = 0.073 in H1.3).
+notes: >-
+  H1.2 (mPQ 0.4117 vs 0.55) and H1.3 (mPQ 0.4112 vs 0.44 with +86% training patches) both failed.
+  Requires a new Phase 4 architecture (P4-H1.1) validated on an untouched external pathology benchmark.

@@ -1,0 +1,23 @@
+capability_id: SCIENTIFIC_AUTONOMY_ENABLED
+title: Full Autonomous Scientific Intelligence (Global WS5 Lockout)
+workstream: WS5
+declared_status: LOCKED_GLOBAL_WS5
+failure_class: GLOBAL_LOCKOUT
+required_hypotheses:
+  - H5.1
+required_workstreams:
+  - WS1
+  - WS2
+  - WS3
+  - WS4
+required_tests:
+  - tests/registry/test_phase3_governance.py
+  - tests/registry/test_intelligence_gating.py
+evidence_artifacts:
+  - docs/PHASE3_CLOSEOUT.md
+permitted_claims:
+  - Runtime lockout enforcement (HTTP 423 / WorkstreamGateLockedError) while any WS1-WS4 gate remains unpassed.
+prohibited_claims:
+  - Automated scientific explanation, autonomous hypothesis endorsement, or clinical synthesis while WS1, WS3, or WS4 remain unpassed.
+notes: >-
+  Preserves the Phase 3 global WS5 lockout unchanged. Cannot be activated unless evaluate_workstream_gates()['ws5_unlocked'] is True.

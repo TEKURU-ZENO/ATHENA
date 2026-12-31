@@ -101,6 +101,38 @@
       "file": "data/raw/pannuke_fold3.parquet",
       "sha256": "5684f09517e81ff18e570608a54741e4e6715a93cbe08e32dbec3d60513457a0",
       "record_count": 2722
+    },
+    {
+      "name": "CBIOPORTAL_LUAD_MULTIASSAY_RNA_CNV",
+      "endpoint": "https://www.cbioportal.org/api/molecular-profiles (TCGA-LUAD + CPTAC-3 RNA-seq & GISTIC/CNA)",
+      "file": "data/raw/cbioportal_luad_multiassay_rna_cnv.json",
+      "sha256": "f843e7c9b4d3005348c0c4a397d7789474b41d28cb467f9638efe5f0b737eba7",
+      "record_count": 740,
+      "provenance_note": "Phase 4.3A multi-assay 64-gene RNA-seq expression + CNV panel for TCGA-LUAD & CPTAC-3."
+    },
+    {
+      "name": "CBIOPORTAL_UNTOUCHED_LUAD_EXTERNAL_2023",
+      "endpoint": "https://www.cbioportal.org/api/studies/luad_mskcc_2023_met_organotropism",
+      "file": "data/raw/cbioportal_untouched_luad_external.json",
+      "sha256": "d51c7dace5c5e12eb3cfddbc1dee96a032fb151b4c88c02ac3cf5167d3c3faf6",
+      "record_count": 1913,
+      "provenance_note": "Phase 4 WS-VALID untouched external LUAD cohort; 385 overlapping MSKCC-2020 patients strictly excluded."
+    },
+    {
+      "name": "MONUSAC_2020_TEST_PARQUET",
+      "endpoint": "https://huggingface.co/api/datasets/RationAI/MoNuSAC/parquet/default/test/0.parquet",
+      "file": "data/raw/monusac_test.parquet",
+      "sha256": "3b8ce362036a2d37b914cb58c199cc67ceee3bffda4812ff50ca838b2a56efda",
+      "record_count": 101,
+      "provenance_note": "Phase 4.1D untouched external multi-class nuclei benchmark (test split, locked before training)."
+    },
+    {
+      "name": "MONUSAC_2020_TRAIN_PARQUET",
+      "endpoint": "https://huggingface.co/api/datasets/RationAI/MoNuSAC/parquet/default/train/0.parquet",
+      "file": "data/raw/monusac_train.parquet",
+      "sha256": "beca9e43dad6e59a3980d3ee20402fd5841cee6330b384d65960d17e0a3bbaf2",
+      "record_count": 209,
+      "provenance_note": "Phase 4.1D MoNuSAC train split."
     }
   ]
 }

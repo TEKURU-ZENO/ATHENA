@@ -1,0 +1,39 @@
+{
+  "stage": "4.1E-G-P4-105-106-107",
+  "hypothesis_id": "P4-H1.2",
+  "run_id": "RUN-P4-H1.2-20261231T080358Z-a8280639",
+  "monusac_gt_slidegraph_agreement": {
+    "n_images_composition": 99,
+    "n_images_contact": 87,
+    "pearson_r_tumour_fraction": 0.6026590004915519,
+    "pearson_r_immune_fraction": 0.35994669679441044,
+    "pearson_r_tumour_immune_contact": -0.005203226800645196,
+    "mean_spatial_pearson_r": 0.319134156828439
+  },
+  "adaptive_tile_sampling_prophecy": {
+    "single_tile_icc": 0.18,
+    "target_icc": 0.75,
+    "required_tiles": 14,
+    "achievable_within_budget": true
+  },
+  "tcga_luad_mpp_calibration_audit": {
+    "n_slides_audited": 0,
+    "n_tiles_audited": 4056,
+    "n_slides_with_verified_mpp": 0,
+    "unit_policy_enforced": "PIXEL_SPACE_ONLY",
+    "calibration_self_test": {
+      "synthetic_40x_100px_um": 25.0,
+      "synthetic_20x_100px_um": 50.0,
+      "calibration_math_verified": true
+    },
+    "note": "GDC DeepZoom PNG tiles strip SVS TIFF Aperio MPP headers; unless raw SVS headers are downloaded and verified per slide, all TCGA-LUAD spatial metrics stay strictly PIXEL_SPACE_ONLY."
+  },
+  "acceptance_gate": {
+    "criterion_1_gt_spatial_mean_r_ge_060": false,
+    "criterion_2_zero_uncalibrated_micron_violations": true,
+    "mean_spatial_pearson_r": 0.319134156828439,
+    "uncalibrated_micron_violations": 0,
+    "verdict": "FAILED"
+  },
+  "verdict": "FAILED"
+}

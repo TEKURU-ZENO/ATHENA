@@ -1,0 +1,86 @@
+{
+  "stage": "4.3-P4-301-304",
+  "hypothesis_id": "P4-H3.1",
+  "n_harmonized_patients": 508,
+  "n_patients_with_rna": 505,
+  "n_patients_with_cnv": 504,
+  "n_patients_tcga_rna": 298,
+  "n_patients_cptac_rna": 207,
+  "molecular_assay_status_counts": {
+    "NOT_MEASURED": 198,
+    "BELOW_DETECTION": 34,
+    "LOW_QUALITY_ASSAY": 0,
+    "MISSING_DATA_ACCESS": 0,
+    "PATIENT_ABSENT": 0,
+    "INFERRED_PATHWAY_ACTIVITY": 33296
+  },
+  "missingness_isolation": {
+    "unprofiled_expression_leaks": 0,
+    "unprofiled_pathway_leaks": 0,
+    "zero_imputation_leaks": true
+  },
+  "batch_harmonization_oof": {
+    "mean_ks_statistic_before": 0.9445227982578436,
+    "mean_ks_statistic_after": 0.20394662508756467,
+    "ks_reduction_pct": 78.40744284164016
+  },
+  "pathway_method_spearman_agreement": {
+    "RTK_RAS_MAPK_Signaling": 0.6681329934235661,
+    "PI3K_AKT_mTOR_Pathway": -0.25537882980844673,
+    "TP53_DNA_Damage_Repair": 0.4182738770771488,
+    "NRF2_Oxidative_Stress_Resistance": 0.6914738368246763,
+    "Cell_Cycle_Proliferation": 0.7332388518354942,
+    "Chromatin_SWI_SNF_Remodeling": 0.7495998047009671,
+    "Immune_Evasion_Microenvironment": 0.8939046389110963,
+    "Apoptosis_Efflux_Resistance": 0.41423726223554036
+  },
+  "mutation_vs_transcriptional_activity_spearman": {
+    "RTK_RAS_MAPK_Signaling": 0.1421156370706782,
+    "PI3K_AKT_mTOR_Pathway": 0.0634138731608,
+    "TP53_DNA_Damage_Repair": 0.29980350633588815,
+    "NRF2_Oxidative_Stress_Resistance": 0.45837854404040795,
+    "Cell_Cycle_Proliferation": 0.336514660430929,
+    "Chromatin_SWI_SNF_Remodeling": -0.08804523642197448,
+    "Immune_Evasion_Microenvironment": -0.18925808305499767,
+    "Apoptosis_Efflux_Resistance": 0.04038011518924384
+  },
+  "mean_pathway_bootstrap_se": {
+    "RTK_RAS_MAPK_Signaling": 0.2681114285949969,
+    "PI3K_AKT_mTOR_Pathway": 0.3054040575733191,
+    "TP53_DNA_Damage_Repair": 0.2983309502965974,
+    "NRF2_Oxidative_Stress_Resistance": 0.27067193026563263,
+    "Cell_Cycle_Proliferation": 0.27543041660098183,
+    "Chromatin_SWI_SNF_Remodeling": 0.27209273362454117,
+    "Immune_Evasion_Microenvironment": 0.1867023786096628,
+    "Apoptosis_Efflux_Resistance": 0.3057589512876205
+  },
+  "knowledge_graph_audit": {
+    "kg_version": "athena-kg-v4.3",
+    "n_entities": 68,
+    "n_edges": 65,
+    "entity_type_counts": {
+      "TissueCompartment": 4,
+      "CellPhenotype": 5,
+      "Pathway": 8,
+      "Gene": 10,
+      "Protein": 10,
+      "Mutation": 10,
+      "DrugTarget": 21
+    },
+    "n_edges_missing_provenance": 0,
+    "all_edges_provenance_verified": true
+  },
+  "acceptance_gate": {
+    "criterion_1_zero_unprofiled_leaks": true,
+    "criterion_2_oof_batch_ks_halved": true,
+    "criterion_3_knowledge_graph_100pct_cited": true,
+    "criterion_4_pathway_method_agreement_ge_040": true,
+    "verdict": "PASSED"
+  },
+  "verdict": "PASSED",
+  "provenance_origins": [
+    "OBSERVED_EXTERNAL",
+    "DERIVED_FROM_OBSERVED"
+  ],
+  "run_id": "RUN-P4-H3.1-20261231T064744Z-1e93df9b"
+}
