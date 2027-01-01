@@ -241,3 +241,50 @@ def bootstrap_causal_ci(
     pval = float(2.0 * min(np.mean(arr <= 0.0), np.mean(arr >= 0.0)))
     pval = min(1.0, max(1.0 / (len(arr) + 1.0), pval))
     return {"ci_low": lo, "ci_high": hi, "se": se, "p_value": pval}
+
+
+def estimate_logistic_baseline(
+    X: np.ndarray,
+    treatment: np.ndarray,
+    y: np.ndarray,
+) -> dict[str, float]:
+    """Transparent covariate-adjusted logistic regression baseline reporting adjusted odds ratio & marginal RD."""
+    X_arr = np.asarray(X, dtype=float)
+    a = np.asarray(treatment, dtype=float).reshape(-1, 1)
+    yv = np.asarray(y, dtype=int)
+    mu = np.mean(X_arr, axis=0)
+    sd = np.where(np.std(X_arr, axis=0) > 1e-8, np.std(X_arr, axis=0), 1.0)
+    Xs = (X_arr - mu) / sd
+    X_full = np.hstack([a, Xs])
+    clf = LogisticRegression(C=2.0, max_iter=500).fit(X_full, yv)
+    beta_a = float(clf.coef_[0, 0])
+    p1 = clf.predict_proba(np.hstack([np.ones((len(X_arr), 1)), Xs]))[:, 1]
+    p0 = clf.predict_proba(np.hstack([np.zeros((len(X_arr), 1)), Xs]))[:, 1]
+    return {
+        "adjusted_odds_ratio": round(float(np.exp(np.clip(beta_a, -10.0, 10.0))), 4),
+        "marginal_risk_difference": round(float(np.mean(p1 - p0)), 4),
+        "marginal_risk_ratio": round(float(np.mean(p1) / max(float(np.mean(p0)), 1e-6)), 4),
+    }
+
+
+def estimate_cox_hazard_ratio_baseline(
+    X: np.ndarray,
+    treatment: np.ndarray,
+    times: np.ndarray,
+    events: np.ndarray,
+) -> dict[str, float]:
+    """Transparent covariate-adjusted CoxRidge baseline reporting adjusted treatment hazard ratio."""
+    from athena_core import CoxRidge
+
+    X_arr = np.asarray(X, dtype=float)
+    a = np.asarray(treatment, dtype=float).reshape(-1, 1)
+    mu = np.mean(X_arr, axis=0)
+    sd = np.where(np.std(X_arr, axis=0) > 1e-8, np.std(X_arr, axis=0), 1.0)
+    Xs = (X_arr - mu) / sd
+    X_full = np.hstack([a, Xs])
+    cox = CoxRidge(penalty=1.0).fit(X_full, np.asarray(times, dtype=float), np.asarray(events, dtype=int))
+    beta_a = float(cox.coef_[0])
+    return {
+        "log_hazard_ratio": round(beta_a, 4),
+        "adjusted_hazard_ratio": round(float(np.exp(np.clip(beta_a, -10.0, 10.0))), 4),
+    }

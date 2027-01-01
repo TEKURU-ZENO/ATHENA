@@ -126,7 +126,7 @@
         "Causal claim when positivity, covariate balance, or immortal-time checks fail",
         "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
       ],
-      "created_at_utc": "2027-01-01T13:10:51Z"
+      "created_at_utc": "2027-01-01T13:47:04Z"
     },
     "TMLE": {
       "report_id": "CAUSAL-TT-P6-LUAD-001-58311A",
@@ -247,7 +247,7 @@
         "Causal claim when positivity, covariate balance, or immortal-time checks fail",
         "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
       ],
-      "created_at_utc": "2027-01-01T13:10:54Z"
+      "created_at_utc": "2027-01-01T13:47:07Z"
     },
     "IPTW": {
       "report_id": "CAUSAL-TT-P6-LUAD-001-02353D",
@@ -368,7 +368,7 @@
         "Causal claim when positivity, covariate balance, or immortal-time checks fail",
         "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
       ],
-      "created_at_utc": "2027-01-01T13:10:55Z"
+      "created_at_utc": "2027-01-01T13:47:07Z"
     },
     "OVERLAP_WEIGHTING": {
       "report_id": "CAUSAL-TT-P6-LUAD-001-CF151F",
@@ -489,7 +489,249 @@
         "Causal claim when positivity, covariate balance, or immortal-time checks fail",
         "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
       ],
-      "created_at_utc": "2027-01-01T13:10:56Z"
+      "created_at_utc": "2027-01-01T13:47:08Z"
+    },
+    "ATT_AIPW": {
+      "report_id": "CAUSAL-TT-P6-LUAD-001-D007F3",
+      "trial_id": "TT-P6-LUAD-001",
+      "hypothesis_id": "P6-H1.1",
+      "estimand_type": "ATT",
+      "estimator_name": "AIPW",
+      "execution_class": "CONFIRMATORY_ANALYSIS",
+      "status": "ESTIMATED_QUALIFIED",
+      "refusal_reasons": [],
+      "bias_flags": [],
+      "n_eligible": 1200,
+      "n_treated": 633,
+      "n_comparator": 567,
+      "estimate": 0.1775,
+      "ci_low": 0.1241,
+      "ci_high": 0.2212,
+      "se": 0.0281,
+      "p_value": 0.0123,
+      "covariate_balance_smd": {
+        "age_years": -0.0084,
+        "stage_numeric": 0.0452,
+        "sex_male": -0.0045,
+        "cohort_indicator": 0.0553
+      },
+      "max_abs_smd": 0.0553,
+      "ess_treated": 633.0,
+      "ess_comparator": 433.71,
+      "positivity_violations_count": 5,
+      "overlap_summary": {
+        "has_both_arms": true,
+        "positivity_violations_count": 5,
+        "violation_rate": 0.0042,
+        "common_support_range": [
+          0.2261,
+          0.8396
+        ],
+        "positivity_ok": true,
+        "histogram": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "treated_count": 12,
+            "comparator_count": 37
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "treated_count": 74,
+            "comparator_count": 113
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "treated_count": 121,
+            "comparator_count": 155
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "treated_count": 161,
+            "comparator_count": 153
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "treated_count": 154,
+            "comparator_count": 75
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "treated_count": 95,
+            "comparator_count": 33
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "treated_count": 16,
+            "comparator_count": 1
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "treated_count": 0,
+            "comparator_count": 0
+          }
+        ]
+      },
+      "sensitivity_gamma_star": null,
+      "e_value_point": 2.0137,
+      "e_value_ci": 1.0,
+      "negative_control_passed": true,
+      "competing_risk_cif": {
+        "primary_cif_treated": 0.3112,
+        "primary_cif_comparator": 0.4462,
+        "primary_cif_diff": -0.135,
+        "competing_cif_treated": 0.0,
+        "competing_cif_comparator": 0.0
+      },
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC"
+      ],
+      "limitations": [
+        "Clinical treatment recommendation or individual patient prescribing",
+        "Causal claim when positivity, covariate balance, or immortal-time checks fail",
+        "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
+      ],
+      "created_at_utc": "2027-01-01T13:47:10Z"
+    },
+    "RISK_RATIO_AIPW": {
+      "report_id": "CAUSAL-TT-P6-LUAD-001-D007F3",
+      "trial_id": "TT-P6-LUAD-001",
+      "hypothesis_id": "P6-H1.1",
+      "estimand_type": "RISK_RATIO",
+      "estimator_name": "AIPW",
+      "execution_class": "CONFIRMATORY_ANALYSIS",
+      "status": "ESTIMATED_QUALIFIED",
+      "refusal_reasons": [],
+      "bias_flags": [],
+      "n_eligible": 1200,
+      "n_treated": 633,
+      "n_comparator": 567,
+      "estimate": 1.329,
+      "ci_low": 1.2137,
+      "ci_high": 1.4499,
+      "se": 0.0639,
+      "p_value": 0.0123,
+      "covariate_balance_smd": {
+        "age_years": -0.0136,
+        "stage_numeric": 0.0177,
+        "sex_male": -0.003,
+        "cohort_indicator": 0.0136
+      },
+      "max_abs_smd": 0.0177,
+      "ess_treated": 586.96,
+      "ess_comparator": 521.98,
+      "positivity_violations_count": 5,
+      "overlap_summary": {
+        "has_both_arms": true,
+        "positivity_violations_count": 5,
+        "violation_rate": 0.0042,
+        "common_support_range": [
+          0.2261,
+          0.8396
+        ],
+        "positivity_ok": true,
+        "histogram": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "treated_count": 12,
+            "comparator_count": 37
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "treated_count": 74,
+            "comparator_count": 113
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "treated_count": 121,
+            "comparator_count": 155
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "treated_count": 161,
+            "comparator_count": 153
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "treated_count": 154,
+            "comparator_count": 75
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "treated_count": 95,
+            "comparator_count": 33
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "treated_count": 16,
+            "comparator_count": 1
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "treated_count": 0,
+            "comparator_count": 0
+          }
+        ]
+      },
+      "sensitivity_gamma_star": null,
+      "e_value_point": 1.9821,
+      "e_value_ci": 1.0,
+      "negative_control_passed": true,
+      "competing_risk_cif": {
+        "primary_cif_treated": 0.3112,
+        "primary_cif_comparator": 0.4462,
+        "primary_cif_diff": -0.135,
+        "competing_cif_treated": 0.0,
+        "competing_cif_comparator": 0.0
+      },
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC"
+      ],
+      "limitations": [
+        "Clinical treatment recommendation or individual patient prescribing",
+        "Causal claim when positivity, covariate balance, or immortal-time checks fail",
+        "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
+      ],
+      "created_at_utc": "2027-01-01T13:47:13Z"
     },
     "RMST_DIFFERENCE": {
       "report_id": "CAUSAL-TT-P6-LUAD-001-02353D",
@@ -610,7 +852,241 @@
         "Causal claim when positivity, covariate balance, or immortal-time checks fail",
         "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
       ],
-      "created_at_utc": "2027-01-01T13:10:56Z"
+      "created_at_utc": "2027-01-01T13:47:14Z"
+    }
+  },
+  "transparent_baselines": {
+    "logistic_regression": {
+      "adjusted_odds_ratio": 2.2103,
+      "marginal_risk_difference": 0.1723,
+      "marginal_risk_ratio": 1.3233
+    },
+    "cox_proportional_hazards": {
+      "log_hazard_ratio": -0.0962,
+      "adjusted_hazard_ratio": 0.9083
+    },
+    "propensity_1to1_matching": {
+      "n_matched_pairs": 469,
+      "match_rate_treated": 0.7409,
+      "caliper_logit": 0.1171,
+      "matched_ate": 0.1535
+    }
+  },
+  "sensitivity_diagnostics": {
+    "tipping_point_curve": [
+      {
+        "gamma": 1.0,
+        "ci_low": 0.11210724445112356,
+        "ci_high": 0.23268093028758588
+      },
+      {
+        "gamma": 1.05,
+        "ci_low": 0.11310561788737579,
+        "ci_high": 0.23134718191127004
+      },
+      {
+        "gamma": 1.1,
+        "ci_low": 0.10817811224403177,
+        "ci_high": 0.22344901539892292
+      },
+      {
+        "gamma": 1.1500000000000001,
+        "ci_low": 0.11319132525857016,
+        "ci_high": 0.24282718680036422
+      },
+      {
+        "gamma": 1.2000000000000002,
+        "ci_low": 0.11169611386565964,
+        "ci_high": 0.22440739111447172
+      },
+      {
+        "gamma": 1.2500000000000002,
+        "ci_low": 0.11834942430340468,
+        "ci_high": 0.22815450926723463
+      },
+      {
+        "gamma": 1.3000000000000003,
+        "ci_low": 0.11882758881501676,
+        "ci_high": 0.22149058168323327
+      },
+      {
+        "gamma": 1.3500000000000003,
+        "ci_low": 0.09693589866448518,
+        "ci_high": 0.22406049202819675
+      },
+      {
+        "gamma": 1.4000000000000004,
+        "ci_low": 0.09482827359094295,
+        "ci_high": 0.22092645751864895
+      },
+      {
+        "gamma": 1.4500000000000004,
+        "ci_low": 0.11868126702177086,
+        "ci_high": 0.23700027529949114
+      },
+      {
+        "gamma": 1.5000000000000004,
+        "ci_low": 0.10984425842376641,
+        "ci_high": 0.22906631280163578
+      },
+      {
+        "gamma": 1.5500000000000005,
+        "ci_low": 0.11875693053951804,
+        "ci_high": 0.23294651193831206
+      },
+      {
+        "gamma": 1.6000000000000005,
+        "ci_low": 0.11980430664537065,
+        "ci_high": 0.23681691416538883
+      },
+      {
+        "gamma": 1.6500000000000006,
+        "ci_low": 0.11528350320521005,
+        "ci_high": 0.2350374907545061
+      },
+      {
+        "gamma": 1.7000000000000006,
+        "ci_low": 0.09648413540138252,
+        "ci_high": 0.25315125689688517
+      },
+      {
+        "gamma": 1.7500000000000007,
+        "ci_low": 0.11326315663762046,
+        "ci_high": 0.23557563015266705
+      },
+      {
+        "gamma": 1.8000000000000007,
+        "ci_low": 0.1057672952343445,
+        "ci_high": 0.23506731388098984
+      },
+      {
+        "gamma": 1.8500000000000008,
+        "ci_low": 0.1091650863214284,
+        "ci_high": 0.23055097630311042
+      },
+      {
+        "gamma": 1.9000000000000008,
+        "ci_low": 0.10042528868741722,
+        "ci_high": 0.2297885070372665
+      },
+      {
+        "gamma": 1.9500000000000008,
+        "ci_low": 0.10197308903018262,
+        "ci_high": 0.24241490836262702
+      },
+      {
+        "gamma": 2.000000000000001,
+        "ci_low": 0.10497665683158046,
+        "ci_high": 0.2519995352198639
+      },
+      {
+        "gamma": 2.0500000000000007,
+        "ci_low": 0.11465430822677954,
+        "ci_high": 0.24219005930640158
+      },
+      {
+        "gamma": 2.100000000000001,
+        "ci_low": 0.10076461179875117,
+        "ci_high": 0.21937047099430163
+      },
+      {
+        "gamma": 2.1500000000000012,
+        "ci_low": 0.10044168540023425,
+        "ci_high": 0.22801416189323928
+      },
+      {
+        "gamma": 2.200000000000001,
+        "ci_low": 0.11689444583746865,
+        "ci_high": 0.23556562941975256
+      },
+      {
+        "gamma": 2.250000000000001,
+        "ci_low": 0.11560923296818856,
+        "ci_high": 0.23546346498920154
+      },
+      {
+        "gamma": 2.300000000000001,
+        "ci_low": 0.10375529084440571,
+        "ci_high": 0.23365237685855547
+      },
+      {
+        "gamma": 2.3500000000000014,
+        "ci_low": 0.1143014099250548,
+        "ci_high": 0.2400934761940582
+      },
+      {
+        "gamma": 2.4000000000000012,
+        "ci_low": 0.10380487763001368,
+        "ci_high": 0.24717997744482503
+      },
+      {
+        "gamma": 2.450000000000001,
+        "ci_low": 0.11536140617001094,
+        "ci_high": 0.23651692989644654
+      },
+      {
+        "gamma": 2.5000000000000013,
+        "ci_low": 0.09417891956221577,
+        "ci_high": 0.2382525983963824
+      },
+      {
+        "gamma": 2.5500000000000016,
+        "ci_low": 0.10191466663296182,
+        "ci_high": 0.2431926818874784
+      },
+      {
+        "gamma": 2.6000000000000014,
+        "ci_low": 0.09492233546044823,
+        "ci_high": 0.2494465039479616
+      },
+      {
+        "gamma": 2.6500000000000012,
+        "ci_low": 0.09737577385193093,
+        "ci_high": 0.22627485645249937
+      },
+      {
+        "gamma": 2.7000000000000015,
+        "ci_low": 0.10575952007952306,
+        "ci_high": 0.24341873545723586
+      },
+      {
+        "gamma": 2.7500000000000018,
+        "ci_low": 0.10747105752087786,
+        "ci_high": 0.25578099405193017
+      },
+      {
+        "gamma": 2.8000000000000016,
+        "ci_low": 0.10301356909592177,
+        "ci_high": 0.23342062233485827
+      },
+      {
+        "gamma": 2.8500000000000014,
+        "ci_low": 0.10018618796723175,
+        "ci_high": 0.2481300827711365
+      },
+      {
+        "gamma": 2.9000000000000017,
+        "ci_low": 0.09581912593916626,
+        "ci_high": 0.25373754794468567
+      },
+      {
+        "gamma": 2.950000000000002,
+        "ci_low": 0.10149370493561105,
+        "ci_high": 0.2518041373330304
+      },
+      {
+        "gamma": 3.0000000000000018,
+        "ci_low": 0.10303824197419849,
+        "ci_high": 0.23554895021838948
+      }
+    ],
+    "gamma_star": null,
+    "negative_control_exposure": {
+      "negative_control_exposure_effect": 0.0142,
+      "ci_low": -0.0324,
+      "ci_high": 0.0714,
+      "passed": true,
+      "interpretation": "PASS: negative-control exposure CI covers 0 (consistent with no residual confounding on exposure)."
     }
   },
   "ground_truth_ate_abs_error": 0.005,
@@ -678,7 +1154,7 @@
       "limitations": [
         "Target trial refused due to missing required treatment, outcome, or confounder fields."
       ],
-      "created_at_utc": "2027-01-01T13:10:56Z"
+      "created_at_utc": "2027-01-01T13:47:15Z"
     },
     "conclusion": "Real GDC/cBioPortal clinical records lack standardized time-zero treatment assignment, dosage, and baseline performance status confounders; the target-trial engine honestly returned status='INSUFFICIENT_DATA' rather than emitting an unidentifiable causal estimate."
   },

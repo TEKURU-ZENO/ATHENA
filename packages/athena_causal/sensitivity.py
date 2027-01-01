@@ -92,3 +92,28 @@ def run_negative_control_check(
             else "FAIL: spurious effect detected on negative-control outcome (residual confounding suspected)."
         ),
     }
+
+
+def run_negative_control_exposure_check(
+    negative_control_exposure: np.ndarray,
+    outcome: np.ndarray,
+    weights: np.ndarray,
+    *,
+    n_boot: int = 150,
+    seed: int = 6123,
+) -> dict[str, Any]:
+    """Test whether a known-null negative-control exposure shows a spurious association with outcome (P6-121)."""
+    res = run_negative_control_check(
+        negative_control_exposure, outcome, weights, n_boot=n_boot, seed=seed
+    )
+    return {
+        "negative_control_exposure_effect": res["negative_control_effect"],
+        "ci_low": res["ci_low"],
+        "ci_high": res["ci_high"],
+        "passed": res["passed"],
+        "interpretation": (
+            "PASS: negative-control exposure CI covers 0 (consistent with no residual confounding on exposure)."
+            if res["passed"]
+            else "FAIL: negative-control exposure associated with outcome (residual confounding suspected)."
+        ),
+    }
