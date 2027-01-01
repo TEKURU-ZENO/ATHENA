@@ -65,6 +65,9 @@ CONSUMED_PHASE5_TEST_SPLITS: dict[str, str] = {
     "UNTOUCHED-LUAD-EXTERNAL-2023::S_eval": (
         "Evaluation half S_eval consumed in Phase 4 (P4-H3.2). Permanently locked against reuse in Phase 5+."
     ),
+    "CBIOPORTAL_LUNG_NCI_2022::S_eval": (
+        "Evaluation half S_eval consumed in Phase 5 (P5-H4.1). Permanently locked against reuse."
+    ),
 }
 
 

@@ -1,0 +1,121 @@
+{
+  "release_tag_target": "v5.0-phase5-closeout",
+  "generated_at_utc": "2027-01-01T10:27:32Z",
+  "git_commit_sha": "b902f595748d7fc728c37325bd98ffb8b384d2fa",
+  "all_attested_files_present": true,
+  "missing_files": [],
+  "evidence_ledger_integrity": {
+    "ledger_version": "p5.0-evidence-ledger-v1",
+    "hash_chain_valid": true,
+    "n_revisions": 163,
+    "n_records": 129,
+    "n_verified_records": 129,
+    "n_claims": 6,
+    "n_conflicts": 27,
+    "unresolved_supported_claims": [],
+    "all_supported_claims_traced": true
+  },
+  "scientific_memory_integrity": {
+    "total_records": 25,
+    "negative_results_count": 11,
+    "passed_results_count": 10,
+    "inconclusive_or_blocked_count": 4,
+    "hash_chain_valid": true,
+    "broken_indices": [],
+    "head_hash": "5af7ff75d5768350a8a942c5eeb5c70278060c0488f2f2cf73c09f712c4bcddd"
+  },
+  "vector_index_backend": "faiss_IndexFlatIP(dim=64,ntotal=129)",
+  "faiss_index_sha256": "46be494b675686a4d4d4ec6a1ba232b8602da56315e7b27751636a2190473f3b",
+  "global_ws5_unlocked": false,
+  "active_capabilities": [
+    "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+    "RESEARCH_ASSISTANT_RESTRICTED",
+    "SURVIVAL_TRANSPORT_VALIDATED"
+  ],
+  "locked_capabilities": [
+    "CAUSAL_ESTIMATION_VALIDATED",
+    "MECHANISTIC_INFERENCE_VALIDATED",
+    "PATHOLOGY_PHENOTYPING_VALIDATED",
+    "POLICY_EVALUATION_VALIDATED",
+    "SCIENTIFIC_AUTONOMY_ENABLED",
+    "SPATIAL_REPRESENTATION_VALIDATED"
+  ],
+  "attested_files": {
+    "data/manifests/raw_data_manifest.json": {
+      "sha256": "33dd5ac5115e2c69f6cf1d9f61a8572fa982c340a15bdecca5ff4ff5dd6b1b9b",
+      "size_bytes": 7528
+    },
+    "configs/hypotheses/P5-H1.1.yaml": {
+      "sha256": "5a311a28284954d610f6118fecb18a3d4b4df4b7b8bb917ce48c2ae8bd9f1460",
+      "size_bytes": 3185
+    },
+    "configs/capabilities/RESEARCH_ASSISTANT_RESTRICTED.yaml": {
+      "sha256": "43d7a841e5297760f7c9215795946834cd93ce5a2a7695f934fd2ce85d49c75d",
+      "size_bytes": 1541
+    },
+    "configs/capabilities/SCIENTIFIC_AUTONOMY_ENABLED.yaml": {
+      "sha256": "c8928e6cd9e1b405b2c29ff1014b059edda0bbf76d82be21c023acbc02318b87",
+      "size_bytes": 883
+    },
+    "configs/agents/agent_manifests.yaml": {
+      "sha256": "290ca1edf7c628f407373e8995d4290cbcc69541c3aea05bac9f80fe1ee3ff56",
+      "size_bytes": 4683
+    },
+    "configs/experiments/default_protocol_template.yaml": {
+      "sha256": "7b24e297eb3012ff69226e4b296969fe888f0efe7a24aed63deb2d3367fd04dd",
+      "size_bytes": 752
+    },
+    "artifacts/evidence/literature_corpus.json": {
+      "sha256": "1a4955f14fb725503dd9e7d08d6591beabf97e394ac44f9be220036f6579d04b",
+      "size_bytes": 34881
+    },
+    "artifacts/evidence/evidence_ledger.json": {
+      "sha256": "80bb48e30e072a6c6226fb89a502d27b7e01b453e10a235dbed51019bf8bd403",
+      "size_bytes": 378943
+    },
+    "artifacts/evidence/evidence_faiss_meta.json": {
+      "sha256": "d4e4c2736cbfd369f65f2d1c98e7f413a62d6fd7122feafaef521323523894d0",
+      "size_bytes": 8230
+    },
+    "artifacts/hypotheses/p5_sample_hypotheses.json": {
+      "sha256": "3e5b4b2bf3ccbb94991d39ef26e80bad52ea9afa1ed579b69b559d7e2322aa3a",
+      "size_bytes": 32095
+    },
+    "artifacts/scientific_memory/memory_ledger.json": {
+      "sha256": "90a083e9dd6150482206292c9f298310cdf2869f32bb549732587790c9a33986",
+      "size_bytes": 32734
+    },
+    "artifacts/falsification/p5_exit_verification.json": {
+      "sha256": "8a1bd489815d19fbcbd3285f7542756cb742718c813104000a39c095841f63b8",
+      "size_bytes": 2724
+    },
+    "artifacts/p5_h2_1_pi3k_pathway_resolution.json": {
+      "sha256": "57476b7ae12ee47e745c930f874f96f1491c550a2846c7061942a8dc7ad1d255",
+      "size_bytes": 8047
+    },
+    "artifacts/p5_h3_1_pathology_failure_decomposition.json": {
+      "sha256": "b3d7cc413620f7f0f308e22d240879c45234972d050bc7d520b1c3b8bfe2fa99",
+      "size_bytes": 2216
+    },
+    "artifacts/p5_h4_1_second_external_transport_report.json": {
+      "sha256": "0956c3c2818e4c40d287ddfd2459b89979e6a3fd1f94e0b08622c94fbc2fa776",
+      "size_bytes": 1331
+    },
+    "artifacts/p5_h5_1_causal_and_rl_validity_audit.json": {
+      "sha256": "1c8c2272bd84824170ebce51b16a89152db6f4c357e4c43a652df3c79034fde5",
+      "size_bytes": 2203
+    },
+    "docs/PHASE5_MASTER_BLUEPRINT.md": {
+      "sha256": "fb8b16879ec03d920d872696b3f83562e45614462de748676358be91f07c4257",
+      "size_bytes": 28482
+    },
+    "docs/PHASE5_CLOSEOUT.md": {
+      "sha256": "0eab5a64ce51c542cd6f692a3074ef19f3aa55377dcdcd59428b439bfc00da6c",
+      "size_bytes": 8302
+    },
+    "docs/PHASE5_DATA_ACCESS_PROTOCOL.md": {
+      "sha256": "c5238fea6800721fde3358a6a992a86e683901be4ec524b808a7ddbac4119be5",
+      "size_bytes": 3255
+    }
+  }
+}

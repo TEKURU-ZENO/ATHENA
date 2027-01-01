@@ -48,6 +48,9 @@ CONSUMED_TEST_SPLITS: dict[str, str] = {
     "UNTOUCHED-LUAD-EXTERNAL-2023::S_eval": (
         "Evaluation half consumed in Phase 4 (P4-H3.2). Cannot be reopened for primary confirmation or tuning."
     ),
+    "CBIOPORTAL_LUNG_NCI_2022::S_eval": (
+        "Evaluation half (n=84, 23 events) consumed in Phase 5 (P5-H4.1). Permanently locked against reuse."
+    ),
 }
 
 # Verified ATHENA dataset catalog with manifest bindings, licenses, and sample/event metadata

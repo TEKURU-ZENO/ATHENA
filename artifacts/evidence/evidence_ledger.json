@@ -1,12 +1,12 @@
 {
   "ledger_version": "p5.0-evidence-ledger-v1",
-  "saved_at_utc": "2027-01-01T07:24:16Z",
+  "saved_at_utc": "2027-01-01T10:27:32Z",
   "integrity": {
     "ledger_version": "p5.0-evidence-ledger-v1",
     "hash_chain_valid": true,
-    "n_revisions": 148,
-    "n_records": 114,
-    "n_verified_records": 114,
+    "n_revisions": 163,
+    "n_records": 129,
+    "n_verified_records": 129,
     "n_claims": 6,
     "n_conflicts": 27,
     "unresolved_supported_claims": [],
@@ -61,7 +61,7 @@
         "TCGA-LUAD",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::h1_2_report": {
       "record_id": "ATHENA::h1_2_report",
@@ -111,7 +111,7 @@
         "mPQ",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::h1_3_report": {
       "record_id": "ATHENA::h1_3_report",
@@ -162,7 +162,7 @@
         "mPQ",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::h2_2_identifiability": {
       "record_id": "ATHENA::h2_2_identifiability",
@@ -196,7 +196,7 @@
         "identifiability",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::h2_3_longitudinal_report": {
       "record_id": "ATHENA::h2_3_longitudinal_report",
@@ -239,7 +239,7 @@
         "longitudinal",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::h3_3_transport_report": {
       "record_id": "ATHENA::h3_3_transport_report",
@@ -283,7 +283,7 @@
         "slope",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::h4_1_causal_gating_report": {
       "record_id": "ATHENA::h4_1_causal_gating_report",
@@ -326,7 +326,7 @@
         "causal",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::h4_2_policy_report": {
       "record_id": "ATHENA::h4_2_policy_report",
@@ -379,7 +379,7 @@
         "MTD",
         "degeneracy"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::h4_3_policy_report": {
       "record_id": "ATHENA::h4_3_policy_report",
@@ -419,7 +419,7 @@
         "constant_dose",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::p4_h1_1_report": {
       "record_id": "ATHENA::p4_h1_1_report",
@@ -462,7 +462,7 @@
         "mPQ",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::p4_h1_2_slidegraph_report": {
       "record_id": "ATHENA::p4_h1_2_slidegraph_report",
@@ -504,7 +504,7 @@
         "PIXEL_SPACE_ONLY",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::p4_h2_1_longitudinal_report": {
       "record_id": "ATHENA::p4_h2_1_longitudinal_report",
@@ -549,7 +549,7 @@
         "semi-Markov",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::p4_longitudinal_cohort_feasibility": {
       "record_id": "ATHENA::p4_longitudinal_cohort_feasibility",
@@ -583,7 +583,7 @@
         "ACRIN-NSCLC-FDG-PET",
         "longitudinal"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::p4_h2_2_reduced_ode_identifiability": {
       "record_id": "ATHENA::p4_h2_2_reduced_ode_identifiability",
@@ -623,7 +623,7 @@
         "aliasing",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::p4_h3_1_molecular_report": {
       "record_id": "ATHENA::p4_h3_1_molecular_report",
@@ -709,7 +709,7 @@
         "harmonization",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::p4_h3_2_transport_report": {
       "record_id": "ATHENA::p4_h3_2_transport_report",
@@ -776,7 +776,7 @@
         "slope",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "ATHENA::p4_h4_1_twin_verification": {
       "record_id": "ATHENA::p4_h4_1_twin_verification",
@@ -834,7 +834,7 @@
         "abstention",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::BASELINE-V2.4": {
       "record_id": "HYPOTHESIS::BASELINE-V2.4",
@@ -870,7 +870,7 @@
         "BASELINE",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H1.1": {
       "record_id": "HYPOTHESIS::H1.1",
@@ -906,7 +906,7 @@
         "WS1",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H1.2": {
       "record_id": "HYPOTHESIS::H1.2",
@@ -942,7 +942,7 @@
         "WS1",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H1.3": {
       "record_id": "HYPOTHESIS::H1.3",
@@ -980,7 +980,7 @@
         "WS1",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H1.4": {
       "record_id": "HYPOTHESIS::H1.4",
@@ -1018,7 +1018,7 @@
         "WS1",
         "REGISTERED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H2.1": {
       "record_id": "HYPOTHESIS::H2.1",
@@ -1054,7 +1054,7 @@
         "WS2",
         "BLOCKED_MISSING_LONGITUDINAL_DATA"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H2.2": {
       "record_id": "HYPOTHESIS::H2.2",
@@ -1090,7 +1090,7 @@
         "WS2",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H2.3": {
       "record_id": "HYPOTHESIS::H2.3",
@@ -1128,7 +1128,7 @@
         "WS2",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H3.1": {
       "record_id": "HYPOTHESIS::H3.1",
@@ -1164,7 +1164,7 @@
         "WS3",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H3.2": {
       "record_id": "HYPOTHESIS::H3.2",
@@ -1200,7 +1200,7 @@
         "WS3",
         "REGISTERED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H3.3": {
       "record_id": "HYPOTHESIS::H3.3",
@@ -1238,7 +1238,7 @@
         "WS3",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H4.1": {
       "record_id": "HYPOTHESIS::H4.1",
@@ -1274,7 +1274,7 @@
         "WS4",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H4.2": {
       "record_id": "HYPOTHESIS::H4.2",
@@ -1310,7 +1310,7 @@
         "WS4",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H4.3": {
       "record_id": "HYPOTHESIS::H4.3",
@@ -1348,7 +1348,7 @@
         "WS4",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::H5.1": {
       "record_id": "HYPOTHESIS::H5.1",
@@ -1384,7 +1384,7 @@
         "WS5",
         "GATED_LOCKED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::P4-H1.1": {
       "record_id": "HYPOTHESIS::P4-H1.1",
@@ -1420,7 +1420,7 @@
         "WS-BIO",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::P4-H1.2": {
       "record_id": "HYPOTHESIS::P4-H1.2",
@@ -1456,7 +1456,7 @@
         "WS-BIO",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::P4-H2.1": {
       "record_id": "HYPOTHESIS::P4-H2.1",
@@ -1492,7 +1492,7 @@
         "WS-LONG",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::P4-H2.2": {
       "record_id": "HYPOTHESIS::P4-H2.2",
@@ -1528,7 +1528,7 @@
         "WS-LONG",
         "FAILED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::P4-H3.1": {
       "record_id": "HYPOTHESIS::P4-H3.1",
@@ -1564,7 +1564,7 @@
         "WS-MOL",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::P4-H3.2": {
       "record_id": "HYPOTHESIS::P4-H3.2",
@@ -1600,7 +1600,7 @@
         "WS-VALID",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::P4-H4.1": {
       "record_id": "HYPOTHESIS::P4-H4.1",
@@ -1636,7 +1636,7 @@
         "WS-TWIN",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "HYPOTHESIS::P5-H1.1": {
       "record_id": "HYPOTHESIS::P5-H1.1",
@@ -1644,12 +1644,12 @@
         "source_id": "HYP::P5-H1.1",
         "source_type": "hypothesis_registry",
         "identifier": "configs/hypotheses/P5-H1.1.yaml",
-        "sha256_or_version": "3420ce413302c0e5b6aaaf3e39d1cbcbcc0adcf53b7784c1f728d402e197ac27",
+        "sha256_or_version": "5a311a28284954d610f6118fecb18a3d4b4df4b7b8bb917ce48c2ae8bd9f1460",
         "title": "P5-H1.1: Phase 5 Evidence-Grounded Restricted Research Assistant & Falsification Governance Verification",
         "publication_date": "2026-12-31",
         "license": "ATHENA Registry Record",
         "verified": true,
-        "verification_note": "SHA-256 verified on disk (3420ce413302...)."
+        "verification_note": "SHA-256 verified on disk (5a311a282849...)."
       },
       "title": "P5-H1.1 (WS-INTEL, PASSED): Phase 5 Evidence-Grounded Restricted Research Assistant & Falsification Governance Verification",
       "excerpt": "Status=PASSED. Statement: An evidence-grounded, multi-agent research assistant (RESEARCH_ASSISTANT_RESTRICTED) constrained by verified P5.0 evidence tracing, mandatory competing/confounder hypothesis checks, consumed-split locks, hash-frozen experiment specifications, sandboxed falsification, immutable negative-result memory, write-isolated specialist agents, deterministic replay, and permanent global WS5 lockout satisfies all nine Phase 5 acceptance gates without bypassing clinical or autonomy boundaries. Superseded_by=None.",
@@ -1672,7 +1672,7 @@
         "WS-INTEL",
         "PASSED"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "CAPABILITY::CAUSAL_ESTIMATION_VALIDATED": {
       "record_id": "CAPABILITY::CAUSAL_ESTIMATION_VALIDATED",
@@ -1712,7 +1712,7 @@
           "Validated observational treatment-effect estimation on clinical LUAD cohorts.",
           "Supported individualized counterfactual clinical recommendations."
         ],
-        "checked_at_utc": "2027-01-01T07:24:15Z"
+        "checked_at_utc": "2027-01-01T10:27:31Z"
       },
       "provenance_origin": "DERIVED_FROM_OBSERVED",
       "quality_tier": "high",
@@ -1725,7 +1725,7 @@
         "WS4",
         "PARTIAL_REFUSAL_ONLY"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "CAPABILITY::LONGITUDINAL_STATE_FORECAST_VALIDATED": {
       "record_id": "CAPABILITY::LONGITUDINAL_STATE_FORECAST_VALIDATED",
@@ -1767,7 +1767,7 @@
           "Continuous tumour-volume growth kinetics, carrying capacity, or mechanistic drug-kill parameters.",
           "Individualized clinical treatment dosing recommendations."
         ],
-        "checked_at_utc": "2027-01-01T07:24:15Z"
+        "checked_at_utc": "2027-01-01T10:27:31Z"
       },
       "provenance_origin": "DERIVED_FROM_OBSERVED",
       "quality_tier": "high",
@@ -1780,7 +1780,7 @@
         "WS-LONG",
         "ACTIVE"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "CAPABILITY::MECHANISTIC_INFERENCE_VALIDATED": {
       "record_id": "CAPABILITY::MECHANISTIC_INFERENCE_VALIDATED",
@@ -1823,7 +1823,7 @@
           "Patient-specific empirical tumour-growth or drug-sensitivity parameter recovery (INFERRED_MECHANISTIC).",
           "Validated individualized mechanistic digital twin."
         ],
-        "checked_at_utc": "2027-01-01T07:24:15Z"
+        "checked_at_utc": "2027-01-01T10:27:31Z"
       },
       "provenance_origin": "DERIVED_FROM_OBSERVED",
       "quality_tier": "high",
@@ -1836,7 +1836,7 @@
         "WS-LONG",
         "UNAVAILABLE_MISSING_DATA"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "CAPABILITY::PATHOLOGY_PHENOTYPING_VALIDATED": {
       "record_id": "CAPABILITY::PATHOLOGY_PHENOTYPING_VALIDATED",
@@ -1877,7 +1877,7 @@
           "Validated multi-class nuclear phenotyping or SOTA-non-inferior pathology classification.",
           "Reliable Dead-class nuclear identification (PQ = 0.073 in H1.3)."
         ],
-        "checked_at_utc": "2027-01-01T07:24:15Z"
+        "checked_at_utc": "2027-01-01T10:27:31Z"
       },
       "provenance_origin": "DERIVED_FROM_OBSERVED",
       "quality_tier": "high",
@@ -1890,7 +1890,7 @@
         "WS-BIO",
         "LOCKED_SCIENTIFIC_FAILURE"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "CAPABILITY::POLICY_EVALUATION_VALIDATED": {
       "record_id": "CAPABILITY::POLICY_EVALUATION_VALIDATED",
@@ -1931,7 +1931,7 @@
           "Stable, non-degenerate offline RL policy superiority on LV-PKPD-SIMULATOR.",
           "Clinical treatment policy or dosing recommendations."
         ],
-        "checked_at_utc": "2027-01-01T07:24:15Z"
+        "checked_at_utc": "2027-01-01T10:27:31Z"
       },
       "provenance_origin": "DERIVED_FROM_OBSERVED",
       "quality_tier": "high",
@@ -1944,7 +1944,7 @@
         "WS4",
         "LOCKED_SCIENTIFIC_FAILURE"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "CAPABILITY::RESEARCH_ASSISTANT_RESTRICTED": {
       "record_id": "CAPABILITY::RESEARCH_ASSISTANT_RESTRICTED",
@@ -1986,7 +1986,7 @@
         "prohibited_claims": [
           "Autonomous scientific discovery, overriding locked capability gates, unlocking global WS5 (SCIENTIFIC_AUTONOMY_ENABLED), or clinical treatment/dosing recommendations."
         ],
-        "checked_at_utc": "2027-01-01T07:24:15Z"
+        "checked_at_utc": "2027-01-01T10:27:31Z"
       },
       "provenance_origin": "DERIVED_FROM_OBSERVED",
       "quality_tier": "high",
@@ -1999,7 +1999,7 @@
         "WS-INTEL",
         "ACTIVE"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "CAPABILITY::SCIENTIFIC_AUTONOMY_ENABLED": {
       "record_id": "CAPABILITY::SCIENTIFIC_AUTONOMY_ENABLED",
@@ -2043,7 +2043,7 @@
         "prohibited_claims": [
           "Automated scientific explanation, autonomous hypothesis endorsement, or clinical synthesis while WS1, WS3, or WS4 remain unpassed."
         ],
-        "checked_at_utc": "2027-01-01T07:24:15Z"
+        "checked_at_utc": "2027-01-01T10:27:31Z"
       },
       "provenance_origin": "DERIVED_FROM_OBSERVED",
       "quality_tier": "high",
@@ -2056,7 +2056,7 @@
         "WS5",
         "LOCKED_GLOBAL_WS5"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "CAPABILITY::SPATIAL_REPRESENTATION_VALIDATED": {
       "record_id": "CAPABILITY::SPATIAL_REPRESENTATION_VALIDATED",
@@ -2099,7 +2099,7 @@
           "Physical micrometer (um / um^2) spatial distances or areas until native SVS MPP headers are verified.",
           "Validated tumour microenvironment (TME) compartment graphs."
         ],
-        "checked_at_utc": "2027-01-01T07:24:15Z"
+        "checked_at_utc": "2027-01-01T10:27:31Z"
       },
       "provenance_origin": "DERIVED_FROM_OBSERVED",
       "quality_tier": "high",
@@ -2112,7 +2112,7 @@
         "WS-BIO",
         "LOCKED_SCIENTIFIC_FAILURE"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "CAPABILITY::SURVIVAL_TRANSPORT_VALIDATED": {
       "record_id": "CAPABILITY::SURVIVAL_TRANSPORT_VALIDATED",
@@ -2155,7 +2155,7 @@
           "Proven incremental clinical survival utility from omics or WSI fusion.",
           "Zero-shot target calibration without a disjoint target S_cal split."
         ],
-        "checked_at_utc": "2027-01-01T07:24:15Z"
+        "checked_at_utc": "2027-01-01T10:27:31Z"
       },
       "provenance_origin": "DERIVED_FROM_OBSERVED",
       "quality_tier": "high",
@@ -2168,7 +2168,7 @@
         "WS-VALID",
         "ACTIVE"
       ],
-      "retrieved_at_utc": "2027-01-01T07:24:15Z"
+      "retrieved_at_utc": "2027-01-01T10:27:31Z"
     },
     "KG::athena-kg-v4.4::000::PHENO::Neoplastic::RESIDES_IN_COMPARTMENT::COMP::Tumour": {
       "record_id": "KG::athena-kg-v4.4::000::PHENO::Neoplastic::RESIDES_IN_COMPARTMENT::COMP::Tumour",
@@ -4880,6 +4880,546 @@
         "LUAD"
       ],
       "retrieved_at_utc": "2026-12-31T00:00:00Z"
+    },
+    "LIT::e1707064bb72": {
+      "record_id": "LIT::e1707064bb72",
+      "source": {
+        "source_id": "LIT::10.1155/ijog/8237477",
+        "source_type": "literature",
+        "identifier": "10.1155/ijog/8237477",
+        "sha256_or_version": "2026",
+        "title": "Prognostic Modeling of Lysosomal Cell Death Signatures in Lung Adenocarcinoma: A Machine Learning Framework for Survival Outcome Prediction.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1155/ijog/8237477) with metadata."
+      },
+      "title": "Prognostic Modeling of Lysosomal Cell Death Signatures in Lung Adenocarcinoma: A Machine Learning Framework for Survival Outcome Prediction.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <h4>Background</h4>Lung cancer remains a leading cause of cancer-related mortality worldwide. This study provides a comprehensive characterization of the transcriptomic landscape, cellular composition, and immune architecture of lung adenocarcinoma using multiomics approaches.<h4>Methods</h4>Gene expression data were obtained from GEO (GSE131907) and TCGA-LUAD (<i>n</i> = 526). LRCD gene sets were curated from GeneCards, MSigDB, and published literature. Analyses included differential expression profiling, single-cell RNA sequencing (GSE131907, <i>n</i> = 11,376 cells), GSEA, and cell-cell com (Wang R, Zhao Q, Liu S, Kong L, Ren D, Yan J, Yang S, Duan G.;  2026; 10.1155/ijog/8237477).",
+      "structured_facts": {
+        "pmid": "42964800",
+        "doi": "10.1155/ijog/8237477",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Wang R, Zhao Q, Liu S, Kong L, Ren D, Yan J, Yang S, Duan G.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42964800",
+        "10.1155/ijog/8237477"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:25Z"
+    },
+    "LIT::5b20308b45e4": {
+      "record_id": "LIT::5b20308b45e4",
+      "source": {
+        "source_id": "LIT::10.1186/s43556-026-00621-2",
+        "source_type": "literature",
+        "identifier": "10.1186/s43556-026-00621-2",
+        "sha256_or_version": "2026",
+        "title": "Multi-omics characterization of colon-like cancer of unknown primary defines molecular subtypes to guide disease classification and treatment.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1186/s43556-026-00621-2) with metadata."
+      },
+      "title": "Multi-omics characterization of colon-like cancer of unknown primary defines molecular subtypes to guide disease classification and treatment.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Colon-like cancer of unknown primary (CUP) constitutes a metastatic malignancy with an immunohistochemical profile resembling colorectal cancer (CRC), where the primary tumor remains elusive despite comprehensive diagnostic workup. Although only limited data is available, colon-like CUP is managed according to treatment protocols for metastatic CRC. We performed a multi-omics analysis of 71 patients with colon-like CUP, integrating clinicopathologic data with comprehensive genomic, transcriptomic, and DNA methylation profiling. For tissue-of-origin (ToO) prediction, a novel DNA methylation-bas (Pouyiourou M, Bieniara M, M\u00f6hrmann L, Zaun G, Hacker UT, Ernst T, Stahl M, Arni P, L\u00f6ffler H, Wohlfromm T, Teleanu MV, H\u00fcbschmann D, Glimm H, Fr\u00f6hling S, Pfarr N, Lange S, Boerries M, Miething C, von Deimling A, Schrimpf D, Scherer M, Kumar A, Brobeil A, Neumann O, Stenzinger A, Bochtler T, Kr\u00e4mer A.;  2026; 10.1186/s43556-026-00621-2).",
+      "structured_facts": {
+        "pmid": "43149908",
+        "doi": "10.1186/s43556-026-00621-2",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Pouyiourou M, Bieniara M, M\u00f6hrmann L, Zaun G, Hacker UT, Ernst T, Stahl M, Arni P, L\u00f6ffler H, Wohlfromm T, Teleanu MV, H\u00fcbschmann D, Glimm H, Fr\u00f6hling S, Pfarr N, Lange S, Boerries M, Miething C, von Deimling A, Schrimpf D, Scherer M, Kumar A, Brobeil A, Neumann O, Stenzinger A, Bochtler T, Kr\u00e4mer A.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "43149908",
+        "10.1186/s43556-026-00621-2"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:25Z"
+    },
+    "LIT::223f68ac39af": {
+      "record_id": "LIT::223f68ac39af",
+      "source": {
+        "source_id": "LIT::10.3390/proteomes14040052",
+        "source_type": "literature",
+        "identifier": "10.3390/proteomes14040052",
+        "sha256_or_version": "2026",
+        "title": "Proteomic Profiling of Immune Cell Infiltration Reveals Prognostic Immune Subtypes in Lung Adenocarcinoma.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.3390/proteomes14040052) with metadata."
+      },
+      "title": "Proteomic Profiling of Immune Cell Infiltration Reveals Prognostic Immune Subtypes in Lung Adenocarcinoma.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <h4>Background</h4>Lung adenocarcinoma (LUAD) shows marked heterogeneity in its immune microenvironment, which may contribute to differences in disease-free survival (DFS) and clinical outcome. Although current LUAD classifications are largely based on genomic or transcriptomic features, immune subtypes defined directly from bulk proteomic data remain poorly characterized. Here, we used an immune-cell proteomic reference matrix to investigate proteome-defined immune states in LUAD and to identify prognostically relevant immune subtypes.<h4>Methods</h4>A quantitative human immune-cell proteomic (Zhang R, Guo H, Li X, Zhao H, Qin J.;  2026; 10.3390/proteomes14040052).",
+      "structured_facts": {
+        "pmid": "42924750",
+        "doi": "10.3390/proteomes14040052",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Zhang R, Guo H, Li X, Zhao H, Qin J.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42924750",
+        "10.3390/proteomes14040052"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:26Z"
+    },
+    "LIT::8317ca2d709e": {
+      "record_id": "LIT::8317ca2d709e",
+      "source": {
+        "source_id": "LIT::10.3389/fonc.2026.1727389",
+        "source_type": "literature",
+        "identifier": "10.3389/fonc.2026.1727389",
+        "sha256_or_version": "2026",
+        "title": "Pan-cancer molecular signatures connecting aspartate transaminase to cancer prognosis, metabolic and immune signatures.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.3389/fonc.2026.1727389) with metadata."
+      },
+      "title": "Pan-cancer molecular signatures connecting aspartate transaminase to cancer prognosis, metabolic and immune signatures.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Serum aspartate transaminase (sAST) level is used routinely in conjunction with other clinical assays to assess liver health and disease. Increasing evidence suggests that sAST is associated with all-cause mortality and has prognostic value in several cancers, including gastrointestinal and urothelial cancers. Here, we undertake a systems approach to unravel molecular connections between AST and cancer prognosis, metabolism, and immune signatures at the transcriptomic and proteomic levels. We find that GOT1 and GOT2 expression is reversed in tumors relative to normal tissues whereby tumors res (Siwo GH, Singal AG, Waljee AK.;  2026; 10.3389/fonc.2026.1727389).",
+      "structured_facts": {
+        "pmid": "42245720",
+        "doi": "10.3389/fonc.2026.1727389",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Siwo GH, Singal AG, Waljee AK.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42245720",
+        "10.3389/fonc.2026.1727389"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:26Z"
+    },
+    "LIT::11bd5ff12e21": {
+      "record_id": "LIT::11bd5ff12e21",
+      "source": {
+        "source_id": "LIT::10.1007/s13402-026-01253-y",
+        "source_type": "literature",
+        "identifier": "10.1007/s13402-026-01253-y",
+        "sha256_or_version": "2026",
+        "title": "Genomic landscape of EGFR-TKI resistance: from known mechanisms to unknown resistance.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1007/s13402-026-01253-y) with metadata."
+      },
+      "title": "Genomic landscape of EGFR-TKI resistance: from known mechanisms to unknown resistance.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <h4>Purpose</h4>Epidermal growth factor receptor-tyrosine kinase inhibitors (EGFR-TKIs) serve as the standard first-line therapy for advanced EGFR-mutant non-small-cell lung cancer (NSCLC). However, resistance inevitably restricts their efficacy. Although well-documented acquired resistance mechanisms have been extensively characterized, approximately 30% of patients with EGFR-TKI resistance still present with unknown resistance (UR) mechanisms, and the driving factors behind primary resistance remain inadequately understood.<h4>Methods</h4>In this study, we conducted a large-scale, retrospect (Zhao S, Zhou F, Chen W, Wang S, Zhou C.;  2026; 10.1007/s13402-026-01253-y).",
+      "structured_facts": {
+        "pmid": "42957912",
+        "doi": "10.1007/s13402-026-01253-y",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Zhao S, Zhou F, Chen W, Wang S, Zhou C.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42957912",
+        "10.1007/s13402-026-01253-y"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:28Z"
+    },
+    "LIT::cd3d319ecdbb": {
+      "record_id": "LIT::cd3d319ecdbb",
+      "source": {
+        "source_id": "LIT::10.7554/elife.110662",
+        "source_type": "literature",
+        "identifier": "10.7554/elife.110662",
+        "sha256_or_version": "2026",
+        "title": "Molecular architecture of the tumor microenvironment caused by &lt;i&gt;BRCA1&lt;/i&gt; and &lt;i&gt;BRCA2&lt;/i&gt; somatic mutations in human lung adenocarcinoma.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.7554/elife.110662) with metadata."
+      },
+      "title": "Molecular architecture of the tumor microenvironment caused by &lt;i&gt;BRCA1&lt;/i&gt; and &lt;i&gt;BRCA2&lt;/i&gt; somatic mutations in human lung adenocarcinoma.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Homologous recombination repair (HRR) deficiency is associated with improved immunotherapy responses in non-small cell lung cancer (NSCLC) patients. The HRR genes <i>BRCA1</i>/<i>2</i> are key regulators of DNA repair, yet their impact on the tumor microenvironment (TME) in lung adenocarcinoma (LUAD) remains unclear. Using single-cell sequencing and multi-omics data, we characterized <i>BRCA1/2</i> mutation-associated transcriptional programs, immune cell composition, and functional alterations in T cells, investigating the molecular and immune architecture of BRCA-mutant LUAD patients. <i>BRC (Liao G, Yang X, Liu Q, Nan S, Liu Y, Li J, Huang S, Ning W, Qin X, Xu G.;  2026; 10.7554/elife.110662).",
+      "structured_facts": {
+        "pmid": "42189716",
+        "doi": "10.7554/elife.110662",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Liao G, Yang X, Liu Q, Nan S, Liu Y, Li J, Huang S, Ning W, Qin X, Xu G.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42189716",
+        "10.7554/elife.110662"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:28Z"
+    },
+    "LIT::bafda77ee271": {
+      "record_id": "LIT::bafda77ee271",
+      "source": {
+        "source_id": "LIT::10.1093/bioinformatics/btag346",
+        "source_type": "literature",
+        "identifier": "10.1093/bioinformatics/btag346",
+        "sha256_or_version": "2026",
+        "title": "PathwayEmbed: a computational tool to quantify intracellular signaling transduction states from transcriptomic data.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1093/bioinformatics/btag346) with metadata."
+      },
+      "title": "PathwayEmbed: a computational tool to quantify intracellular signaling transduction states from transcriptomic data.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <h4>Motivation</h4>Intracellular signaling pathways regulate essential cellular functions and orchestrate complex biological processes, yet their dynamic activity remains challenging to quantify with precision. Advances in single-cell omics enable pathway activity inference at the transcriptional level; however, existing computational tools often overlook mechanistic features of signaling networks, failing to formally treat the expected directionality of transcriptional change due to signal transduction. To address this technological gap, we have engineered PathwayEmbed, an R-based computation (Huang Y, Gerecht S, Kyriakides T, Raredon MSB.;  2026; 10.1093/bioinformatics/btag346).",
+      "structured_facts": {
+        "pmid": "42209442",
+        "doi": "10.1093/bioinformatics/btag346",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Huang Y, Gerecht S, Kyriakides T, Raredon MSB.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42209442",
+        "10.1093/bioinformatics/btag346"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:29Z"
+    },
+    "LIT::e1cdd31201fd": {
+      "record_id": "LIT::e1cdd31201fd",
+      "source": {
+        "source_id": "LIT::10.1126/sciadv.aef2143",
+        "source_type": "literature",
+        "identifier": "10.1126/sciadv.aef2143",
+        "sha256_or_version": "2026",
+        "title": "Aneuploidy impairs B cell development but accelerates their MYC-driven transformation.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1126/sciadv.aef2143) with metadata."
+      },
+      "title": "Aneuploidy impairs B cell development but accelerates their MYC-driven transformation.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Chromosomal instability (CIN) is an established driver of aneuploidy and cell death. Here, we investigate the role of apoptosis as a barrier against CIN-driven aneuploidy in B lymphocytes. We found that impairment of their spindle assembly checkpoint via deletion of Mitotic Arrest Deficient 2-Like 1 or mutation of Monopolar Spindle 1 kinase curtails B cell survival. A CRISPR screen identified intermediates of mitochondrial apoptosis as critical, which we confirmed in vivo by overexpression of a B cell-restricted <i>BCL2</i> transgene, outperforming loss of <i>P53</i>. Notably, cell death inhib (Weiss JG, Petermann PY, Rigato I, Lohm\u00fcller M, Honold F, Schapfl M, Sp\u00f6ck S, Kinz N, Tijhuis AE, Wardenaar R, Losito M, Foijer F, Rizzotto D, Schubert M, Herzog S, Riley JS, Labi V, Finotello F, Villunger A.;  2026; 10.1126/sciadv.aef2143).",
+      "structured_facts": {
+        "pmid": "43024719",
+        "doi": "10.1126/sciadv.aef2143",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Weiss JG, Petermann PY, Rigato I, Lohm\u00fcller M, Honold F, Schapfl M, Sp\u00f6ck S, Kinz N, Tijhuis AE, Wardenaar R, Losito M, Foijer F, Rizzotto D, Schubert M, Herzog S, Riley JS, Labi V, Finotello F, Villunger A.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "43024719",
+        "10.1126/sciadv.aef2143"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:29Z"
+    },
+    "LIT::5a472b2eefdd": {
+      "record_id": "LIT::5a472b2eefdd",
+      "source": {
+        "source_id": "LIT::10.3390/bioengineering13080886",
+        "source_type": "literature",
+        "identifier": "10.3390/bioengineering13080886",
+        "sha256_or_version": "2026",
+        "title": "NucFuseRank: Dataset Fusion and Performance Ranking for Nuclei Instance Segmentation.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.3390/bioengineering13080886) with metadata."
+      },
+      "title": "NucFuseRank: Dataset Fusion and Performance Ranking for Nuclei Instance Segmentation.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Nuclei instance segmentation in hematoxylin and eosin (H&E)-stained images plays an important role in automated histological image analysis, with various applications in downstream tasks. While several machine learning and deep learning approaches have been proposed for nuclei instance segmentation, most research in this field focuses on developing new segmentation algorithms and benchmarking them on a limited number of arbitrarily selected public datasets. In this work, rather than focusing on model development, we focused on the datasets used for this task. Based on an extensive literature r (Torbati N, Meshcheryakova A, Woitek R, Hatamikia S, Mechtcheriakova D, Mahbod A.;  2026; 10.3390/bioengineering13080886).",
+      "structured_facts": {
+        "pmid": "42649775",
+        "doi": "10.3390/bioengineering13080886",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Torbati N, Meshcheryakova A, Woitek R, Hatamikia S, Mechtcheriakova D, Mahbod A.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42649775",
+        "10.3390/bioengineering13080886"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:31Z"
+    },
+    "LIT::df3772979ffa": {
+      "record_id": "LIT::df3772979ffa",
+      "source": {
+        "source_id": "LIT::10.3389/fmed.2022.978146",
+        "source_type": "literature",
+        "identifier": "10.3389/fmed.2022.978146",
+        "sha256_or_version": "2022",
+        "title": "A dual decoder U-Net-based model for nuclei instance segmentation in hematoxylin and eosin-stained histological images.",
+        "publication_date": "2022",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.3389/fmed.2022.978146) with metadata."
+      },
+      "title": "A dual decoder U-Net-based model for nuclei instance segmentation in hematoxylin and eosin-stained histological images.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Even in the era of precision medicine, with various molecular tests based on omics technologies available to improve the diagnosis process, microscopic analysis of images derived from stained tissue sections remains crucial for diagnostic and treatment decisions. Among other cellular features, both nuclei number and shape provide essential diagnostic information. With the advent of digital pathology and emerging computerized methods to analyze the digitized images, nuclei detection, their instance segmentation and classification can be performed automatically. These computerized methods suppor (Mahbod A, Schaefer G, Dorffner G, Hatamikia S, Ecker R, Ellinger I.;  2022; 10.3389/fmed.2022.978146).",
+      "structured_facts": {
+        "pmid": "36438040",
+        "doi": "10.3389/fmed.2022.978146",
+        "journal": null,
+        "pub_year": "2022",
+        "authors": "Mahbod A, Schaefer G, Dorffner G, Hatamikia S, Ecker R, Ellinger I.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "36438040",
+        "10.3389/fmed.2022.978146"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:31Z"
+    },
+    "LIT::e171d9c3e5e0": {
+      "record_id": "LIT::e171d9c3e5e0",
+      "source": {
+        "source_id": "LIT::10.1016/j.jpi.2026.100696",
+        "source_type": "literature",
+        "identifier": "10.1016/j.jpi.2026.100696",
+        "sha256_or_version": "2026",
+        "title": "Toward comprehensive cellular characterization of H&amp;E slides.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1016/j.jpi.2026.100696) with metadata."
+      },
+      "title": "Toward comprehensive cellular characterization of H&amp;E slides.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Cell detection, segmentation, and classification are essential for analyzing tumor microenvironments (TME) on hematoxylin and eosin (H&E) slides. Existing methods suffer from poor performance on understudied cell types (rare or not present in public datasets) and limited cross-domain generalization. To address these shortcomings, we introduce HistoPLUS, a state-of-the-art model for cell analysis, trained on a novel curated pan-cancer dataset of 108,722 nuclei covering 13 cell types. In external validation across 4 independent cohorts, HistoPLUS outperforms current state-of-the-art models in de (Adjadj B, Bannier PA, Horent G, Mandela S, Klajer G, Lyon A, Schutte K, Marteau U, Gaury V, Dumont L, Mathieu T, Belbahri R, Schmauch B, Durand E, Von Loga K, Gillet L.;  2026; 10.1016/j.jpi.2026.100696).",
+      "structured_facts": {
+        "pmid": "42633338",
+        "doi": "10.1016/j.jpi.2026.100696",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Adjadj B, Bannier PA, Horent G, Mandela S, Klajer G, Lyon A, Schutte K, Marteau U, Gaury V, Dumont L, Mathieu T, Belbahri R, Schmauch B, Durand E, Von Loga K, Gillet L.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42633338",
+        "10.1016/j.jpi.2026.100696"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:33Z"
+    },
+    "LIT::065cb24039aa": {
+      "record_id": "LIT::065cb24039aa",
+      "source": {
+        "source_id": "LIT::10.1093/bioinformatics/btag704",
+        "source_type": "literature",
+        "identifier": "10.1093/bioinformatics/btag704",
+        "sha256_or_version": "2026",
+        "title": "ShadoNet: a cell detection and classification framework for Ki-67 pathology images.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1093/bioinformatics/btag704) with metadata."
+      },
+      "title": "ShadoNet: a cell detection and classification framework for Ki-67 pathology images.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <h4>Motivation</h4>Accurate detection and classification of individual cells are essential for quantitative histopathology. In Ki-67-based tumor grading, the clinically relevant index is calculated from immunopositive and immunonegative tumor cells, while non-tumor cells should be excluded. This is challenging because Ki-67-stained tumor regions often contain a heterogeneous mixture of immunopositive tumor cells, immunonegative tumor cells, and non-tumor cells. Here, we study cell detection and classification in Ki-67-stained histopathology images to support grading of pancreatic neuroendocrin (Ghasemi M, Xing F, Cornish TC, Ghosh D, Bian J, Zhang X.;  2026; 10.1093/bioinformatics/btag704).",
+      "structured_facts": {
+        "pmid": "42803439",
+        "doi": "10.1093/bioinformatics/btag704",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Ghasemi M, Xing F, Cornish TC, Ghosh D, Bian J, Zhang X.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42803439",
+        "10.1093/bioinformatics/btag704"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:33Z"
+    },
+    "LIT::8c1b89853805": {
+      "record_id": "LIT::8c1b89853805",
+      "source": {
+        "source_id": "LIT::10.1038/s44320-026-00215-8",
+        "source_type": "literature",
+        "identifier": "10.1038/s44320-026-00215-8",
+        "sha256_or_version": "2026",
+        "title": "Cross-species insights from ART-D to uncover evolutionarily conserved oncogenic mechanisms.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1038/s44320-026-00215-8) with metadata."
+      },
+      "title": "Cross-species insights from ART-D to uncover evolutionarily conserved oncogenic mechanisms.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Cancer arises from oncogenic clones, yet the dynamic mechanisms driving their stepwise evolution toward malignancy remain incompletely understood. Here, we establish the Atlas of Ras-driven Tumors in Drosophila (ART-D), a systematic, cross-species platform that dissects the molecular and phenotypic trajectories of tumorigenesis across ten genetically defined Ras<sup>V12</sup>-driven models. By integrating longitudinal phenotypic profiling, we define three conserved stages of tumor development-initiation, promotion, and progression-distinguished by distinct shifts in tumor burden and tumor-indu (Guo Y, Zheng J, Wu Y, Zhao K, Lv D, Liu W, Wang M, Lu JY, Xu W, Wang X, Ma X.;  2026; 10.1038/s44320-026-00215-8).",
+      "structured_facts": {
+        "pmid": "42135514",
+        "doi": "10.1038/s44320-026-00215-8",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Guo Y, Zheng J, Wu Y, Zhao K, Lv D, Liu W, Wang M, Lu JY, Xu W, Wang X, Ma X.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42135514",
+        "10.1038/s44320-026-00215-8"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:35Z"
+    },
+    "LIT::2c6cc3974ccd": {
+      "record_id": "LIT::2c6cc3974ccd",
+      "source": {
+        "source_id": "LIT::10.3390/biomedicines14112474",
+        "source_type": "literature",
+        "identifier": "10.3390/biomedicines14112474",
+        "sha256_or_version": "2026",
+        "title": "Clinically Relevant Genomic Findings in Routine Oncology Practice: A 31-Gene Pan-Cancer Analysis Benchmarked Against MSK-IMPACT 50K.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.3390/biomedicines14112474) with metadata."
+      },
+      "title": "Clinically Relevant Genomic Findings in Routine Oncology Practice: A 31-Gene Pan-Cancer Analysis Benchmarked Against MSK-IMPACT 50K.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <b>Background/Objectives:</b> Real-world genomic profiling can identify clinically relevant alterations, but observed frequencies and therapeutic relevance depend on assay design, diagnostic resolution, and cohort composition. We characterized a routine-practice solid-tumor cohort and benchmarked genomic patterns against MSK-IMPACT 50K. <b>Methods:</b> This retrospective study included 3018 patients and 3187 sequencing sample identifiers analyzed by targeted panels or exome sequencing at the National Medical Research Radiological Centre in 2021-2026. Diagnoses were harmonized using OncoTree. T (Shatalov PA, Kirillova EA, Veselovsky EM, Traspov AA, Raygorodskaya MP, Revkova MA, Bagdasarova DV, Leukhina IA, Shinkarkina AP, Murzaeva AV, Surkova VS, Filimonov NM, Trukhanova MK, Kaprin AD, Shegai PV.;  2026; 10.3390/biomedicines14112474).",
+      "structured_facts": {
+        "pmid": "43087729",
+        "doi": "10.3390/biomedicines14112474",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Shatalov PA, Kirillova EA, Veselovsky EM, Traspov AA, Raygorodskaya MP, Revkova MA, Bagdasarova DV, Leukhina IA, Shinkarkina AP, Murzaeva AV, Surkova VS, Filimonov NM, Trukhanova MK, Kaprin AD, Shegai PV.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "43087729",
+        "10.3390/biomedicines14112474"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:36Z"
+    },
+    "LIT::ffdcc250ce4c": {
+      "record_id": "LIT::ffdcc250ce4c",
+      "source": {
+        "source_id": "LIT::10.1038/s41698-026-01566-z",
+        "source_type": "literature",
+        "identifier": "10.1038/s41698-026-01566-z",
+        "sha256_or_version": "2026",
+        "title": "PTCH1 mutations and tumor-agnostic clinical outcomes with hedgehog pathway inhibitors across cancer types.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1038/s41698-026-01566-z) with metadata."
+      },
+      "title": "PTCH1 mutations and tumor-agnostic clinical outcomes with hedgehog pathway inhibitors across cancer types.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Loss-of-function (LOF) alterations in PTCH1 are a hallmark of basal cell carcinoma (BCC) and drive activation of the Hedgehog (Hh) signaling pathway. Hh inhibitors are approved to treat advanced BCC, but little is known about the frequency, biology, and treatment of PTCH1 alterations in other cancers. We analyzed PTCH1 LOF alterations across diverse solid tumors and evaluated outcomes of patients with non-BCC tumors who received Hh inhibitors. Among 121,490 tumor samples, 2064 (1.7%) harbored PTCH1 LOF alterations. Among 13 patients with non-BCC tumors treated with an Hh inhibitor, the respons (Desilets A, Repetto M, Yang SR, Chen MF, Novak B, Cocco E, Velilla C, Kemel Y, Selenica P, Richards A, Donoghue MTA, Liu D, Rosen E, Khurram A, Weigelt B, Li BT, Yaeger R, Ladanyi M, Bandlamudi C, Liu YL, Carlo MI, Banaszak LG, Latham A, Stadler ZK, Offit K, Mandelker D, Ho AL, Drilon A, Murciano-Goroff YR.;  2026; 10.1038/s41698-026-01566-z).",
+      "structured_facts": {
+        "pmid": "42469412",
+        "doi": "10.1038/s41698-026-01566-z",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Desilets A, Repetto M, Yang SR, Chen MF, Novak B, Cocco E, Velilla C, Kemel Y, Selenica P, Richards A, Donoghue MTA, Liu D, Rosen E, Khurram A, Weigelt B, Li BT, Yaeger R, Ladanyi M, Bandlamudi C, Liu YL, Carlo MI, Banaszak LG, Latham A, Stadler ZK, Offit K, Mandelker D, Ho AL, Drilon A, Murciano-Goroff YR.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42469412",
+        "10.1038/s41698-026-01566-z"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:36Z"
     }
   },
   "claims": {
@@ -5333,1335 +5873,1470 @@
   "revision_chain": [
     {
       "seq": 1,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::h1_1_report",
       "prev_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-      "payload_sha256": "b107091fd2a56850a0636590ccb4d8285fd0eb7215cf98433004dc8e5649173b",
-      "entry_sha256": "658cc290e9e1b73a464e9de28dac8260be906f26b395848a5b0107fa5f5fcb7b"
+      "payload_sha256": "21c0ca6f56f32f30d42ca2b4c2247c5f788dc2ebf9d9ff6a31bdbe01fa3cf3ff",
+      "entry_sha256": "87921e1bf9e5ea5565184d1f19e9fe5ae9eb90c415a552c3aac81fb9e5af030c"
     },
     {
       "seq": 2,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::h1_2_report",
-      "prev_sha256": "658cc290e9e1b73a464e9de28dac8260be906f26b395848a5b0107fa5f5fcb7b",
-      "payload_sha256": "8d91eb02a9d23ed78cac6b358f5147b8d69de287075ecb5eedfb58dab234f910",
-      "entry_sha256": "14ca68bf821a22197bd9833fc51780d534ee59f12736258c1460f4c1b61653b5"
+      "prev_sha256": "87921e1bf9e5ea5565184d1f19e9fe5ae9eb90c415a552c3aac81fb9e5af030c",
+      "payload_sha256": "cd7386a4ddd242ef2c7817c446154db9cb8ff4371d597be9275fde213f23a65a",
+      "entry_sha256": "a3e8ef1bdceb67274f40f061872d2a70d221bb797de94b7adab0b79c564bc2c2"
     },
     {
       "seq": 3,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::h1_3_report",
-      "prev_sha256": "14ca68bf821a22197bd9833fc51780d534ee59f12736258c1460f4c1b61653b5",
-      "payload_sha256": "24abf2dfd6b406fd59faec0abe1bcd44e9fa5bd2fe4d3ff4365602e06b9feb0f",
-      "entry_sha256": "7f642525b7d15c33285d50934e34a4eb5869786f0ee86d92d492cd2ee4227387"
+      "prev_sha256": "a3e8ef1bdceb67274f40f061872d2a70d221bb797de94b7adab0b79c564bc2c2",
+      "payload_sha256": "92dbd29db77c51afe8a8d4e78c59eda3e014243b50687ac84ea60ff66aaed243",
+      "entry_sha256": "5de2ce407b2a7bad66f788570f0e02bc036aee8737a45a0fddc534275c17f1b2"
     },
     {
       "seq": 4,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::h2_2_identifiability",
-      "prev_sha256": "7f642525b7d15c33285d50934e34a4eb5869786f0ee86d92d492cd2ee4227387",
-      "payload_sha256": "64e835fbf399631c1251fd43e5aeeefe28b88974ef2311fa724816c307c862a9",
-      "entry_sha256": "8afee0c88bfd8c4de6c56b786c42a66f56f6db76026d81204623d8446df0ac77"
+      "prev_sha256": "5de2ce407b2a7bad66f788570f0e02bc036aee8737a45a0fddc534275c17f1b2",
+      "payload_sha256": "81a7c20b2898608f6725f0fc820803250348141c06fe3e89b09b9e61584bfaf7",
+      "entry_sha256": "090ab45cc97e033fad175b66420608935ca2d797f7f90e533d26b54dc28ad44e"
     },
     {
       "seq": 5,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::h2_3_longitudinal_report",
-      "prev_sha256": "8afee0c88bfd8c4de6c56b786c42a66f56f6db76026d81204623d8446df0ac77",
-      "payload_sha256": "5f9b3f56cc18c039c2f5f9a5009f600e6f1345c8bc162956a1254b1a154550a2",
-      "entry_sha256": "32ce49c5ec8a16e8a28126692cd8ab12efa458cd465c78b06ce2d9912e812193"
+      "prev_sha256": "090ab45cc97e033fad175b66420608935ca2d797f7f90e533d26b54dc28ad44e",
+      "payload_sha256": "f3e94cd2148797ab3bab6966ce91a7a16eee85671e9da11bf6fdf01e3e5012b2",
+      "entry_sha256": "ca29b325265bb1d8019da1fe5c0471f07cb282f33949e36530e2b87317295da1"
     },
     {
       "seq": 6,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::h3_3_transport_report",
-      "prev_sha256": "32ce49c5ec8a16e8a28126692cd8ab12efa458cd465c78b06ce2d9912e812193",
-      "payload_sha256": "1f5c3304e9b0334489b990885115ab0282c3d312b3c8bcfb3a6cdd8f7523e34b",
-      "entry_sha256": "7d006a0af87e1d5699023f95f44f59d7ec1d961862bf12119de1b0e175fb336c"
+      "prev_sha256": "ca29b325265bb1d8019da1fe5c0471f07cb282f33949e36530e2b87317295da1",
+      "payload_sha256": "1baa99beb47f69f9339730a3b32ba6fb3db9e1a8d0052e7e6be275e033fcd024",
+      "entry_sha256": "aae6ba5e7bef1546ac6958b4d98106774c86c36078d7b59bb6feb8227f6b5d60"
     },
     {
       "seq": 7,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::h4_1_causal_gating_report",
-      "prev_sha256": "7d006a0af87e1d5699023f95f44f59d7ec1d961862bf12119de1b0e175fb336c",
-      "payload_sha256": "f6cd0f6347dc6d804c5a39517e360758792a449dc7b4dd66a254e2298db81b25",
-      "entry_sha256": "1844008bf75b0e61444097858f6d534c3a8e8d9baf08c6c17f57233a28f1e03f"
+      "prev_sha256": "aae6ba5e7bef1546ac6958b4d98106774c86c36078d7b59bb6feb8227f6b5d60",
+      "payload_sha256": "119352fa2039d6c8d2294063272369505ea410e8425bc327f07b25773e4e0be0",
+      "entry_sha256": "6a01f356dd854a862c491079532069303d9271fb7c640bb0c356bd1741a10fac"
     },
     {
       "seq": 8,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::h4_2_policy_report",
-      "prev_sha256": "1844008bf75b0e61444097858f6d534c3a8e8d9baf08c6c17f57233a28f1e03f",
-      "payload_sha256": "f771c46504ae593c3dd2e7565c23bc8aa6934c1c677c46a022cc6c1e5ea64745",
-      "entry_sha256": "0d48b9cd251eb0e8ecb148464eef58958a71337251d91be86d3a892a4afb1fa3"
+      "prev_sha256": "6a01f356dd854a862c491079532069303d9271fb7c640bb0c356bd1741a10fac",
+      "payload_sha256": "6ec3de2689e51071437905f9bb72cb2beccbb977bab8601295441ca8490b1e61",
+      "entry_sha256": "379b4c8650e43798d37cb6bb323dd0f86d20a30ab59fe2a7d80b849e8a6a1df3"
     },
     {
       "seq": 9,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::h4_3_policy_report",
-      "prev_sha256": "0d48b9cd251eb0e8ecb148464eef58958a71337251d91be86d3a892a4afb1fa3",
-      "payload_sha256": "1d1c45f4b67895e7f89f27ab99b907867ca791b73634b666c164c5633b880a2c",
-      "entry_sha256": "237968b10ee746f8251e92f6d127b8d18ade54124be1cd370c27c6d90971c859"
+      "prev_sha256": "379b4c8650e43798d37cb6bb323dd0f86d20a30ab59fe2a7d80b849e8a6a1df3",
+      "payload_sha256": "043974485359e43769c839ab9006af2073af42f9bc2971bba5ba7f70cb08317a",
+      "entry_sha256": "187ee62734bd036aac98042b7882d352d946ed9c7587f68e80ed28c313f172ef"
     },
     {
       "seq": 10,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::p4_h1_1_report",
-      "prev_sha256": "237968b10ee746f8251e92f6d127b8d18ade54124be1cd370c27c6d90971c859",
-      "payload_sha256": "1483752345bbc89a498d030d20d4f0fc77de7600cb79a5625567c9bf36435a50",
-      "entry_sha256": "979278635d2dd5bd216787d89d4385a6599763339a625153e7f69e5e814fb5e1"
+      "prev_sha256": "187ee62734bd036aac98042b7882d352d946ed9c7587f68e80ed28c313f172ef",
+      "payload_sha256": "e3bb8f20076263a06a0ff7c7659ccdf190f1fc3e0566dbb926bbe624e3a1743e",
+      "entry_sha256": "f8da30686393a1c519230ff9462b5d1b7ed018407b6203efdb9b893e38c40f9c"
     },
     {
       "seq": 11,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::p4_h1_2_slidegraph_report",
-      "prev_sha256": "979278635d2dd5bd216787d89d4385a6599763339a625153e7f69e5e814fb5e1",
-      "payload_sha256": "3adaa7629c6213473617ff84f2679769a8e2542105d80a021352890af330a4db",
-      "entry_sha256": "2a394fda8b271fdb9ea328deffe6d6a84e7a6f103c6361218b42ff96e39b4aae"
+      "prev_sha256": "f8da30686393a1c519230ff9462b5d1b7ed018407b6203efdb9b893e38c40f9c",
+      "payload_sha256": "f219044cd8e1ad1fb65c0bfc55147e46b9995aeefb827c38c50cc3b4c5137146",
+      "entry_sha256": "895ab3ad822e7aa3f257e4e714c21829408b31828e2d673135d9c21c43283130"
     },
     {
       "seq": 12,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::p4_h2_1_longitudinal_report",
-      "prev_sha256": "2a394fda8b271fdb9ea328deffe6d6a84e7a6f103c6361218b42ff96e39b4aae",
-      "payload_sha256": "c76c1fd383e1f57770fa909583c05192a75feaa449811fd9bfecac4d7c630376",
-      "entry_sha256": "ba291cfeb21883824be68f49b84e2beba7a36791fee2d8a97cec60567e844071"
+      "prev_sha256": "895ab3ad822e7aa3f257e4e714c21829408b31828e2d673135d9c21c43283130",
+      "payload_sha256": "de497f005575fdabfbcc6288cedf4362049089abd9f458f1eb0e28f6dc682bb7",
+      "entry_sha256": "0b5667165834dd28149a73f7ff4ed6445e2f8b4282500cedeca141c88f0ca59f"
     },
     {
       "seq": 13,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::p4_longitudinal_cohort_feasibility",
-      "prev_sha256": "ba291cfeb21883824be68f49b84e2beba7a36791fee2d8a97cec60567e844071",
-      "payload_sha256": "e441383ac6ebbdd6e4c8f8912bd4884bc121a64d97a1a442f6181d56492ec42d",
-      "entry_sha256": "9d504fdb9b5243af6b829b849b457fd40942ded119b9745b9ec4cbc1a6b5c7db"
+      "prev_sha256": "0b5667165834dd28149a73f7ff4ed6445e2f8b4282500cedeca141c88f0ca59f",
+      "payload_sha256": "35c55fb1702273a8f4f235cb671d758fba290aa56581aa521b69ce007a601cc0",
+      "entry_sha256": "ea515cd9487536761ace7c4599c7b5d50c8fe6ea06c458971cd88da21f99b2a6"
     },
     {
       "seq": 14,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::p4_h2_2_reduced_ode_identifiability",
-      "prev_sha256": "9d504fdb9b5243af6b829b849b457fd40942ded119b9745b9ec4cbc1a6b5c7db",
-      "payload_sha256": "45360e59ad4ceeb5dedf114ce4b785747050f08141704bac82ce946c1fbacbb4",
-      "entry_sha256": "e771ad809c3976a2b085caced6372e18dfd6288ebc17eefb6db869c94830408d"
+      "prev_sha256": "ea515cd9487536761ace7c4599c7b5d50c8fe6ea06c458971cd88da21f99b2a6",
+      "payload_sha256": "cc263d63eb0afd482dbf409fc203656978238c0aed6dabc8b670b80da0419f6d",
+      "entry_sha256": "aa336fd3ee4d794bbbf0a14dd8782701c0a77a0745b7d31e25a3e3beed80214c"
     },
     {
       "seq": 15,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::p4_h3_1_molecular_report",
-      "prev_sha256": "e771ad809c3976a2b085caced6372e18dfd6288ebc17eefb6db869c94830408d",
-      "payload_sha256": "ea3961e307ff4adfac79611794bb52ebd2394ead568d257a8103e833cb1d36e8",
-      "entry_sha256": "c64ac5eb49aa05d03d05b6d3839e5c264baabf9d79a4e6ee546fa8f7b4bd6a10"
+      "prev_sha256": "aa336fd3ee4d794bbbf0a14dd8782701c0a77a0745b7d31e25a3e3beed80214c",
+      "payload_sha256": "792d5efedf0d1c7491119380b3c28740486006232fd3226f5dbfd9de14db0502",
+      "entry_sha256": "783a86fa40a6c6f58d0e9a839e28b9f700f6c3b00456465d29c793b0fbea3d29"
     },
     {
       "seq": 16,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::p4_h3_2_transport_report",
-      "prev_sha256": "c64ac5eb49aa05d03d05b6d3839e5c264baabf9d79a4e6ee546fa8f7b4bd6a10",
-      "payload_sha256": "2102000317a1c2e628e6f0df3a2815f570a1ef059085ec7a5f3300c255918876",
-      "entry_sha256": "b217b655cb529e0bc682af4140436eac3d63d751fe51dad8d3840c156c1a56f8"
+      "prev_sha256": "783a86fa40a6c6f58d0e9a839e28b9f700f6c3b00456465d29c793b0fbea3d29",
+      "payload_sha256": "bec4aeff3133ee05c7600bbe805a122c158ec8da3a12c50cc44a9fe11ab4d14b",
+      "entry_sha256": "dc0b7b6ac1da68d005619dd9b204686b7d498786f355b059b026fae589032de6"
     },
     {
       "seq": 17,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "ATHENA::p4_h4_1_twin_verification",
-      "prev_sha256": "b217b655cb529e0bc682af4140436eac3d63d751fe51dad8d3840c156c1a56f8",
-      "payload_sha256": "aeaa274aa2f6a635fe26f2a366e2e682998b0a41ffb742053fc28c8821d9665d",
-      "entry_sha256": "96e6308a465e902d75cc4c2911fd31969af4a1a22d9385dbb7c7a0a94ea58a8d"
+      "prev_sha256": "dc0b7b6ac1da68d005619dd9b204686b7d498786f355b059b026fae589032de6",
+      "payload_sha256": "860aa425c2b1d915dbe5ba3439afa5314dd1e092ca28fc6d68ea521e2b04ab79",
+      "entry_sha256": "06e6a6f940913eb5ae11c0eadd4a059849e57a561846b67722e21b8c064883e6"
     },
     {
       "seq": 18,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::BASELINE-V2.4",
-      "prev_sha256": "96e6308a465e902d75cc4c2911fd31969af4a1a22d9385dbb7c7a0a94ea58a8d",
-      "payload_sha256": "c3e2d43110d554000491d86117cb85b75b4f1f94ceaed21e7a404c8836c27303",
-      "entry_sha256": "dbbb7783802f0a9ee78186db7cb3e0468d31a88add18cebee16a33b5751eb7a3"
+      "prev_sha256": "06e6a6f940913eb5ae11c0eadd4a059849e57a561846b67722e21b8c064883e6",
+      "payload_sha256": "871b4919f9b6dec6558fdcd4aa6814692025105e7ef59d9c7ab1b497dcdb9068",
+      "entry_sha256": "f1772e326a4af9e7425e074a1f0864cca011fd2d3a20c89c442afd1268e7aec6"
     },
     {
       "seq": 19,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H1.1",
-      "prev_sha256": "dbbb7783802f0a9ee78186db7cb3e0468d31a88add18cebee16a33b5751eb7a3",
-      "payload_sha256": "83b1284f7e6a4adbe70890a81bb830a1345aaeccbe915dbfd7dd9be783311148",
-      "entry_sha256": "e904b532f755c9adb32e50247dc3aa485368c565d453c4f5b8a5628826db24d8"
+      "prev_sha256": "f1772e326a4af9e7425e074a1f0864cca011fd2d3a20c89c442afd1268e7aec6",
+      "payload_sha256": "aed5c8506c2871ba801c615224ec893fae85a82ed1d4fe3857adda4aa032577c",
+      "entry_sha256": "9533e310db5757244f8cc743af88abb806bd88211932f1f974b6239aa6d06082"
     },
     {
       "seq": 20,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H1.2",
-      "prev_sha256": "e904b532f755c9adb32e50247dc3aa485368c565d453c4f5b8a5628826db24d8",
-      "payload_sha256": "00f5ac90320f3ae0aade9e34d56a4507ee08697ed86081745ec5d5e8d152222b",
-      "entry_sha256": "76111fff6af817789257a40d100a2baac2f49d4750bb4ebdb6c0a6547b9aa317"
+      "prev_sha256": "9533e310db5757244f8cc743af88abb806bd88211932f1f974b6239aa6d06082",
+      "payload_sha256": "55e619f62e07a158fb43722fd29e042686156ca0bf248700361882218697fa81",
+      "entry_sha256": "404c85e3eee6316258e12a45cc5a9f05a41ac6525d0c32208d164b897f4e2d85"
     },
     {
       "seq": 21,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H1.3",
-      "prev_sha256": "76111fff6af817789257a40d100a2baac2f49d4750bb4ebdb6c0a6547b9aa317",
-      "payload_sha256": "d7ab48d8967546c94fb05d37e88039d871f84f5092da8cd773642abf9e3dcaf1",
-      "entry_sha256": "fae45ffff819f6210a4470f5de63f3fdad5f62de777b50cb9caa1111a10e1198"
+      "prev_sha256": "404c85e3eee6316258e12a45cc5a9f05a41ac6525d0c32208d164b897f4e2d85",
+      "payload_sha256": "92dc410a356c55ae5efe163548e58cebbd141a979b79f8b33f9372ece9939506",
+      "entry_sha256": "71153d62c43f1074a3ed8476eceb6e850f84aa33cabeb93a83c8f1be0d8115ed"
     },
     {
       "seq": 22,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H1.4",
-      "prev_sha256": "fae45ffff819f6210a4470f5de63f3fdad5f62de777b50cb9caa1111a10e1198",
-      "payload_sha256": "5c3639ea149cd312c701f081a604955b2b52fe94a42aeab732b5acfad8bf1bc6",
-      "entry_sha256": "b875462184712658f478827153c997b7af3d8111d291c12efb053f61eb54ab4f"
+      "prev_sha256": "71153d62c43f1074a3ed8476eceb6e850f84aa33cabeb93a83c8f1be0d8115ed",
+      "payload_sha256": "bd68d5ff6247ed7633002eaa896d8b0a886afbcf00a9c47a989e056abb2af84f",
+      "entry_sha256": "cbaa20e5a3c4c71e45a39526de80890189b0fb2fdcee3c4e5bdf592a6d3db44e"
     },
     {
       "seq": 23,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H2.1",
-      "prev_sha256": "b875462184712658f478827153c997b7af3d8111d291c12efb053f61eb54ab4f",
-      "payload_sha256": "8d71beb4821243e6cfc6e176eaa101a794d81e61e3c0b180ecb64f39fcfe20fc",
-      "entry_sha256": "cc4af10b1ac775e3bb56e15f5254feb4105457c94011d46c38563e11bd944b84"
+      "prev_sha256": "cbaa20e5a3c4c71e45a39526de80890189b0fb2fdcee3c4e5bdf592a6d3db44e",
+      "payload_sha256": "01d4bd4f0239190f4def513988e4ef652ae3ca2a18abae82e56d854e01415527",
+      "entry_sha256": "8f4127a2cdb0738c154069871a5b82d4a8c05fadb133b29a77fbc1b093b4ad70"
     },
     {
       "seq": 24,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H2.2",
-      "prev_sha256": "cc4af10b1ac775e3bb56e15f5254feb4105457c94011d46c38563e11bd944b84",
-      "payload_sha256": "ebcfddb56301f975c9885448713b9afacfab5ec1f8635fba62a8d9f25646fdb5",
-      "entry_sha256": "4f69412b7f9b51abf33b8b2839dbfba2131a469327e791dd91aa0dd8b4ada513"
+      "prev_sha256": "8f4127a2cdb0738c154069871a5b82d4a8c05fadb133b29a77fbc1b093b4ad70",
+      "payload_sha256": "59bc48260fe528038e201068b1823b8e99d32d8e582704f7e3cf88d8881cc0d9",
+      "entry_sha256": "220c94c17d81d6cb3e65ab27ac1a5e8e3e34b8249bda5f808b6be50bba2693e1"
     },
     {
       "seq": 25,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H2.3",
-      "prev_sha256": "4f69412b7f9b51abf33b8b2839dbfba2131a469327e791dd91aa0dd8b4ada513",
-      "payload_sha256": "2dcbaadfc77c9a2b21f56873f388222753de73c6b292384c23ee50387a937193",
-      "entry_sha256": "f92af157388eda2c13837551567a87894de608aa2da70feb0689cbf43c738bf6"
+      "prev_sha256": "220c94c17d81d6cb3e65ab27ac1a5e8e3e34b8249bda5f808b6be50bba2693e1",
+      "payload_sha256": "a94f63a40e6434a0d2d46ec47189738439e10fdbacbdf03bf3aa86cc62aded10",
+      "entry_sha256": "2e09ed1eb6e1aedd8d2b8a02fb451659b9db1a5b3479b591e747029b4308123a"
     },
     {
       "seq": 26,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H3.1",
-      "prev_sha256": "f92af157388eda2c13837551567a87894de608aa2da70feb0689cbf43c738bf6",
-      "payload_sha256": "e305e362785ef35e6016a09ca7d422cc5baad9cd0e3853a4a564a40220963609",
-      "entry_sha256": "e08e41f073fe9c63c6254b8d46fe797cae4563c605aca3416ade23049112baa8"
+      "prev_sha256": "2e09ed1eb6e1aedd8d2b8a02fb451659b9db1a5b3479b591e747029b4308123a",
+      "payload_sha256": "21ac3178b598bc2d35f0cc28205e400712c737ed7d9050f725e9fbbdd239447d",
+      "entry_sha256": "9739769c6959d502f361d4db7681f63402c7e71daa0c64d69d03d0d63df80ba1"
     },
     {
       "seq": 27,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H3.2",
-      "prev_sha256": "e08e41f073fe9c63c6254b8d46fe797cae4563c605aca3416ade23049112baa8",
-      "payload_sha256": "18fd187e4977f65af82a415989622f8ff0f2cda962dc267bdd4ea10aa72f97b0",
-      "entry_sha256": "7370176d8bab44ccfbf9d7e798599ac1864a02c8793ae0987b4ee11abd397c35"
+      "prev_sha256": "9739769c6959d502f361d4db7681f63402c7e71daa0c64d69d03d0d63df80ba1",
+      "payload_sha256": "c027fca4dad01204c9931d8786a1ad40d08e81bc074708b335a210d89b6c1ad4",
+      "entry_sha256": "654f4bef3ddd34e07ef71355d23ac06e884af28eda8152a96afb0e3bc6026711"
     },
     {
       "seq": 28,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H3.3",
-      "prev_sha256": "7370176d8bab44ccfbf9d7e798599ac1864a02c8793ae0987b4ee11abd397c35",
-      "payload_sha256": "c744ed609262b1b31b479fe51fa47d57c15f84e309639b1824e7aae9f211d79b",
-      "entry_sha256": "6f8076b0f3b28953c8826c7813a8f7c5ab0dc7d20acf640dec98cbf57f3cefe0"
+      "prev_sha256": "654f4bef3ddd34e07ef71355d23ac06e884af28eda8152a96afb0e3bc6026711",
+      "payload_sha256": "6715cde69250bd4d501a111df60e926786321cfbb5d5fd8513289574366b4e2e",
+      "entry_sha256": "1b261d1efcaf2127af4896248c92419a3f181025ed180b11bdfa68e33b3ec7e0"
     },
     {
       "seq": 29,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H4.1",
-      "prev_sha256": "6f8076b0f3b28953c8826c7813a8f7c5ab0dc7d20acf640dec98cbf57f3cefe0",
-      "payload_sha256": "7388a98dcbc5ba7cc2ee1791fd602028f8c8410d154d3f273ba01f5be4e9cb17",
-      "entry_sha256": "aa8e027210319d340c9af591d08ff6d0238e8873c1905670887a42e3ce6fd8a8"
+      "prev_sha256": "1b261d1efcaf2127af4896248c92419a3f181025ed180b11bdfa68e33b3ec7e0",
+      "payload_sha256": "7463ae792a4eac467363cc7231d7c5c8b83a26a67b5cecfde1e1d5a3c2d76539",
+      "entry_sha256": "cb4efa86e9a94c3fe4eb2042fe0c8353cc9b75f610c3e92ca23a183953dd67d5"
     },
     {
       "seq": 30,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H4.2",
-      "prev_sha256": "aa8e027210319d340c9af591d08ff6d0238e8873c1905670887a42e3ce6fd8a8",
-      "payload_sha256": "dbfd69a4a32a8a6380fa4ab0180f3094a051afd1ba42ea669d5054bef4501ad7",
-      "entry_sha256": "0c8de4af0f7a165aef4818c93d037c3aecf8d5beb48457ef7c40f58f4d4189cd"
+      "prev_sha256": "cb4efa86e9a94c3fe4eb2042fe0c8353cc9b75f610c3e92ca23a183953dd67d5",
+      "payload_sha256": "7cbeb8bc675c2d58100e595b7c209b0ea8ba029180cf7d96b5a7b7116d7a7508",
+      "entry_sha256": "155f2efd94c17844594925732c428c89e795ab6f356b85fc6b034abff129f9bb"
     },
     {
       "seq": 31,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H4.3",
-      "prev_sha256": "0c8de4af0f7a165aef4818c93d037c3aecf8d5beb48457ef7c40f58f4d4189cd",
-      "payload_sha256": "3df540f4843aaaa30a7ad2004819b365d934bd134d3180928039d2d96a81e82c",
-      "entry_sha256": "59922d93877911711c65226dc669568141d45e98e9eeed86ad7aabd7f83e2db5"
+      "prev_sha256": "155f2efd94c17844594925732c428c89e795ab6f356b85fc6b034abff129f9bb",
+      "payload_sha256": "1642ea14683d1e99184af69fccdbfe3529f9f622f2a0bc557bf8f310d8480772",
+      "entry_sha256": "c6a93fa789b68f3dc67b7039f629962926257586f0e5ff1fd057129d2fcc1db2"
     },
     {
       "seq": 32,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::H5.1",
-      "prev_sha256": "59922d93877911711c65226dc669568141d45e98e9eeed86ad7aabd7f83e2db5",
-      "payload_sha256": "3f5abddd227d9e480d2875143652123db7b1f8c349137ec37aa700e69c9bf3f6",
-      "entry_sha256": "648e72d0f583a9dd6dbbcef045a832449fde9c74852c0bbfcb5b28d7c4d0b730"
+      "prev_sha256": "c6a93fa789b68f3dc67b7039f629962926257586f0e5ff1fd057129d2fcc1db2",
+      "payload_sha256": "486548c73b3f915c573de72ab719796b8bb562207aaba7fa649f2707f22da14d",
+      "entry_sha256": "bb636df2b33a54317aa5bc35b836c5786926789a6b08727f49f06321e3726690"
     },
     {
       "seq": 33,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::P4-H1.1",
-      "prev_sha256": "648e72d0f583a9dd6dbbcef045a832449fde9c74852c0bbfcb5b28d7c4d0b730",
-      "payload_sha256": "aa1fda838aeb7d6c08442cd2043114e49497bf19bddd9b843cbed109d71bf285",
-      "entry_sha256": "77014141fe5a412c0bada8c06a47012d21873eac8fb19738a460718f4088aa31"
+      "prev_sha256": "bb636df2b33a54317aa5bc35b836c5786926789a6b08727f49f06321e3726690",
+      "payload_sha256": "4a0d21492a709f3538c9492b8775515de6e862fb1dbc73dde9bf82210fe3074f",
+      "entry_sha256": "05944761589df17464450287179e5807040defe6092cec2cc9f045fa24ea8ae2"
     },
     {
       "seq": 34,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::P4-H1.2",
-      "prev_sha256": "77014141fe5a412c0bada8c06a47012d21873eac8fb19738a460718f4088aa31",
-      "payload_sha256": "0ff54bb2be29452f2f3ebed99a248af3b81b57520f02c467cc67860ea356bd54",
-      "entry_sha256": "613efe5bea90d3287d73c9342c4f257668adde892eb106d182e939b566492548"
+      "prev_sha256": "05944761589df17464450287179e5807040defe6092cec2cc9f045fa24ea8ae2",
+      "payload_sha256": "87428c76dfbbbfb310b39429c965529ceea98281aa00143c1f899391ea30a120",
+      "entry_sha256": "ac6ef33ffdf6161ee07a90bf95c6e82442938c36870894f0b37c32a2c3928371"
     },
     {
       "seq": 35,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::P4-H2.1",
-      "prev_sha256": "613efe5bea90d3287d73c9342c4f257668adde892eb106d182e939b566492548",
-      "payload_sha256": "1fba6c5b8ea08ca09b7f805627e080e3c71fa664e21ceaa32f176d54a1f2766c",
-      "entry_sha256": "598ddf71e533fe160cc73b9c0fbbbf15d217bedc2aa48de8654f6c05e2a1ea21"
+      "prev_sha256": "ac6ef33ffdf6161ee07a90bf95c6e82442938c36870894f0b37c32a2c3928371",
+      "payload_sha256": "42287d751598a2707367213c20786a41f444ad38d9bc95da18bc87a10efcac07",
+      "entry_sha256": "754468692bce3152fa9372f07a775a23fb772e9e21ad52beef7e06a57beed736"
     },
     {
       "seq": 36,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::P4-H2.2",
-      "prev_sha256": "598ddf71e533fe160cc73b9c0fbbbf15d217bedc2aa48de8654f6c05e2a1ea21",
-      "payload_sha256": "7b9bb1498cbc874fbaeb87215e702e6ca2b5f2425e1c1385d00fdb287c7a7bf5",
-      "entry_sha256": "f192d9c38d6e8d9c7ef9da087b5a2e9d77f48a88644834f16c5794c3f9387d2e"
+      "prev_sha256": "754468692bce3152fa9372f07a775a23fb772e9e21ad52beef7e06a57beed736",
+      "payload_sha256": "20767165bc853db61d80fe368fb5bb25d4dca278deb903b85b5c3304babc25a7",
+      "entry_sha256": "4364761fafcb7d821ede8f36f5f6f5965301f18dbe753521019a0e4f56b78a97"
     },
     {
       "seq": 37,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::P4-H3.1",
-      "prev_sha256": "f192d9c38d6e8d9c7ef9da087b5a2e9d77f48a88644834f16c5794c3f9387d2e",
-      "payload_sha256": "c2f29c838ab8ea7e357f98e6060a9241293250b9f3277575c414aafb44f4ce9e",
-      "entry_sha256": "726bec0fdec6d72ba40a5a68966dc536ef07487c02380e9d34b766adaa4dbdbe"
+      "prev_sha256": "4364761fafcb7d821ede8f36f5f6f5965301f18dbe753521019a0e4f56b78a97",
+      "payload_sha256": "9c4191b1fd36e5e783bdea0a499725f72b1de4eb41ce9e277458df4c53d36505",
+      "entry_sha256": "94be63eac8358bbfeaaf886de9b0393ed4f0f127c452d7d2ff460aa6f5dc2c58"
     },
     {
       "seq": 38,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::P4-H3.2",
-      "prev_sha256": "726bec0fdec6d72ba40a5a68966dc536ef07487c02380e9d34b766adaa4dbdbe",
-      "payload_sha256": "285de9063844b9a17b5aa52bf918849f1b92f11e23f0f1cf67de5cb774f2fb44",
-      "entry_sha256": "62dc2598b483f094fe9395b35edc3dfce544b551f2522739f93ed0a6f379b859"
+      "prev_sha256": "94be63eac8358bbfeaaf886de9b0393ed4f0f127c452d7d2ff460aa6f5dc2c58",
+      "payload_sha256": "4a7ce6f565ed833d6e7489c5aa586bb320bbb4faba2544e1f76717557c64ab1d",
+      "entry_sha256": "e9f55b62f3f24a9b17e0d120456b0c7dc6d66a57edcce564bbc67be42c67b2fb"
     },
     {
       "seq": 39,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::P4-H4.1",
-      "prev_sha256": "62dc2598b483f094fe9395b35edc3dfce544b551f2522739f93ed0a6f379b859",
-      "payload_sha256": "87a427d2f0a7c5bbbefe6176f41d6db824ff83ea17bd357c9d8e9fc8dcf88749",
-      "entry_sha256": "98dbbc2b3313099336ad31e941612ca776951e22b224fcb68ce106eff938c0f8"
+      "prev_sha256": "e9f55b62f3f24a9b17e0d120456b0c7dc6d66a57edcce564bbc67be42c67b2fb",
+      "payload_sha256": "242cbca2d5fa9b6985f5a1e002a7e517781dcdbec4a14ec650d0c790fc3a91b0",
+      "entry_sha256": "849605b934407f19cc7cba317b689b245071dc70abb575e598b14bb4b377d2d3"
     },
     {
       "seq": 40,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "HYPOTHESIS::P5-H1.1",
-      "prev_sha256": "98dbbc2b3313099336ad31e941612ca776951e22b224fcb68ce106eff938c0f8",
-      "payload_sha256": "434ca37f6329b11b34524e95b70263fc3624d04f2e16af2f17c0dcbe18c82d05",
-      "entry_sha256": "95b858648feea7dae51e03efc9573e960c3c264ed29f8f58cb2c41f3b1841626"
+      "prev_sha256": "849605b934407f19cc7cba317b689b245071dc70abb575e598b14bb4b377d2d3",
+      "payload_sha256": "b45f6dfe9aa98ce0934ee5d546c84a4f8162c8f64f89ca59a477ddd6ff5f2d68",
+      "entry_sha256": "edeb7112558f262dba2a9a18074e33d3f52736f1f164e133461fb1c7cf4dcdfd"
     },
     {
       "seq": 41,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "CAPABILITY::CAUSAL_ESTIMATION_VALIDATED",
-      "prev_sha256": "95b858648feea7dae51e03efc9573e960c3c264ed29f8f58cb2c41f3b1841626",
-      "payload_sha256": "81012849cfcfeb8e0acfb640071e6e71d5e14aab52ea34e352a52f2361f54be8",
-      "entry_sha256": "bc69a93f0690b66cfbb940b329b993ab1a78ed8c94dcee62b2b832e360533c38"
+      "prev_sha256": "edeb7112558f262dba2a9a18074e33d3f52736f1f164e133461fb1c7cf4dcdfd",
+      "payload_sha256": "7efe031282b814ce9e4682c2eeb1b7f170fcb75a34581aa22cf72db08d0e71a4",
+      "entry_sha256": "345b203a78c7d97716080946038b8f39d60b6e5f627310fc621c5fe2199bf12c"
     },
     {
       "seq": 42,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "CAPABILITY::LONGITUDINAL_STATE_FORECAST_VALIDATED",
-      "prev_sha256": "bc69a93f0690b66cfbb940b329b993ab1a78ed8c94dcee62b2b832e360533c38",
-      "payload_sha256": "81d46587a0084bb07a3d97f8c76bd66b6c3364cdd89997cc310bcb3895cf02d4",
-      "entry_sha256": "fe2c289ccdb3822d9e4006e2399c497fe4674dfcc40ce48d45c822a863b6fce9"
+      "prev_sha256": "345b203a78c7d97716080946038b8f39d60b6e5f627310fc621c5fe2199bf12c",
+      "payload_sha256": "44f5f8a9ca69d5055f08bcad13ef80d063a6110b5247a4ac05fb31176f039d3d",
+      "entry_sha256": "7ddadd986b6dd8952f132a4c7a0a67ff82f2b5eb72ec59404c5007602e01b209"
     },
     {
       "seq": 43,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "CAPABILITY::MECHANISTIC_INFERENCE_VALIDATED",
-      "prev_sha256": "fe2c289ccdb3822d9e4006e2399c497fe4674dfcc40ce48d45c822a863b6fce9",
-      "payload_sha256": "e3010a071ef9f667bb1b1ebe736c30f39e4c80dfd9eb341df1d06bccee5aeed0",
-      "entry_sha256": "56a7853ec1ca6dce6021968648f6a4df907cae1b8c9b2fe36a115cd4d2800e7d"
+      "prev_sha256": "7ddadd986b6dd8952f132a4c7a0a67ff82f2b5eb72ec59404c5007602e01b209",
+      "payload_sha256": "c5fd25a576496f71c92b0f409c21893e0a19270a714a1ae63a9e9079127cf8f0",
+      "entry_sha256": "743f4a48a07582a24ce66558fb19fc44db44f6353e681f89bfa4b2d25c57482e"
     },
     {
       "seq": 44,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "CAPABILITY::PATHOLOGY_PHENOTYPING_VALIDATED",
-      "prev_sha256": "56a7853ec1ca6dce6021968648f6a4df907cae1b8c9b2fe36a115cd4d2800e7d",
-      "payload_sha256": "91a5c0d507d9004bf94f0556e749121f6564db5edb8463626b160a15424f2f1d",
-      "entry_sha256": "ff83c1ddb46eb0304080eada19e9f63ae5ae53f3938e17f5db07db5d155ce9ef"
+      "prev_sha256": "743f4a48a07582a24ce66558fb19fc44db44f6353e681f89bfa4b2d25c57482e",
+      "payload_sha256": "6923aca2c51140e171d7a9fdf3261d911fb8e920724a340249c3b320f01cf8d6",
+      "entry_sha256": "ac1aaa6885321afff168a1bbe4cf13a5da93bbbe0a687b82f877159fe94c2f0a"
     },
     {
       "seq": 45,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "CAPABILITY::POLICY_EVALUATION_VALIDATED",
-      "prev_sha256": "ff83c1ddb46eb0304080eada19e9f63ae5ae53f3938e17f5db07db5d155ce9ef",
-      "payload_sha256": "86e04b0c74c772e7b7251b17f21dd2a9401231524b0b1f19ba683e8a6c1ab666",
-      "entry_sha256": "72f544b9d19a8397ac980ebcae3847d048e6ae971ba7c95c3dad092065158319"
+      "prev_sha256": "ac1aaa6885321afff168a1bbe4cf13a5da93bbbe0a687b82f877159fe94c2f0a",
+      "payload_sha256": "c7736f5048faa9bf03c2890f27665f89f6361298f1c8b0029fefb37f1a22408b",
+      "entry_sha256": "7c9bd761770959fa42ce262fb07af1da4fccf982ce64c6d43e17459b35068910"
     },
     {
       "seq": 46,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "CAPABILITY::RESEARCH_ASSISTANT_RESTRICTED",
-      "prev_sha256": "72f544b9d19a8397ac980ebcae3847d048e6ae971ba7c95c3dad092065158319",
-      "payload_sha256": "0abea24b7bba931008e29307826f1e9581982be0db8d8f9eb2c9861fd34d0c07",
-      "entry_sha256": "5327da126f6658f570bafdca3178b156afe4bf9bb27b1aaf135c750192088fb3"
+      "prev_sha256": "7c9bd761770959fa42ce262fb07af1da4fccf982ce64c6d43e17459b35068910",
+      "payload_sha256": "a72b790da1509301c5e2e101535a9dec89e9a969d847deb43a1c05c83d49e916",
+      "entry_sha256": "8ee9b171841150ca35e10f49bcb2a46ad7f5dd363b1dc755d0fe882aebcbcfad"
     },
     {
       "seq": 47,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "CAPABILITY::SCIENTIFIC_AUTONOMY_ENABLED",
-      "prev_sha256": "5327da126f6658f570bafdca3178b156afe4bf9bb27b1aaf135c750192088fb3",
-      "payload_sha256": "99c177ae3257da5422f11a96285d0d06f1d9b91ae20f8aba3015b710337eb7fe",
-      "entry_sha256": "22e4151ed057a6184a7e731c01fbb0b7840c83bdb432aaaae6db417f29cea513"
+      "prev_sha256": "8ee9b171841150ca35e10f49bcb2a46ad7f5dd363b1dc755d0fe882aebcbcfad",
+      "payload_sha256": "2282bf0dc21198ffff1b9502fdd338c91c42ac0e2d7f7bdd9efb78db1eb0ffbc",
+      "entry_sha256": "ac2af0dbbcbd3e9fa8f816526d1c4de7ca39880ddcf08ae742b120aad197ea77"
     },
     {
       "seq": 48,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "CAPABILITY::SPATIAL_REPRESENTATION_VALIDATED",
-      "prev_sha256": "22e4151ed057a6184a7e731c01fbb0b7840c83bdb432aaaae6db417f29cea513",
-      "payload_sha256": "8429656169f4b54369a07928d3f039e98210335b33a594249a4ec2a1fe286552",
-      "entry_sha256": "e49e12b2fe14550e0b6de45d91fe4a39e7898b8e6d2b78598516c1de5ced7fb8"
+      "prev_sha256": "ac2af0dbbcbd3e9fa8f816526d1c4de7ca39880ddcf08ae742b120aad197ea77",
+      "payload_sha256": "1d38853aaf0c9b072c712d9b93eb2dacdab10f531204a036db0e455539683c00",
+      "entry_sha256": "06fbb220efeb9c27336a81644dd032e580d8d038777c1cb37f28b35bda096068"
     },
     {
       "seq": 49,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "CAPABILITY::SURVIVAL_TRANSPORT_VALIDATED",
-      "prev_sha256": "e49e12b2fe14550e0b6de45d91fe4a39e7898b8e6d2b78598516c1de5ced7fb8",
-      "payload_sha256": "9a805dd1eedad077982dee4a078491e2e5738730ec20ed78205f867b4089ea75",
-      "entry_sha256": "63ca45f2eb98fb7787032ffaca0775989255eaa770ede39fccf07d9fb7f61be0"
+      "prev_sha256": "06fbb220efeb9c27336a81644dd032e580d8d038777c1cb37f28b35bda096068",
+      "payload_sha256": "8885d780876238bd97691a31a47cf257f76433ccf599fd8b846f203745b75ad1",
+      "entry_sha256": "038578c020f345e0e9ac76c76213d40836f4bc7f817fb8c8d15d7d1b27c66a20"
     },
     {
       "seq": 50,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::000::PHENO::Neoplastic::RESIDES_IN_COMPARTMENT::COMP::Tumour",
-      "prev_sha256": "63ca45f2eb98fb7787032ffaca0775989255eaa770ede39fccf07d9fb7f61be0",
+      "prev_sha256": "038578c020f345e0e9ac76c76213d40836f4bc7f817fb8c8d15d7d1b27c66a20",
       "payload_sha256": "5fd03bc46ef9c174f1db7ef3d5d97a283da233aa9675ca5a11bbcfb9c8c4e421",
-      "entry_sha256": "921f1e8de5d72fecdf1b710edec694f832e31e0499c9b9089ecd46bdfb3a6f65"
+      "entry_sha256": "6652af5acc404906a846c07a44ac06d9f8ce8c1527e543be3ab798b4133575af"
     },
     {
       "seq": 51,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::001::PHENO::Inflammatory::RESIDES_IN_COMPARTMENT::COMP::Immune",
-      "prev_sha256": "921f1e8de5d72fecdf1b710edec694f832e31e0499c9b9089ecd46bdfb3a6f65",
+      "prev_sha256": "6652af5acc404906a846c07a44ac06d9f8ce8c1527e543be3ab798b4133575af",
       "payload_sha256": "aa7a1917c0ab30d0f0b3e93a96230b25180e26a1dcce5bc0ea2be66da4309ae2",
-      "entry_sha256": "47eaeb3bf0b674b48f9ab573d4a7c3e4c16156de37d80aaba364ad2cecd6bcd8"
+      "entry_sha256": "cea9504be32b1480527aaca349310ba36dae25ba52d5927e4a4a5b3682814fb4"
     },
     {
       "seq": 52,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::002::PHENO::Connective::RESIDES_IN_COMPARTMENT::COMP::Stroma",
-      "prev_sha256": "47eaeb3bf0b674b48f9ab573d4a7c3e4c16156de37d80aaba364ad2cecd6bcd8",
+      "prev_sha256": "cea9504be32b1480527aaca349310ba36dae25ba52d5927e4a4a5b3682814fb4",
       "payload_sha256": "58dc0e6b04c969e65c5710469a2f1755d605ea54738087dacfeb4be3833c94d9",
-      "entry_sha256": "80cdee4ee31868b1d15e4a71e7c61fd908e6ad71ca1f4c84d6c52196bd765577"
+      "entry_sha256": "e7373b21f65eea58a5c0cee57373aff87bb574fb66b7d08948831896f766f428"
     },
     {
       "seq": 53,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::003::PHENO::Dead::RESIDES_IN_COMPARTMENT::COMP::Necrosis",
-      "prev_sha256": "80cdee4ee31868b1d15e4a71e7c61fd908e6ad71ca1f4c84d6c52196bd765577",
+      "prev_sha256": "e7373b21f65eea58a5c0cee57373aff87bb574fb66b7d08948831896f766f428",
       "payload_sha256": "ed4b23fe601c1573328be3262505bdbdeb71c0e450bbea429d61385cd56704d6",
-      "entry_sha256": "be644631013550760be225abf35f0725d458a674cd2e4ac21d4637836c78c7af"
+      "entry_sha256": "1f4dee70d4ca0774a5d72d2303d45bdec224785fad5cddf54022aae1dbb2e548"
     },
     {
       "seq": 54,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::004::PHENO::Epithelial::RESIDES_IN_COMPARTMENT::COMP::Tumour",
-      "prev_sha256": "be644631013550760be225abf35f0725d458a674cd2e4ac21d4637836c78c7af",
+      "prev_sha256": "1f4dee70d4ca0774a5d72d2303d45bdec224785fad5cddf54022aae1dbb2e548",
       "payload_sha256": "2fb52113ec0fdbe54cb6c7e16464a47c5c4f59cadefd6160a9201031c61f8e5a",
-      "entry_sha256": "aac9edddfab9a79c8c749f00e3c31efa9aa0b718b31ca533785339044ca454fa"
+      "entry_sha256": "8afd915a68389d38c5786faad33d0854436ff361f5842273acbbca1329349b99"
     },
     {
       "seq": 55,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory",
-      "prev_sha256": "aac9edddfab9a79c8c749f00e3c31efa9aa0b718b31ca533785339044ca454fa",
+      "prev_sha256": "8afd915a68389d38c5786faad33d0854436ff361f5842273acbbca1329349b99",
       "payload_sha256": "cb111a1c87c3c1e55d72dfd97fbbbb6f48abe29d4a1fbe5e6f1fc8f3c8ee6a17",
-      "entry_sha256": "ef19671a95541633d03b39b4787c719df8cda63a6980639ef93aca125c0896e7"
+      "entry_sha256": "bb712b2379ce398509ad2a0f6f4d633adddb5f4cd211f36ab4e28d9de1ddea9f"
     },
     {
       "seq": 56,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::006::GENE::EGFR::ENCODES_PROTEIN::PROT::EGFR",
-      "prev_sha256": "ef19671a95541633d03b39b4787c719df8cda63a6980639ef93aca125c0896e7",
+      "prev_sha256": "bb712b2379ce398509ad2a0f6f4d633adddb5f4cd211f36ab4e28d9de1ddea9f",
       "payload_sha256": "9a61d13c0c168babe53c28b45c4002c727b73d2e8239cbfd1fa7242d591b788f",
-      "entry_sha256": "38065c10c39d5ddedc30dc949140fd629b7903cd4af84f38a85d898cf5f62300"
+      "entry_sha256": "ae1713bce75f3acc8ed58d98f2702e64da921dfde60d007005557106588acec9"
     },
     {
       "seq": 57,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::007::MUT::EGFR_DRIVER::ALTERS_GENE::GENE::EGFR",
-      "prev_sha256": "38065c10c39d5ddedc30dc949140fd629b7903cd4af84f38a85d898cf5f62300",
+      "prev_sha256": "ae1713bce75f3acc8ed58d98f2702e64da921dfde60d007005557106588acec9",
       "payload_sha256": "a7bee8236533f548b0f674034a1dd6850824aefcf8a3f77d9551eacaa8330531",
-      "entry_sha256": "cdf3ecebe90a3e61d7ffdf9108bcb355d6d53f07a5f1eb95a644bf2eb3146b77"
+      "entry_sha256": "d96c2f07f087ca2664b067414c44569ea4f3c6a87a675a5af9ab72b79db09701"
     },
     {
       "seq": 58,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::008::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
-      "prev_sha256": "cdf3ecebe90a3e61d7ffdf9108bcb355d6d53f07a5f1eb95a644bf2eb3146b77",
+      "prev_sha256": "d96c2f07f087ca2664b067414c44569ea4f3c6a87a675a5af9ab72b79db09701",
       "payload_sha256": "d5290952cf661934859143fea0c383a69916ef908668a6e33848c97438c1eb31",
-      "entry_sha256": "304b66b5b5832c7f7b056aa957ca4b20e367bd8632caf48055e34473d36bc8a9"
+      "entry_sha256": "229bfb0ea652cc8ceabb37968fb5bd683f210f838566ec75cd8685a1d6fb319d"
     },
     {
       "seq": 59,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::009::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
-      "prev_sha256": "304b66b5b5832c7f7b056aa957ca4b20e367bd8632caf48055e34473d36bc8a9",
+      "prev_sha256": "229bfb0ea652cc8ceabb37968fb5bd683f210f838566ec75cd8685a1d6fb319d",
       "payload_sha256": "88b2f687dd348c55a9ef6c685c611d28b53b4abebb897abd1e8f497af5e59bb2",
-      "entry_sha256": "6b7942359481caaaff43c2f9f46fee85d82a0669747f12b5c2b1dfd40acb2799"
+      "entry_sha256": "b42b15b5aaf16745f12423cb2f5d3ad0b14b11114bcf794511b34b8baf52e854"
     },
     {
       "seq": 60,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::010::DRUG::Osimertinib::INHIBITS_OR_TARGETS::PROT::EGFR",
-      "prev_sha256": "6b7942359481caaaff43c2f9f46fee85d82a0669747f12b5c2b1dfd40acb2799",
+      "prev_sha256": "b42b15b5aaf16745f12423cb2f5d3ad0b14b11114bcf794511b34b8baf52e854",
       "payload_sha256": "18ed903baa99338747a7bac7e50a322a5f84f9abc968b6c930a6e86512959bc5",
-      "entry_sha256": "c8f37e516ee05012f6ebb7f576ff19f4fc8f97f841ee991cde9b6bfc70361498"
+      "entry_sha256": "eca73919072bcb1952b66a820f23cb2bf114fe02336fdb037b69c9954cf20bb4"
     },
     {
       "seq": 61,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::011::DRUG::Erlotinib::INHIBITS_OR_TARGETS::PROT::EGFR",
-      "prev_sha256": "c8f37e516ee05012f6ebb7f576ff19f4fc8f97f841ee991cde9b6bfc70361498",
+      "prev_sha256": "eca73919072bcb1952b66a820f23cb2bf114fe02336fdb037b69c9954cf20bb4",
       "payload_sha256": "0a5b124b6de575aa98c76c5b985afa1247681430f721191f8ab228e0cd1adaef",
-      "entry_sha256": "b64bf8ba2ade33d7c90c895c0ed8de196f1b693281eecb0d553182d627033bc7"
+      "entry_sha256": "9309e23d2caff8067010251dc36a9c415fe7da6b5e8c25193dcf3eb92f932566"
     },
     {
       "seq": 62,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::012::DRUG::Gefitinib::INHIBITS_OR_TARGETS::PROT::EGFR",
-      "prev_sha256": "b64bf8ba2ade33d7c90c895c0ed8de196f1b693281eecb0d553182d627033bc7",
+      "prev_sha256": "9309e23d2caff8067010251dc36a9c415fe7da6b5e8c25193dcf3eb92f932566",
       "payload_sha256": "3cf2efc67568792b9434196328ff032514cddc7c4e2c06666e304c62fa23da1c",
-      "entry_sha256": "39749f98376a5a8dc4349658cd4cd7864c889c4d1ef55d3890e1dfe74787634a"
+      "entry_sha256": "ab79c9fe26afbec2302db5193d4a3df4cc91a75fb6cd06222106aef0481d4d96"
     },
     {
       "seq": 63,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::013::GENE::KRAS::ENCODES_PROTEIN::PROT::KRAS",
-      "prev_sha256": "39749f98376a5a8dc4349658cd4cd7864c889c4d1ef55d3890e1dfe74787634a",
+      "prev_sha256": "ab79c9fe26afbec2302db5193d4a3df4cc91a75fb6cd06222106aef0481d4d96",
       "payload_sha256": "3e930b55fdf70d14cf829a1bc11dff2be972c3346630382615cfe7c5c159ee4e",
-      "entry_sha256": "02ce976ff9ac808a226a06481fcf7daab26aaf25f26bc2d8da120606ebdd3d1b"
+      "entry_sha256": "528119f40c60e89ed6400c771ceed47e63116b8635825a90025b974556b98632"
     },
     {
       "seq": 64,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::014::MUT::KRAS_DRIVER::ALTERS_GENE::GENE::KRAS",
-      "prev_sha256": "02ce976ff9ac808a226a06481fcf7daab26aaf25f26bc2d8da120606ebdd3d1b",
+      "prev_sha256": "528119f40c60e89ed6400c771ceed47e63116b8635825a90025b974556b98632",
       "payload_sha256": "b2ec8996ee2a7d3e9d70886ee1a943290fc36818d7d03ffba1c0a64a02c54079",
-      "entry_sha256": "832788dbee5be0393493bcc9c986fe1d7c53bdadd52b5eec60dd237b2656989e"
+      "entry_sha256": "b8fd451dad2175df1c5a4da00146c4d05149507ec1a325711d4135a2e2e1cccc"
     },
     {
       "seq": 65,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::015::GENE::KRAS::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
-      "prev_sha256": "832788dbee5be0393493bcc9c986fe1d7c53bdadd52b5eec60dd237b2656989e",
+      "prev_sha256": "b8fd451dad2175df1c5a4da00146c4d05149507ec1a325711d4135a2e2e1cccc",
       "payload_sha256": "cd99818b93c68a05fa49bd2a8d9c36ff033c1d920ed67c3e91ef70e2d62608aa",
-      "entry_sha256": "3e6d4b5ea4592571059e7016fd43a2ceb56e5405bad6e8fad6cae9a401be58dd"
+      "entry_sha256": "605c16c3c3dc4b4933a4a281a4e9802d96ce5b646734f225b89628d42ac42d62"
     },
     {
       "seq": 66,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::016::GENE::KRAS::PARTICIPATES_IN_PATHWAY::PATH::Cell_Cycle_Proliferation",
-      "prev_sha256": "3e6d4b5ea4592571059e7016fd43a2ceb56e5405bad6e8fad6cae9a401be58dd",
+      "prev_sha256": "605c16c3c3dc4b4933a4a281a4e9802d96ce5b646734f225b89628d42ac42d62",
       "payload_sha256": "cf63fcabe587abc452b4536840405962992ca2b5a6452ef09c2eb40c36867c98",
-      "entry_sha256": "9b26a2e6baf9076c42114f3ca0454066e10c58748de269a5d84e2924e8d6cf97"
+      "entry_sha256": "ec76fc51911dc94ac1446fb00f897d125165833b6beb8a99e5ced96e37f88115"
     },
     {
       "seq": 67,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::017::DRUG::Sotorasib::INHIBITS_OR_TARGETS::PROT::KRAS",
-      "prev_sha256": "9b26a2e6baf9076c42114f3ca0454066e10c58748de269a5d84e2924e8d6cf97",
+      "prev_sha256": "ec76fc51911dc94ac1446fb00f897d125165833b6beb8a99e5ced96e37f88115",
       "payload_sha256": "63349ec13265f800a58e2998340542413d68ffb715820a3cbc8535a608615257",
-      "entry_sha256": "f220c6f8f4c614528a3ddc18e1e115a11c341329f4293a461f83ae3d970bc58b"
+      "entry_sha256": "a28b1d50fe483ad6fb99187967042989521dbd64340eb6e8ca4f600cd2cf9610"
     },
     {
       "seq": 68,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::018::DRUG::Adagrasib::INHIBITS_OR_TARGETS::PROT::KRAS",
-      "prev_sha256": "f220c6f8f4c614528a3ddc18e1e115a11c341329f4293a461f83ae3d970bc58b",
+      "prev_sha256": "a28b1d50fe483ad6fb99187967042989521dbd64340eb6e8ca4f600cd2cf9610",
       "payload_sha256": "4acc41957ab80617bc0ec254fe338389ea06253705c99e1941df695f5310a868",
-      "entry_sha256": "5a54827b569866d701f38fc8d23e6eb2bae49a2ada46ada0caf63b0a4f2d8109"
+      "entry_sha256": "c3f66d2a5d7e70bf95be5b2123ce55900eaca8d4dd0057343ff5c98a4637293f"
     },
     {
       "seq": 69,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::019::DRUG::Trametinib::INHIBITS_OR_TARGETS::PROT::KRAS",
-      "prev_sha256": "5a54827b569866d701f38fc8d23e6eb2bae49a2ada46ada0caf63b0a4f2d8109",
+      "prev_sha256": "c3f66d2a5d7e70bf95be5b2123ce55900eaca8d4dd0057343ff5c98a4637293f",
       "payload_sha256": "8cab42164b3d3a0bf15e226d8470522e5537358e1017a07380ff085cf3c3bc2f",
-      "entry_sha256": "2300d646c21cc60516730df40c1afff45b2a6244ac0d1b2afeaf14e1b1fadc0a"
+      "entry_sha256": "0f014070682b7bb94209e08490e682bfb36c926b940a2be2d2868b504e5dbf12"
     },
     {
       "seq": 70,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::020::GENE::TP53::ENCODES_PROTEIN::PROT::TP53",
-      "prev_sha256": "2300d646c21cc60516730df40c1afff45b2a6244ac0d1b2afeaf14e1b1fadc0a",
+      "prev_sha256": "0f014070682b7bb94209e08490e682bfb36c926b940a2be2d2868b504e5dbf12",
       "payload_sha256": "ee9987a7ada26907a27ffcd0ab453c1ad897542915f14b46d662e1931b614b9d",
-      "entry_sha256": "db2fc8c56b7c389f91f061a2e6f3049a05eebe3da1e44aef37229e0b836f9abd"
+      "entry_sha256": "69b2357f79b1667c6b6786cec9e352bc40b2570ad42f30b9fae563dc0559cafe"
     },
     {
       "seq": 71,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::021::MUT::TP53_DRIVER::ALTERS_GENE::GENE::TP53",
-      "prev_sha256": "db2fc8c56b7c389f91f061a2e6f3049a05eebe3da1e44aef37229e0b836f9abd",
+      "prev_sha256": "69b2357f79b1667c6b6786cec9e352bc40b2570ad42f30b9fae563dc0559cafe",
       "payload_sha256": "238a415cae238aa35fc9626207215d83c3fbdfdd43308645ebe58141dbb55ed2",
-      "entry_sha256": "c5ecde82981f0b9b088cd2e746131a7167f546f401223d82c582f7f7a50824bc"
+      "entry_sha256": "4b5d24127171c392e9dfc157c686c3b0a48d963dea2153bb042b5a00f5ecf287"
     },
     {
       "seq": 72,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::022::GENE::TP53::PARTICIPATES_IN_PATHWAY::PATH::TP53_DNA_Damage_Repair",
-      "prev_sha256": "c5ecde82981f0b9b088cd2e746131a7167f546f401223d82c582f7f7a50824bc",
+      "prev_sha256": "4b5d24127171c392e9dfc157c686c3b0a48d963dea2153bb042b5a00f5ecf287",
       "payload_sha256": "740b6da8ac4302394d195b015fcb1e03dd938217625d62e29d0a9bdc2d96637a",
-      "entry_sha256": "c1c76ad0c8bab0dce4ad7b1443a37bc0a43f4a3a8bc8344d6a1ee1494d3100e6"
+      "entry_sha256": "5228555e484df5fb5e8b90058bd6e88f7630a2fc48500f873f8e6b9ad2757070"
     },
     {
       "seq": 73,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::023::GENE::TP53::PARTICIPATES_IN_PATHWAY::PATH::Apoptosis_Efflux_Resistance",
-      "prev_sha256": "c1c76ad0c8bab0dce4ad7b1443a37bc0a43f4a3a8bc8344d6a1ee1494d3100e6",
+      "prev_sha256": "5228555e484df5fb5e8b90058bd6e88f7630a2fc48500f873f8e6b9ad2757070",
       "payload_sha256": "f3edf4bb6983bb873b52667c9d7ad0f68ea8c78cff1dc4783d27a961a0b4b095",
-      "entry_sha256": "1f31507a7426fb6f734ba0c819e565a69fabbc9d3500b3a79d22e2d6c5e4b32e"
+      "entry_sha256": "5341f558faab3fb66e52ec99f81456ad0b4fb563d08622982547b17732499f74"
     },
     {
       "seq": 74,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::024::DRUG::Platinum doublet::INHIBITS_OR_TARGETS::PROT::TP53",
-      "prev_sha256": "1f31507a7426fb6f734ba0c819e565a69fabbc9d3500b3a79d22e2d6c5e4b32e",
+      "prev_sha256": "5341f558faab3fb66e52ec99f81456ad0b4fb563d08622982547b17732499f74",
       "payload_sha256": "177c0dd19134b51ce06ee8ae8239c7a1f92ed03dd6ea2ba758de8577bbc3def9",
-      "entry_sha256": "95ec97e93960582a45241438f2e5c77334ef4d0c3271345b218d7acf69547548"
+      "entry_sha256": "1ccce7c01bfe039b0598c2c1ac97184394fe3000e84d80651a491f032c69864e"
     },
     {
       "seq": 75,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::025::DRUG::WEE1 Inhibitor::INHIBITS_OR_TARGETS::PROT::TP53",
-      "prev_sha256": "95ec97e93960582a45241438f2e5c77334ef4d0c3271345b218d7acf69547548",
+      "prev_sha256": "1ccce7c01bfe039b0598c2c1ac97184394fe3000e84d80651a491f032c69864e",
       "payload_sha256": "7fcfd8f6132f2e459730fe91b8cadfb472dfbe1b2454f1c84f767bf276bd49ff",
-      "entry_sha256": "2aad64b8e614bae8fbc436a7daef48150b64f45b0838297f9e72094e255ea81a"
+      "entry_sha256": "d82f25a56112c6470cb2f4dfc38c5844d8d05e55fe5d5e507cdddca5a92ee855"
     },
     {
       "seq": 76,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::026::GENE::STK11::ENCODES_PROTEIN::PROT::STK11",
-      "prev_sha256": "2aad64b8e614bae8fbc436a7daef48150b64f45b0838297f9e72094e255ea81a",
+      "prev_sha256": "d82f25a56112c6470cb2f4dfc38c5844d8d05e55fe5d5e507cdddca5a92ee855",
       "payload_sha256": "9074000f33931780d3ac367e8c6fe2c73c52f9b27b8e67eaedb0cee7260c9598",
-      "entry_sha256": "44a9bbd6137a5c54c34ea48174b38d31b601168d3b2497fce510b5d6808d2f2b"
+      "entry_sha256": "79c4d8677f5dd82bfca381b5b017ccf4599b98b9215bdd41bb93cc4e22225e7c"
     },
     {
       "seq": 77,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::027::MUT::STK11_DRIVER::ALTERS_GENE::GENE::STK11",
-      "prev_sha256": "44a9bbd6137a5c54c34ea48174b38d31b601168d3b2497fce510b5d6808d2f2b",
+      "prev_sha256": "79c4d8677f5dd82bfca381b5b017ccf4599b98b9215bdd41bb93cc4e22225e7c",
       "payload_sha256": "23083e7ba86e9d5c4da5f494187672a39209f83aa8e7c28dd6d1d760b5e227e6",
-      "entry_sha256": "8f9ff942900131a1a05afe61a7196d75616c219921cc6da27e1ea5bac1e27ae3"
+      "entry_sha256": "c7262590ebf535470a28c135adcf7702b221e9365969a8c80dd25f31a175c055"
     },
     {
       "seq": 78,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::028::GENE::STK11::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
-      "prev_sha256": "8f9ff942900131a1a05afe61a7196d75616c219921cc6da27e1ea5bac1e27ae3",
+      "prev_sha256": "c7262590ebf535470a28c135adcf7702b221e9365969a8c80dd25f31a175c055",
       "payload_sha256": "19af8bb68635cd292f0b6cae9455bc684815590501185f0d220e060da906c668",
-      "entry_sha256": "7bbd149766f178e2abc073c879b1116e80f05b01a5ef48b6e74a89d83f34cfee"
+      "entry_sha256": "083c498faab3a72f6d9adff303ea67e2c1142c0519f09ddcec447661d0743ede"
     },
     {
       "seq": 79,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::029::GENE::STK11::PARTICIPATES_IN_PATHWAY::PATH::Immune_Evasion_Microenvironment",
-      "prev_sha256": "7bbd149766f178e2abc073c879b1116e80f05b01a5ef48b6e74a89d83f34cfee",
+      "prev_sha256": "083c498faab3a72f6d9adff303ea67e2c1142c0519f09ddcec447661d0743ede",
       "payload_sha256": "c5ca876de54c16274f79743f184b495b052e118a64e389e55644e6b217458250",
-      "entry_sha256": "3e45782a0bad1e86380c725885611daba9681c00175bc393fb503db1146d1d7b"
+      "entry_sha256": "39895d0d4cd93ecca881b3a239b046813928db7a8f6ffe915069e707d93f5e74"
     },
     {
       "seq": 80,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::030::DRUG::mTOR/AMPK metabolic modulators::INHIBITS_OR_TARGETS::PROT::STK11",
-      "prev_sha256": "3e45782a0bad1e86380c725885611daba9681c00175bc393fb503db1146d1d7b",
+      "prev_sha256": "39895d0d4cd93ecca881b3a239b046813928db7a8f6ffe915069e707d93f5e74",
       "payload_sha256": "b9d23c4c1e5432dac37d3a51fb70689afbb157d9d5b47d4a996a10bf6178907d",
-      "entry_sha256": "734d5fc13cf43bf516a2c21f13f58885f830b41ee57f69ec095a752d8ac396e0"
+      "entry_sha256": "0756cf3edf8c76aa22c1dc6ad498d71cb1b6f2664c07490b4e52a59ce467c753"
     },
     {
       "seq": 81,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::031::DRUG::Platinum doublet::INHIBITS_OR_TARGETS::PROT::STK11",
-      "prev_sha256": "734d5fc13cf43bf516a2c21f13f58885f830b41ee57f69ec095a752d8ac396e0",
+      "prev_sha256": "0756cf3edf8c76aa22c1dc6ad498d71cb1b6f2664c07490b4e52a59ce467c753",
       "payload_sha256": "7817907f92da23c3808f8499a50761d39ea103e3141c6fe25f2d5c85bb612053",
-      "entry_sha256": "dc86165b0e0ffbed051d45919fdc0f394ccabf5bac009fcb3831fc41d2392f03"
+      "entry_sha256": "6fbdda4e494ca09a44755de96d84dec29ac0d2be2bfe29a1b734cb85679eeedc"
     },
     {
       "seq": 82,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::032::GENE::KEAP1::ENCODES_PROTEIN::PROT::KEAP1",
-      "prev_sha256": "dc86165b0e0ffbed051d45919fdc0f394ccabf5bac009fcb3831fc41d2392f03",
+      "prev_sha256": "6fbdda4e494ca09a44755de96d84dec29ac0d2be2bfe29a1b734cb85679eeedc",
       "payload_sha256": "3c4efdaec40b1e10db533e3629b961d0a2801b98e6a7728871c9b700741acba4",
-      "entry_sha256": "f7eff183af15159161fb0d503cefadaec06b9ba7fc91b1aef0c2c739d177d9c1"
+      "entry_sha256": "2497b750be51fd73eedb1a860e2dd297e2c74c436f998960dcbcd9dc6163427f"
     },
     {
       "seq": 83,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::033::MUT::KEAP1_DRIVER::ALTERS_GENE::GENE::KEAP1",
-      "prev_sha256": "f7eff183af15159161fb0d503cefadaec06b9ba7fc91b1aef0c2c739d177d9c1",
+      "prev_sha256": "2497b750be51fd73eedb1a860e2dd297e2c74c436f998960dcbcd9dc6163427f",
       "payload_sha256": "f53b02869c89d51ca214503ac6f709e46a4d248afa0a8433c7e55f13455db775",
-      "entry_sha256": "5c753b71420a14f0dc9c781384a5921ee65a8acc22c24057b30b4e2082207acd"
+      "entry_sha256": "cb8ab09bc2918ac9f7a6bd330e7c27f9e994664901607892c41b0e8907526b9c"
     },
     {
       "seq": 84,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
-      "prev_sha256": "5c753b71420a14f0dc9c781384a5921ee65a8acc22c24057b30b4e2082207acd",
+      "prev_sha256": "cb8ab09bc2918ac9f7a6bd330e7c27f9e994664901607892c41b0e8907526b9c",
       "payload_sha256": "35bc8fd2de7c937763367dd6ebeb188592fd1b089cb484825a4278f54e9b3843",
-      "entry_sha256": "44d24219b14fb3424e1a616aca41a1fd2a4efe308201fcd38e2a3e1b71747cd3"
+      "entry_sha256": "0e7dbbcc98286b7f16302f95ba9e821e3e5b9b56808483a1919105f88602748d"
     },
     {
       "seq": 85,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::035::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::Apoptosis_Efflux_Resistance",
-      "prev_sha256": "44d24219b14fb3424e1a616aca41a1fd2a4efe308201fcd38e2a3e1b71747cd3",
+      "prev_sha256": "0e7dbbcc98286b7f16302f95ba9e821e3e5b9b56808483a1919105f88602748d",
       "payload_sha256": "3d5e36499b656bdf837cbeb438b736e1ef9ea943f7a6c5d4b5a75ce0a0a63f20",
-      "entry_sha256": "602d29626af51be995296925fda02091a8166f01e8228c24fbd676cb7e000d68"
+      "entry_sha256": "e92d9f4eec4438c2dcdd5155d3f3f26ba76fa8dbe66accef884e1ee3b3b11cb9"
     },
     {
       "seq": 86,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1",
-      "prev_sha256": "602d29626af51be995296925fda02091a8166f01e8228c24fbd676cb7e000d68",
+      "prev_sha256": "e92d9f4eec4438c2dcdd5155d3f3f26ba76fa8dbe66accef884e1ee3b3b11cb9",
       "payload_sha256": "7d363c3798fadea1f154aaf02cdf5c89ead9adb08622004fdb5db4e34d91f3ba",
-      "entry_sha256": "1f7fb2a200f90b1f7ea1dcab255b2b644e2510763c95b803dda375398af4f86e"
+      "entry_sha256": "0ddced4cc1ee19d3cc73609ebd97ba8faf607c4c06d54a0ee372877f71b0e39a"
     },
     {
       "seq": 87,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1",
-      "prev_sha256": "1f7fb2a200f90b1f7ea1dcab255b2b644e2510763c95b803dda375398af4f86e",
+      "prev_sha256": "0ddced4cc1ee19d3cc73609ebd97ba8faf607c4c06d54a0ee372877f71b0e39a",
       "payload_sha256": "dc9cae1d8565957447814ec4289cf3ded20dfc46814aa78cc2c1ec6026b03693",
-      "entry_sha256": "48dc89305027915138f285d10dd67d71dd65cda1d2056fe958ae1d224783b8cb"
+      "entry_sha256": "98a53e10321e24b832c1eab26d80f5bd120946838f3e4e5eaeaffcb2d93183ad"
     },
     {
       "seq": 88,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::038::GENE::ALK::ENCODES_PROTEIN::PROT::ALK",
-      "prev_sha256": "48dc89305027915138f285d10dd67d71dd65cda1d2056fe958ae1d224783b8cb",
+      "prev_sha256": "98a53e10321e24b832c1eab26d80f5bd120946838f3e4e5eaeaffcb2d93183ad",
       "payload_sha256": "3c01a423811ff854fc3929ca5e6208125da94ab1594dbf2ba3ea89d17def962b",
-      "entry_sha256": "8a17d08261a86b19a4d8ba8d0df945d0a6259075dfed5835526001b119101173"
+      "entry_sha256": "84528ae9b89d142c55203208d843e8be4ee04a05697f8b11384f96b271f33224"
     },
     {
       "seq": 89,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::039::MUT::ALK_DRIVER::ALTERS_GENE::GENE::ALK",
-      "prev_sha256": "8a17d08261a86b19a4d8ba8d0df945d0a6259075dfed5835526001b119101173",
+      "prev_sha256": "84528ae9b89d142c55203208d843e8be4ee04a05697f8b11384f96b271f33224",
       "payload_sha256": "b6898412e31ed0117ad8ab5acb87cae478481225491a892e88faef841f80598e",
-      "entry_sha256": "4d943b3343a483e34b3b5f7f4d4e04666e3128a60419ad2dac1acaa65aadf2d8"
+      "entry_sha256": "3bd7840febe68100d5c87a7aa493df89bd6b88e318534e2c9a266c1c0faeff59"
     },
     {
       "seq": 90,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::040::GENE::ALK::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
-      "prev_sha256": "4d943b3343a483e34b3b5f7f4d4e04666e3128a60419ad2dac1acaa65aadf2d8",
+      "prev_sha256": "3bd7840febe68100d5c87a7aa493df89bd6b88e318534e2c9a266c1c0faeff59",
       "payload_sha256": "1002057f1c900950a43c690eebed578d949307396aea52588453d217591d966d",
-      "entry_sha256": "ca7e73394e522c7f3bcb37519d2357f485d8ea21f39f8f7236ad3a5ba000db2d"
+      "entry_sha256": "36acf22072a187b872de6e822cc0ce65c36953823d1250e13d5c12428f79a889"
     },
     {
       "seq": 91,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::041::DRUG::Alectinib::INHIBITS_OR_TARGETS::PROT::ALK",
-      "prev_sha256": "ca7e73394e522c7f3bcb37519d2357f485d8ea21f39f8f7236ad3a5ba000db2d",
+      "prev_sha256": "36acf22072a187b872de6e822cc0ce65c36953823d1250e13d5c12428f79a889",
       "payload_sha256": "859261be9dc057f3692c6c78a10636e9c69a1b7502dcec8838a31528d93a1f05",
-      "entry_sha256": "2aab8cc587378c684c191f6c50037f0b17686a7f1b59fb0dcec8b887e8dd91ec"
+      "entry_sha256": "e273e52d498592aa86f801cf605b4f924723362830c5fc5d267c00d32f27e0c7"
     },
     {
       "seq": 92,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::042::DRUG::Lorlatinib::INHIBITS_OR_TARGETS::PROT::ALK",
-      "prev_sha256": "2aab8cc587378c684c191f6c50037f0b17686a7f1b59fb0dcec8b887e8dd91ec",
+      "prev_sha256": "e273e52d498592aa86f801cf605b4f924723362830c5fc5d267c00d32f27e0c7",
       "payload_sha256": "85b8dc083df14dc770111c2648a5c311c4c6eb635608f229c894b3f7846b4a04",
-      "entry_sha256": "9196faf0cc6b5dfa6a28e59c103d79d46cab7d39ebc97f9f234d8fb94c6a3663"
+      "entry_sha256": "d684eabad9b11bf608ae449362e2fa8d2b1893d6aab6de8e10fa884bd6e7be6e"
     },
     {
       "seq": 93,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::043::DRUG::Brigatinib::INHIBITS_OR_TARGETS::PROT::ALK",
-      "prev_sha256": "9196faf0cc6b5dfa6a28e59c103d79d46cab7d39ebc97f9f234d8fb94c6a3663",
+      "prev_sha256": "d684eabad9b11bf608ae449362e2fa8d2b1893d6aab6de8e10fa884bd6e7be6e",
       "payload_sha256": "921504fbca8e16bf23274e98bb016024a97f67cffecef670635ebba0799db213",
-      "entry_sha256": "df56c8a667a21db1d61c3a75db10cf2d918bee2f6d7c22e840fcef9ed9aef3fb"
+      "entry_sha256": "c4e479fe687554b8edbce08b646ae2f41b669dc83741275ae264a09d94d75e82"
     },
     {
       "seq": 94,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::044::GENE::BRAF::ENCODES_PROTEIN::PROT::BRAF",
-      "prev_sha256": "df56c8a667a21db1d61c3a75db10cf2d918bee2f6d7c22e840fcef9ed9aef3fb",
+      "prev_sha256": "c4e479fe687554b8edbce08b646ae2f41b669dc83741275ae264a09d94d75e82",
       "payload_sha256": "b3b42edd96c225f9f2f2e40f6eedeed8c04baa3154de292c41d2c31749384df9",
-      "entry_sha256": "9c2ddc722578385a397497ff51e033475a6b55d6ec095ac8a32ee95618840741"
+      "entry_sha256": "ed6123b6f10e532c9867be3782f2e64c847e05fcc4d15833388496cb0ea86372"
     },
     {
       "seq": 95,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::045::MUT::BRAF_DRIVER::ALTERS_GENE::GENE::BRAF",
-      "prev_sha256": "9c2ddc722578385a397497ff51e033475a6b55d6ec095ac8a32ee95618840741",
+      "prev_sha256": "ed6123b6f10e532c9867be3782f2e64c847e05fcc4d15833388496cb0ea86372",
       "payload_sha256": "8322b8b3c6fad3b6a7ffb749e6b275eb4f132732929c7b08e019bb87d9bae0a2",
-      "entry_sha256": "09e189eae27c7c07297922513c0a6b5607cac231a8f453b0e28d9877e3b916b6"
+      "entry_sha256": "1e5f264d8b3166a05df91b8db9a6516c00cdd753369ae9316ab022a2c8ada7b0"
     },
     {
       "seq": 96,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::046::GENE::BRAF::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
-      "prev_sha256": "09e189eae27c7c07297922513c0a6b5607cac231a8f453b0e28d9877e3b916b6",
+      "prev_sha256": "1e5f264d8b3166a05df91b8db9a6516c00cdd753369ae9316ab022a2c8ada7b0",
       "payload_sha256": "24754533752b435d4731f5913a59b61ae335799805457d0e7319f3e7be980e67",
-      "entry_sha256": "9ff29cbe8fd3e22ada9d7424dc040b93c6e1c3fbe31ed733a32b0b9e19ed4b4e"
+      "entry_sha256": "7d7cf4951ddd913a5ba23b7bd7485095db258b59a8bb0a555e0f8dac3e53983e"
     },
     {
       "seq": 97,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::047::DRUG::Dabrafenib + Trametinib::INHIBITS_OR_TARGETS::PROT::BRAF",
-      "prev_sha256": "9ff29cbe8fd3e22ada9d7424dc040b93c6e1c3fbe31ed733a32b0b9e19ed4b4e",
+      "prev_sha256": "7d7cf4951ddd913a5ba23b7bd7485095db258b59a8bb0a555e0f8dac3e53983e",
       "payload_sha256": "f63dac570afaaa32d9dec04a604872fda75f155c6cdf9fa1fa2dae4b375ae05d",
-      "entry_sha256": "e82d52da546faca7486e31d7bdd88e71c399817de4a0999afd84724d5c7434a8"
+      "entry_sha256": "dbd7a9d1621479bfaff4c3527053f3d3da3c244793925d09a92f9a06940a65f1"
     },
     {
       "seq": 98,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::048::GENE::PIK3CA::ENCODES_PROTEIN::PROT::PIK3CA",
-      "prev_sha256": "e82d52da546faca7486e31d7bdd88e71c399817de4a0999afd84724d5c7434a8",
+      "prev_sha256": "dbd7a9d1621479bfaff4c3527053f3d3da3c244793925d09a92f9a06940a65f1",
       "payload_sha256": "029f8e645a4d036a9ea399b2212fdeb0b33632583f67d55aba31d9adac7617d4",
-      "entry_sha256": "1d0ac43c3c7453f4cc8bfc6c76b0fb225c65a626de7286b5d72c40c3bf3f2318"
+      "entry_sha256": "12e1f4179aa3ebb8cf5cbdbb5beba0be416155472275f5a4713e3fd6a1b7b54e"
     },
     {
       "seq": 99,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::049::MUT::PIK3CA_DRIVER::ALTERS_GENE::GENE::PIK3CA",
-      "prev_sha256": "1d0ac43c3c7453f4cc8bfc6c76b0fb225c65a626de7286b5d72c40c3bf3f2318",
+      "prev_sha256": "12e1f4179aa3ebb8cf5cbdbb5beba0be416155472275f5a4713e3fd6a1b7b54e",
       "payload_sha256": "b8d97e50252b16bf6d2229a92a28847761376b4a33785f9808964bfd33dcb093",
-      "entry_sha256": "9d81a227adf7e49a9c90b94dcde7d0d6a3f6e2ce1bd3be7a569988c5a312852a"
+      "entry_sha256": "0e67dba0c5c8a7ca775cdbfbf4e3893181f7fb4da6b296f3aaf7c712a902567e"
     },
     {
       "seq": 100,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::050::GENE::PIK3CA::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
-      "prev_sha256": "9d81a227adf7e49a9c90b94dcde7d0d6a3f6e2ce1bd3be7a569988c5a312852a",
+      "prev_sha256": "0e67dba0c5c8a7ca775cdbfbf4e3893181f7fb4da6b296f3aaf7c712a902567e",
       "payload_sha256": "89cdcf58ff1a1c8cd12779d815b1732a6733d712d5a095bd8b4dd2651e6b9f49",
-      "entry_sha256": "cfef46c61065418bdfaee695bf6baeadbd4767c1bcb7d1a056b15c3093f3bfed"
+      "entry_sha256": "67bd3436840f241b7a0925ac7613fa0e036aa896ed246e720960dd50b937d026"
     },
     {
       "seq": 101,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::051::GENE::PIK3CA::PARTICIPATES_IN_PATHWAY::PATH::Apoptosis_Efflux_Resistance",
-      "prev_sha256": "cfef46c61065418bdfaee695bf6baeadbd4767c1bcb7d1a056b15c3093f3bfed",
+      "prev_sha256": "67bd3436840f241b7a0925ac7613fa0e036aa896ed246e720960dd50b937d026",
       "payload_sha256": "44ab5a3b6d35a100f2395ef148ccb5542e8a2086e92750e22ab003b59d030d63",
-      "entry_sha256": "9fae2aceeb10acfda669c81bc5dff784e4a694e7ac3da4dec0fd6cfae95ebac2"
+      "entry_sha256": "e76d09d95d679f395a00796a478f60f3e065cc8f3d6aefcff4ff81e44180cf43"
     },
     {
       "seq": 102,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::052::DRUG::Alpelisib::INHIBITS_OR_TARGETS::PROT::PIK3CA",
-      "prev_sha256": "9fae2aceeb10acfda669c81bc5dff784e4a694e7ac3da4dec0fd6cfae95ebac2",
+      "prev_sha256": "e76d09d95d679f395a00796a478f60f3e065cc8f3d6aefcff4ff81e44180cf43",
       "payload_sha256": "e3c61c175b2b345e6542939eec335bc708cfff3d0364faa8c51ed639abed4acf",
-      "entry_sha256": "9ab5b8be534dacd350f8e456c9db90c6ad9901a1b90ab39d32d7a7936cb8fff7"
+      "entry_sha256": "621fc2ed20955e00149fd16279105f15eea04848a1aaff5b4698efb9c16e8644"
     },
     {
       "seq": 103,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::053::DRUG::Everolimus::INHIBITS_OR_TARGETS::PROT::PIK3CA",
-      "prev_sha256": "9ab5b8be534dacd350f8e456c9db90c6ad9901a1b90ab39d32d7a7936cb8fff7",
+      "prev_sha256": "621fc2ed20955e00149fd16279105f15eea04848a1aaff5b4698efb9c16e8644",
       "payload_sha256": "fe1a8660464cf07d93b7a86b9596ca323c2b62fe710dac88fb2e04145f62d74f",
-      "entry_sha256": "2fac5519296e4126bf944baf89d60a37f030e8248f23068d41ecca18c84edc7c"
+      "entry_sha256": "cb602b32b4bf602e63624eb82bdbe205d506214ac36a20201882691f2bb562a9"
     },
     {
       "seq": 104,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::054::GENE::MET::ENCODES_PROTEIN::PROT::MET",
-      "prev_sha256": "2fac5519296e4126bf944baf89d60a37f030e8248f23068d41ecca18c84edc7c",
+      "prev_sha256": "cb602b32b4bf602e63624eb82bdbe205d506214ac36a20201882691f2bb562a9",
       "payload_sha256": "83eb25fb371aada1de151f763bacaec88a19b38bf168c245566bfc08a322434e",
-      "entry_sha256": "6049ec4f6d25802076a090339bacd5bd51e9ddcdda5b4599450b4872e05b55fc"
+      "entry_sha256": "444d04da13ef4a8f3221997e0accaf0bedd43833b55c60ee126488f99ccd4609"
     },
     {
       "seq": 105,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::055::MUT::MET_DRIVER::ALTERS_GENE::GENE::MET",
-      "prev_sha256": "6049ec4f6d25802076a090339bacd5bd51e9ddcdda5b4599450b4872e05b55fc",
+      "prev_sha256": "444d04da13ef4a8f3221997e0accaf0bedd43833b55c60ee126488f99ccd4609",
       "payload_sha256": "0185282e88d2fd20726aed4531d566773511120cda9715db9e98acefe82804d6",
-      "entry_sha256": "6488ccff56e459f4e483e0c1f5023dabb13a471f06827967186d8b6ccde7ddc4"
+      "entry_sha256": "9baee567a708f13293c5d061880525fc6619f83cadf4bd62f58ea31e4e5586f7"
     },
     {
       "seq": 106,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::056::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
-      "prev_sha256": "6488ccff56e459f4e483e0c1f5023dabb13a471f06827967186d8b6ccde7ddc4",
+      "prev_sha256": "9baee567a708f13293c5d061880525fc6619f83cadf4bd62f58ea31e4e5586f7",
       "payload_sha256": "40d72cafc31435699bd7657c50df23a7947540bb2b17c944999d2a13c40b9fc1",
-      "entry_sha256": "6756b8c5b4d39dbb574bbf8dcf9d757151964c4d239126a65da47c9342beb9b1"
+      "entry_sha256": "8b1a2ca920589ef1eb689bf405955577e93575ff4f070f60b8b5c534b02aa167"
     },
     {
       "seq": 107,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::057::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::Immune_Evasion_Microenvironment",
-      "prev_sha256": "6756b8c5b4d39dbb574bbf8dcf9d757151964c4d239126a65da47c9342beb9b1",
+      "prev_sha256": "8b1a2ca920589ef1eb689bf405955577e93575ff4f070f60b8b5c534b02aa167",
       "payload_sha256": "ba30d018a7688b16b9c1b3b0968db064013f20a4f0e91e88fb2033aec274ee69",
-      "entry_sha256": "3a737e456646cdb37dfcdb903ca1cf6e554fe22fd1621a4a4a533d3e5b175cba"
+      "entry_sha256": "87f4326f882380ab305d707bcf33bbb5a0e04dd4e845cf8bebaba5e84c10fe7f"
     },
     {
       "seq": 108,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
-      "prev_sha256": "3a737e456646cdb37dfcdb903ca1cf6e554fe22fd1621a4a4a533d3e5b175cba",
+      "prev_sha256": "87f4326f882380ab305d707bcf33bbb5a0e04dd4e845cf8bebaba5e84c10fe7f",
       "payload_sha256": "0a8b680392b17bb5ab7cb336ed7e318f8785d7ac84edad447c094775ad1b799b",
-      "entry_sha256": "9dee3688805e8ddf3abdd88cc597237307afc67e265e0f2461a6980cada922e2"
+      "entry_sha256": "d291498772c21a44e99ad84e696886691e7e509535f02cb5b3224299d8bf3f86"
     },
     {
       "seq": 109,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET",
-      "prev_sha256": "9dee3688805e8ddf3abdd88cc597237307afc67e265e0f2461a6980cada922e2",
+      "prev_sha256": "d291498772c21a44e99ad84e696886691e7e509535f02cb5b3224299d8bf3f86",
       "payload_sha256": "44a0b2559a3b6d386bbc4e74be6873e7834dcead6a3cea3638faee59c10cf464",
-      "entry_sha256": "35cc6df4288979b9ba274b6049179b8ef06509600dd9ee05629d578b1f9ed799"
+      "entry_sha256": "8acb30988ce76808ef374596670337241dd2d5705cfe6bb0a541d7c6f321165a"
     },
     {
       "seq": 110,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::060::GENE::SMARCA4::ENCODES_PROTEIN::PROT::SMARCA4",
-      "prev_sha256": "35cc6df4288979b9ba274b6049179b8ef06509600dd9ee05629d578b1f9ed799",
+      "prev_sha256": "8acb30988ce76808ef374596670337241dd2d5705cfe6bb0a541d7c6f321165a",
       "payload_sha256": "a5c4b55852a26fded28c11247b27055dab5562af854e20a8e7864179cbd234ec",
-      "entry_sha256": "6c00a82e0be13699b11a355118d54e1bb9abd488473dae04a0a48b8d5413741b"
+      "entry_sha256": "17cd978bbfc8220d5040b5a5c5357c121b8a824915eaad214397d08c07d18c36"
     },
     {
       "seq": 111,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::061::MUT::SMARCA4_DRIVER::ALTERS_GENE::GENE::SMARCA4",
-      "prev_sha256": "6c00a82e0be13699b11a355118d54e1bb9abd488473dae04a0a48b8d5413741b",
+      "prev_sha256": "17cd978bbfc8220d5040b5a5c5357c121b8a824915eaad214397d08c07d18c36",
       "payload_sha256": "587f57349e00812987a5f2628159c7a70a0e8afbc958d081b2554257cf4e4dd0",
-      "entry_sha256": "b0bb98034b4699c404b7458004e69e149bd4c65979e81126bc9b17b45b82577f"
+      "entry_sha256": "85764195d05e731b1d5904b390392a3db62ed34f8a06fbb22bd798f3989ef72b"
     },
     {
       "seq": 112,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::062::GENE::SMARCA4::PARTICIPATES_IN_PATHWAY::PATH::Chromatin_SWI_SNF_Remodeling",
-      "prev_sha256": "b0bb98034b4699c404b7458004e69e149bd4c65979e81126bc9b17b45b82577f",
+      "prev_sha256": "85764195d05e731b1d5904b390392a3db62ed34f8a06fbb22bd798f3989ef72b",
       "payload_sha256": "85be92159c64858ff1d24c78d6d288f2ef7a89576a1096b98b63de2a4c0832b4",
-      "entry_sha256": "28abb097e9f1b2b2489c8f348e62a6519c811bffc50d204f0beaf8d22633f3b0"
+      "entry_sha256": "131ab15629556cb327b295e38a7615292819f23012888306bf566602ed6e61c7"
     },
     {
       "seq": 113,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::063::DRUG::EZH2 Inhibitor::INHIBITS_OR_TARGETS::PROT::SMARCA4",
-      "prev_sha256": "28abb097e9f1b2b2489c8f348e62a6519c811bffc50d204f0beaf8d22633f3b0",
+      "prev_sha256": "131ab15629556cb327b295e38a7615292819f23012888306bf566602ed6e61c7",
       "payload_sha256": "9c58186ea26061375d8deabd2feaa938d8e04985f74a2f219c8191cf542f7de6",
-      "entry_sha256": "34c85e427551057703efe4abaf1b4328d707079750aaf6ff63e02cfa98ae4abf"
+      "entry_sha256": "f804af4c0bede936b375afb87460b5befeed3d24c45c8773afd9536998ec60be"
     },
     {
       "seq": 114,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RECORD",
       "item_id": "KG::athena-kg-v4.4::064::DRUG::CDK4/6 Inhibitor::INHIBITS_OR_TARGETS::PROT::SMARCA4",
-      "prev_sha256": "34c85e427551057703efe4abaf1b4328d707079750aaf6ff63e02cfa98ae4abf",
+      "prev_sha256": "f804af4c0bede936b375afb87460b5befeed3d24c45c8773afd9536998ec60be",
       "payload_sha256": "dfbac210fad40e2fff02525ed8b34b712ee871d4b224e62ef527377434460475",
-      "entry_sha256": "e3f669fe3a36979c8da4f479e021361db22a763d38c9604b4f38ce6fe8e816f3"
+      "entry_sha256": "603ad0fa80a970659eee9550f24d6207ae2c97d0c0304f4ea8e29f4c042e8021"
     },
     {
       "seq": 115,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::METHOD::PI3K_AKT_mTOR_Pathway",
-      "prev_sha256": "e3f669fe3a36979c8da4f479e021361db22a763d38c9604b4f38ce6fe8e816f3",
-      "payload_sha256": "988a5d7fe6ece49d85013adde19f736de9eb664534c0f508ea1c84c7c6edde1a",
-      "entry_sha256": "61d367a5d45973d760a8775e2ee7421aa6f62f83dc7da496c4107f62c1c8f0fa"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::e1707064bb72",
+      "prev_sha256": "603ad0fa80a970659eee9550f24d6207ae2c97d0c0304f4ea8e29f4c042e8021",
+      "payload_sha256": "21ed550810cb11205e3ebb3653f57af7375b545863053a1d267acf673545f97f",
+      "entry_sha256": "cfd4ae006a6d3a7fe2ea055c7d612d75bc9335d75a727a356fce91fba6e2bcd5"
     },
     {
       "seq": 116,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::COHORT::SURVIVAL_SLOPE_TRANSPORT",
-      "prev_sha256": "61d367a5d45973d760a8775e2ee7421aa6f62f83dc7da496c4107f62c1c8f0fa",
-      "payload_sha256": "014bcab15aaf2e3b522aba0c83c080986fa4c96548650816a469c512de53bf56",
-      "entry_sha256": "abc2e2bc494e368c289a12a322bcca37bd5067d54e2692004a1c172894dc04c7"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::5b20308b45e4",
+      "prev_sha256": "cfd4ae006a6d3a7fe2ea055c7d612d75bc9335d75a727a356fce91fba6e2bcd5",
+      "payload_sha256": "dc3c526528ab37ec7bb93d67f8bb9fed794e30ad05fa8502042870cbc6dba8f4",
+      "entry_sha256": "6503975f76a9282e6bf5cb2e79781434ad6a5a3a722836f5cac03fc7e8ab6ece"
     },
     {
       "seq": 117,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::METRIC::RL_STABILITY_VS_DEGENERACY",
-      "prev_sha256": "abc2e2bc494e368c289a12a322bcca37bd5067d54e2692004a1c172894dc04c7",
-      "payload_sha256": "f62ab57dfe9a7cf366d17c5c53d1460230ab5db945ce7f3fde29ccc0e5ec38ce",
-      "entry_sha256": "b01a6d648bb573d53b6a9df71529a49284b6abb80244e68aeccdd9d43b7577a0"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::223f68ac39af",
+      "prev_sha256": "6503975f76a9282e6bf5cb2e79781434ad6a5a3a722836f5cac03fc7e8ab6ece",
+      "payload_sha256": "19d95e1b7b94f8e37e9e368f950dc3bd9a4b858aa27415245c81539c85810950",
+      "entry_sha256": "73e1707b5313865fd417af9d7996fbb44364b4e90c7d002c2545485ae4ecac51"
     },
     {
       "seq": 118,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::POWER::MONUSAC_GAIN_VS_DOMAIN_SHIFT",
-      "prev_sha256": "b01a6d648bb573d53b6a9df71529a49284b6abb80244e68aeccdd9d43b7577a0",
-      "payload_sha256": "2f6db4782493b25212e5c1934d7f831b9de2dd202a1745e03a0abae515bc7894",
-      "entry_sha256": "35ae5f5142a0458b64ea8eb9357e74abf413fd82e667c8459b8e228de4682872"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::8317ca2d709e",
+      "prev_sha256": "73e1707b5313865fd417af9d7996fbb44364b4e90c7d002c2545485ae4ecac51",
+      "payload_sha256": "a9c70a1597f75bf890621f63ca449586aa19b7fd2d500a5ea078f8a426a95070",
+      "entry_sha256": "fde1c0429d36dcf88fd00423d04fd0f596dc5b1484e01c1cccbe37bea36445e5"
     },
     {
       "seq": 119,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory",
-      "prev_sha256": "35ae5f5142a0458b64ea8eb9357e74abf413fd82e667c8459b8e228de4682872",
-      "payload_sha256": "c4d20183d4720287260edcdeb572694e84fa48b36909adc66dd447df61f6fd7a",
-      "entry_sha256": "caed2259abf5bded781b78ecba6e4dcc3efed7b2a9a4aa4dd28cc2edfb160673"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::11bd5ff12e21",
+      "prev_sha256": "fde1c0429d36dcf88fd00423d04fd0f596dc5b1484e01c1cccbe37bea36445e5",
+      "payload_sha256": "06576611821da6b71738d069015064645bf920d5b5b69c1a3d4e7990db8fbeba",
+      "entry_sha256": "e0e2ee70279c4b6ede801eef661b4b6500cebe21a7da07df01f4f76a9351947e"
     },
     {
       "seq": 120,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::010::DRUG::Osimertinib::INHIBITS_OR_TARGETS::PROT::EGFR",
-      "prev_sha256": "caed2259abf5bded781b78ecba6e4dcc3efed7b2a9a4aa4dd28cc2edfb160673",
-      "payload_sha256": "5aa45283741003c068eaf22f93945107161aef425d5be2a26e29c253388ccce6",
-      "entry_sha256": "c38b09d3c668a21b07f6161187ad66bede4623c1244a2549a33de5b5f9f09f5d"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::cd3d319ecdbb",
+      "prev_sha256": "e0e2ee70279c4b6ede801eef661b4b6500cebe21a7da07df01f4f76a9351947e",
+      "payload_sha256": "2f54d3bf5fca497933da9cb06b2f6561cac1557f3166c487d4c091be4d32deb7",
+      "entry_sha256": "b155c4a549a5d6615a37a8e432077e65a563e8bd4071018e7a7799bf38edcb56"
     },
     {
       "seq": 121,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::011::DRUG::Erlotinib::INHIBITS_OR_TARGETS::PROT::EGFR",
-      "prev_sha256": "c38b09d3c668a21b07f6161187ad66bede4623c1244a2549a33de5b5f9f09f5d",
-      "payload_sha256": "cb08dcd68993c2c75fd853d4e5ea8501064630031eed0515637053327984ba24",
-      "entry_sha256": "54369bc64c4b20524e30885bdfb84a97637ff0af812b1124afa7eb601c15ef2d"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::bafda77ee271",
+      "prev_sha256": "b155c4a549a5d6615a37a8e432077e65a563e8bd4071018e7a7799bf38edcb56",
+      "payload_sha256": "9dba8e29cd54de00d5b441077879b8cad77d09e74197d16e93ddbb76b71b21fc",
+      "entry_sha256": "4a54c907617bfd9ee1bc0ca4f6f3112ef6cb96465ca3d2e1fa528c34e5369400"
     },
     {
       "seq": 122,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::012::DRUG::Gefitinib::INHIBITS_OR_TARGETS::PROT::EGFR",
-      "prev_sha256": "54369bc64c4b20524e30885bdfb84a97637ff0af812b1124afa7eb601c15ef2d",
-      "payload_sha256": "0bea8527da2e17d1762a5c04b93d343113e2d8efab654e1809e31d248bcf2b41",
-      "entry_sha256": "776d85fac3c7619ac8d4a1de3f9ae09bc724ec0693e98ff0c902b7ab7f313dd5"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::e1cdd31201fd",
+      "prev_sha256": "4a54c907617bfd9ee1bc0ca4f6f3112ef6cb96465ca3d2e1fa528c34e5369400",
+      "payload_sha256": "1c1e4c7978d369d7bff3874f257532612897b1d31e1bcc0cb9d191d36cd06dad",
+      "entry_sha256": "8d47f896466774eb4c1f544b5c3b5d03b26181e7876f30e073645ae25f480123"
     },
     {
       "seq": 123,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::017::DRUG::Sotorasib::INHIBITS_OR_TARGETS::PROT::KRAS",
-      "prev_sha256": "776d85fac3c7619ac8d4a1de3f9ae09bc724ec0693e98ff0c902b7ab7f313dd5",
-      "payload_sha256": "9c2030fa360199daee77aeb348ee2387ef79d46367b4a13c2a38196386650174",
-      "entry_sha256": "2b40ce057ee3f21544bc6b7e811c33b0491db46ed62375acc5f700e0b75c6f02"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::5a472b2eefdd",
+      "prev_sha256": "8d47f896466774eb4c1f544b5c3b5d03b26181e7876f30e073645ae25f480123",
+      "payload_sha256": "79f61ffff0c4058bfe311ae937580a240fb480c94092fb7782aba843f3c8aff7",
+      "entry_sha256": "b776ea53242864cc2992cdcdc7557de5d423b1303d03675590c8872108cb4e42"
     },
     {
       "seq": 124,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::018::DRUG::Adagrasib::INHIBITS_OR_TARGETS::PROT::KRAS",
-      "prev_sha256": "2b40ce057ee3f21544bc6b7e811c33b0491db46ed62375acc5f700e0b75c6f02",
-      "payload_sha256": "f102f483ebf062d9abacfd01b7f75fb3da950a80231ff3b3f6d8cf9accd0a8a4",
-      "entry_sha256": "2885c1647e03d8afcb45fd9468f1c7f74005d28d212f3c3e260ee14620c6ca9f"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::df3772979ffa",
+      "prev_sha256": "b776ea53242864cc2992cdcdc7557de5d423b1303d03675590c8872108cb4e42",
+      "payload_sha256": "4cefa5dddf62ca53e1c658433ac3f77e7542cab28a0e68671bdb5107893834af",
+      "entry_sha256": "8e5b3e1c39958b79584255a661cc7e456aa06ab003b2d7666910543126a7fd83"
     },
     {
       "seq": 125,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::019::DRUG::Trametinib::INHIBITS_OR_TARGETS::PROT::KRAS",
-      "prev_sha256": "2885c1647e03d8afcb45fd9468f1c7f74005d28d212f3c3e260ee14620c6ca9f",
-      "payload_sha256": "68e0660f852aacb63ae6e8dd9a62d6b9ce2535d8afe166ab64672f50363f6fd9",
-      "entry_sha256": "6ea46fdb9d7c8b6385d73f46f9c8c9b0c551646bfb8d7fef17e91b47746e2756"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::e171d9c3e5e0",
+      "prev_sha256": "8e5b3e1c39958b79584255a661cc7e456aa06ab003b2d7666910543126a7fd83",
+      "payload_sha256": "be510f0b3a7d3dc1d2ba5401b71bc3da6422e219b1e60610b61cc0de1763d521",
+      "entry_sha256": "7e75802e7fb475226db76364590fe7f279eab0b48cdcca3aa2182569969ca798"
     },
     {
       "seq": 126,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::024::DRUG::Platinum doublet::INHIBITS_OR_TARGETS::PROT::TP53",
-      "prev_sha256": "6ea46fdb9d7c8b6385d73f46f9c8c9b0c551646bfb8d7fef17e91b47746e2756",
-      "payload_sha256": "6260c7488a6aea3095db96d95d0dbf27b5faf6128d19320aeddc29d97adab358",
-      "entry_sha256": "c6f453e16c35c77abb25a61bf2dcfe1f10add25f4cf893d17db29d3b88d0b315"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::065cb24039aa",
+      "prev_sha256": "7e75802e7fb475226db76364590fe7f279eab0b48cdcca3aa2182569969ca798",
+      "payload_sha256": "0b654d967486ff750b16496c130a482fc59b7fe72945f374b5eee593da6a1a9e",
+      "entry_sha256": "c9e13d1fb04e630d77d15f6600a573cbfb8e497fe5fd5cfba4273d1824309e30"
     },
     {
       "seq": 127,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::025::DRUG::WEE1 Inhibitor::INHIBITS_OR_TARGETS::PROT::TP53",
-      "prev_sha256": "c6f453e16c35c77abb25a61bf2dcfe1f10add25f4cf893d17db29d3b88d0b315",
-      "payload_sha256": "257083c66cb3c9d59a41f577d895666fb7a5e2b4d270b864284b76cbde67f405",
-      "entry_sha256": "3b11a1fbaca9ba3aa6fb745dbab7d4388b8cc1a09e3eacf29848419619992aad"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::8c1b89853805",
+      "prev_sha256": "c9e13d1fb04e630d77d15f6600a573cbfb8e497fe5fd5cfba4273d1824309e30",
+      "payload_sha256": "1cadd5ef194c9ef6a98a45537e0cfc4ef038bb828c7b3968fcf0d27568cee3d0",
+      "entry_sha256": "6b29df97b90de63ff20f7d0ba86f709692ec25be9b3d3af3bbe1efe293cc4813"
     },
     {
       "seq": 128,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::030::DRUG::mTOR/AMPK metabolic modulators::INHIBITS_OR_TARGETS::PROT::STK11",
-      "prev_sha256": "3b11a1fbaca9ba3aa6fb745dbab7d4388b8cc1a09e3eacf29848419619992aad",
-      "payload_sha256": "38cae7415f55bb3f2d255ea98313b6a2006028e95317be0b66325b8016f708d5",
-      "entry_sha256": "37e8a14a07c132791cf0bb669e8cf1184dbe50bedb11426cbf52f957a02dde0a"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::2c6cc3974ccd",
+      "prev_sha256": "6b29df97b90de63ff20f7d0ba86f709692ec25be9b3d3af3bbe1efe293cc4813",
+      "payload_sha256": "b7fb10de8851256be78f1e75eb5987defee85bc8771b54eb5ffaa1343bc17516",
+      "entry_sha256": "7f0184266c968b69ad3c23e9200aeb186bff3a468d708a880bf59edd0190f934"
     },
     {
       "seq": 129,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::031::DRUG::Platinum doublet::INHIBITS_OR_TARGETS::PROT::STK11",
-      "prev_sha256": "37e8a14a07c132791cf0bb669e8cf1184dbe50bedb11426cbf52f957a02dde0a",
-      "payload_sha256": "173cf2548cb4d8262b85bbf5546ceb86c13980f152ceacdf625cd87cdb53fe4b",
-      "entry_sha256": "27aac473a3d709f7aee293b100da7801f4dab81a39d4dd4b2d10de553bd2528a"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_RECORD",
+      "item_id": "LIT::ffdcc250ce4c",
+      "prev_sha256": "7f0184266c968b69ad3c23e9200aeb186bff3a468d708a880bf59edd0190f934",
+      "payload_sha256": "db3b53713c34f94446e5919fabf571172ad95bdd7e874ebe056d3c06c794f0fe",
+      "entry_sha256": "091fd21dc632e501b5688b5b9dd1793cd29802c18d87792654a3e41219f6b704"
     },
     {
       "seq": 130,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1",
-      "prev_sha256": "27aac473a3d709f7aee293b100da7801f4dab81a39d4dd4b2d10de553bd2528a",
-      "payload_sha256": "89ecb6c9b4477753423012716e4b29bd28f43d903b684b9dbdec1fe58c14da5f",
-      "entry_sha256": "53b9690e267157359a9843ace2d93cebb6fb5f5d249da25b428d120f7c338e7e"
+      "item_id": "CONF::METHOD::PI3K_AKT_mTOR_Pathway",
+      "prev_sha256": "091fd21dc632e501b5688b5b9dd1793cd29802c18d87792654a3e41219f6b704",
+      "payload_sha256": "988a5d7fe6ece49d85013adde19f736de9eb664534c0f508ea1c84c7c6edde1a",
+      "entry_sha256": "7e11754523439639a2f53f13e6dbb2493d0a1b763acdb84433b28ebb567c13a3"
     },
     {
       "seq": 131,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1",
-      "prev_sha256": "53b9690e267157359a9843ace2d93cebb6fb5f5d249da25b428d120f7c338e7e",
-      "payload_sha256": "5dcefc7b38714166f3b0a6c1442673b41162401b7b70212dcb97a99306bd2f5a",
-      "entry_sha256": "a564f2ae79d6122abf97ecd249f92cfc0ca0717454a74357625faddb926eca2e"
+      "item_id": "CONF::COHORT::SURVIVAL_SLOPE_TRANSPORT",
+      "prev_sha256": "7e11754523439639a2f53f13e6dbb2493d0a1b763acdb84433b28ebb567c13a3",
+      "payload_sha256": "014bcab15aaf2e3b522aba0c83c080986fa4c96548650816a469c512de53bf56",
+      "entry_sha256": "02418626c9f5f4af273352a972980961004ba4f83fedc400861f138c87171480"
     },
     {
       "seq": 132,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::041::DRUG::Alectinib::INHIBITS_OR_TARGETS::PROT::ALK",
-      "prev_sha256": "a564f2ae79d6122abf97ecd249f92cfc0ca0717454a74357625faddb926eca2e",
-      "payload_sha256": "0539fd139d017e0714b774a4ab3b5b9e4c7308d49d4bddb039d296b7e0b6d8b7",
-      "entry_sha256": "14a91888d312361bc6e16b56c982a1d71981c9589e51ae44088037b331825219"
+      "item_id": "CONF::METRIC::RL_STABILITY_VS_DEGENERACY",
+      "prev_sha256": "02418626c9f5f4af273352a972980961004ba4f83fedc400861f138c87171480",
+      "payload_sha256": "f62ab57dfe9a7cf366d17c5c53d1460230ab5db945ce7f3fde29ccc0e5ec38ce",
+      "entry_sha256": "dc4cea58d064b4836909ebf1f2fa2acb3754ed6829554786c7760b94e5082118"
     },
     {
       "seq": 133,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::042::DRUG::Lorlatinib::INHIBITS_OR_TARGETS::PROT::ALK",
-      "prev_sha256": "14a91888d312361bc6e16b56c982a1d71981c9589e51ae44088037b331825219",
-      "payload_sha256": "2785fe950885ce2bbfb47dde36288d6444c1dfeac5f5e05e2336bcb3491e635d",
-      "entry_sha256": "caab12a3ac8bdbe72b47bc69124ad882a785bb56475bbba15ff651328b7ad4b9"
+      "item_id": "CONF::POWER::MONUSAC_GAIN_VS_DOMAIN_SHIFT",
+      "prev_sha256": "dc4cea58d064b4836909ebf1f2fa2acb3754ed6829554786c7760b94e5082118",
+      "payload_sha256": "2f6db4782493b25212e5c1934d7f831b9de2dd202a1745e03a0abae515bc7894",
+      "entry_sha256": "39eeb613e25712bc19688922fea969e0bce54e1cd1b35c0de3ee8a8eb3ed4f4d"
     },
     {
       "seq": 134,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::043::DRUG::Brigatinib::INHIBITS_OR_TARGETS::PROT::ALK",
-      "prev_sha256": "caab12a3ac8bdbe72b47bc69124ad882a785bb56475bbba15ff651328b7ad4b9",
-      "payload_sha256": "7372efbe532243fb150c1c6628fe7a3363dac56d1b9eb6bfb874da6deb206e9d",
-      "entry_sha256": "bbabe5de27cdb13a8a0a53e64308e1dcc0d366a4223ce50e372b72e40f24932d"
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory",
+      "prev_sha256": "39eeb613e25712bc19688922fea969e0bce54e1cd1b35c0de3ee8a8eb3ed4f4d",
+      "payload_sha256": "c4d20183d4720287260edcdeb572694e84fa48b36909adc66dd447df61f6fd7a",
+      "entry_sha256": "14baf88ee9385dc719278b5168f18c11de4739b7383bf4aaa98ce2e1fd7a0898"
     },
     {
       "seq": 135,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::047::DRUG::Dabrafenib + Trametinib::INHIBITS_OR_TARGETS::PROT::BRAF",
-      "prev_sha256": "bbabe5de27cdb13a8a0a53e64308e1dcc0d366a4223ce50e372b72e40f24932d",
-      "payload_sha256": "81ba5e6341ae26955f5ca6bdcc525b4cb112d8d7839e25f36f65c802ecba4f0d",
-      "entry_sha256": "824ee6891f39f46d6796fb3935584af434ae6f73b215c9d26349ede0c3afa118"
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::010::DRUG::Osimertinib::INHIBITS_OR_TARGETS::PROT::EGFR",
+      "prev_sha256": "14baf88ee9385dc719278b5168f18c11de4739b7383bf4aaa98ce2e1fd7a0898",
+      "payload_sha256": "5aa45283741003c068eaf22f93945107161aef425d5be2a26e29c253388ccce6",
+      "entry_sha256": "89218474b0f47387d395751939f5dea5c04ee5f65d3c754a29343e3773d3056b"
     },
     {
       "seq": 136,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::052::DRUG::Alpelisib::INHIBITS_OR_TARGETS::PROT::PIK3CA",
-      "prev_sha256": "824ee6891f39f46d6796fb3935584af434ae6f73b215c9d26349ede0c3afa118",
-      "payload_sha256": "066f173f5e49c735d48ec40c245ee4836c294d2bf7d9917752909203b8477f97",
-      "entry_sha256": "bd5b2b4a103a41e5247646db489cd7a89b74e2ba5b7172b17ece0dd387d5143f"
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::011::DRUG::Erlotinib::INHIBITS_OR_TARGETS::PROT::EGFR",
+      "prev_sha256": "89218474b0f47387d395751939f5dea5c04ee5f65d3c754a29343e3773d3056b",
+      "payload_sha256": "cb08dcd68993c2c75fd853d4e5ea8501064630031eed0515637053327984ba24",
+      "entry_sha256": "13d8b305d2d4f8d7842f26b4c24098a681b92a927db66aafeecd6862fa9df96a"
     },
     {
       "seq": 137,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::053::DRUG::Everolimus::INHIBITS_OR_TARGETS::PROT::PIK3CA",
-      "prev_sha256": "bd5b2b4a103a41e5247646db489cd7a89b74e2ba5b7172b17ece0dd387d5143f",
-      "payload_sha256": "a5e945a727747dfa5b0004e375dfe7842aee65062208f6d5c6af44daaa25648b",
-      "entry_sha256": "19b4805d29bd69621e23ff52bb2608b355b5d9466cd26eb4488fef3a29c3f49c"
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::012::DRUG::Gefitinib::INHIBITS_OR_TARGETS::PROT::EGFR",
+      "prev_sha256": "13d8b305d2d4f8d7842f26b4c24098a681b92a927db66aafeecd6862fa9df96a",
+      "payload_sha256": "0bea8527da2e17d1762a5c04b93d343113e2d8efab654e1809e31d248bcf2b41",
+      "entry_sha256": "a78d32b38a2c6e1abe96a52cac8d6e0d3ee9a98dce95d252f2bbe4b4c2fd2806"
     },
     {
       "seq": 138,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
-      "prev_sha256": "19b4805d29bd69621e23ff52bb2608b355b5d9466cd26eb4488fef3a29c3f49c",
-      "payload_sha256": "c7bced618d68344d19f7870f8e599959bf5f5e5f62c1b0f69f7dfdeae0d2213b",
-      "entry_sha256": "56934b2e9e284eacb5e0d1fa05c022c73d36aa0cf42e5352fd6799f65c72bd69"
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::017::DRUG::Sotorasib::INHIBITS_OR_TARGETS::PROT::KRAS",
+      "prev_sha256": "a78d32b38a2c6e1abe96a52cac8d6e0d3ee9a98dce95d252f2bbe4b4c2fd2806",
+      "payload_sha256": "9c2030fa360199daee77aeb348ee2387ef79d46367b4a13c2a38196386650174",
+      "entry_sha256": "587ad8a4d460024b93c66e457c3484e27604af64f54c67547dc1a18c7ad80f86"
     },
     {
       "seq": 139,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET",
-      "prev_sha256": "56934b2e9e284eacb5e0d1fa05c022c73d36aa0cf42e5352fd6799f65c72bd69",
-      "payload_sha256": "7d710a7c4850c70e25721a26d9dda94f27aa93ff9c662f09f1a2efc99e5a765a",
-      "entry_sha256": "f2f4779ff45a138a884b6ba0f03ac5ce4b19733d6d68fb0bcab3c593e178feb5"
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::018::DRUG::Adagrasib::INHIBITS_OR_TARGETS::PROT::KRAS",
+      "prev_sha256": "587ad8a4d460024b93c66e457c3484e27604af64f54c67547dc1a18c7ad80f86",
+      "payload_sha256": "f102f483ebf062d9abacfd01b7f75fb3da950a80231ff3b3f6d8cf9accd0a8a4",
+      "entry_sha256": "a4b68fd4138621cc1000991acbfc2d5cb541e4c293deb6dbcddd4b763fe160ef"
     },
     {
       "seq": 140,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::063::DRUG::EZH2 Inhibitor::INHIBITS_OR_TARGETS::PROT::SMARCA4",
-      "prev_sha256": "f2f4779ff45a138a884b6ba0f03ac5ce4b19733d6d68fb0bcab3c593e178feb5",
-      "payload_sha256": "8e6c79cf89fdc53fe85896e29adeb5ceb65789a98699ca9c73fd71c5f89eaf05",
-      "entry_sha256": "469113d5ede7af6231c2615d715e409d930015e071cb43b04df5541a114538f9"
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::019::DRUG::Trametinib::INHIBITS_OR_TARGETS::PROT::KRAS",
+      "prev_sha256": "a4b68fd4138621cc1000991acbfc2d5cb541e4c293deb6dbcddd4b763fe160ef",
+      "payload_sha256": "68e0660f852aacb63ae6e8dd9a62d6b9ce2535d8afe166ab64672f50363f6fd9",
+      "entry_sha256": "c64d5fcb92f6e6ad26c726e28c933c5e980a1ed53a5f443a9276ee8be2c078f3"
     },
     {
       "seq": 141,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_CONFLICT",
-      "item_id": "CONF::KG::KG::athena-kg-v4.4::064::DRUG::CDK4/6 Inhibitor::INHIBITS_OR_TARGETS::PROT::SMARCA4",
-      "prev_sha256": "469113d5ede7af6231c2615d715e409d930015e071cb43b04df5541a114538f9",
-      "payload_sha256": "474d559070c150b97d6cb3585a7ad9206bb388dc03c08948e5590f19267078b4",
-      "entry_sha256": "220ba51334a4a43006a634299cc35b30172e44c9621432283d2def281ccf9176"
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::024::DRUG::Platinum doublet::INHIBITS_OR_TARGETS::PROT::TP53",
+      "prev_sha256": "c64d5fcb92f6e6ad26c726e28c933c5e980a1ed53a5f443a9276ee8be2c078f3",
+      "payload_sha256": "6260c7488a6aea3095db96d95d0dbf27b5faf6128d19320aeddc29d97adab358",
+      "entry_sha256": "ac4b3904025f91dcf6697e0b9591c31fcb9d00c7dacd4b17bc0b99d1f4c2adf9"
     },
     {
       "seq": 142,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CLAIM",
-      "item_id": "CLAIM::LONGITUDINAL_H2_3",
-      "prev_sha256": "220ba51334a4a43006a634299cc35b30172e44c9621432283d2def281ccf9176",
-      "payload_sha256": "049c98838fded2b4df6597e417c24d2d40cc27371cc66bb7f83125bb3f5171b2",
-      "entry_sha256": "802e640f2225002f3e12efe1637e3834cfa0be18b971bf50fc2d49c2d9b7d46b"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::025::DRUG::WEE1 Inhibitor::INHIBITS_OR_TARGETS::PROT::TP53",
+      "prev_sha256": "ac4b3904025f91dcf6697e0b9591c31fcb9d00c7dacd4b17bc0b99d1f4c2adf9",
+      "payload_sha256": "257083c66cb3c9d59a41f577d895666fb7a5e2b4d270b864284b76cbde67f405",
+      "entry_sha256": "094a3b3b0a8f908a8959571558765dc707db6fda4546d0025b262d168cd92f62"
     },
     {
       "seq": 143,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CLAIM",
-      "item_id": "CLAIM::TRANSPORT_P4_H3_2",
-      "prev_sha256": "802e640f2225002f3e12efe1637e3834cfa0be18b971bf50fc2d49c2d9b7d46b",
-      "payload_sha256": "200c8c88b1ba59539398315ad43cf04fa03c2a0867127fd95607e0ef6e9e9248",
-      "entry_sha256": "cc492977b2ce458a462068dd6be067a08f02eb8e7477660d2d1c9bc2a078e80d"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::030::DRUG::mTOR/AMPK metabolic modulators::INHIBITS_OR_TARGETS::PROT::STK11",
+      "prev_sha256": "094a3b3b0a8f908a8959571558765dc707db6fda4546d0025b262d168cd92f62",
+      "payload_sha256": "38cae7415f55bb3f2d255ea98313b6a2006028e95317be0b66325b8016f708d5",
+      "entry_sha256": "6ee71f29df35a9e28ce48906bf147a3aae453e5289c1cc07fb31974f69f7d36c"
     },
     {
       "seq": 144,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CLAIM",
-      "item_id": "CLAIM::MOLECULAR_P4_H3_1",
-      "prev_sha256": "cc492977b2ce458a462068dd6be067a08f02eb8e7477660d2d1c9bc2a078e80d",
-      "payload_sha256": "22ac5f361f5df41a9350c82b4ddb6380b4c97eac16011cf6185b8eb0833ac9af",
-      "entry_sha256": "8c0103473e5b8b572d74ba57b0cd97fc57fcd1dac6c5826d250ad7b62e412557"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::031::DRUG::Platinum doublet::INHIBITS_OR_TARGETS::PROT::STK11",
+      "prev_sha256": "6ee71f29df35a9e28ce48906bf147a3aae453e5289c1cc07fb31974f69f7d36c",
+      "payload_sha256": "173cf2548cb4d8262b85bbf5546ceb86c13980f152ceacdf625cd87cdb53fe4b",
+      "entry_sha256": "638a6c40946af4c5b24bf4c9f2dd6ede223602f0f3b78ca1d05d98bbd56a19a6"
     },
     {
       "seq": 145,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CLAIM",
-      "item_id": "CLAIM::PATHOLOGY_NEGATIVE_P4_H1_1",
-      "prev_sha256": "8c0103473e5b8b572d74ba57b0cd97fc57fcd1dac6c5826d250ad7b62e412557",
-      "payload_sha256": "648dfc9efdaea3462322586e095cebc248f2e0ea21a8dc33b12377d795dcbe45",
-      "entry_sha256": "99b41ba76ecec03346850ec1127a4dcd93271e0795c8554a03f48efced5d5782"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1",
+      "prev_sha256": "638a6c40946af4c5b24bf4c9f2dd6ede223602f0f3b78ca1d05d98bbd56a19a6",
+      "payload_sha256": "89ecb6c9b4477753423012716e4b29bd28f43d903b684b9dbdec1fe58c14da5f",
+      "entry_sha256": "9e9ed451fccac58097af85d0ce767ff12b9e81ad48d7975f6f339c3b64bb3a78"
     },
     {
       "seq": 146,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CLAIM",
-      "item_id": "CLAIM::MECHANISTIC_UNAVAILABLE_P4_2D",
-      "prev_sha256": "99b41ba76ecec03346850ec1127a4dcd93271e0795c8554a03f48efced5d5782",
-      "payload_sha256": "265196fb8c465498a2d6e18ebbf6c0e2a733e7a8c410fd180a27d6eb0477968d",
-      "entry_sha256": "152418123ef23f05b433ab4cfd42fbd37f1a8e55e2fe7234aa6527070ca16637"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1",
+      "prev_sha256": "9e9ed451fccac58097af85d0ce767ff12b9e81ad48d7975f6f339c3b64bb3a78",
+      "payload_sha256": "5dcefc7b38714166f3b0a6c1442673b41162401b7b70212dcb97a99306bd2f5a",
+      "entry_sha256": "0112774ef0dca348cf3a5cd24a0734c06eb7d2861db40799fa6b450877646d7f"
     },
     {
       "seq": 147,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
-      "event_type": "ADD_CLAIM",
-      "item_id": "CLAIM::RL_DEGENERACY_H4_3",
-      "prev_sha256": "152418123ef23f05b433ab4cfd42fbd37f1a8e55e2fe7234aa6527070ca16637",
-      "payload_sha256": "48863a015068be2cb771155f3e39f8dad3663120ffbd5bc01c37e8a88f42b715",
-      "entry_sha256": "e7aa0b46bb5fe1f61d010790ec6c5a520db6310fb56801ed2361af32d871581e"
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::041::DRUG::Alectinib::INHIBITS_OR_TARGETS::PROT::ALK",
+      "prev_sha256": "0112774ef0dca348cf3a5cd24a0734c06eb7d2861db40799fa6b450877646d7f",
+      "payload_sha256": "0539fd139d017e0714b774a4ab3b5b9e4c7308d49d4bddb039d296b7e0b6d8b7",
+      "entry_sha256": "cb09172044c2e2eae85b495332988ca3f8f54b9ab99f66e79ce403357978b609"
     },
     {
       "seq": 148,
-      "timestamp_utc": "2027-01-01T07:24:15Z",
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::042::DRUG::Lorlatinib::INHIBITS_OR_TARGETS::PROT::ALK",
+      "prev_sha256": "cb09172044c2e2eae85b495332988ca3f8f54b9ab99f66e79ce403357978b609",
+      "payload_sha256": "2785fe950885ce2bbfb47dde36288d6444c1dfeac5f5e05e2336bcb3491e635d",
+      "entry_sha256": "6e25f9096a0876e94b6d15a73bf15257c7b4e6d526e74ab2f3ec1f5856f92bdd"
+    },
+    {
+      "seq": 149,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::043::DRUG::Brigatinib::INHIBITS_OR_TARGETS::PROT::ALK",
+      "prev_sha256": "6e25f9096a0876e94b6d15a73bf15257c7b4e6d526e74ab2f3ec1f5856f92bdd",
+      "payload_sha256": "7372efbe532243fb150c1c6628fe7a3363dac56d1b9eb6bfb874da6deb206e9d",
+      "entry_sha256": "baabf4c56f5e397983771517b196439fd9ce1f15d05b4c19a59e2cdf32f5955c"
+    },
+    {
+      "seq": 150,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::047::DRUG::Dabrafenib + Trametinib::INHIBITS_OR_TARGETS::PROT::BRAF",
+      "prev_sha256": "baabf4c56f5e397983771517b196439fd9ce1f15d05b4c19a59e2cdf32f5955c",
+      "payload_sha256": "81ba5e6341ae26955f5ca6bdcc525b4cb112d8d7839e25f36f65c802ecba4f0d",
+      "entry_sha256": "766ef54fe370e7537cc0612ecb68379432f0371691d57195593c4c5adef7a919"
+    },
+    {
+      "seq": 151,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::052::DRUG::Alpelisib::INHIBITS_OR_TARGETS::PROT::PIK3CA",
+      "prev_sha256": "766ef54fe370e7537cc0612ecb68379432f0371691d57195593c4c5adef7a919",
+      "payload_sha256": "066f173f5e49c735d48ec40c245ee4836c294d2bf7d9917752909203b8477f97",
+      "entry_sha256": "780886ab823aea65bf041d3a6a55c6bb7eab20e99cb712a7be1b40238a0503ef"
+    },
+    {
+      "seq": 152,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::053::DRUG::Everolimus::INHIBITS_OR_TARGETS::PROT::PIK3CA",
+      "prev_sha256": "780886ab823aea65bf041d3a6a55c6bb7eab20e99cb712a7be1b40238a0503ef",
+      "payload_sha256": "a5e945a727747dfa5b0004e375dfe7842aee65062208f6d5c6af44daaa25648b",
+      "entry_sha256": "c70a5c36f3a72df0b056a6c7ea5784563b4044bb6f22a43a708bd2a338278acf"
+    },
+    {
+      "seq": 153,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+      "prev_sha256": "c70a5c36f3a72df0b056a6c7ea5784563b4044bb6f22a43a708bd2a338278acf",
+      "payload_sha256": "c7bced618d68344d19f7870f8e599959bf5f5e5f62c1b0f69f7dfdeae0d2213b",
+      "entry_sha256": "fe912f2b6fe638499bff3662193e820cc22b219badd9f13a16f853cd4c268b07"
+    },
+    {
+      "seq": 154,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET",
+      "prev_sha256": "fe912f2b6fe638499bff3662193e820cc22b219badd9f13a16f853cd4c268b07",
+      "payload_sha256": "7d710a7c4850c70e25721a26d9dda94f27aa93ff9c662f09f1a2efc99e5a765a",
+      "entry_sha256": "cc553d94253ce227c850b82be7fab631398dd8bb17090ddfb2d95c85efc0498d"
+    },
+    {
+      "seq": 155,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::063::DRUG::EZH2 Inhibitor::INHIBITS_OR_TARGETS::PROT::SMARCA4",
+      "prev_sha256": "cc553d94253ce227c850b82be7fab631398dd8bb17090ddfb2d95c85efc0498d",
+      "payload_sha256": "8e6c79cf89fdc53fe85896e29adeb5ceb65789a98699ca9c73fd71c5f89eaf05",
+      "entry_sha256": "76af0d61db0c15bd475f15b70acfb73ca26e8e227004bf44c3d707365639e0fe"
+    },
+    {
+      "seq": 156,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CONFLICT",
+      "item_id": "CONF::KG::KG::athena-kg-v4.4::064::DRUG::CDK4/6 Inhibitor::INHIBITS_OR_TARGETS::PROT::SMARCA4",
+      "prev_sha256": "76af0d61db0c15bd475f15b70acfb73ca26e8e227004bf44c3d707365639e0fe",
+      "payload_sha256": "474d559070c150b97d6cb3585a7ad9206bb388dc03c08948e5590f19267078b4",
+      "entry_sha256": "d99474ced9f7a83b53f729e2d16e125ef03164cc5f6e9cb0b7af68f344ac675d"
+    },
+    {
+      "seq": 157,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CLAIM",
+      "item_id": "CLAIM::LONGITUDINAL_H2_3",
+      "prev_sha256": "d99474ced9f7a83b53f729e2d16e125ef03164cc5f6e9cb0b7af68f344ac675d",
+      "payload_sha256": "049c98838fded2b4df6597e417c24d2d40cc27371cc66bb7f83125bb3f5171b2",
+      "entry_sha256": "f63abf76b6ffba7b9b5d60371bb2e19172d483f6559ae28d656b066c0d1ce09f"
+    },
+    {
+      "seq": 158,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CLAIM",
+      "item_id": "CLAIM::TRANSPORT_P4_H3_2",
+      "prev_sha256": "f63abf76b6ffba7b9b5d60371bb2e19172d483f6559ae28d656b066c0d1ce09f",
+      "payload_sha256": "200c8c88b1ba59539398315ad43cf04fa03c2a0867127fd95607e0ef6e9e9248",
+      "entry_sha256": "0cf4e861983612e0de1795f4d94b428eda562d63914094e519c4ae7794c8b5d5"
+    },
+    {
+      "seq": 159,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CLAIM",
+      "item_id": "CLAIM::MOLECULAR_P4_H3_1",
+      "prev_sha256": "0cf4e861983612e0de1795f4d94b428eda562d63914094e519c4ae7794c8b5d5",
+      "payload_sha256": "22ac5f361f5df41a9350c82b4ddb6380b4c97eac16011cf6185b8eb0833ac9af",
+      "entry_sha256": "157c794c53a8fdef62bbf7c1714609b45f7aa8bf7fed3145cc8aa00b4a7b82c3"
+    },
+    {
+      "seq": 160,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CLAIM",
+      "item_id": "CLAIM::PATHOLOGY_NEGATIVE_P4_H1_1",
+      "prev_sha256": "157c794c53a8fdef62bbf7c1714609b45f7aa8bf7fed3145cc8aa00b4a7b82c3",
+      "payload_sha256": "648dfc9efdaea3462322586e095cebc248f2e0ea21a8dc33b12377d795dcbe45",
+      "entry_sha256": "326b05b8bee30d058d8d4be3671915a658ad65ea79d8efbf2a304313c47c0709"
+    },
+    {
+      "seq": 161,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CLAIM",
+      "item_id": "CLAIM::MECHANISTIC_UNAVAILABLE_P4_2D",
+      "prev_sha256": "326b05b8bee30d058d8d4be3671915a658ad65ea79d8efbf2a304313c47c0709",
+      "payload_sha256": "265196fb8c465498a2d6e18ebbf6c0e2a733e7a8c410fd180a27d6eb0477968d",
+      "entry_sha256": "b5fbee82e044ae0fb3085e8e04bb5790433ca16cdd7173186e26ac313a2a53f7"
+    },
+    {
+      "seq": 162,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
+      "event_type": "ADD_CLAIM",
+      "item_id": "CLAIM::RL_DEGENERACY_H4_3",
+      "prev_sha256": "b5fbee82e044ae0fb3085e8e04bb5790433ca16cdd7173186e26ac313a2a53f7",
+      "payload_sha256": "48863a015068be2cb771155f3e39f8dad3663120ffbd5bc01c37e8a88f42b715",
+      "entry_sha256": "60b0040bf1864511778ac6a77d29853677281f43248cf2af8da7b4746089e868"
+    },
+    {
+      "seq": 163,
+      "timestamp_utc": "2027-01-01T10:27:31Z",
       "event_type": "ADD_RELATIONSHIP",
       "item_id": "CLAIM::TRANSPORT_P4_H3_2->CLAIM::MOLECULAR_P4_H3_1",
-      "prev_sha256": "e7aa0b46bb5fe1f61d010790ec6c5a520db6310fb56801ed2361af32d871581e",
+      "prev_sha256": "60b0040bf1864511778ac6a77d29853677281f43248cf2af8da7b4746089e868",
       "payload_sha256": "a786aa4630f218b524c8468d5e76e521996d84826f36f990bd3e2c06806aa31c",
-      "entry_sha256": "f783a5909b3e53e81f09966eac704c362bbc6139d89984874e9d8fcd6818e757"
+      "entry_sha256": "9c40fb9d0ec0f22807600f3584fc5ec270f63c7783deb0cf14df320c6b549247"
     }
   ]
 }

@@ -137,6 +137,62 @@
         <div id="rlAuditPanel" class="space-y-3 text-xs font-mono"></div>
       </div>
     </section>
+
+    <!-- PHASE 5 EVIDENCE-GROUNDED RESEARCH ASSISTANT & GOVERNANCE WORKBENCH -->
+    <section class="col-span-12 space-y-5 border-t border-violet-800/50 pt-5" id="phase5Workbench">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold tracking-wider text-violet-300 uppercase">Phase 5 Scientific Intelligence Workbench</h2>
+            <span class="text-[10px] px-2 py-0.5 rounded badge-obs font-mono">RESEARCH_ASSISTANT_RESTRICTED</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-rose-950/60 border border-rose-500/50 text-rose-300 font-mono">GLOBAL WS5 LOCKED • HTTP 423</span>
+          </div>
+          <p class="text-xs text-slate-400">Evidence-linked retrieval, competing-hypothesis proposal, human-supervised LangGraph execution, falsification &amp; SHA-256 scientific memory. Clinical decisions permanently prohibited.</p>
+        </div>
+        <div id="capabilityGateStrip" class="flex flex-wrap gap-1.5 text-[10px] font-mono"></div>
+      </div>
+
+      <div class="grid grid-cols-12 gap-5">
+        <div class="col-span-12 lg:col-span-6 glass-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-300">Restricted Research Assistant &amp; Session Runner</h3>
+            <select id="p5ModeSelect" class="bg-[#131824] border border-cyan-600/50 text-[11px] text-white rounded px-2 py-1 font-mono">
+              <option value="READ_ONLY_EXPLORATION">READ_ONLY_EXPLORATION</option>
+              <option value="HYPOTHESIS_PROPOSAL">HYPOTHESIS_PROPOSAL</option>
+              <option value="EXPERIMENT_DESIGN">EXPERIMENT_DESIGN</option>
+              <option value="HUMAN_APPROVED_EXECUTION">HUMAN_APPROVED_EXECUTION</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <input id="p5QueryInput" type="text" value="What does ATHENA know about PI3K_AKT_mTOR pathway harmonization and KEAP1 in LUAD?" class="flex-1 bg-[#0b0f18] border border-slate-700 rounded px-3 py-1.5 text-xs text-white" />
+            <button id="p5AskBtn" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold px-3 py-1.5 rounded">Ask Assistant</button>
+            <button id="p5SessionBtn" class="bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold px-3 py-1.5 rounded">Run Session</button>
+          </div>
+          <div id="p5ApprovalBar" class="hidden p-2.5 rounded bg-amber-950/40 border border-amber-600/50 flex items-center justify-between gap-2 text-xs">
+            <span id="p5ApprovalLabel" class="text-amber-200 font-mono"></span>
+            <div class="flex gap-2">
+              <button id="p5ApproveBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded text-xs">Approve</button>
+              <button id="p5RejectBtn" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded text-xs">Reject</button>
+            </div>
+          </div>
+          <div id="p5AssistantOutput" class="bg-[#07090e] border border-slate-800 rounded p-3 text-xs space-y-2 max-h-72 overflow-y-auto font-mono text-slate-300">
+            Ready. Submit a research question to inspect verified citations, open conflicts, and capability limits.
+          </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-6 glass-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Evidence Ledger, Open Conflicts &amp; Scientific Memory</h3>
+            <div class="flex gap-1.5">
+              <button id="p5TabEvidence" class="px-2 py-0.5 rounded bg-slate-800 text-[11px] text-cyan-300 font-mono">Evidence &amp; Conflicts</button>
+              <button id="p5TabMemory" class="px-2 py-0.5 rounded bg-slate-900 text-[11px] text-slate-300 font-mono">Memory Lineage</button>
+            </div>
+          </div>
+          <div id="p5IntegrityBanner" class="text-[11px] font-mono text-slate-400"></div>
+          <div id="p5LedgerMemoryOutput" class="bg-[#07090e] border border-slate-800 rounded p-3 text-xs space-y-2 max-h-72 overflow-y-auto font-mono"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -326,6 +382,102 @@
         <div class="text-[11px] text-slate-400">Cross-Cohort TCGA→CPTAC Combined C-Index: ${exp.external_cross_cohort_generalization.tcga_to_cptac_combined.c_index} ${JSON.stringify(exp.external_cross_cohort_generalization.tcga_to_cptac_combined.ci95)}</div>
       `;
       if (patList.patients.length > 0) await loadPatient(patList.patients[0].patient_key);
+      await initPhase5Workbench();
+    }
+
+    let pendingApprovalSessionId = null;
+
+    async function initPhase5Workbench() {
+      try {
+        const [caps, ledger, mem] = await Promise.all([
+          fetch(`${API_BASE}/api/v1/capabilities`).then(r => r.json()),
+          fetch(`${API_BASE}/api/v1/evidence/ledger`).then(r => r.json()),
+          fetch(`${API_BASE}/api/v1/memory/lineage`).then(r => r.json())
+        ]);
+        const strip = document.getElementById('capabilityGateStrip');
+        strip.innerHTML = Object.entries(caps.capabilities || {}).map(([k, v]) => {
+          const cls = v.active ? 'badge-obs' : 'bg-slate-900 border border-slate-700 text-slate-400';
+          return `<span class="px-2 py-0.5 rounded ${cls}" title="${v.reason || ''}">${k.replace(/_VALIDATED|_ENABLED|_RESTRICTED/g, '')}: ${v.status}</span>`;
+        }).join('');
+
+        const renderEvidence = () => {
+          const ig = ledger.integrity || {};
+          document.getElementById('p5IntegrityBanner').textContent =
+            `Evidence Ledger: ${ig.n_verified_records}/${ig.n_records} verified | chain=${ig.hash_chain_valid} | conflicts=${ig.n_conflicts} | claims=${ig.n_claims}`;
+          document.getElementById('p5LedgerMemoryOutput').innerHTML = (ledger.conflicts || []).slice(0, 12).map(c => `
+            <div class="p-2 rounded bg-amber-950/25 border border-amber-800/40">
+              <div class="text-amber-300 font-bold">${c.conflict_id} (${c.conflict_type})</div>
+              <div class="text-slate-300 text-[11px]">${c.description}</div>
+            </div>`).join('');
+        };
+        const renderMemory = () => {
+          const ig = mem.integrity || {};
+          document.getElementById('p5IntegrityBanner').textContent =
+            `Scientific Memory: ${ig.total_records} records (PASS=${ig.passed_results_count}, FAIL=${ig.negative_results_count}) | chain=${ig.hash_chain_valid}`;
+          document.getElementById('p5LedgerMemoryOutput').innerHTML = (mem.records || []).slice(-15).reverse().map(r => `
+            <div class="p-2 rounded border ${r.verdict === 'FAILED' ? 'bg-rose-950/25 border-rose-800/40' : 'bg-emerald-950/20 border-emerald-800/40'}">
+              <div class="flex justify-between"><span class="text-white font-bold">${r.hypothesis_id}</span><span class="${r.verdict === 'FAILED' ? 'text-rose-400' : 'text-emerald-300'}">${r.verdict}</span></div>
+              <div class="text-slate-400 text-[11px]">${r.failure_diagnosis || ''}</div>
+            </div>`).join('');
+        };
+        document.getElementById('p5TabEvidence').addEventListener('click', renderEvidence);
+        document.getElementById('p5TabMemory').addEventListener('click', renderMemory);
+        renderEvidence();
+
+        document.getElementById('p5AskBtn').addEventListener('click', async () => {
+          const prompt = document.getElementById('p5QueryInput').value;
+          const permission_mode = document.getElementById('p5ModeSelect').value;
+          const res = await fetch(`${API_BASE}/api/v1/assistant/query`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ prompt, permission_mode })
+          }).then(r => r.json());
+          document.getElementById('p5AssistantOutput').innerHTML = `
+            <div class="text-cyan-300 font-bold">Status: ${res.status || res.detail} | Mode: ${res.permission_mode || permission_mode} | Confidence: ${res.confidence ?? 'n/a'}</div>
+            <div class="text-white">${res.answer || res.detail || ''}</div>
+            <div class="text-[11px] text-emerald-300">Citations: ${(res.cited_evidence_records || []).map(x => x.record_id).join(', ') || 'None'}</div>
+            <div class="text-[11px] text-amber-300">Provenance: ${(res.provenance_origins || []).join(', ')}</div>
+            <div class="text-[10px] text-slate-400">Limitations: ${(res.scientific_limitations || []).join(' | ')}</div>
+          `;
+        });
+
+        document.getElementById('p5SessionBtn').addEventListener('click', async () => {
+          const prompt = document.getElementById('p5QueryInput').value;
+          const permission_mode = document.getElementById('p5ModeSelect').value;
+          const res = await fetch(`${API_BASE}/api/v1/research/sessions`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ prompt, permission_mode, requires_gpu: permission_mode === 'HUMAN_APPROVED_EXECUTION' })
+          }).then(r => r.json());
+          const s = res.session || {};
+          document.getElementById('p5AssistantOutput').innerHTML = `
+            <div class="text-violet-300 font-bold">Session ${s.session_id} • Status: ${s.status} • LangGraph: ${res.uses_langgraph}</div>
+            <div>Proposals: ${(s.proposals || []).length} | Receipts: ${(s.receipts || []).length} | Verdict: ${res.falsification_report ? res.falsification_report.verdict : 'pending/none'}</div>
+          `;
+          if (s.status === 'AWAITING_HUMAN_APPROVAL') {
+            pendingApprovalSessionId = s.session_id;
+            document.getElementById('p5ApprovalLabel').textContent = `Human approval required for ${s.session_id}`;
+            document.getElementById('p5ApprovalBar').classList.remove('hidden');
+          } else {
+            document.getElementById('p5ApprovalBar').classList.add('hidden');
+          }
+        });
+
+        const handleApproval = async (decision) => {
+          if (!pendingApprovalSessionId) return;
+          const res = await fetch(`${API_BASE}/api/v1/research/sessions/${encodeURIComponent(pendingApprovalSessionId)}/approve`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ approver_id: 'web-researcher', decision, rationale: `Web UI ${decision}` })
+          }).then(r => r.json());
+          document.getElementById('p5ApprovalBar').classList.add('hidden');
+          document.getElementById('p5AssistantOutput').innerHTML = `
+            <div class="text-emerald-300 font-bold">Approval recorded (${decision}) → Session ${res.session.session_id} Status: ${res.session.status}</div>
+            <div>Falsification Verdict: ${res.falsification_report ? res.falsification_report.verdict : 'none'}</div>
+          `;
+        };
+        document.getElementById('p5ApproveBtn').addEventListener('click', () => handleApproval('APPROVED'));
+        document.getElementById('p5RejectBtn').addEventListener('click', () => handleApproval('REJECTED'));
+      } catch (err) {
+        console.warn('Phase 5 workbench init error:', err);
+      }
     }
     window.addEventListener('DOMContentLoaded', initDashboard);
   </script>

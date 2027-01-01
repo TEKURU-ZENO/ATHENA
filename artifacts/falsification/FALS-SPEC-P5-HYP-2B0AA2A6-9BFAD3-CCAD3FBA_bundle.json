@@ -92,7 +92,7 @@
     "human_approval_reasons": [],
     "preregistration_valid": true,
     "blocking_reasons": [],
-    "created_at_utc": "2027-01-01T07:26:34Z"
+    "created_at_utc": "2027-01-01T10:55:34Z"
   },
   "receipt": {
     "receipt_id": "RCPT-SPEC-P5-HYP-2B0AA2A6-9BFAD3-CCAD3FBA",
@@ -100,7 +100,7 @@
     "agent_name": "ExecutionAgent",
     "action": "sandboxed_run:molecular_pathway_disagreement_audit",
     "spec_id": "SPEC-P5-HYP-2B0AA2A6-9BFAD3",
-    "code_commit_sha": "e2fff49c023967123a26b75956c6b63f29446976",
+    "code_commit_sha": "b902f595748d7fc728c37325bd98ffb8b384d2fa",
     "dataset_sha256s": {
       "CBIOPORTAL-LUAD-MULTIASSAY-RNA-CNV": "f843e7c9b4d3005348c0c4a397d7789474b41d28cb467f9638efe5f0b737eba7"
     },
@@ -134,9 +134,9 @@
     ],
     "input_sha256": "de164c4e5df921ae55c4b220a7b24ad441827c1fce61a478258995a0b1ad4eba",
     "output_sha256": "ccad3fba42667033e521c00c5c82bd335d24df53374853d3b4a5393abf50d3d2",
-    "wall_time_sec": 0.2918,
+    "wall_time_sec": 0.3369,
     "status": "COMPLETED",
-    "created_at_utc": "2027-01-01T07:26:36Z"
+    "created_at_utc": "2027-01-01T10:55:36Z"
   },
   "falsification_report": {
     "report_id": "FALS-SPEC-P5-HYP-2B0AA2A6-9BFAD3-CCAD3FBA",
@@ -190,6 +190,6 @@
       "OBSERVED_EXTERNAL",
       "DERIVED_FROM_OBSERVED"
     ],
-    "created_at_utc": "2027-01-01T07:26:36Z"
+    "created_at_utc": "2027-01-01T10:55:36Z"
   }
 }

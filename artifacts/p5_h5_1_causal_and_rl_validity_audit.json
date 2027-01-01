@@ -1,0 +1,59 @@
+{
+  "audit_id": "P5-H5.1-CAUSAL-AND-RL-PREFLIGHT-AUDIT",
+  "generated_at_utc": "2027-01-01T10:26:07Z",
+  "provenance_origins": [
+    "OBSERVED_EXTERNAL",
+    "SIMULATED_MECHANISTIC"
+  ],
+  "capability_gates_preserved_locked": {
+    "CAUSAL_ESTIMATION_VALIDATED": "PARTIAL_REFUSAL_ONLY",
+    "POLICY_EVALUATION_VALIDATED": "LOCKED_SCIENTIFIC_FAILURE"
+  },
+  "gdc_observational_treatment_positivity": {
+    "cases_with_treatment_records": 0,
+    "top_treatment_categories": [],
+    "diagnosis": "Real GDC treatment records lack standardized dosage, timing, and confounder-adjusted propensity overlap required for unconfounded ATE estimation; H4.1 refusal gate remains the only safe scope."
+  },
+  "simulator_reward_and_support_landscape": {
+    "CONST_0.00": {
+      "mean_return": 8.6,
+      "sd_return": 10.6977,
+      "mean_ttp_days": 130.67,
+      "progression_rate": 0.7333
+    },
+    "CONST_0.25": {
+      "mean_return": 18.0,
+      "sd_return": 5.7271,
+      "mean_ttp_days": 262.73,
+      "progression_rate": 0.7667
+    },
+    "CONST_0.50": {
+      "mean_return": 7.7,
+      "sd_return": 2.3259,
+      "mean_ttp_days": 121.8,
+      "progression_rate": 1.0
+    },
+    "CONST_0.75": {
+      "mean_return": 5.5158,
+      "sd_return": 1.2539,
+      "mean_ttp_days": 96.6,
+      "progression_rate": 1.0
+    },
+    "CONST_1.00": {
+      "mean_return": 4.2867,
+      "sd_return": 0.8628,
+      "mean_ttp_days": 86.33,
+      "progression_rate": 1.0
+    },
+    "AT50": {
+      "mean_return": 3.745,
+      "sd_return": 0.5465,
+      "mean_ttp_days": 69.07,
+      "progression_rate": 1.0
+    }
+  },
+  "phase6_redesign_requirements": [
+    "Causal (WS4): Define target trial emulation estimand with time-zero alignment, measured baseline confounders, strict overlap trimming (0.10 <= e(x) <= 0.90), and Rosenbaum sensitivity Gamma bounds on a cohort with complete regimen/dose timestamps.",
+    "RL / Policy (WS4): Redesign reward shaping so intermediate adaptive dosing strictly dominates constant 0.25 and MTD across prior draws before training any offline RL; verify behaviour-policy action support across all state regions before FQE/CQL."
+  ]
+}

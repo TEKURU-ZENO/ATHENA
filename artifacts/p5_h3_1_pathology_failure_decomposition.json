@@ -1,0 +1,67 @@
+{
+  "audit_id": "P5-H3.1-PATHOLOGY-FAILURE-DECOMPOSITION",
+  "generated_at_utc": "2027-01-01T08:27:14Z",
+  "dataset_role": "HISTORICAL_FROZEN_REFERENCE_DIAGNOSTIC_ONLY",
+  "unlocks_pathology_or_spatial_gates": false,
+  "capability_gate_status": {
+    "PATHOLOGY_PHENOTYPING_VALIDATED": "LOCKED_SCIENTIFIC_FAILURE",
+    "SPATIAL_REPRESENTATION_VALIDATED": "LOCKED_SCIENTIFIC_FAILURE"
+  },
+  "gdc_wsi_mpp_metadata_audit": {
+    "total_tcga_luad_slides_audited": 350,
+    "slides_with_native_mpp_field": 0,
+    "enforced_unit_space": "PIXEL_SPACE_ONLY",
+    "sample_metadata_keys": [
+      "cases",
+      "data_type",
+      "experimental_strategy",
+      "file_id",
+      "file_name",
+      "file_size",
+      "id",
+      "md5sum"
+    ],
+    "conclusion": "0/350 GDC WSI slide metadata records carry verified native microns-per-pixel (MPP) headers; PIXEL_SPACE_ONLY enforcement remains mandatory until native SVS header parsing is performed."
+  },
+  "monusac_historical_composition": {
+    "available_locally": true,
+    "n_images": 101,
+    "columns": [
+      "patient",
+      "image",
+      "instances",
+      "categories",
+      "tissue"
+    ],
+    "tissue_counts": [
+      [
+        "1",
+        31
+      ],
+      [
+        "3",
+        26
+      ],
+      [
+        "0",
+        22
+      ],
+      [
+        "2",
+        22
+      ]
+    ]
+  },
+  "locked_benchmark_bottlenecks": {
+    "p4_h1_1_monusac_hover_mpq": null,
+    "p4_h1_1_monusac_baseline_mpq": null,
+    "p4_h1_1_delta_mpq": null,
+    "h1_3_pannuke_fold3_mpq": null,
+    "diagnosed_bottlenecks": [
+      "Cross-organ domain shift: MoNuSAC aggregates multiple organs; lung-only performance cannot be claimed from pan-organ averages.",
+      "Instance separation vs phenotype classification coupling: over-segmentation (10,477 predicted vs 6,697 GT in MoNuSeg) propagates into downstream spatial graph distortion (SlideGraph r=0.3191).",
+      "Rare Dead-class collapse in PanNuke (H1.2 0.4117 -> H1.3 0.4112 despite +86% patches).",
+      "Both PanNuke Fold3 and MoNuSAC-2020-TEST are permanently consumed; future validation requires a fresh non-consumed lung pathology cohort."
+    ]
+  }
+}

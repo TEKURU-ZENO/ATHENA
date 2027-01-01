@@ -1,0 +1,42 @@
+{
+  "audit_id": "P5-H4.1-SECOND-EXTERNAL-LUAD-TRANSPORT",
+  "generated_at_utc": "2027-01-01T10:26:04Z",
+  "provenance_origin": "OBSERVED_EXTERNAL",
+  "external_cohort": "CBIOPORTAL_LUNG_NCI_2022 (NCI Sherlock-Lung LUAD)",
+  "manifest_sha256": "7e863879b9de5e5bb23b9479cc800e54de3c39fd11e61e3069143a19f22c3a11",
+  "overlapping_patients_with_prior_cohorts": 0,
+  "histology_breakdown_raw": {
+    "Adenocarcinomas": 189,
+    "Carcinoids": 36,
+    "Others": 7
+  },
+  "n_luad_total": 167,
+  "n_luad_events_total": 51,
+  "n_cal": 83,
+  "n_cal_events": 28,
+  "n_eval": 84,
+  "n_eval_events": 23,
+  "power_classification": "UNDERPOWERED_EXPLORATORY",
+  "shrunk_gamma": 1.1083,
+  "raw_gamma_cal": 1.205,
+  "c_index_eval": 0.6272,
+  "ibs_unadapted": 0.1864,
+  "ibs_adapted": 0.1625,
+  "ibs_km_null": 0.1723,
+  "delta_ibs_vs_km_null": -0.0098,
+  "observed_events_eval": 23,
+  "expected_events_eval": 22.19,
+  "abs_log_oe": 0.0357,
+  "van_houwelingen_slope_eval": 0.75,
+  "van_houwelingen_slope_ci95": [
+    -0.1403,
+    1.5812
+  ],
+  "criteria": {
+    "ibs_below_km_null": true,
+    "oe_within_bound": true,
+    "slope_ci_contains_one": true
+  },
+  "verdict": "INCONCLUSIVE_UNDERPOWERED",
+  "consumed_split_notice": "CBIOPORTAL_LUNG_NCI_2022::S_eval is now consumed after this single locked read."
+}

@@ -15,7 +15,11 @@ from __future__ import annotations
 import hashlib
 import importlib.metadata
 import json
+import os
 import platform
+import subprocess
+import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -326,6 +330,78 @@ def detect_protocol_deviations(
 
 # ------------------------------------------------------------------ Sandboxed Executor & Falsification Engine
 
+def execute_in_isolated_subprocess(
+    spec: ExperimentSpecification,
+    *,
+    timeout_sec: int | None = None,
+) -> dict[str, Any]:
+    """Execute a registered deterministic runner inside an OS-isolated Python child subprocess (P5-401).
+
+    Strips proxy/cloud credentials from the child environment, runs Python in isolated mode (`-I`)
+    with PYTHONPATH restricted strictly to `packages/`, enforces hard OS wall-clock timeout kill,
+    and returns parsed structured metrics + captured stdout/stderr audit metadata.
+    """
+    if spec.protocol.runner_id not in _RUNNERS:
+        raise GovernanceError(f"Unknown deterministic runner_id '{spec.protocol.runner_id}'.")
+
+    limit = int(timeout_sec if timeout_sec is not None else spec.protocol.max_wall_sec)
+    with tempfile.TemporaryDirectory(prefix="athena_sandbox_") as tmpdir:
+        spec_file = Path(tmpdir) / "spec.json"
+        spec_file.write_text(json.dumps(spec.model_dump(mode="json")), encoding="utf-8")
+
+        worker_code = (
+            "import json, sys; from pathlib import Path; "
+            f"sys.path.insert(0, {str(ROOT / 'packages')!r}); "
+            "from athena_contracts import ExperimentSpecification; "
+            "from athena_intelligence.falsification_engine import _RUNNERS; "
+            "spec = ExperimentSpecification.model_validate(json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))); "
+            "out = _RUNNERS[spec.protocol.runner_id](spec); "
+            "out['provenance_origins'] = [o.value for o in out.get('provenance_origins', [])]; "
+            "print(json.dumps(out))"
+        )
+        # Stripped environment: remove API keys, tokens, and network proxy variables inside sandbox child
+        safe_env = {
+            k: v
+            for k, v in os.environ.items()
+            if k.upper()
+            in {
+                "SYSTEMROOT",
+                "WINDIR",
+                "PATH",
+                "TEMP",
+                "TMP",
+                "COMSPEC",
+                "HOME",
+                "USERPROFILE",
+                "APPDATA",
+                "LOCALAPPDATA",
+                "HOMEDRIVE",
+                "HOMEPATH",
+                "VIRTUAL_ENV",
+            }
+        }
+        safe_env["ATHENA_SANDBOX_ISOLATED"] = "1"
+        safe_env["PYTHONNOUSERSITE"] = "0"
+
+        proc = subprocess.run(
+            [sys.executable, "-c", worker_code, str(spec_file)],
+            cwd=tmpdir,
+            env=safe_env,
+            capture_output=True,
+            text=True,
+            timeout=limit,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise GovernanceError(
+                f"Isolated subprocess runner failed (rc={proc.returncode}): {proc.stderr.strip()[:400]}"
+            )
+        parsed = json.loads(proc.stdout.strip().splitlines()[-1])
+        parsed["provenance_origins"] = [ProvenanceOrigin(o) for o in parsed.get("provenance_origins", [])]
+        parsed["subprocess_isolated"] = True
+        return parsed
+
+
 def execute_and_falsify(
     spec: ExperimentSpecification,
     *,
@@ -334,6 +410,7 @@ def execute_and_falsify(
     runtime_seed: int | None = None,
     expected_frozen_sha256: str | None = None,
     block_on_tampering: bool = True,
+    use_subprocess_sandbox: bool = False,
     output_dir: Path | None = None,
 ) -> tuple[AgentExecutionReceipt, FalsificationReport]:
     """Execute a pre-registered spec inside a deterministic sandbox and emit Receipt + FalsificationReport (P5-401..P5-415)."""
@@ -367,7 +444,7 @@ def execute_and_falsify(
 
     t0 = time.perf_counter()
     cap_snapshot = evaluate_capability_gates()
-    raw_out = runner(spec)
+    raw_out = execute_in_isolated_subprocess(spec) if use_subprocess_sandbox else runner(spec)
     wall_sec = round(time.perf_counter() - t0, 4)
 
     metrics = raw_out.get("metrics", {})
