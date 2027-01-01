@@ -1,0 +1,19 @@
+capability_id: CAUSAL_ESTIMATION_RESEARCH_READY
+title: Pre-Registered Target-Trial Emulation & Causal Diagnostics Engine (Research Use Only)
+workstream: WS-CAUSAL
+declared_status: ACTIVE
+failure_class: NONE
+required_hypotheses:
+  - P6-H1.1
+required_tests:
+  - tests/scientific/test_p6_causal_engine.py
+evidence_artifacts:
+  - artifacts/p6_h1_1_causal_target_trial_report.json
+  - artifacts/p6_h2_1_longitudinal_msm_report.json
+permitted_claims:
+  - Pre-registered target-trial specification auditing, immortal-time/prevalent-user bias detection, propensity/SMD/ESS/positivity diagnostics, IPTW/OW/IPCW/AIPW/TMLE/MSM estimation on verified known-ground-truth benchmarks, and refusal-safe observational audits.
+prohibited_claims:
+  - Clinical treatment recommendations, unconfounded real-world causal efficacy claims where dosing/timing or positivity fails, or unlocking CAUSAL_ESTIMATION_VALIDATED / SCIENTIFIC_AUTONOMY_ENABLED.
+notes: >-
+  Distinct from CAUSAL_ESTIMATION_VALIDATED (which remains PARTIAL_REFUSAL_ONLY pending real longitudinal
+  treatment+confounder clinical datasets). Synthetic validation verifies estimator correctness only.

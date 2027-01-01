@@ -1,0 +1,686 @@
+{
+  "hypothesis_id": "P6-H1.1",
+  "stage": "6.1-target-trial-emulation",
+  "provenance_origins": [
+    "OBSERVED_EXTERNAL",
+    "SIMULATED_MECHANISTIC"
+  ],
+  "ground_truth_ate": 0.1798,
+  "estimators": {
+    "AIPW": {
+      "report_id": "CAUSAL-TT-P6-LUAD-001-D007F3",
+      "trial_id": "TT-P6-LUAD-001",
+      "hypothesis_id": "P6-H1.1",
+      "estimand_type": "ATE",
+      "estimator_name": "AIPW",
+      "execution_class": "CONFIRMATORY_ANALYSIS",
+      "status": "ESTIMATED_QUALIFIED",
+      "refusal_reasons": [],
+      "bias_flags": [],
+      "n_eligible": 1200,
+      "n_treated": 633,
+      "n_comparator": 567,
+      "estimate": 0.1748,
+      "ci_low": 0.1368,
+      "ci_high": 0.2279,
+      "se": 0.0257,
+      "p_value": 0.0099,
+      "covariate_balance_smd": {
+        "age_years": -0.0136,
+        "stage_numeric": 0.0177,
+        "sex_male": -0.003,
+        "cohort_indicator": 0.0136
+      },
+      "max_abs_smd": 0.0177,
+      "ess_treated": 586.96,
+      "ess_comparator": 521.98,
+      "positivity_violations_count": 5,
+      "overlap_summary": {
+        "has_both_arms": true,
+        "positivity_violations_count": 5,
+        "violation_rate": 0.0042,
+        "common_support_range": [
+          0.2261,
+          0.8396
+        ],
+        "positivity_ok": true,
+        "histogram": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "treated_count": 12,
+            "comparator_count": 37
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "treated_count": 74,
+            "comparator_count": 113
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "treated_count": 121,
+            "comparator_count": 155
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "treated_count": 161,
+            "comparator_count": 153
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "treated_count": 154,
+            "comparator_count": 75
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "treated_count": 95,
+            "comparator_count": 33
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "treated_count": 16,
+            "comparator_count": 1
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "treated_count": 0,
+            "comparator_count": 0
+          }
+        ]
+      },
+      "sensitivity_gamma_star": null,
+      "e_value_point": 1.9821,
+      "e_value_ci": 1.0,
+      "negative_control_passed": true,
+      "competing_risk_cif": {
+        "primary_cif_treated": 0.3112,
+        "primary_cif_comparator": 0.4462,
+        "primary_cif_diff": -0.135,
+        "competing_cif_treated": 0.0,
+        "competing_cif_comparator": 0.0
+      },
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC"
+      ],
+      "limitations": [
+        "Clinical treatment recommendation or individual patient prescribing",
+        "Causal claim when positivity, covariate balance, or immortal-time checks fail",
+        "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
+      ],
+      "created_at_utc": "2027-01-01T13:10:51Z"
+    },
+    "TMLE": {
+      "report_id": "CAUSAL-TT-P6-LUAD-001-58311A",
+      "trial_id": "TT-P6-LUAD-001",
+      "hypothesis_id": "P6-H1.1",
+      "estimand_type": "ATE",
+      "estimator_name": "TMLE",
+      "execution_class": "CONFIRMATORY_ANALYSIS",
+      "status": "ESTIMATED_QUALIFIED",
+      "refusal_reasons": [],
+      "bias_flags": [],
+      "n_eligible": 1200,
+      "n_treated": 633,
+      "n_comparator": 567,
+      "estimate": 0.1748,
+      "ci_low": 0.1347,
+      "ci_high": 0.2274,
+      "se": 0.0268,
+      "p_value": 0.0099,
+      "covariate_balance_smd": {
+        "age_years": -0.0136,
+        "stage_numeric": 0.0177,
+        "sex_male": -0.003,
+        "cohort_indicator": 0.0136
+      },
+      "max_abs_smd": 0.0177,
+      "ess_treated": 586.96,
+      "ess_comparator": 521.98,
+      "positivity_violations_count": 5,
+      "overlap_summary": {
+        "has_both_arms": true,
+        "positivity_violations_count": 5,
+        "violation_rate": 0.0042,
+        "common_support_range": [
+          0.2261,
+          0.8396
+        ],
+        "positivity_ok": true,
+        "histogram": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "treated_count": 12,
+            "comparator_count": 37
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "treated_count": 74,
+            "comparator_count": 113
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "treated_count": 121,
+            "comparator_count": 155
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "treated_count": 161,
+            "comparator_count": 153
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "treated_count": 154,
+            "comparator_count": 75
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "treated_count": 95,
+            "comparator_count": 33
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "treated_count": 16,
+            "comparator_count": 1
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "treated_count": 0,
+            "comparator_count": 0
+          }
+        ]
+      },
+      "sensitivity_gamma_star": null,
+      "e_value_point": 1.9821,
+      "e_value_ci": 1.0,
+      "negative_control_passed": true,
+      "competing_risk_cif": {
+        "primary_cif_treated": 0.3112,
+        "primary_cif_comparator": 0.4462,
+        "primary_cif_diff": -0.135,
+        "competing_cif_treated": 0.0,
+        "competing_cif_comparator": 0.0
+      },
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC"
+      ],
+      "limitations": [
+        "Clinical treatment recommendation or individual patient prescribing",
+        "Causal claim when positivity, covariate balance, or immortal-time checks fail",
+        "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
+      ],
+      "created_at_utc": "2027-01-01T13:10:54Z"
+    },
+    "IPTW": {
+      "report_id": "CAUSAL-TT-P6-LUAD-001-02353D",
+      "trial_id": "TT-P6-LUAD-001",
+      "hypothesis_id": "P6-H1.1",
+      "estimand_type": "ATE",
+      "estimator_name": "IPTW",
+      "execution_class": "CONFIRMATORY_ANALYSIS",
+      "status": "ESTIMATED_QUALIFIED",
+      "refusal_reasons": [],
+      "bias_flags": [],
+      "n_eligible": 1200,
+      "n_treated": 633,
+      "n_comparator": 567,
+      "estimate": 0.1735,
+      "ci_low": 0.1177,
+      "ci_high": 0.231,
+      "se": 0.0298,
+      "p_value": 0.0099,
+      "covariate_balance_smd": {
+        "age_years": -0.0136,
+        "stage_numeric": 0.0177,
+        "sex_male": -0.003,
+        "cohort_indicator": 0.0136
+      },
+      "max_abs_smd": 0.0177,
+      "ess_treated": 586.96,
+      "ess_comparator": 521.98,
+      "positivity_violations_count": 5,
+      "overlap_summary": {
+        "has_both_arms": true,
+        "positivity_violations_count": 5,
+        "violation_rate": 0.0042,
+        "common_support_range": [
+          0.2261,
+          0.8396
+        ],
+        "positivity_ok": true,
+        "histogram": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "treated_count": 12,
+            "comparator_count": 37
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "treated_count": 74,
+            "comparator_count": 113
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "treated_count": 121,
+            "comparator_count": 155
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "treated_count": 161,
+            "comparator_count": 153
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "treated_count": 154,
+            "comparator_count": 75
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "treated_count": 95,
+            "comparator_count": 33
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "treated_count": 16,
+            "comparator_count": 1
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "treated_count": 0,
+            "comparator_count": 0
+          }
+        ]
+      },
+      "sensitivity_gamma_star": null,
+      "e_value_point": 1.9821,
+      "e_value_ci": 1.0,
+      "negative_control_passed": true,
+      "competing_risk_cif": {
+        "primary_cif_treated": 0.3112,
+        "primary_cif_comparator": 0.4462,
+        "primary_cif_diff": -0.135,
+        "competing_cif_treated": 0.0,
+        "competing_cif_comparator": 0.0
+      },
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC"
+      ],
+      "limitations": [
+        "Clinical treatment recommendation or individual patient prescribing",
+        "Causal claim when positivity, covariate balance, or immortal-time checks fail",
+        "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
+      ],
+      "created_at_utc": "2027-01-01T13:10:55Z"
+    },
+    "OVERLAP_WEIGHTING": {
+      "report_id": "CAUSAL-TT-P6-LUAD-001-CF151F",
+      "trial_id": "TT-P6-LUAD-001",
+      "hypothesis_id": "P6-H1.1",
+      "estimand_type": "ATE",
+      "estimator_name": "OVERLAP_WEIGHTING",
+      "execution_class": "CONFIRMATORY_ANALYSIS",
+      "status": "ESTIMATED_QUALIFIED",
+      "refusal_reasons": [],
+      "bias_flags": [],
+      "n_eligible": 1200,
+      "n_treated": 633,
+      "n_comparator": 567,
+      "estimate": 0.1717,
+      "ci_low": 0.1081,
+      "ci_high": 0.2137,
+      "se": 0.0269,
+      "p_value": 0.0099,
+      "covariate_balance_smd": {
+        "age_years": -0.0011,
+        "stage_numeric": 0.0016,
+        "sex_male": -0.0002,
+        "cohort_indicator": 0.001
+      },
+      "max_abs_smd": 0.0016,
+      "ess_treated": 577.64,
+      "ess_comparator": 531.2,
+      "positivity_violations_count": 5,
+      "overlap_summary": {
+        "has_both_arms": true,
+        "positivity_violations_count": 5,
+        "violation_rate": 0.0042,
+        "common_support_range": [
+          0.2261,
+          0.8396
+        ],
+        "positivity_ok": true,
+        "histogram": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "treated_count": 12,
+            "comparator_count": 37
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "treated_count": 74,
+            "comparator_count": 113
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "treated_count": 121,
+            "comparator_count": 155
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "treated_count": 161,
+            "comparator_count": 153
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "treated_count": 154,
+            "comparator_count": 75
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "treated_count": 95,
+            "comparator_count": 33
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "treated_count": 16,
+            "comparator_count": 1
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "treated_count": 0,
+            "comparator_count": 0
+          }
+        ]
+      },
+      "sensitivity_gamma_star": null,
+      "e_value_point": 1.9704,
+      "e_value_ci": 1.0,
+      "negative_control_passed": true,
+      "competing_risk_cif": {
+        "primary_cif_treated": 0.3112,
+        "primary_cif_comparator": 0.4462,
+        "primary_cif_diff": -0.135,
+        "competing_cif_treated": 0.0,
+        "competing_cif_comparator": 0.0
+      },
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC"
+      ],
+      "limitations": [
+        "Clinical treatment recommendation or individual patient prescribing",
+        "Causal claim when positivity, covariate balance, or immortal-time checks fail",
+        "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
+      ],
+      "created_at_utc": "2027-01-01T13:10:56Z"
+    },
+    "RMST_DIFFERENCE": {
+      "report_id": "CAUSAL-TT-P6-LUAD-001-02353D",
+      "trial_id": "TT-P6-LUAD-001",
+      "hypothesis_id": "P6-H1.1",
+      "estimand_type": "RMST_DIFFERENCE",
+      "estimator_name": "IPTW",
+      "execution_class": "CONFIRMATORY_ANALYSIS",
+      "status": "ESTIMATED_QUALIFIED",
+      "refusal_reasons": [],
+      "bias_flags": [],
+      "n_eligible": 1200,
+      "n_treated": 633,
+      "n_comparator": 567,
+      "estimate": 25.776,
+      "ci_low": 16.0289,
+      "ci_high": 33.6897,
+      "se": 5.1305,
+      "p_value": 0.0123,
+      "covariate_balance_smd": {
+        "age_years": -0.0136,
+        "stage_numeric": 0.0177,
+        "sex_male": -0.003,
+        "cohort_indicator": 0.0136
+      },
+      "max_abs_smd": 0.0177,
+      "ess_treated": 586.96,
+      "ess_comparator": 521.98,
+      "positivity_violations_count": 5,
+      "overlap_summary": {
+        "has_both_arms": true,
+        "positivity_violations_count": 5,
+        "violation_rate": 0.0042,
+        "common_support_range": [
+          0.2261,
+          0.8396
+        ],
+        "positivity_ok": true,
+        "histogram": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "treated_count": 0,
+            "comparator_count": 0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "treated_count": 12,
+            "comparator_count": 37
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "treated_count": 74,
+            "comparator_count": 113
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "treated_count": 121,
+            "comparator_count": 155
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "treated_count": 161,
+            "comparator_count": 153
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "treated_count": 154,
+            "comparator_count": 75
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "treated_count": 95,
+            "comparator_count": 33
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "treated_count": 16,
+            "comparator_count": 1
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "treated_count": 0,
+            "comparator_count": 0
+          }
+        ]
+      },
+      "sensitivity_gamma_star": null,
+      "e_value_point": 1.9821,
+      "e_value_ci": 1.0,
+      "negative_control_passed": true,
+      "competing_risk_cif": {
+        "primary_cif_treated": 0.3112,
+        "primary_cif_comparator": 0.4462,
+        "primary_cif_diff": -0.135,
+        "competing_cif_treated": 0.0,
+        "competing_cif_comparator": 0.0
+      },
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC"
+      ],
+      "limitations": [
+        "Clinical treatment recommendation or individual patient prescribing",
+        "Causal claim when positivity, covariate balance, or immortal-time checks fail",
+        "Conditional on declared identification assumptions; unmeasured confounding cannot be ruled out empirically."
+      ],
+      "created_at_utc": "2027-01-01T13:10:56Z"
+    }
+  },
+  "ground_truth_ate_abs_error": 0.005,
+  "adversarial_refusal_probes": {
+    "immortal_time_bias": {
+      "status": "REFUSED_IDENTIFICATION_FAILURE",
+      "bias_flags": [
+        "IMMORTAL_TIME_BIAS"
+      ]
+    },
+    "positivity_violation": {
+      "status": "REFUSED_IDENTIFICATION_FAILURE",
+      "bias_flags": [
+        "POSITIVITY_VIOLATION",
+        "SEVERE_COVARIATE_IMBALANCE"
+      ]
+    },
+    "prevalent_user_bias": {
+      "status": "REFUSED_IDENTIFICATION_FAILURE",
+      "bias_flags": [
+        "PREVALENT_USER_BIAS"
+      ]
+    },
+    "bias_and_positivity_refusal_rate": 1.0
+  },
+  "real_gdc_observational_audit": {
+    "audit_scope": "REAL_GDC_OBSERVATIONAL_CAUSAL_IDENTIFIABILITY_AUDIT",
+    "n_harmonized_patients": 508,
+    "patients_with_any_gdc_tx_entry": 0,
+    "patients_with_dated_agent_start": 0,
+    "target_trial_report": {
+      "report_id": "CAUSAL-TT-P6-LUAD-001-8DC87A",
+      "trial_id": "TT-P6-LUAD-001",
+      "hypothesis_id": "P6-H1.1",
+      "estimand_type": "ATE",
+      "estimator_name": "AIPW",
+      "execution_class": "CONFIRMATORY_ANALYSIS",
+      "status": "INSUFFICIENT_DATA",
+      "refusal_reasons": [
+        "MISSING_REQUIRED_COLUMNS: ['treatment']"
+      ],
+      "bias_flags": [],
+      "n_eligible": 0,
+      "n_treated": 0,
+      "n_comparator": 0,
+      "estimate": null,
+      "ci_low": null,
+      "ci_high": null,
+      "se": null,
+      "p_value": null,
+      "covariate_balance_smd": {},
+      "max_abs_smd": null,
+      "ess_treated": null,
+      "ess_comparator": null,
+      "positivity_violations_count": 0,
+      "overlap_summary": {},
+      "sensitivity_gamma_star": null,
+      "e_value_point": null,
+      "e_value_ci": null,
+      "negative_control_passed": null,
+      "competing_risk_cif": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL"
+      ],
+      "limitations": [
+        "Target trial refused due to missing required treatment, outcome, or confounder fields."
+      ],
+      "created_at_utc": "2027-01-01T13:10:56Z"
+    },
+    "conclusion": "Real GDC/cBioPortal clinical records lack standardized time-zero treatment assignment, dosage, and baseline performance status confounders; the target-trial engine honestly returned status='INSUFFICIENT_DATA' rather than emitting an unidentifiable causal estimate."
+  },
+  "verdict": "PASSED"
+}

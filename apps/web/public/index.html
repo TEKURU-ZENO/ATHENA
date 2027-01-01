@@ -194,6 +194,36 @@
         </div>
       </div>
     </section>
+
+    <!-- PHASE 6 CAUSAL INFERENCE, TARGET-TRIAL & POLICY RESEARCH INTERFACE (XSS-SAFE DOM ONLY) -->
+    <section class="col-span-12 space-y-5 border-t border-cyan-800/50 pt-5" id="phase6Workbench">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold tracking-wider text-cyan-300 uppercase">Phase 6 Causal Inference &amp; Policy Research Workbench</h2>
+            <span class="text-[10px] px-2 py-0.5 rounded badge-sim font-mono">RESEARCH USE ONLY • NON-CLINICAL</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-rose-950/60 border border-rose-500/50 text-rose-300 font-mono">NO TREATMENT EXECUTION</span>
+          </div>
+          <p class="text-xs text-slate-400">Target-trial specification, Causal DAG, Propensity Overlap, Covariate Balance (SMD), Positivity/ESS, Sensitivity Γ*, Simulator Reward Decomposition &amp; State-Action Support OPE.</p>
+        </div>
+        <div id="p6GateSummary" class="text-[11px] font-mono text-amber-300"></div>
+      </div>
+
+      <div class="grid grid-cols-12 gap-5">
+        <div class="col-span-12 lg:col-span-6 glass-panel rounded-xl p-4 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Target-Trial Spec, Causal DAG, Overlap, SMD Balance &amp; Sensitivity</h3>
+          <div id="p6CausalPanel" class="bg-[#07090e] border border-slate-800 rounded p-3 text-xs space-y-2 max-h-80 overflow-y-auto font-mono text-slate-300">
+            Loading Phase 6 causal target-trial diagnostics...
+          </div>
+        </div>
+        <div class="col-span-12 lg:col-span-6 glass-panel rounded-xl p-4 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Simulator Reward Decomposition, Support Coverage &amp; OPE Comparison</h3>
+          <div id="p6PolicyPanel" class="bg-[#07090e] border border-slate-800 rounded p-3 text-xs space-y-2 max-h-80 overflow-y-auto font-mono text-slate-300">
+            Loading Phase 6 simulator reward and OPE diagnostics...
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -384,6 +414,7 @@
       `;
       if (patList.patients.length > 0) await loadPatient(patList.patients[0].patient_key);
       await initPhase5Workbench();
+      await initPhase6Workbench();
     }
 
     let pendingApprovalSessionId = null;
@@ -517,6 +548,48 @@
         document.getElementById('p5RejectBtn').addEventListener('click', () => handleApproval('REJECTED'));
       } catch (err) {
         console.warn('Phase 5 workbench init error:', err);
+      }
+    }
+
+    async function initPhase6Workbench() {
+      try {
+        const [causalRes, policyRes] = await Promise.all([
+          fetch(`${API_BASE}/api/v1/causal/target-trial`).then(r => r.json()),
+          fetch(`${API_BASE}/api/v1/policy/simulator-audit`).then(r => r.json())
+        ]);
+        const gateEl = document.getElementById('p6GateSummary');
+        gateEl.textContent = `CAUSAL_VALIDATED=${causalRes.causal_validated_gate_status || 'LOCKED'} | POLICY=${policyRes.policy_capability_status || 'LOCKED'} | WS5=${policyRes.global_ws5_unlocked ? 'UNLOCKED' : 'LOCKED'}`;
+
+        const cBox = document.getElementById('p6CausalPanel');
+        const spec = causalRes.target_trial_spec || {};
+        const aipw = ((causalRes.target_trial_report || {}).estimators || {}).AIPW || {};
+        const gdc = (causalRes.target_trial_report || {}).real_gdc_observational_audit || {};
+        const msm = causalRes.longitudinal_msm_report || {};
+        const cNodes = [
+          createSafeEl('div', 'text-emerald-300 font-bold', `Target Trial: ${spec.trial_id || ''} (${(spec.estimand || {}).estimand_type || 'ATE'})`),
+          createSafeEl('div', 'text-slate-300', `Time Zero: ${spec.time_zero_definition || ''}`),
+          createSafeEl('div', 'text-cyan-300', `Causal DAG Edges: ${(spec.dag_edges || []).map(e => `${e[0]}->${e[1]}`).join(' | ')}`),
+          createSafeEl('div', 'text-white', `Synthetic Ground-Truth AIPW: est=${aipw.estimate} [${aipw.ci_low}, ${aipw.ci_high}] | max|SMD|=${aipw.max_abs_smd} | ESS(T/C)=${aipw.ess_treated}/${aipw.ess_comparator} | Gamma*=${aipw.sensitivity_gamma_star} | E-val=${aipw.e_value_point}`),
+          createSafeEl('div', 'text-cyan-200', `Longitudinal MSM (P6.2): slope=${(msm.msm_results || {}).msm_slope_per_dose} vs truth=${msm.exact_ground_truth_slope_per_dose} (naive=${(msm.msm_results || {}).naive_conditioned_slope_per_dose})`),
+          createSafeEl('div', 'text-amber-300', `Real GDC Observational Audit: status=${(gdc.target_trial_report || {}).status || 'REFUSED'} — ${gdc.conclusion || ''}`)
+        ];
+        replaceChildrenSafe(cBox, cNodes);
+
+        const pBox = document.getElementById('p6PolicyPanel');
+        const sim = policyRes.simulator_reward_audit || {};
+        const ope = (policyRes.ope_evaluation || {}).ope_report || {};
+        const sweep = sim.baseline_policy_sweep || {};
+        const pNodes = [
+          createSafeEl('div', 'text-amber-300 font-bold', `Simulator: ${sim.simulator_version || ''} | Policy Gate: ${policyRes.policy_capability_status || 'LOCKED'}`),
+          createSafeEl('div', 'text-slate-300', `Reward Components: ${Object.entries(sim.reward_components || {}).map(([k, v]) => `${k}: ${v}`).join(' ; ')}`),
+          createSafeEl('div', 'text-white', `Baseline Sweep Returns: ${Object.entries(sweep).map(([k, v]) => `${k}=${v.mean_return}`).join(' | ')}`),
+          createSafeEl('div', 'text-cyan-300', `Support Coverage: ${((sim.support_coverage_summary || {}).state_action_coverage_rate ?? 0) * 100}% | OPE Coverage: ${(ope.state_action_coverage_rate ?? 0) * 100}% | Abstention: ${(ope.abstention_rate ?? 0) * 100}%`),
+          createSafeEl('div', 'text-emerald-300', `OPE Estimates (${ope.policy_name || ''}): IS=${ope.is_estimate} | WIS=${ope.wis_estimate} | DR=${ope.dr_ope_estimate} | FQE=${ope.fqe_estimate} | MC=${ope.monte_carlo_true_return} vs ${ope.comparator_name}=${ope.comparator_return} (Δ=${ope.delta_vs_comparator} [${ope.delta_ci_low}, ${ope.delta_ci_high}])`),
+          createSafeEl('div', 'text-rose-300', `Non-Degenerate Criteria Passed: ${Boolean(ope.passed_non_degenerate_criteria)} | Blockers: ${(ope.blocking_reasons || []).join(' ; ') || 'None'}`)
+        ];
+        replaceChildrenSafe(pBox, pNodes);
+      } catch (err) {
+        console.warn('Phase 6 workbench init error:', err);
       }
     }
     window.addEventListener('DOMContentLoaded', initDashboard);

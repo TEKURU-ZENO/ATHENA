@@ -1,0 +1,71 @@
+{
+  "hypothesis_id": "P6-H1.1",
+  "stage": "6.2-longitudinal-msm",
+  "provenance_origin": "SIMULATED_MECHANISTIC",
+  "exact_ground_truth_slope_per_dose": 0.5316,
+  "msm_abs_error": 0.0462,
+  "naive_conditioned_abs_error": 0.1442,
+  "msm_strictly_less_biased_than_naive": true,
+  "msm_results": {
+    "n_patients": 1200,
+    "n_intervals": 4,
+    "n_uncensored": 1159,
+    "msm_slope_per_dose": 0.4854,
+    "naive_conditioned_slope_per_dose": 0.3874,
+    "weight_truncation_sensitivity": {
+      "q95": {
+        "msm_slope_per_dose": 0.4721,
+        "ess": 899.12,
+        "max_weight": 2.24
+      },
+      "q99": {
+        "msm_slope_per_dose": 0.4854,
+        "ess": 798.01,
+        "max_weight": 4.3735
+      },
+      "q100": {
+        "msm_slope_per_dose": 0.4963,
+        "ess": 394.33,
+        "max_weight": 40.3952
+      }
+    },
+    "interval_diagnostics": [
+      {
+        "interval_index": 0,
+        "positivity_violations": 1,
+        "sequential_ess": 1039.76,
+        "mean_weight": 0.9983,
+        "max_weight": 4.2005
+      },
+      {
+        "interval_index": 1,
+        "positivity_violations": 0,
+        "sequential_ess": 710.98,
+        "mean_weight": 1.0185,
+        "max_weight": 20.5756
+      },
+      {
+        "interval_index": 2,
+        "positivity_violations": 0,
+        "sequential_ess": 475.54,
+        "mean_weight": 1.032,
+        "max_weight": 37.6504
+      },
+      {
+        "interval_index": 3,
+        "positivity_violations": 0,
+        "sequential_ess": 394.33,
+        "mean_weight": 1.042,
+        "max_weight": 40.3952
+      }
+    ],
+    "total_sequential_positivity_violations": 1,
+    "irregular_visit_diagnostics": {
+      "mean_interval_days": 29.99,
+      "interval_cv": 0.0961,
+      "irregularity_flag": false
+    }
+  },
+  "real_longitudinal_data_status": "UNSUPPORTED_MISSING_TIME_VARYING_DOSING: real GDC longitudinal follow-ups lack dated per-cycle drug dosing and quantitative tumour burden confounders; empirical longitudinal MSM remains gated.",
+  "verdict": "PASSED"
+}

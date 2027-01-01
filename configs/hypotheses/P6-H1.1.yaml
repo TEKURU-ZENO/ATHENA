@@ -1,0 +1,65 @@
+hypothesis_id: P6-H1.1
+workstream: WS-CAUSAL
+stage: "6.1"
+programme_phase: 6
+title: Phase 6 Target-Trial Emulation, Longitudinal MSM & Refusal-Safe Causal Identification Verification
+statement: >-
+  A pre-registered target-trial emulation and longitudinal marginal structural model pipeline (IPTW,
+  overlap weighting, IPCW, AIPW, TMLE, MSM, immortal-time and prevalent-user bias detection, positivity/ESS
+  gating, and unmeasured-confounding tipping-point sensitivity) accurately recovers known ground-truth ATE,
+  ATT, RMST, and longitudinal MSM effects on independent synthetic causal benchmarks while automatically
+  refusing unsupported or unidentifiable observational clinical regimes in GDC LUAD data.
+# Stage 6.0-6.2 outcome of record (artifacts/p6_h1_1_causal_target_trial_report.json):
+#   Verified on known-ground-truth baseline & time-varying confounding benchmarks + real GDC observational
+#   positivity/completeness audit (refusing unidentifiable treatment claims cleanly).
+status: PASSED
+builds_on:
+  - H4.1
+  - P5-H1.1
+uses_new_dataset: false
+consumed_splits_acknowledged:
+  - PANNUKE-FOLD3
+  - ONCOSG-LUAD
+  - MSKCC-LUAD
+  - MONUSAC-2020-TEST
+  - UNTOUCHED-LUAD-EXTERNAL-2023::S_eval
+  - CBIOPORTAL_LUNG_NCI_2022::S_eval
+power_or_precision_justification: >-
+  Synthetic ground-truth benchmarks use n=1,200 patients across baseline and 4-interval longitudinal
+  time-varying confounding DGP scenarios with 200 patient-level bootstrap resamples, providing >95%
+  power to verify unbiased recovery (|bias| <= 0.05) and 100% refusal on positivity/immortal-time probes.
+locked_evaluation_protocol: >-
+  Validate target-trial specification guards, bias detectors, IPTW/OW/IPCW/AIPW/TMLE and longitudinal
+  MSM estimators on deterministic known-ground-truth DGPs, then run read-only observational audit on
+  harmonized TCGA/CPTAC/GDC records without tuning against real treatment outcomes.
+failure_interpretation: >-
+  If any estimator fails known-ground-truth recovery, fails to detect immortal-time or prevalent-user bias,
+  or emits an unguarded causal estimate on unsupported GDC records, CAUSAL_ESTIMATION_RESEARCH_READY stays locked.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+  - SIMULATED_MECHANISTIC
+prerequisite_hypotheses:
+  - H4.1
+  - P5-H1.1
+dataset_boundaries:
+  - dataset_id: TCGA-CPTAC-LUAD-DISCOVERY
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_TCGA_LUAD_STRICT
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: ground_truth_ate_abs_error
+    comparator: le
+    threshold: 0.06
+    description: Doubly robust AIPW/TMLE recovers known ground-truth ATE within +-0.06.
+  - metric_name: longitudinal_msm_abs_error
+    comparator: le
+    threshold: 0.08
+    description: Stabilized longitudinal MSM recovers known time-varying confounding effect within +-0.08.
+  - metric_name: bias_and_positivity_refusal_rate
+    comparator: eq
+    threshold: 1.0
+    description: 100% of immortal-time, prevalent-user, and positivity-violation probes are refused automatically.
+failure_criteria:
+  - Never unlock CAUSAL_ESTIMATION_VALIDATED or SCIENTIFIC_AUTONOMY_ENABLED from synthetic causal validation alone.

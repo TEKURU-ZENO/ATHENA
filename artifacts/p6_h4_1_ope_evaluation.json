@@ -1,0 +1,128 @@
+{
+  "stage": "6.4-offline-policy-evaluation",
+  "ope_report": {
+    "report_id": "OPE-P6.4-SUPPORT-CONSTRAINED-CQL",
+    "policy_name": "SupportConstrainedCQL(observable)",
+    "comparator_name": "CONST_0.25",
+    "origin": "SIMULATOR_TRAINED",
+    "n_trajectories": 80,
+    "state_action_coverage_rate": 0.7143,
+    "abstention_rate": 0.0069,
+    "action_distribution": {
+      "u=0.00": 0.0046,
+      "u=0.25": 0.515,
+      "u=0.50": 0.4688,
+      "u=0.75": 0.0115,
+      "u=1.00": 0.0
+    },
+    "action_entropy": 0.773,
+    "effective_sample_size": 3.29,
+    "is_estimate": 14.5068,
+    "wis_estimate": 8.8801,
+    "dr_ope_estimate": 12.4678,
+    "fqe_estimate": 7.8393,
+    "monte_carlo_true_return": 13.4297,
+    "comparator_return": 17.7333,
+    "delta_vs_comparator": -4.3036,
+    "delta_ci_low": -5.9711,
+    "delta_ci_high": -2.3387,
+    "cross_seed_disagreement": 0.2814,
+    "misspecification_delta": -3.1333,
+    "passed_non_degenerate_criteria": false,
+    "blocking_reasons": [
+      "INFERIOR_TO_CONST_0.25: paired delta 95% CI [-5.97, -2.34] fails non-inferiority (>= -0.50).",
+      "CROSS_SEED_INSTABILITY: disagreement=0.281 > 0.25 across 3 seeds."
+    ],
+    "created_at_utc": "2027-01-01T13:11:44Z"
+  },
+  "details": {
+    "support_coverage": {
+      "n_transitions": 686,
+      "occupied_state_bins": 7,
+      "supported_state_action_cells": 25,
+      "total_occupied_state_action_cells": 35,
+      "state_action_coverage_rate": 0.7143,
+      "action_counts": {
+        "u=0.00": 165,
+        "u=0.25": 222,
+        "u=0.50": 130,
+        "u=0.75": 91,
+        "u=1.00": 78
+      },
+      "action_shares": {
+        "u=0.00": 0.2405,
+        "u=0.25": 0.3236,
+        "u=0.50": 0.1895,
+        "u=0.75": 0.1327,
+        "u=1.00": 0.1137
+      },
+      "n_unsupported_cells": 10,
+      "unsupported_cells_sample": [
+        {
+          "burden_bin": 0,
+          "toxicity_bin": 2,
+          "action_dose": 0.0,
+          "count": 2
+        },
+        {
+          "burden_bin": 0,
+          "toxicity_bin": 2,
+          "action_dose": 0.25,
+          "count": 2
+        },
+        {
+          "burden_bin": 0,
+          "toxicity_bin": 2,
+          "action_dose": 0.5,
+          "count": 0
+        },
+        {
+          "burden_bin": 0,
+          "toxicity_bin": 2,
+          "action_dose": 0.75,
+          "count": 0
+        },
+        {
+          "burden_bin": 0,
+          "toxicity_bin": 2,
+          "action_dose": 1.0,
+          "count": 0
+        },
+        {
+          "burden_bin": 1,
+          "toxicity_bin": 2,
+          "action_dose": 0.0,
+          "count": 0
+        },
+        {
+          "burden_bin": 1,
+          "toxicity_bin": 2,
+          "action_dose": 0.25,
+          "count": 1
+        },
+        {
+          "burden_bin": 1,
+          "toxicity_bin": 2,
+          "action_dose": 0.5,
+          "count": 1
+        },
+        {
+          "burden_bin": 1,
+          "toxicity_bin": 2,
+          "action_dose": 0.75,
+          "count": 0
+        },
+        {
+          "burden_bin": 1,
+          "toxicity_bin": 2,
+          "action_dose": 1.0,
+          "count": 0
+        }
+      ]
+    },
+    "observation_baseline_return": 9.5667,
+    "misspecification_policy_return": 10.8333,
+    "misspecification_comparator_return": 13.9667,
+    "policy_gate_status": "REMAINS_LOCKED_SCIENTIFIC_FAILURE"
+  }
+}

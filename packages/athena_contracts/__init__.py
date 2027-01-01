@@ -975,6 +975,175 @@ class ScientificMemoryRecord(BaseModel):
     created_at_utc: str = ""
 
 
+# ------------------------------------------------------------------ Phase 6 Causal Inference, Longitudinal MSM & Policy Research Contracts (P6-004..P6-417)
+
+class CausalEstimandType(str, Enum):
+    ATE = "ATE"
+    ATT = "ATT"
+    RISK_DIFFERENCE = "RISK_DIFFERENCE"
+    RISK_RATIO = "RISK_RATIO"
+    RMST_DIFFERENCE = "RMST_DIFFERENCE"
+    DTR_VALUE = "DTR_VALUE"
+
+
+class CausalEstimand(BaseModel):
+    """Formal target causal estimand with explicit identification assumptions & prohibited claims (P6-004, P6-011, P6-012)."""
+
+    estimand_id: str
+    estimand_type: CausalEstimandType
+    treatment_arm: str
+    comparator_arm: str
+    outcome_definition: str
+    horizon_days: float = Field(default=365.0, gt=0.0)
+    target_population: str
+    identification_assumptions: list[str] = Field(
+        default_factory=lambda: [
+            "Consistency (well-defined intervention without multiple hidden versions)",
+            "Conditional exchangeability given measured baseline/time-varying confounders",
+            "Positivity (0 < P(A=a | L) < 1 across all covariate strata)",
+            "Non-informative censoring conditional on measured covariates",
+        ]
+    )
+    prohibited_interpretations: list[str] = Field(
+        default_factory=lambda: [
+            "Clinical treatment recommendation or individual patient prescribing",
+            "Causal claim when positivity, covariate balance, or immortal-time checks fail",
+        ]
+    )
+
+
+class TargetTrialSpecification(BaseModel):
+    """Pre-registered target-trial emulation specification audited before any estimator executes (P6-005..P6-014)."""
+
+    trial_id: str
+    hypothesis_id: str
+    title: str
+    estimand: CausalEstimand
+    eligibility_criteria: list[str] = Field(default_factory=list)
+    exclusion_criteria: list[str] = Field(default_factory=list)
+    time_zero_definition: str
+    treatment_assignment_window_days: float = Field(default=30.0, ge=0.0)
+    grace_period_days: float = Field(default=14.0, ge=0.0)
+    follow_up_end_rule: str
+    censoring_definition: str
+    competing_events: list[str] = Field(default_factory=list)
+    baseline_confounders: list[str] = Field(default_factory=list)
+    time_varying_confounders: list[str] = Field(default_factory=list)
+    dataset_id: str
+    patient_overlap_checked: bool = False
+    design_type: str = "NEW_USER_ACTIVE_COMPARATOR"  # NEW_USER_ACTIVE_COMPARATOR | PREVALENT_USER | SIMULATED_BENCHMARK
+    dag_edges: list[tuple[str, str]] = Field(default_factory=list)
+    config_sha256: str = ""
+    created_at_utc: str = ""
+
+
+class CausalAnalysisReport(BaseModel):
+    """Auditable causal analysis output making unsupported estimation impossible to mistake for valid inference (P6-123)."""
+
+    report_id: str
+    trial_id: str
+    hypothesis_id: str
+    estimand_type: CausalEstimandType
+    estimator_name: str
+    execution_class: ExecutionClass = ExecutionClass.CONFIRMATORY_ANALYSIS
+    status: str  # ESTIMATED_QUALIFIED | REFUSED_IDENTIFICATION_FAILURE | INSUFFICIENT_DATA
+    refusal_reasons: list[str] = Field(default_factory=list)
+    bias_flags: list[str] = Field(default_factory=list)
+    n_eligible: int = 0
+    n_treated: int = 0
+    n_comparator: int = 0
+    estimate: float | None = None
+    ci_low: float | None = None
+    ci_high: float | None = None
+    se: float | None = None
+    p_value: float | None = None
+    covariate_balance_smd: dict[str, float] = Field(default_factory=dict)
+    max_abs_smd: float | None = None
+    ess_treated: float | None = None
+    ess_comparator: float | None = None
+    positivity_violations_count: int = 0
+    overlap_summary: dict[str, Any] = Field(default_factory=dict)
+    sensitivity_gamma_star: float | None = None
+    e_value_point: float | None = None
+    e_value_ci: float | None = None
+    negative_control_passed: bool | None = None
+    competing_risk_cif: dict[str, float] = Field(default_factory=dict)
+    provenance_origins: list[ProvenanceOrigin] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+    created_at_utc: str = ""
+
+
+class LongitudinalCausalRecord(BaseModel):
+    """One interval observation in a patient's longitudinal causal timeline (P6-202, P6-203)."""
+
+    interval_index: int = Field(..., ge=0)
+    start_day: float = Field(..., ge=0.0)
+    end_day: float = Field(..., gt=0.0)
+    treatment: int  # 0 or 1
+    confounders: dict[str, float] = Field(default_factory=dict)
+    censored: bool = False
+    outcome_event: bool = False
+    competing_event: bool = False
+
+
+class LongitudinalCausalTimeline(BaseModel):
+    """Aligned time-varying treatment, confounder, censoring & outcome history for one patient (P6-201)."""
+
+    patient_id: str
+    baseline_confounders: dict[str, float] = Field(default_factory=dict)
+    intervals: list[LongitudinalCausalRecord] = Field(default_factory=list)
+    origin: ProvenanceOrigin = ProvenanceOrigin.OBSERVED_EXTERNAL
+
+
+class SimulatorRewardAudit(BaseModel):
+    """Decomposed simulator reward, dynamics, baseline & support audit (P6-301..P6-316)."""
+
+    audit_id: str
+    simulator_version: str
+    reward_components: dict[str, str] = Field(default_factory=dict)
+    discount_gamma: float = 0.99
+    cycle_days: int = 14
+    horizon_cycles: int = 26
+    baseline_policy_sweep: dict[str, Any] = Field(default_factory=dict)
+    reward_ablations: dict[str, Any] = Field(default_factory=dict)
+    dynamics_ablations: dict[str, Any] = Field(default_factory=dict)
+    parameter_sensitivity: dict[str, Any] = Field(default_factory=dict)
+    support_coverage_summary: dict[str, Any] = Field(default_factory=dict)
+    non_degenerate_criteria: list[str] = Field(default_factory=list)
+    historical_failures_preserved: list[str] = Field(default_factory=lambda: ["H4.2", "H4.3", "P5-H5.1"])
+    origin: ProvenanceOrigin = ProvenanceOrigin.SIMULATED_MECHANISTIC
+    created_at_utc: str = ""
+
+
+class OPEEvaluationReport(BaseModel):
+    """Support-aware offline policy evaluation & multi-seed robustness report (P6-401..P6-417)."""
+
+    report_id: str
+    policy_name: str
+    comparator_name: str
+    origin: ProvenanceOrigin = ProvenanceOrigin.SIMULATOR_TRAINED
+    n_trajectories: int = 0
+    state_action_coverage_rate: float = 0.0
+    abstention_rate: float = 0.0
+    action_distribution: dict[str, float] = Field(default_factory=dict)
+    action_entropy: float = 0.0
+    effective_sample_size: float = 0.0
+    is_estimate: float | None = None
+    wis_estimate: float | None = None
+    dr_ope_estimate: float | None = None
+    fqe_estimate: float | None = None
+    monte_carlo_true_return: float | None = None
+    comparator_return: float | None = None
+    delta_vs_comparator: float | None = None
+    delta_ci_low: float | None = None
+    delta_ci_high: float | None = None
+    cross_seed_disagreement: float | None = None
+    misspecification_delta: float | None = None
+    passed_non_degenerate_criteria: bool = False
+    blocking_reasons: list[str] = Field(default_factory=list)
+    created_at_utc: str = ""
+
+
 def to_jsonable(obj: Any) -> Any:
     if isinstance(obj, BaseModel):
         return obj.model_dump(mode="json")
