@@ -177,38 +177,38 @@ Execute strictly in stage order (`P5.0 -> P5.1 -> P5.2 -> P5.3 -> P5.4 -> P5.5 -
 - [x] **`P5-011`**: Add dataset-specific evidence retrieval indexing ATHENA's own `artifacts/*.json` and `configs/hypotheses/*.yaml`.
 - [x] **`P5-012`**: Implement a versioned, append-only evidence ledger under `artifacts/evidence/`.
 
-### Stage P5.1 — Hypothesis Generation & Scientific Criticism *(Depends on P5.0)*
-- [ ] **`P5-101`–`P5-107`**: Define `ResearchQuestion`, `ScientificHypothesis`, `MechanisticExplanation`, `AlternativeExplanation`, `PredictedObservation`, `FalsificationCriterion`, and `RequiredEvidence` contracts.
-- [ ] **`P5-108`–`P5-111`**: Implement hypothesis generators triggered by: researcher questions (`P5-108`), unexplained model residuals (`P5-109`), contradictory evidence (`P5-110`), and prior failed experiments (`P5-111`).
-- [ ] **`P5-112`**: Implement duplicate and near-duplicate hypothesis detection against registered hypotheses & memory.
-- [ ] **`P5-113`–`P5-114`**: Assess biological plausibility against `athena_knowledge` and verify mechanism evidence backing.
-- [ ] **`P5-115`–`P5-116`**: Generate mandatory competing hypotheses and explicit confounder alternatives (stage, cohort batch, assay/harmonization artifact).
-- [ ] **`P5-117`–`P5-118`**: Score feasibility & information gain and hard-block registration whenever falsification conditions are absent.
+### Stage P5.1 — Hypothesis Generation & Scientific Criticism *(Complete on `phase5-intelligence`)*
+- [x] **`P5-101`–`P5-107`**: Define `ResearchQuestion`, `ScientificHypothesis`, `MechanisticExplanation`, `AlternativeExplanation`, `PredictedObservation`, `FalsificationCriterion`, and `RequiredEvidence` contracts.
+- [x] **`P5-108`–`P5-111`**: Implement hypothesis generators triggered by: researcher questions (`P5-108`), unexplained model residuals (`P5-109`), contradictory evidence (`P5-110`), and prior failed experiments (`P5-111`).
+- [x] **`P5-112`**: Implement duplicate and near-duplicate hypothesis detection against registered hypotheses & memory.
+- [x] **`P5-113`–`P5-114`**: Assess biological plausibility against `athena_knowledge` and verify mechanism evidence backing.
+- [x] **`P5-115`–`P5-116`**: Generate mandatory competing hypotheses and explicit confounder alternatives (stage, cohort batch, assay/harmonization artifact).
+- [x] **`P5-117`–`P5-118`**: Score feasibility & information gain and hard-block registration whenever falsification conditions are absent.
 
-### Stage P5.2 — Experiment Design & Registration *(Depends on P5.0, P5.1)*
-- [ ] **`P5-201`–`P5-204`**: Define `ExperimentSpecification`, `DatasetEligibility`, `ExperimentProtocol`, and `StatisticalAnalysisPlan`.
-- [ ] **`P5-205`–`P5-208`**: Implement automated dataset feasibility checks, cohort/patient overlap verification, license verification, and consumed-test lock verification (`PANNUKE-FOLD3`, `ONCOSG-LUAD`, `MSKCC-LUAD`, `UNTOUCHED-LUAD-EXTERNAL-2023` eval split, `MONUSAC-2020-TEST`).
-- [ ] **`P5-209`–`P5-213`**: Implement power/precision estimation, baseline selection, uncertainty metric specification, missing-data policy, and strict train/calibration/evaluation boundaries.
-- [ ] **`P5-214`–`P5-216`**: Freeze configuration & experiment SHA-256 hashes, pre-register via `athena_registry`, and enforce human approval gate for new datasets, expensive runs, and locked holdouts.
+### Stage P5.2 — Experiment Design & Registration *(Complete on `phase5-intelligence`)*
+- [x] **`P5-201`–`P5-204`**: Define `ExperimentSpecification`, `DatasetEligibility`, `ExperimentProtocol`, and `StatisticalAnalysisPlan`.
+- [x] **`P5-205`–`P5-208`**: Implement automated dataset feasibility checks, cohort/patient overlap verification, license verification, and consumed-test lock verification (`PANNUKE-FOLD3`, `ONCOSG-LUAD`, `MSKCC-LUAD`, `UNTOUCHED-LUAD-EXTERNAL-2023` eval split, `MONUSAC-2020-TEST`).
+- [x] **`P5-209`–`P5-213`**: Implement power/precision estimation, baseline selection, uncertainty metric specification, missing-data policy, and strict train/calibration/evaluation boundaries.
+- [x] **`P5-214`–`P5-216`**: Freeze configuration & experiment SHA-256 hashes, pre-register via `athena_registry`, and enforce human approval gate for new datasets, expensive runs, and locked holdouts.
 
-### Stage P5.3 — Multi-Agent Scientific Research Orchestrator *(Depends on P5.0–P5.2)*
-- [ ] **`P5-301`–`P5-305`**: Create `packages/athena_orchestration/` with typed agent interface, `ResearchSessionState`, `AgentProposal`, and `AgentExecutionReceipt`.
-- [ ] **`P5-306`–`P5-310`**: Implement LangGraph specialist routing across the 12 bounded agents, shared read-only context, tool/capability permission checks (`permissions.py`), disagreement resolution, and execution budgets/timeouts.
-- [ ] **`P5-311`–`P5-315`**: Implement human approval interrupts, deterministic workflow replay, full decision audit logging, write-isolation guards preventing direct mutation of hypotheses/verdicts, and agent-level evaluation benchmarks.
+### Stage P5.3 — Multi-Agent Scientific Research Orchestrator *(Complete on `phase5-intelligence`)*
+- [x] **`P5-301`–`P5-305`**: Create `packages/athena_orchestration/` with typed agent interface, `ResearchSessionState`, `AgentProposal`, and `AgentExecutionReceipt`.
+- [x] **`P5-306`–`P5-310`**: Implement LangGraph specialist routing across the 12 bounded agents, shared read-only context, tool/capability permission checks (`permissions.py`), disagreement resolution, and execution budgets/timeouts.
+- [x] **`P5-311`–`P5-315`**: Implement human approval interrupts, deterministic workflow replay, full decision audit logging, write-isolation guards preventing direct mutation of hypotheses/verdicts, and agent-level evaluation benchmarks.
 
-### Stage P5.4 — Experiment Execution & Falsification Engine *(Depends on P5.2, P5.3)*
-- [ ] **`P5-401`–`P5-405`**: Build sandboxed experiment executor wired to deterministic ATHENA scientific packages, capturing environment/dependency fingerprints, model/dataset SHA-256 hashes, and execution logs.
-- [ ] **`P5-406`–`P5-410`**: Implement automated baseline comparisons, statistical validation, CI/uncertainty reporting, comparison against pre-registered criteria, and strict `PASSED` / `FAILED` / `INCONCLUSIVE` classification.
-- [ ] **`P5-411`–`P5-415`**: Separate unexpected exploratory findings from confirmatory outcomes, detect protocol deviations, preserve negative results permanently, generate reproducibility bundles, and require scientific review before publishing.
+### Stage P5.4 — Experiment Execution & Falsification Engine *(Complete on `phase5-intelligence`)*
+- [x] **`P5-401`–`P5-405`**: Build sandboxed experiment executor wired to deterministic ATHENA scientific packages, capturing environment/dependency fingerprints, model/dataset SHA-256 hashes, and execution logs.
+- [x] **`P5-406`–`P5-410`**: Implement automated baseline comparisons, statistical validation, CI/uncertainty reporting, comparison against pre-registered criteria, and strict `PASSED` / `FAILED` / `INCONCLUSIVE` classification.
+- [x] **`P5-411`–`P5-415`**: Separate unexpected exploratory findings from confirmatory outcomes, detect protocol deviations, preserve negative results permanently, generate reproducibility bundles, and require scientific review before publishing.
 
-### Stage P5.5 — Scientific Memory & Research Evolution *(Depends on P5.0–P5.4)*
-- [ ] **`P5-501`–`P5-509`**: Define `ScientificMemoryRecord` and persist complete lineage: hypotheses, experiment specs, receipts, positive/negative/inconclusive verdicts, dataset/split consumption history, failed architectures + failure diagnoses, identified confounders, model limitations, and cross-experiment links.
-- [ ] **`P5-510`–`P5-512`**: Implement lineage queries, governed hypothesis evolution/supersession proposals, and cryptographic memory integrity checks.
+### Stage P5.5 — Scientific Memory & Research Evolution *(Complete on `phase5-intelligence`)*
+- [x] **`P5-501`–`P5-509`**: Define `ScientificMemoryRecord` and persist complete lineage: hypotheses, experiment specs, receipts, positive/negative/inconclusive verdicts, dataset/split consumption history, failed architectures + failure diagnoses, identified confounders, model limitations, and cross-experiment links.
+- [x] **`P5-510`–`P5-512`**: Implement lineage queries, governed hypothesis evolution/supersession proposals, and cryptographic memory integrity checks.
 
-### Stage P5.6 — Restricted Research Assistant *(Depends on P5.0–P5.5)*
-- [ ] **`P5-601`–`P5-605`**: Implement permission levels (`READ_ONLY_EXPLORATION`, `HYPOTHESIS_PROPOSAL`, `EXPERIMENT_DESIGN`, `HUMAN_APPROVED_EXECUTION`) and corresponding API endpoints.
-- [ ] **`P5-606`–`P5-610`**: Render evidence-linked answers displaying provenance origin, confidence, unsupported/missing evidence flags, experiment status/results, and explicit scientific limitations.
-- [ ] **`P5-611`–`P5-612`**: Verify `RESEARCH_ASSISTANT_RESTRICTED` cannot invoke locked autonomy and `POST /api/v1/intelligence/synthesize` remains strictly `HTTP 423`.
+### Stage P5.6 — Restricted Research Assistant *(Complete on `phase5-intelligence`)*
+- [x] **`P5-601`–`P5-605`**: Implement permission levels (`READ_ONLY_EXPLORATION`, `HYPOTHESIS_PROPOSAL`, `EXPERIMENT_DESIGN`, `HUMAN_APPROVED_EXECUTION`) and corresponding API endpoints.
+- [x] **`P5-606`–`P5-610`**: Render evidence-linked answers displaying provenance origin, confidence, unsupported/missing evidence flags, experiment status/results, and explicit scientific limitations.
+- [x] **`P5-611`–`P5-612`**: Verify `RESEARCH_ASSISTANT_RESTRICTED` cannot invoke locked autonomy and `POST /api/v1/intelligence/synthesize` remains strictly `HTTP 423`.
 
 ---
 

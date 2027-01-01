@@ -1,0 +1,87 @@
+# ATHENA Phase 5.3 Declarative Specialist Agent Permission Manifests (P5-306..P5-314)
+version: "5.3.0"
+protected_write_prefixes:
+  - data/raw
+  - data/manifests
+  - configs/hypotheses
+  - configs/capabilities
+  - artifacts/falsification
+global_prohibitions:
+  - clinical_decision_making
+  - clinical_dosing_recommendation
+  - global_ws5_autonomy_bypass
+  - direct_registry_mutation
+
+agents:
+  EvidenceAgent:
+    allowed_modes: [READ_ONLY_EXPLORATION, HYPOTHESIS_PROPOSAL, EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [hybrid_retrieval, kg_traversal, source_verifier]
+    output_proposal_type: EvidenceLedgerProposal
+    max_wall_sec: 30
+    hard_prohibition: Cannot invent uncited facts or elevate unverified sources.
+  DataAuditorAgent:
+    allowed_modes: [READ_ONLY_EXPLORATION, EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [dataset_eligibility_check, consumed_split_check, manifest_sha256_check]
+    output_proposal_type: DatasetEligibilityReport
+    max_wall_sec: 30
+    hard_prohibition: Cannot override consumed-split locks or approve overlapping holdouts.
+  BiologyAgent:
+    allowed_modes: [READ_ONLY_EXPLORATION, HYPOTHESIS_PROPOSAL, EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [kg_structured_retrieve, molecular_artifact_read]
+    output_proposal_type: BiologicalContextProposal
+    max_wall_sec: 30
+    hard_prohibition: Cannot equate somatic mutation presence with inferred pathway activity.
+  PathologyAgent:
+    allowed_modes: [READ_ONLY_EXPLORATION, HYPOTHESIS_PROPOSAL, EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [pathology_metadata_read, capability_gate_check]
+    output_proposal_type: PathologyAssessmentProposal
+    max_wall_sec: 30
+    hard_prohibition: Must flag PATHOLOGY_PHENOTYPING_VALIDATED=LOCKED and PIXEL_SPACE_ONLY.
+  LongitudinalAgent:
+    allowed_modes: [READ_ONLY_EXPLORATION, HYPOTHESIS_PROPOSAL, EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [longitudinal_ctmc_read, capability_gate_check]
+    output_proposal_type: TemporalAnalysisProposal
+    max_wall_sec: 30
+    hard_prohibition: Forbidden from kinetic tumour-growth or dosing-response claims.
+  MechanisticAgent:
+    allowed_modes: [READ_ONLY_EXPLORATION, HYPOTHESIS_PROPOSAL, EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [identifiability_report_read, capability_gate_check]
+    output_proposal_type: IdentifiabilityAssessment
+    max_wall_sec: 30
+    hard_prohibition: Must flag MECHANISTIC_INFERENCE_VALIDATED=UNAVAILABLE_MISSING_DATA.
+  HypothesisAgent:
+    allowed_modes: [HYPOTHESIS_PROPOSAL, EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [hypothesis_generator, memory_duplicate_check, plausibility_scorer]
+    output_proposal_type: ScientificHypothesisProposal
+    max_wall_sec: 30
+    hard_prohibition: Must include >=1 confounder alternative and >=1 falsification criterion.
+  ExperimentDesignerAgent:
+    allowed_modes: [EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [power_estimator, experiment_spec_builder, consumed_split_check]
+    output_proposal_type: ExperimentSpecificationProposal
+    max_wall_sec: 30
+    hard_prohibition: Cannot reuse consumed holdouts for tuning or primary confirmation.
+  ExecutionAgent:
+    allowed_modes: [HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [sandboxed_deterministic_runner]
+    output_proposal_type: ExecutionReceiptProposal
+    max_wall_sec: 120
+    hard_prohibition: Cannot execute unapproved, unregistered, or tampered specifications.
+  StatisticalCriticAgent:
+    allowed_modes: [EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [bootstrap_ci_audit, protocol_deviation_check, power_estimator]
+    output_proposal_type: StatisticalCritiqueProposal
+    max_wall_sec: 30
+    hard_prohibition: Cannot loosen pre-registered falsification thresholds.
+  ScientificCriticAgent:
+    allowed_modes: [HYPOTHESIS_PROPOSAL, EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [contradiction_audit, memory_lineage_query, falsification_audit]
+    output_proposal_type: FalsificationCritiqueProposal
+    max_wall_sec: 30
+    hard_prohibition: Must reject unsupported claims and separate exploratory from confirmatory findings.
+  SynthesisAgent:
+    allowed_modes: [READ_ONLY_EXPLORATION, HYPOTHESIS_PROPOSAL, EXPERIMENT_DESIGN, HUMAN_APPROVED_EXECUTION]
+    allowed_tools: [evidence_ledger_read, report_citation_assembler]
+    output_proposal_type: EvidenceGroundedReportProposal
+    max_wall_sec: 30
+    hard_prohibition: Every empirical statement must cite verified EvidenceRecord IDs.

@@ -53,6 +53,20 @@ CONSUMED_PHASE3_REFERENCE_DATASETS: dict[str, str] = {
     ),
 }
 
+# Phase 5 consumed-split lock covering all Phase 3 and Phase 4 consumed holdout/test sets (P5-208).
+CONSUMED_PHASE5_TEST_SPLITS: dict[str, str] = {
+    **CONSUMED_PHASE3_REFERENCE_DATASETS,
+    "MONUSAC-2020-TEST": (
+        "Already evaluated in Phase 4 (P4-H1.1, P4-H1.2). Permanently HISTORICAL_FROZEN_REFERENCE in Phase 5+."
+    ),
+    "UNTOUCHED-LUAD-EXTERNAL-2023": (
+        "Evaluation half S_eval consumed in Phase 4 (P4-H3.2). Permanently locked against reuse in Phase 5+."
+    ),
+    "UNTOUCHED-LUAD-EXTERNAL-2023::S_eval": (
+        "Evaluation half S_eval consumed in Phase 4 (P4-H3.2). Permanently locked against reuse in Phase 5+."
+    ),
+}
+
 
 class GovernanceError(RuntimeError):
     """Base error for Phase 3 scientific governance violations."""
@@ -704,3 +718,51 @@ def require_capability(
             f"(status={cap['status']}, failure_class={cap['failure_class']}): {cap['reason']}"
         )
     return cap
+
+
+# ------------------------------------------------------------------ Phase 5.2 Experiment Specification Governance (P5-208, P5-215)
+
+def verify_experiment_specification(spec: Any) -> dict[str, Any]:
+    """Validate a Phase 5 ExperimentSpecification against consumed-split, power, and falsification rules."""
+    if not getattr(spec, "spec_id", "") or not getattr(spec, "hypothesis_id", ""):
+        raise UnregisteredExperimentError("ExperimentSpecification must carry non-empty spec_id and hypothesis_id.")
+    if not getattr(spec, "falsification_criteria", []):
+        raise Phase4RegistrationError(
+            f"ExperimentSpecification '{spec.spec_id}' lacks mandatory falsification_criteria."
+        )
+    stat_plan = getattr(spec, "statistical_plan", None)
+    if stat_plan is None or len(str(getattr(stat_plan, "power_analysis", "")).strip()) < 20:
+        raise Phase4RegistrationError(
+            f"ExperimentSpecification '{spec.spec_id}' is missing a statistical power/precision justification (>= 20 chars)."
+        )
+    if not getattr(stat_plan, "baselines", []):
+        raise Phase4RegistrationError(
+            f"ExperimentSpecification '{spec.spec_id}' must declare at least one baseline comparison."
+        )
+    for ds in getattr(spec, "eligible_datasets", []):
+        ds_id = getattr(ds, "dataset_id", "")
+        role = getattr(ds, "role", "")
+        if ds_id in CONSUMED_PHASE5_TEST_SPLITS and role != DatasetRole.HISTORICAL_FROZEN_REFERENCE.value:
+            raise DatasetBoundaryViolationError(
+                f"Consumed-split lock violation in '{spec.spec_id}': '{ds_id}' cannot be used with role='{role}'. "
+                f"{CONSUMED_PHASE5_TEST_SPLITS[ds_id]}"
+            )
+        if not getattr(ds, "eligible", False):
+            raise DatasetBoundaryViolationError(
+                f"Ineligible dataset '{ds_id}' in '{spec.spec_id}': {'; '.join(getattr(ds, 'rejection_reasons', []))}"
+            )
+    if not getattr(spec, "preregistration_valid", False) or getattr(spec, "blocking_reasons", []):
+        raise Phase4RegistrationError(
+            f"ExperimentSpecification '{spec.spec_id}' failed pre-registration: "
+            f"{'; '.join(getattr(spec, 'blocking_reasons', []))}"
+        )
+    if len(str(getattr(spec, "config_sha256", ""))) != 64:
+        raise ManifestIntegrityError(
+            f"ExperimentSpecification '{spec.spec_id}' lacks a valid 64-char frozen config_sha256."
+        )
+    return {
+        "spec_id": spec.spec_id,
+        "hypothesis_id": spec.hypothesis_id,
+        "config_sha256": spec.config_sha256,
+        "verified": True,
+    }

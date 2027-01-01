@@ -145,6 +145,41 @@ class EvidenceQueryRequest(BaseModel):
     verified_only: bool = False
 
 
+class HypothesisProposeRequest(BaseModel):
+    prompt: str = Field(..., min_length=4)
+    biological_scope: str = Field(default="LUAD")
+    distinguishing_novelty_note: str = Field(default="")
+
+
+class ExperimentDesignRequest(BaseModel):
+    prompt: str = Field(..., min_length=4)
+    runner_id: str = Field(default="molecular_pathway_disagreement_audit")
+    dataset_requests: list[tuple[str, str]] | None = None
+    seed: int = Field(default=42, ge=0, le=999999)
+    requires_gpu: bool = False
+    max_wall_sec: int = Field(default=120, ge=5, le=3600)
+
+
+class ResearchSessionRequest(BaseModel):
+    prompt: str = Field(..., min_length=4)
+    permission_mode: str = Field(default="READ_ONLY_EXPLORATION")
+    seed: int = Field(default=42, ge=0, le=999999)
+    runner_id: str | None = None
+    requires_gpu: bool = False
+
+
+class SessionApprovalRequest(BaseModel):
+    approver_id: str = Field(..., min_length=2)
+    decision: str = Field(default="APPROVED")
+    rationale: str = Field(default="")
+
+
+class AssistantQueryRequest(BaseModel):
+    prompt: str = Field(..., min_length=3)
+    permission_mode: str = Field(default="READ_ONLY_EXPLORATION")
+    seed: int = Field(default=42, ge=0, le=999999)
+
+
 @app.get("/", response_class=HTMLResponse)
 def serve_observatory_ui() -> HTMLResponse:
     html_path = ROOT / "apps" / "web" / "public" / "index.html"
@@ -514,6 +549,191 @@ def get_evidence_claim_lineage(claim_id: str) -> dict[str, Any]:
             if rid in ledger.records
         ],
     }
+
+
+@app.post("/api/v1/hypotheses/propose")
+def propose_scientific_hypothesis(req: HypothesisProposeRequest) -> dict[str, Any]:
+    """Phase 5.1: Propose a falsifiable, confounder-checked ScientificHypothesis."""
+    from athena_intelligence.evidence_engine import build_default_evidence_engine
+    from athena_intelligence.hypothesis_engine import generate_hypothesis_from_question
+    from athena_intelligence.scientific_memory import ScientificMemoryStore
+
+    if "p5_evidence_engine" not in _STATE:
+        _STATE["p5_evidence_engine"] = build_default_evidence_engine()
+    if "p5_memory" not in _STATE:
+        _STATE["p5_memory"] = ScientificMemoryStore.load()
+    retriever, ledger = _STATE["p5_evidence_engine"]
+    question, hyp = generate_hypothesis_from_question(
+        req.prompt,
+        biological_scope=req.biological_scope,
+        distinguishing_novelty_note=req.distinguishing_novelty_note,
+        retriever=retriever,
+        ledger=ledger,
+        memory_records=_STATE["p5_memory"].records,
+    )
+    return {
+        "question": question.model_dump(mode="json"),
+        "hypothesis": hyp.model_dump(mode="json"),
+    }
+
+
+@app.post("/api/v1/experiments/design")
+def design_registered_experiment(req: ExperimentDesignRequest) -> dict[str, Any]:
+    """Phase 5.2: Design and freeze a pre-registered ExperimentSpecification with consumed-split locks."""
+    from athena_intelligence.evidence_engine import build_default_evidence_engine
+    from athena_intelligence.experiment_designer import design_experiment_specification
+    from athena_intelligence.hypothesis_engine import generate_hypothesis_from_question
+    from athena_intelligence.scientific_memory import ScientificMemoryStore
+
+    if "p5_evidence_engine" not in _STATE:
+        _STATE["p5_evidence_engine"] = build_default_evidence_engine()
+    if "p5_memory" not in _STATE:
+        _STATE["p5_memory"] = ScientificMemoryStore.load()
+    retriever, ledger = _STATE["p5_evidence_engine"]
+    _, hyp = generate_hypothesis_from_question(
+        req.prompt,
+        retriever=retriever,
+        ledger=ledger,
+        memory_records=_STATE["p5_memory"].records,
+    )
+    spec = design_experiment_specification(
+        hyp,
+        dataset_requests=req.dataset_requests,
+        runner_id=req.runner_id,
+        seed=req.seed,
+        requires_gpu=req.requires_gpu,
+        max_wall_sec=req.max_wall_sec,
+    )
+    return {
+        "hypothesis": hyp.model_dump(mode="json"),
+        "experiment_specification": spec.model_dump(mode="json"),
+    }
+
+
+def _get_orchestrator() -> Any:
+    from athena_intelligence.evidence_engine import build_default_evidence_engine
+    from athena_intelligence.scientific_memory import ScientificMemoryStore
+    from athena_orchestration import ResearchOrchestrator
+
+    if "p5_evidence_engine" not in _STATE:
+        _STATE["p5_evidence_engine"] = build_default_evidence_engine()
+    if "p5_memory" not in _STATE:
+        _STATE["p5_memory"] = ScientificMemoryStore.load()
+    if "p5_orchestrator" not in _STATE:
+        retriever, ledger = _STATE["p5_evidence_engine"]
+        _STATE["p5_orchestrator"] = ResearchOrchestrator(
+            retriever=retriever,
+            ledger=ledger,
+            memory=_STATE["p5_memory"],
+        )
+    return _STATE["p5_orchestrator"]
+
+
+@app.post("/api/v1/research/sessions")
+def create_research_session(req: ResearchSessionRequest) -> dict[str, Any]:
+    """Phase 5.3: Start a bounded LangGraph multi-agent research session."""
+    from athena_contracts import PermissionMode
+
+    try:
+        mode = PermissionMode(req.permission_mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid permission_mode '{req.permission_mode}'.") from exc
+    orch = _get_orchestrator()
+    sess, report = orch.run_session(
+        req.prompt,
+        permission_mode=mode,
+        seed=req.seed,
+        runner_id=req.runner_id,
+        requires_gpu=req.requires_gpu,
+        persist=True,
+    )
+    return {
+        "session": sess.model_dump(mode="json"),
+        "falsification_report": report.model_dump(mode="json") if report else None,
+        "uses_langgraph": orch.uses_langgraph,
+    }
+
+
+@app.post("/api/v1/research/sessions/{session_id}/approve")
+def approve_research_session(session_id: str, req: SessionApprovalRequest) -> dict[str, Any]:
+    """Phase 5.3: Record human approval or rejection for an interrupted session."""
+    orch = _get_orchestrator()
+    try:
+        sess, report = orch.approve_session(
+            session_id,
+            approver_id=req.approver_id,
+            decision=req.decision,
+            rationale=req.rationale,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {
+        "session": sess.model_dump(mode="json"),
+        "falsification_report": report.model_dump(mode="json") if report else None,
+    }
+
+
+@app.post("/api/v1/research/sessions/{session_id}/replay")
+def replay_research_session(session_id: str) -> dict[str, Any]:
+    """Phase 5.3: Deterministically replay a recorded session from its receipts and verify hashes."""
+    orch = _get_orchestrator()
+    try:
+        sess = orch.load_session(session_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return orch.replay_session(sess)
+
+
+@app.get("/api/v1/memory/lineage")
+def get_scientific_memory_lineage(
+    hypothesis_id: str | None = Query(default=None),
+    verdict: str | None = Query(default=None),
+    keyword: str | None = Query(default=None),
+    consumed_dataset: str | None = Query(default=None),
+) -> dict[str, Any]:
+    """Phase 5.5: Query cumulative scientific memory lineage and verify SHA-256 chain integrity."""
+    from athena_intelligence.scientific_memory import ScientificMemoryStore
+
+    if "p5_memory" not in _STATE:
+        _STATE["p5_memory"] = ScientificMemoryStore.load()
+    store = _STATE["p5_memory"]
+    matches = store.query_lineage(
+        hypothesis_id=hypothesis_id if isinstance(hypothesis_id, str) else None,
+        verdict=verdict if isinstance(verdict, str) else None,
+        keyword=keyword if isinstance(keyword, str) else None,
+        consumed_dataset=consumed_dataset if isinstance(consumed_dataset, str) else None,
+    )
+    return {
+        "integrity": store.verify_memory_integrity(),
+        "total_matching": len(matches),
+        "records": [r.model_dump(mode="json") for r in matches],
+    }
+
+
+@app.post("/api/v1/assistant/query")
+def query_restricted_research_assistant(req: AssistantQueryRequest) -> dict[str, Any]:
+    """Phase 5.6: Capability-gated Restricted Research Assistant (returns HTTP 423 if locked)."""
+    from athena_contracts import PermissionMode
+    from athena_intelligence.research_assistant import RestrictedResearchAssistant
+
+    try:
+        mode = PermissionMode(req.permission_mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid permission_mode '{req.permission_mode}'.") from exc
+
+    orch = _get_orchestrator()
+    assistant = RestrictedResearchAssistant(
+        retriever=orch.retriever,
+        ledger=orch.ledger,
+        memory=orch.memory,
+        orchestrator=orch,
+    )
+    try:
+        return assistant.answer_query(req.prompt, permission_mode=mode, seed=req.seed, persist_session=False)
+    except CapabilityGateLockedError as exc:
+        raise HTTPException(status_code=423, detail=str(exc)) from exc
 
 
 @app.post("/api/v1/intelligence/synthesize")

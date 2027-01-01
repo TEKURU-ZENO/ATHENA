@@ -37,6 +37,7 @@ jobs:
             "PyYAML>=6.0.0" \
             "pillow>=10.0.0" \
             "scikit-image>=0.22.0" \
+            "langgraph>=0.2.0" \
             "pytest>=8.0.0" \
             "httpx>=0.27.0"
 
@@ -53,6 +54,12 @@ jobs:
             tests/registry/test_h1_1_closeout.py \
             tests/registry/test_h1_2_phenotyping.py \
             tests/intelligence/test_p5_0_evidence_engine.py \
+            tests/intelligence/test_p5_1_hypothesis_engine.py \
+            tests/intelligence/test_p5_2_experiment_designer.py \
+            tests/intelligence/test_p5_4_falsification_engine.py \
+            tests/intelligence/test_p5_5_scientific_memory.py \
+            tests/intelligence/test_p5_6_restricted_assistant.py \
+            tests/orchestration/test_p5_3_orchestrator.py \
             tests/scientific/test_causal_and_transport.py \
             tests/scientific/test_phenotype_metrics.py \
             tests/scientific/test_phase4_workstreams.py \

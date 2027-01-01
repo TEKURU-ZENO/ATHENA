@@ -1,15 +1,27 @@
 capability_id: RESEARCH_ASSISTANT_RESTRICTED
 title: Evidence-Grounded Restricted Research Assistant (Advisory Only)
-workstream: WS5
-declared_status: LOCKED_PENDING
-failure_class: NOT_YET_IMPLEMENTED
-required_hypotheses: []
+workstream: WS-INTEL
+declared_status: ACTIVE
+failure_class: NONE
+required_hypotheses:
+  - P5-H1.1
 required_tests:
-  - tests/registry/test_intelligence_gating.py
-evidence_artifacts: []
+  - tests/intelligence/test_p5_0_evidence_engine.py
+  - tests/intelligence/test_p5_1_hypothesis_engine.py
+  - tests/intelligence/test_p5_2_experiment_designer.py
+  - tests/orchestration/test_p5_3_orchestrator.py
+  - tests/intelligence/test_p5_4_falsification_engine.py
+  - tests/intelligence/test_p5_5_scientific_memory.py
+  - tests/intelligence/test_p5_6_restricted_assistant.py
+evidence_artifacts:
+  - artifacts/evidence/evidence_ledger.json
+  - artifacts/scientific_memory/memory_ledger.json
+  - artifacts/falsification/p5_exit_verification.json
 permitted_claims:
-  - None active yet; software architecture pending Phase 5.0 evidence ledger and hybrid retrieval implementation.
+  - Scoped, human-supervised, evidence-linked retrieval, competing-hypothesis proposal, pre-registered experiment design, sandboxed falsification, and cumulative scientific memory under PermissionMode bounds.
+  - Explicit provenance, confidence, open-conflict surfacing, and permanent negative-result retention.
 prohibited_claims:
-  - Autonomous scientific discovery, validated biological hypothesis generation, or overriding locked capability gates.
+  - Autonomous scientific discovery, overriding locked capability gates, unlocking global WS5 (SCIENTIFIC_AUTONOMY_ENABLED), or clinical treatment/dosing recommendations.
 notes: >-
-  Separates bounded advisory evidence retrieval (Phase 5.0) from full autonomous scientific claims (SCIENTIFIC_AUTONOMY_ENABLED).
+  Activated by P5-H1.1 after all 9 Phase 5 acceptance gates passed. Global WS5 autonomy (SCIENTIFIC_AUTONOMY_ENABLED)
+  remains permanently LOCKED_GLOBAL_WS5 (HTTP 423 on /api/v1/intelligence/synthesize).

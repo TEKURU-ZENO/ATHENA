@@ -155,6 +155,7 @@ def test_p4_003_capability_gates_and_api_surface() -> None:
     assert report["global_ws5_unlocked"] is False
     assert report["active_capabilities"] == [
         "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+        "RESEARCH_ASSISTANT_RESTRICTED",
         "SURVIVAL_TRANSPORT_VALIDATED",
     ]
 
@@ -193,6 +194,7 @@ def test_p4_003_capability_gates_and_api_surface() -> None:
     api_resp = get_capability_gates()
     assert api_resp["active_capabilities"] == [
         "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+        "RESEARCH_ASSISTANT_RESTRICTED",
         "SURVIVAL_TRANSPORT_VALIDATED",
     ]
     assert api_resp["global_ws5_unlocked"] is False

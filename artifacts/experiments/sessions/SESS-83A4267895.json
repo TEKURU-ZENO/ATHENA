@@ -1,0 +1,1404 @@
+{
+  "session_id": "SESS-83A4267895",
+  "question": {
+    "question_id": "RQ-83A42678",
+    "prompt": "Audit PI3K_AKT_mTOR pathway harmonization biological preservation in LUAD",
+    "biological_scope": "LUAD",
+    "trigger_source": "researcher",
+    "parent_hypothesis_ids": [],
+    "trigger_artifact_ids": [],
+    "created_at_utc": "2027-01-01T07:24:27Z"
+  },
+  "permission_mode": "HUMAN_APPROVED_EXECUTION",
+  "step_index": 5,
+  "status": "COMPLETED",
+  "evidence_ids": [
+    "ATHENA::p4_h3_1_molecular_report",
+    "KG::athena-kg-v4.4::009::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+    "KG::athena-kg-v4.4::008::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+    "KG::athena-kg-v4.4::056::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+    "KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory",
+    "KG::athena-kg-v4.4::062::GENE::SMARCA4::PARTICIPATES_IN_PATHWAY::PATH::Chromatin_SWI_SNF_Remodeling",
+    "KG::athena-kg-v4.4::050::GENE::PIK3CA::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+    "KG::athena-kg-v4.4::057::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::Immune_Evasion_Microenvironment"
+  ],
+  "conflict_ids": [
+    "CONF::METHOD::PI3K_AKT_mTOR_Pathway",
+    "CONF::KG::KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory"
+  ],
+  "proposals": [
+    {
+      "proposal_id": "PROP-EVIDEN-B632C4AC",
+      "agent_name": "EvidenceAgent",
+      "proposal_type": "EvidenceLedgerProposal",
+      "payload": {
+        "record_ids": [
+          "ATHENA::p4_h3_1_molecular_report",
+          "KG::athena-kg-v4.4::009::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+          "KG::athena-kg-v4.4::008::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+          "KG::athena-kg-v4.4::056::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+          "KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory",
+          "KG::athena-kg-v4.4::062::GENE::SMARCA4::PARTICIPATES_IN_PATHWAY::PATH::Chromatin_SWI_SNF_Remodeling",
+          "KG::athena-kg-v4.4::050::GENE::PIK3CA::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+          "KG::athena-kg-v4.4::057::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::Immune_Evasion_Microenvironment"
+        ],
+        "conflict_ids": [
+          "CONF::METHOD::PI3K_AKT_mTOR_Pathway",
+          "CONF::KG::KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory"
+        ],
+        "top_results": [
+          {
+            "record": {
+              "record_id": "ATHENA::p4_h3_1_molecular_report",
+              "source": {
+                "source_id": "ART::p4_h3_1_molecular_report",
+                "source_type": "athena_artifact",
+                "identifier": "artifacts/p4_h3_1_molecular_report.json",
+                "sha256_or_version": "6c30224a2ac9f37939f74fcf0372a625dd3a695f7536ddf99d909d7343bc4d7d",
+                "title": "P4-H3.1 Multi-Assay RNA/CNV Harmonization, Pathway Inference & KG (PASSED)",
+                "publication_date": "2026-12-31",
+                "license": "ATHENA Internal Verified Artifact",
+                "verified": true,
+                "verification_note": "SHA-256 verified on disk (6c30224a2ac9...)."
+              },
+              "title": "P4-H3.1 Multi-Assay RNA/CNV Harmonization, Pathway Inference & KG (PASSED)",
+              "excerpt": "P4-H3.1 Multi-Assay RNA/CNV Harmonization, Pathway Inference & KG (PASSED). Verdict=PASSED. Key verified metrics: {\"hypothesis_id\": \"P4-H3.1\", \"verdict\": \"PASSED\", \"acceptance_gate\": {\"criterion_1_zero_unprofiled_leaks\": true, \"criterion_2_oof_batch_ks_halved\": true, \"criterion_3_knowledge_graph_100pct_cited\": true, \"criterion_4_pathway_method_agreement_ge_040\": true, \"verdict\": \"PASSED\"}, \"batch_harmonization_oof\": {\"mean_ks_statistic_before\": 0.9445227982578436, \"mean_ks_statistic_after\": 0.20394662508756467, \"ks_reduction_pct\": 78.40744284164016}, \"biological_preservation\": {\"median_within_cohort_gene_spearman\": 0.9990860852247514, \"known_mutation_expression_contrasts\": {\"mut_KEAP1_vs_NQO1\": {\"expected_direction\": \"+\", \"raw_mean_shift\": 3.1248666314857907, \"harmonized_mean_shift\": 1.589003364783839, \"direction_preserved\": true}, \"mut_KEAP1_vs_SLC7A11\": {\"expected_direction\": \"+\", \"raw_mean_shift\": 3.1207910275621176, \"harmonized_mean_shift\": 1.430361085753872, \"direction_preserved\": true}, \"mut_T",
+              "structured_facts": {
+                "hypothesis_id": "P4-H3.1",
+                "verdict": "PASSED",
+                "acceptance_gate": {
+                  "criterion_1_zero_unprofiled_leaks": true,
+                  "criterion_2_oof_batch_ks_halved": true,
+                  "criterion_3_knowledge_graph_100pct_cited": true,
+                  "criterion_4_pathway_method_agreement_ge_040": true,
+                  "verdict": "PASSED"
+                },
+                "batch_harmonization_oof": {
+                  "mean_ks_statistic_before": 0.9445227982578436,
+                  "mean_ks_statistic_after": 0.20394662508756467,
+                  "ks_reduction_pct": 78.40744284164016
+                },
+                "biological_preservation": {
+                  "median_within_cohort_gene_spearman": 0.9990860852247514,
+                  "known_mutation_expression_contrasts": {
+                    "mut_KEAP1_vs_NQO1": {
+                      "expected_direction": "+",
+                      "raw_mean_shift": 3.1248666314857907,
+                      "harmonized_mean_shift": 1.589003364783839,
+                      "direction_preserved": true
+                    },
+                    "mut_KEAP1_vs_SLC7A11": {
+                      "expected_direction": "+",
+                      "raw_mean_shift": 3.1207910275621176,
+                      "harmonized_mean_shift": 1.430361085753872,
+                      "direction_preserved": true
+                    },
+                    "mut_TP53_vs_CDKN1A": {
+                      "expected_direction": "-",
+                      "raw_mean_shift": -0.1223323754595409,
+                      "harmonized_mean_shift": -0.3321518578688963,
+                      "direction_preserved": true
+                    }
+                  },
+                  "all_contrasts_direction_preserved": true
+                },
+                "pathway_method_spearman_agreement": {
+                  "RTK_RAS_MAPK_Signaling": 0.6681329934235661,
+                  "PI3K_AKT_mTOR_Pathway": -0.25537882980844673,
+                  "TP53_DNA_Damage_Repair": 0.4182738770771488,
+                  "NRF2_Oxidative_Stress_Resistance": 0.6914738368246763,
+                  "Cell_Cycle_Proliferation": 0.7332388518354942,
+                  "Chromatin_SWI_SNF_Remodeling": 0.7495998047009671,
+                  "Immune_Evasion_Microenvironment": 0.8939046389110963,
+                  "Apoptosis_Efflux_Resistance": 0.41423726223554036
+                },
+                "pathway_agreement_warnings": [
+                  "PI3K_AKT_mTOR_Pathway: negative/weak agreement (Spearman r = -0.255) between rank-weighted ssGSEA and directional footprint; requires Phase 5 investigation."
+                ]
+              },
+              "provenance_origin": "DERIVED_FROM_OBSERVED",
+              "quality_tier": "high",
+              "organism": "Homo sapiens",
+              "tissue": "Lung",
+              "disease": "LUAD",
+              "assay_context": "p4_ws_mol_multiassay",
+              "entity_tags": [
+                "P4-H3.1",
+                "WS-MOL",
+                "RNA-seq",
+                "CNV",
+                "PI3K_AKT_mTOR",
+                "KEAP1",
+                "harmonization",
+                "PASSED"
+              ],
+              "retrieved_at_utc": "2027-01-01T07:24:15Z"
+            },
+            "scores": {
+              "hybrid_reranked": 0.066859,
+              "bm25": 11.1989,
+              "dense_cosine": 0.5273,
+              "structured_tag": 0.25,
+              "kg_traversal": 0.0
+            }
+          },
+          {
+            "record": {
+              "record_id": "KG::athena-kg-v4.4::009::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+              "source": {
+                "source_id": "SRC::Reactome:R-HSA-1257604:EGFR",
+                "source_type": "curated_db",
+                "identifier": "Reactome:R-HSA-1257604:EGFR",
+                "sha256_or_version": "athena-kg-v4.4",
+                "title": "Reactome:R-HSA-1257604 (PMID:29625050)",
+                "publication_date": "2026-12-31",
+                "license": "Curated Academic Reference",
+                "verified": true,
+                "verification_note": "Verified curated KG edge (curated_database, curated)."
+              },
+              "title": "EGFR PARTICIPATES_IN_PATHWAY PI3K_AKT_mTOR_Pathway",
+              "excerpt": "EGFR (Gene) --[PARTICIPATES_IN_PATHWAY, associative, curated]--> PI3K_AKT_mTOR_Pathway (Pathway) in LUAD/Lung. Source: Reactome:R-HSA-1257604 (Reactome:R-HSA-1257604:EGFR; PMID:29625050).",
+              "structured_facts": {
+                "source_id": "GENE::EGFR",
+                "target_id": "PATH::PI3K_AKT_mTOR_Pathway",
+                "relation_type": "PARTICIPATES_IN_PATHWAY",
+                "directionality": "associative",
+                "epistemic_status": "curated",
+                "evidence_strength": "high",
+                "uncertainty": "moderate",
+                "contradictory_evidence": []
+              },
+              "provenance_origin": "PRIOR_HEURISTIC",
+              "quality_tier": "high",
+              "organism": "Homo sapiens",
+              "tissue": "Lung",
+              "disease": "LUAD",
+              "assay_context": "pathway_curation",
+              "entity_tags": [
+                "GENE::EGFR",
+                "PATH::PI3K_AKT_mTOR_Pathway",
+                "EGFR",
+                "PI3K_AKT_mTOR_Pathway",
+                "PARTICIPATES_IN_PATHWAY",
+                "LUAD"
+              ],
+              "retrieved_at_utc": "2026-12-31T00:00:00Z"
+            },
+            "scores": {
+              "hybrid_reranked": 0.052407,
+              "bm25": 2.6127,
+              "dense_cosine": 0.2149,
+              "structured_tag": 0.125,
+              "kg_traversal": 0.5
+            }
+          },
+          {
+            "record": {
+              "record_id": "KG::athena-kg-v4.4::008::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+              "source": {
+                "source_id": "SRC::Reactome:R-HSA-5683057:EGFR",
+                "source_type": "curated_db",
+                "identifier": "Reactome:R-HSA-5683057:EGFR",
+                "sha256_or_version": "athena-kg-v4.4",
+                "title": "Reactome:R-HSA-5683057 (PMID:29625050)",
+                "publication_date": "2026-12-31",
+                "license": "Curated Academic Reference",
+                "verified": true,
+                "verification_note": "Verified curated KG edge (curated_database, curated)."
+              },
+              "title": "EGFR PARTICIPATES_IN_PATHWAY RTK_RAS_MAPK_Signaling",
+              "excerpt": "EGFR (Gene) --[PARTICIPATES_IN_PATHWAY, associative, curated]--> RTK_RAS_MAPK_Signaling (Pathway) in LUAD/Lung. Source: Reactome:R-HSA-5683057 (Reactome:R-HSA-5683057:EGFR; PMID:29625050).",
+              "structured_facts": {
+                "source_id": "GENE::EGFR",
+                "target_id": "PATH::RTK_RAS_MAPK_Signaling",
+                "relation_type": "PARTICIPATES_IN_PATHWAY",
+                "directionality": "associative",
+                "epistemic_status": "curated",
+                "evidence_strength": "high",
+                "uncertainty": "moderate",
+                "contradictory_evidence": []
+              },
+              "provenance_origin": "PRIOR_HEURISTIC",
+              "quality_tier": "high",
+              "organism": "Homo sapiens",
+              "tissue": "Lung",
+              "disease": "LUAD",
+              "assay_context": "pathway_curation",
+              "entity_tags": [
+                "GENE::EGFR",
+                "PATH::RTK_RAS_MAPK_Signaling",
+                "EGFR",
+                "RTK_RAS_MAPK_Signaling",
+                "PARTICIPATES_IN_PATHWAY",
+                "LUAD"
+              ],
+              "retrieved_at_utc": "2026-12-31T00:00:00Z"
+            },
+            "scores": {
+              "hybrid_reranked": 0.05221,
+              "bm25": 2.6127,
+              "dense_cosine": 0.2189,
+              "structured_tag": 0.125,
+              "kg_traversal": 0.2
+            }
+          },
+          {
+            "record": {
+              "record_id": "KG::athena-kg-v4.4::056::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+              "source": {
+                "source_id": "SRC::Reactome:R-HSA-5683057:MET",
+                "source_type": "curated_db",
+                "identifier": "Reactome:R-HSA-5683057:MET",
+                "sha256_or_version": "athena-kg-v4.4",
+                "title": "Reactome:R-HSA-5683057 (PMID:29625050)",
+                "publication_date": "2026-12-31",
+                "license": "Curated Academic Reference",
+                "verified": true,
+                "verification_note": "Verified curated KG edge (curated_database, curated)."
+              },
+              "title": "MET PARTICIPATES_IN_PATHWAY RTK_RAS_MAPK_Signaling",
+              "excerpt": "MET (Gene) --[PARTICIPATES_IN_PATHWAY, associative, curated]--> RTK_RAS_MAPK_Signaling (Pathway) in LUAD/Lung. Source: Reactome:R-HSA-5683057 (Reactome:R-HSA-5683057:MET; PMID:29625050).",
+              "structured_facts": {
+                "source_id": "GENE::MET",
+                "target_id": "PATH::RTK_RAS_MAPK_Signaling",
+                "relation_type": "PARTICIPATES_IN_PATHWAY",
+                "directionality": "associative",
+                "epistemic_status": "curated",
+                "evidence_strength": "high",
+                "uncertainty": "moderate",
+                "contradictory_evidence": []
+              },
+              "provenance_origin": "PRIOR_HEURISTIC",
+              "quality_tier": "high",
+              "organism": "Homo sapiens",
+              "tissue": "Lung",
+              "disease": "LUAD",
+              "assay_context": "pathway_curation",
+              "entity_tags": [
+                "GENE::MET",
+                "PATH::RTK_RAS_MAPK_Signaling",
+                "MET",
+                "RTK_RAS_MAPK_Signaling",
+                "PARTICIPATES_IN_PATHWAY",
+                "LUAD"
+              ],
+              "retrieved_at_utc": "2026-12-31T00:00:00Z"
+            },
+            "scores": {
+              "hybrid_reranked": 0.048612,
+              "bm25": 2.6127,
+              "dense_cosine": 0.2344,
+              "structured_tag": 0.125,
+              "kg_traversal": 0.2
+            }
+          },
+          {
+            "record": {
+              "record_id": "KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory",
+              "source": {
+                "source_id": "SRC::PMID:29628290",
+                "source_type": "curated_db",
+                "identifier": "PMID:29628290",
+                "sha256_or_version": "athena-kg-v4.4",
+                "title": "TCGA-PanCan-Immune-Atlas (Thorsson et al. Immunity 2018 (PMID:29628290))",
+                "publication_date": "2026-12-31",
+                "license": "Curated Academic Reference",
+                "verified": true,
+                "verification_note": "Verified curated KG edge (literature_review, curated)."
+              },
+              "title": "Immune_Evasion_Microenvironment MODULATES_CELL_INFILTRATION Inflammatory",
+              "excerpt": "Immune_Evasion_Microenvironment (Pathway) --[MODULATES_CELL_INFILTRATION, directed_inhibiting, curated]--> Inflammatory (CellPhenotype) in LUAD/Lung. Source: TCGA-PanCan-Immune-Atlas (PMID:29628290; Thorsson et al. Immunity 2018 (PMID:29628290)). Caveats/Conflicts: Context-dependent immune-hot vs STK11/KEAP1-cold LUAD subtypes.",
+              "structured_facts": {
+                "source_id": "PATH::Immune_Evasion_Microenvironment",
+                "target_id": "PHENO::Inflammatory",
+                "relation_type": "MODULATES_CELL_INFILTRATION",
+                "directionality": "directed_inhibiting",
+                "epistemic_status": "curated",
+                "evidence_strength": "high",
+                "uncertainty": "moderate",
+                "contradictory_evidence": [
+                  "Context-dependent immune-hot vs STK11/KEAP1-cold LUAD subtypes"
+                ]
+              },
+              "provenance_origin": "PRIOR_HEURISTIC",
+              "quality_tier": "high",
+              "organism": "Homo sapiens",
+              "tissue": "Lung",
+              "disease": "LUAD",
+              "assay_context": "RNA_seq_and_histopathology",
+              "entity_tags": [
+                "PATH::Immune_Evasion_Microenvironment",
+                "PHENO::Inflammatory",
+                "Immune_Evasion_Microenvironment",
+                "Inflammatory",
+                "MODULATES_CELL_INFILTRATION",
+                "LUAD"
+              ],
+              "retrieved_at_utc": "2026-12-31T00:00:00Z"
+            },
+            "scores": {
+              "hybrid_reranked": 0.047919,
+              "bm25": 2.3176,
+              "dense_cosine": 0.1692,
+              "structured_tag": 0.125,
+              "kg_traversal": 0.2
+            }
+          }
+        ],
+        "related_conflicts": [
+          {
+            "conflict_id": "CONF::METHOD::PI3K_AKT_mTOR_Pathway",
+            "claim_a_id": "CLAIM::P4-H3.1::MEDIAN_PATHWAY_AGREEMENT",
+            "claim_b_id": "CLAIM::P4-H3.1::PATHWAY_PI3K_AKT_mTOR_Pathway_DISAGREEMENT",
+            "conflict_type": "method_disagreement",
+            "description": "In P4-H3.1, overall median ssGSEA vs directional footprint agreement passed (>= 0.40), but PI3K_AKT_mTOR_Pathway showed negative correlation (Spearman r = -0.255), indicating opposing directionality between rank-enrichment and signed suppressor/activator footprint weights.",
+            "resolution_status": "OPEN",
+            "distinguishing_experiment_hint": "Benchmark PI3K_AKT_mTOR_Pathway ssGSEA vs footprint weights against RPPA phospho-AKT/mTOR protein activity and PIK3CA/PTEN/STK11 mutation status on TCGA-LUAD.",
+            "evidence_record_ids": [
+              "ATHENA::p4_h3_1_molecular_report"
+            ]
+          },
+          {
+            "conflict_id": "CONF::KG::KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory",
+            "claim_a_id": "CLAIM::KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory::PRIMARY",
+            "claim_b_id": "CLAIM::KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory::CAVEAT",
+            "conflict_type": "effect_direction",
+            "description": "Immune_Evasion_Microenvironment MODULATES_CELL_INFILTRATION Inflammatory carries documented caveats/contradictory evidence: Context-dependent immune-hot vs STK11/KEAP1-cold LUAD subtypes",
+            "resolution_status": "OPEN",
+            "distinguishing_experiment_hint": "Stratify response analysis by resistance mutation / immune subtype context.",
+            "evidence_record_ids": [
+              "KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory"
+            ]
+          }
+        ]
+      },
+      "supporting_evidence_ids": [
+        "ATHENA::p4_h3_1_molecular_report",
+        "KG::athena-kg-v4.4::009::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+        "KG::athena-kg-v4.4::008::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+        "KG::athena-kg-v4.4::056::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+        "KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory",
+        "KG::athena-kg-v4.4::062::GENE::SMARCA4::PARTICIPATES_IN_PATHWAY::PATH::Chromatin_SWI_SNF_Remodeling",
+        "KG::athena-kg-v4.4::050::GENE::PIK3CA::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+        "KG::athena-kg-v4.4::057::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::Immune_Evasion_Microenvironment"
+      ],
+      "capability_warnings": [],
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:28Z"
+    },
+    {
+      "proposal_id": "PROP-BIOLOG-9BDB63B1",
+      "agent_name": "BiologyAgent",
+      "proposal_type": "BiologicalContextProposal",
+      "payload": {
+        "matched_kg_edges": [
+          {
+            "source_id": "GENE::EGFR",
+            "target_id": "PATH::PI3K_AKT_mTOR_Pathway",
+            "relation_type": "PARTICIPATES_IN_PATHWAY",
+            "source_db": "Reactome:R-HSA-1257604",
+            "source_id_ref": "Reactome:R-HSA-1257604:EGFR",
+            "provenance_origin": "PRIOR_HEURISTIC",
+            "evidence_type": "curated_database",
+            "evidence_strength": "high",
+            "uncertainty": "moderate",
+            "directionality": "associative",
+            "relation_epistemic_status": "curated",
+            "organism": "Homo sapiens",
+            "tissue": "Lung",
+            "disease": "LUAD",
+            "assay_context": "pathway_curation",
+            "version": "athena-kg-v4.4",
+            "biological_context": "LUAD",
+            "citation": "PMID:29625050",
+            "contradictory_evidence": [],
+            "last_reviewed_utc": "2026-12-31T00:00:00Z"
+          },
+          {
+            "source_id": "GENE::PIK3CA",
+            "target_id": "PATH::PI3K_AKT_mTOR_Pathway",
+            "relation_type": "PARTICIPATES_IN_PATHWAY",
+            "source_db": "Reactome:R-HSA-1257604",
+            "source_id_ref": "Reactome:R-HSA-1257604:PIK3CA",
+            "provenance_origin": "PRIOR_HEURISTIC",
+            "evidence_type": "curated_database",
+            "evidence_strength": "high",
+            "uncertainty": "moderate",
+            "directionality": "associative",
+            "relation_epistemic_status": "curated",
+            "organism": "Homo sapiens",
+            "tissue": "Lung",
+            "disease": "LUAD",
+            "assay_context": "pathway_curation",
+            "version": "athena-kg-v4.4",
+            "biological_context": "LUAD",
+            "citation": "PMID:29625050",
+            "contradictory_evidence": [],
+            "last_reviewed_utc": "2026-12-31T00:00:00Z"
+          },
+          {
+            "source_id": "GENE::STK11",
+            "target_id": "PATH::PI3K_AKT_mTOR_Pathway",
+            "relation_type": "PARTICIPATES_IN_PATHWAY",
+            "source_db": "Reactome:R-HSA-1257604",
+            "source_id_ref": "Reactome:R-HSA-1257604:STK11",
+            "provenance_origin": "PRIOR_HEURISTIC",
+            "evidence_type": "curated_database",
+            "evidence_strength": "high",
+            "uncertainty": "moderate",
+            "directionality": "associative",
+            "relation_epistemic_status": "curated",
+            "organism": "Homo sapiens",
+            "tissue": "Lung",
+            "disease": "LUAD",
+            "assay_context": "pathway_curation",
+            "version": "athena-kg-v4.4",
+            "biological_context": "LUAD",
+            "citation": "PMID:29625050",
+            "contradictory_evidence": [],
+            "last_reviewed_utc": "2026-12-31T00:00:00Z"
+          },
+          {
+            "source_id": "DRUG::Alpelisib",
+            "target_id": "PROT::PIK3CA",
+            "relation_type": "INHIBITS_OR_TARGETS",
+            "source_db": "OncoKB/ChEMBL",
+            "source_id_ref": "ONCOKB_DRUG:Alpelisib:PIK3CA",
+            "provenance_origin": "PRIOR_HEURISTIC",
+            "evidence_type": "curated_database",
+            "evidence_strength": "moderate",
+            "uncertainty": "moderate",
+            "directionality": "directed_inhibiting",
+            "relation_epistemic_status": "curated",
+            "organism": "Homo sapiens",
+            "tissue": "Lung",
+            "disease": "LUAD",
+            "assay_context": "pharmacology_curation",
+            "version": "athena-kg-v4.4",
+            "biological_context": "LUAD",
+            "citation": "OncoKB Therapeutic Level Curations",
+            "contradictory_evidence": [
+              "Secondary resistance: Downstream AKT/mTOR survival signaling"
+            ],
+            "last_reviewed_utc": "2026-12-31T00:00:00Z"
+          },
+          {
+            "source_id": "DRUG::Everolimus",
+            "target_id": "PROT::PIK3CA",
+            "relation_type": "INHIBITS_OR_TARGETS",
+            "source_db": "OncoKB/ChEMBL",
+            "source_id_ref": "ONCOKB_DRUG:Everolimus:PIK3CA",
+            "provenance_origin": "PRIOR_HEURISTIC",
+            "evidence_type": "curated_database",
+            "evidence_strength": "moderate",
+            "uncertainty": "moderate",
+            "directionality": "directed_inhibiting",
+            "relation_epistemic_status": "curated",
+            "organism": "Homo sapiens",
+            "tissue": "Lung",
+            "disease": "LUAD",
+            "assay_context": "pharmacology_curation",
+            "version": "athena-kg-v4.4",
+            "biological_context": "LUAD",
+            "citation": "OncoKB Therapeutic Level Curations",
+            "contradictory_evidence": [
+              "Secondary resistance: Downstream AKT/mTOR survival signaling"
+            ],
+            "last_reviewed_utc": "2026-12-31T00:00:00Z"
+          },
+          {
+            "source_id": "DRUG::mTOR/AMPK metabolic modulators",
+            "target_id": "PROT::STK11",
+            "relation_type": "INHIBITS_OR_TARGETS",
+            "source_db": "OncoKB/ChEMBL",
+            "source_id_ref": "ONCOKB_DRUG:mTOR/AMPK metabolic modulators:STK11",
+            "provenance_origin": "PRIOR_HEURISTIC",
+            "evidence_type": "curated_database",
+            "evidence_strength": "moderate",
+            "uncertainty": "moderate",
+            "directionality": "directed_inhibiting",
+            "relation_epistemic_status": "curated",
+            "organism": "Homo sapiens",
+            "tissue": "Lung",
+            "disease": "LUAD",
+            "assay_context": "pharmacology_curation",
+            "version": "athena-kg-v4.4",
+            "biological_context": "LUAD",
+            "citation": "OncoKB Therapeutic Level Curations",
+            "contradictory_evidence": [
+              "Secondary resistance: Cold tumor microenvironment (TIL exclusion) and checkpoint resistance"
+            ],
+            "last_reviewed_utc": "2026-12-31T00:00:00Z"
+          }
+        ],
+        "biological_invariant": "Somatic mutation presence is strictly distinct from inferred pathway activity."
+      },
+      "supporting_evidence_ids": [
+        "KG::GENE::EGFR->PARTICIPATES_IN_PATHWAY->PATH::PI3K_AKT_mTOR_Pathway",
+        "KG::GENE::PIK3CA->PARTICIPATES_IN_PATHWAY->PATH::PI3K_AKT_mTOR_Pathway",
+        "KG::GENE::STK11->PARTICIPATES_IN_PATHWAY->PATH::PI3K_AKT_mTOR_Pathway",
+        "KG::DRUG::Alpelisib->INHIBITS_OR_TARGETS->PROT::PIK3CA",
+        "KG::DRUG::Everolimus->INHIBITS_OR_TARGETS->PROT::PIK3CA",
+        "KG::DRUG::mTOR/AMPK metabolic modulators->INHIBITS_OR_TARGETS->PROT::STK11"
+      ],
+      "capability_warnings": [
+        "Molecular pathway agreement carries an open PI3K_AKT_mTOR method discrepancy (r=-0.255)."
+      ],
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:28Z"
+    },
+    {
+      "proposal_id": "PROP-PATHOL-F4674150",
+      "agent_name": "PathologyAgent",
+      "proposal_type": "PathologyAssessmentProposal",
+      "payload": {
+        "pathology_phenotyping_status": "LOCKED_SCIENTIFIC_FAILURE",
+        "spatial_representation_status": "LOCKED_SCIENTIFIC_FAILURE",
+        "mpp_policy": "PIXEL_SPACE_ONLY",
+        "guidance": "Do not claim validated histopathological phenotyping or micrometer spatial features."
+      },
+      "supporting_evidence_ids": [
+        "ATHENA::p4_h1_1_report",
+        "ATHENA::p4_h1_2_slidegraph_report"
+      ],
+      "capability_warnings": [
+        "PATHOLOGY_PHENOTYPING_VALIDATED=LOCKED_SCIENTIFIC_FAILURE",
+        "SPATIAL_REPRESENTATION_VALIDATED=LOCKED_SCIENTIFIC_FAILURE",
+        "PIXEL_SPACE_ONLY: native slide MPP unverified."
+      ],
+      "provenance_origins": [
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:28Z"
+    },
+    {
+      "proposal_id": "PROP-LONGIT-C09200E9",
+      "agent_name": "LongitudinalAgent",
+      "proposal_type": "TemporalAnalysisProposal",
+      "payload": {
+        "active_baseline": "H2.3 homogeneous categorical CTMC",
+        "capability_status": "ACTIVE",
+        "scope_limit": "Categorical clinical response states only (CR/PR/SD/PD); never kinetic tumour-growth inference."
+      },
+      "supporting_evidence_ids": [
+        "ATHENA::p4_h4_1_twin_verification",
+        "ATHENA::p4_h2_1_longitudinal_report"
+      ],
+      "capability_warnings": [
+        "Forbidden from kinetic tumour-growth or drug-response dosing inference."
+      ],
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:29Z"
+    },
+    {
+      "proposal_id": "PROP-MECHAN-8231EC5F",
+      "agent_name": "MechanisticAgent",
+      "proposal_type": "IdentifiabilityAssessment",
+      "payload": {
+        "mechanistic_capability_status": "UNAVAILABLE_MISSING_DATA",
+        "failure_class": "DATA_UNAVAILABILITY",
+        "identifiability_summary": "7-param ODE rank=2/7 (FIM cond ~8.22e24); 0/6 public TCIA lung collections link RECIST + dosing."
+      },
+      "supporting_evidence_ids": [
+        "ATHENA::p4_h2_2_reduced_ode_identifiability",
+        "ATHENA::p4_longitudinal_cohort_feasibility"
+      ],
+      "capability_warnings": [
+        "MECHANISTIC_INFERENCE_VALIDATED=UNAVAILABLE_MISSING_DATA (missing empirical longitudinal RECIST+dosing data)."
+      ],
+      "provenance_origins": [
+        "PRIOR_HEURISTIC",
+        "SIMULATED_MECHANISTIC"
+      ],
+      "created_at_utc": "2027-01-01T07:24:29Z"
+    },
+    {
+      "proposal_id": "PROP-HYPOTH-EABD7F25",
+      "agent_name": "HypothesisAgent",
+      "proposal_type": "ScientificHypothesisProposal",
+      "payload": {
+        "hypothesis": {
+          "hypothesis_id": "P5-HYP-2B0AA2A6",
+          "question_id": "RQ-04A483C2",
+          "title": "Directional Pathway Concordance & Harmonization Preservation in LUAD",
+          "statement": "Addressing 'Audit PI3K_AKT_mTOR pathway harmonization biological preservation in LUAD': directional weighting and negative-control calibration explain cross-method pathway divergence (including PI3K_AKT_mTOR r=-0.255) without eroding biological mutation-expression contrasts.",
+          "trigger_source": "researcher",
+          "primary_mechanism": {
+            "explanation_id": "MECH-FACBBC74",
+            "mechanism_text": "Directional transcription-factor/downstream target weights in PI3K_AKT_mTOR and KEAP1/NRF2_Oxidative_Stress separate activating vs inhibitory transcripts that unsigned ssGSEA aggregates together.",
+            "pathway_or_feature_entities": [
+              "KEAP1",
+              "MET",
+              "PI3K_AKT_mTOR",
+              "NRF2_Oxidative_Stress"
+            ],
+            "supporting_evidence_ids": [
+              "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+              "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+              "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET",
+              "ATHENA::p4_h3_1_molecular_report",
+              "KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1",
+              "KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1"
+            ],
+            "kg_edge_ids": [
+              "KG::DRUG::Glutaminase Inhibitor->INHIBITS_OR_TARGETS->PROT::KEAP1",
+              "KG::DRUG::Metronomic Taxane->INHIBITS_OR_TARGETS->PROT::KEAP1",
+              "KG::GENE::KEAP1->PARTICIPATES_IN_PATHWAY->PATH::Apoptosis_Efflux_Resistance",
+              "KG::GENE::KEAP1->PARTICIPATES_IN_PATHWAY->PATH::NRF2_Oxidative_Stress_Resistance",
+              "KG::DRUG::Capmatinib->INHIBITS_OR_TARGETS->PROT::MET",
+              "KG::DRUG::Dabrafenib + Trametinib->INHIBITS_OR_TARGETS->PROT::BRAF",
+              "KG::DRUG::Erlotinib->INHIBITS_OR_TARGETS->PROT::EGFR",
+              "KG::DRUG::Gefitinib->INHIBITS_OR_TARGETS->PROT::EGFR"
+            ],
+            "biological_plausibility_score": 0.95,
+            "plausibility_rationale": "Grounded in 12 curated/observed KG edge(s) covering ['KEAP1', 'MET', 'PI3K_AKT_mTOR', 'NRF2_Oxidative_Stress'] and 6 verified P5.0 evidence record(s). Plausibility reflects biological grounding only \u2014 never experimental confirmation."
+          },
+          "alternatives": [
+            {
+              "explanation_id": "ALT-BIO-9D00D2E4",
+              "mechanism_text": "Competing biological explanation: observed signal among KEAP1, MET, PI3K_AKT_mTOR, NRF2_Oxidative_Stress may reflect downstream tumour proliferation/microenvironment composition rather than a direct causal driver.",
+              "pathway_or_feature_entities": [
+                "KEAP1",
+                "MET",
+                "PI3K_AKT_mTOR",
+                "NRF2_Oxidative_Stress"
+              ],
+              "supporting_evidence_ids": [
+                "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+                "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+                "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET"
+              ],
+              "confounder_type": "biological_alternative"
+            },
+            {
+              "explanation_id": "ALT-STAGE-9D00D2E4",
+              "mechanism_text": "Stage / baseline-risk confounder: apparent predictive or biological association may be driven primarily by clinical AJCC stage distribution or cohort baseline event-rate differences.",
+              "pathway_or_feature_entities": [
+                "Stage",
+                "TCGA-LUAD",
+                "CPTAC-LUAD"
+              ],
+              "supporting_evidence_ids": [
+                "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+                "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET"
+              ],
+              "confounder_type": "stage"
+            },
+            {
+              "explanation_id": "ALT-HARM-9D00D2E4",
+              "mechanism_text": "Harmonization / assay-artifact confounder: cross-cohort ComBat/quantile harmonization or gene-set sign mismatch between ssGSEA and directional PROGENy weights may induce technical variance or invert pathway scores.",
+              "pathway_or_feature_entities": [
+                "KEAP1",
+                "MET",
+                "PI3K_AKT_mTOR",
+                "NRF2_Oxidative_Stress"
+              ],
+              "supporting_evidence_ids": [
+                "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+                "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+                "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET"
+              ],
+              "confounder_type": "harmonization_leak"
+            }
+          ],
+          "predictions": [
+            {
+              "prediction_id": "PRED-MOL-01",
+              "observable": "Signed pathway concordance and mutation-expression preservation across TCGA-LUAD and CPTAC-LUAD",
+              "expected_direction": "increase",
+              "metric_name": "signed_pathway_concordance_r",
+              "expected_effect_size": ">= +0.25 improvement over unsigned ssGSEA on PI3K_AKT_mTOR",
+              "cohort_or_context": "TCGA-LUAD + CPTAC-LUAD multi-assay RNA-seq (n=505)",
+              "distinguishes_from_alternatives": "If harmonization leak causes divergence, raw within-cohort scores will disagree equally."
+            }
+          ],
+          "falsification_criteria": [
+            {
+              "criterion_id": "CRIT-MOL-01",
+              "metric_name": "biological_preservation_rate",
+              "comparator": "ge",
+              "threshold": 0.8,
+              "p_value_max": 0.05,
+              "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+              "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+              "description": "At least 80% of known driver-expression contrasts preserved after harmonization."
+            },
+            {
+              "criterion_id": "CRIT-MOL-02",
+              "metric_name": "negative_control_false_positive_rate",
+              "comparator": "le",
+              "threshold": 0.1,
+              "p_value_max": null,
+              "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+              "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+              "description": "Negative-control housekeeping gene-sets do not exhibit spurious differential shift."
+            }
+          ],
+          "required_evidence": [
+            {
+              "requirement_id": "REQ-MOL-01",
+              "required_dataset_role": "CALIBRATION_CV",
+              "min_sample_or_events": 200,
+              "required_modalities": [
+                "clinical",
+                "rna_expression",
+                "mutation"
+              ],
+              "required_capability_gates": [],
+              "notes": "Uses harmonized TCGA-LUAD + CPTAC-LUAD RNA/mutation assays without touching consumed external survival holdouts."
+            }
+          ],
+          "duplicate_similarity_max": 0.0858,
+          "most_similar_hypothesis_id": "MEM::MEM-HIST-P4-H3.1::P4-H3.1",
+          "duplicate_blocked": false,
+          "distinguishing_novelty_note": "",
+          "feasibility_score": 0.8025,
+          "info_gain_score": 0.7764,
+          "provenance_origins": [
+            "OBSERVED_EXTERNAL",
+            "DERIVED_FROM_OBSERVED"
+          ],
+          "status": "READY_FOR_DESIGN",
+          "registration_blocked_reasons": [],
+          "created_at_utc": "2027-01-01T07:24:30Z"
+        }
+      },
+      "supporting_evidence_ids": [
+        "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+        "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+        "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET",
+        "ATHENA::p4_h3_1_molecular_report",
+        "KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1",
+        "KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1"
+      ],
+      "capability_warnings": [],
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:30Z"
+    },
+    {
+      "proposal_id": "PROP-SCIENT-930C1608",
+      "agent_name": "ScientificCriticAgent",
+      "proposal_type": "FalsificationCritiqueProposal",
+      "payload": {
+        "critiques": [],
+        "prior_failed_records_checked": 11,
+        "exploratory_separated": true
+      },
+      "supporting_evidence_ids": [
+        "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+        "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+        "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET",
+        "ATHENA::p4_h3_1_molecular_report",
+        "KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1",
+        "KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1"
+      ],
+      "capability_warnings": [],
+      "provenance_origins": [
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:30Z"
+    },
+    {
+      "proposal_id": "PROP-EXPERI-B8D83F78",
+      "agent_name": "ExperimentDesignerAgent",
+      "proposal_type": "ExperimentSpecificationProposal",
+      "payload": {
+        "experiment_spec": {
+          "spec_id": "SPEC-P5-HYP-2B0AA2A6-9BFAD3",
+          "hypothesis_id": "P5-HYP-2B0AA2A6",
+          "title": "Pre-Registered Protocol: Directional Pathway Concordance & Harmonization Preservation in LUAD",
+          "eligible_datasets": [
+            {
+              "dataset_id": "CBIOPORTAL-LUAD-MULTIASSAY-RNA-CNV",
+              "role": "CALIBRATION_CV",
+              "eligible": true,
+              "consumed_split_locked": false,
+              "patient_overlap_checked": true,
+              "overlapping_patient_count": 0,
+              "license_verified": true,
+              "license_name": "cBioPortal Public Research Data (TCGA-LUAD + CPTAC-3)",
+              "manifest_sha256_verified": true,
+              "manifest_sha256": "f843e7c9b4d3005348c0c4a397d7789474b41d28cb467f9638efe5f0b737eba7",
+              "sample_size": 505,
+              "event_count": 162,
+              "rejection_reasons": []
+            }
+          ],
+          "consumed_splits_checked": true,
+          "patient_overlap_verified": true,
+          "license_verified": true,
+          "protocol": {
+            "protocol_id": "PROT-P5-HYP-2B0AA2A6-42",
+            "runner_id": "molecular_pathway_disagreement_audit",
+            "seed": 42,
+            "train_split_rule": "Patient-disjoint 5-fold stratified CV on discovery cohort only.",
+            "calibration_split_rule": "Nested fold-internal calibration; zero leakage from evaluation patients.",
+            "evaluation_split_rule": "Single-read locked evaluation partition; consumed external splits excluded.",
+            "frozen_hyperparameters": {
+              "seed": 42,
+              "bootstrap_resamples": 1000,
+              "runner_id": "molecular_pathway_disagreement_audit"
+            },
+            "max_wall_sec": 120,
+            "requires_gpu": false,
+            "disallowed_operations": [
+              "hyperparameter_tuning_on_evaluation_split",
+              "post_hoc_threshold_relaxation",
+              "silent_missing_modality_imputation"
+            ]
+          },
+          "statistical_plan": {
+            "primary_metrics": [
+              "biological_preservation_rate",
+              "negative_control_false_positive_rate"
+            ],
+            "secondary_metrics": [
+              "bootstrap_95ci_width",
+              "subgroup_calibration_residual"
+            ],
+            "baselines": [
+              "stage_only_baseline",
+              "clinical_l0_baseline",
+              "null_permutation_control"
+            ],
+            "bootstrap_resamples": 1000,
+            "confidence_level": 0.95,
+            "multiple_testing_correction": "Benjamini-Hochberg FDR",
+            "missing_data_policy": "NO_SILENT_IMPUTATION_EXPLICIT_MISSINGNESS",
+            "power_analysis": "Effective n=162 provides power=0.989 (alpha=0.05) to detect effect>=0.050 at sd=0.150, with expected 95% CI half-width +/-0.0231.",
+            "min_detectable_effect": 0.05,
+            "achieved_power_estimate": 0.9888
+          },
+          "falsification_criteria": [
+            {
+              "criterion_id": "CRIT-MOL-01",
+              "metric_name": "biological_preservation_rate",
+              "comparator": "ge",
+              "threshold": 0.8,
+              "p_value_max": 0.05,
+              "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+              "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+              "description": "At least 80% of known driver-expression contrasts preserved after harmonization."
+            },
+            {
+              "criterion_id": "CRIT-MOL-02",
+              "metric_name": "negative_control_false_positive_rate",
+              "comparator": "le",
+              "threshold": 0.1,
+              "p_value_max": null,
+              "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+              "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+              "description": "Negative-control housekeeping gene-sets do not exhibit spurious differential shift."
+            }
+          ],
+          "config_sha256": "c1cdf1ab9707e9a5a2fd40c85794288d58317ef9847dc2e52a735f32c44ff6ff",
+          "requires_human_approval": false,
+          "human_approval_reasons": [],
+          "preregistration_valid": true,
+          "blocking_reasons": [],
+          "created_at_utc": "2027-01-01T07:24:30Z"
+        }
+      },
+      "supporting_evidence_ids": [
+        "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+        "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+        "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET",
+        "ATHENA::p4_h3_1_molecular_report",
+        "KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1",
+        "KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1"
+      ],
+      "capability_warnings": [],
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:30Z"
+    },
+    {
+      "proposal_id": "PROP-DATAAU-D9E11664",
+      "agent_name": "DataAuditorAgent",
+      "proposal_type": "DatasetEligibilityReport",
+      "payload": {
+        "consumed_splits_enforced": [
+          "MONUSAC-2020-TEST",
+          "MSKCC-LUAD",
+          "ONCOSG-LUAD",
+          "PANNUKE-FOLD3",
+          "UNTOUCHED-LUAD-EXTERNAL-2023",
+          "UNTOUCHED-LUAD-EXTERNAL-2023::S_eval"
+        ],
+        "violations": [],
+        "audit_passed": true
+      },
+      "supporting_evidence_ids": [
+        "MANIFEST::raw_data_manifest"
+      ],
+      "capability_warnings": [],
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL"
+      ],
+      "created_at_utc": "2027-01-01T07:24:30Z"
+    },
+    {
+      "proposal_id": "PROP-STATIS-F5B0B40B",
+      "agent_name": "StatisticalCriticAgent",
+      "proposal_type": "StatisticalCritiqueProposal",
+      "payload": {
+        "statistical_issues": [],
+        "approved_statistically": true
+      },
+      "supporting_evidence_ids": [],
+      "capability_warnings": [],
+      "provenance_origins": [
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:31Z"
+    },
+    {
+      "proposal_id": "PROP-EXECUT-B8D83F78",
+      "agent_name": "ExecutionAgent",
+      "proposal_type": "ExecutionReceiptProposal",
+      "payload": {
+        "ready_to_execute": true,
+        "spec_id": "SPEC-P5-HYP-2B0AA2A6-9BFAD3",
+        "runner_id": "molecular_pathway_disagreement_audit",
+        "config_sha256": "c1cdf1ab9707e9a5a2fd40c85794288d58317ef9847dc2e52a735f32c44ff6ff"
+      },
+      "supporting_evidence_ids": [],
+      "capability_warnings": [],
+      "provenance_origins": [
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:31Z"
+    },
+    {
+      "proposal_id": "PROP-STATIS-F5B0B40B",
+      "agent_name": "StatisticalCriticAgent",
+      "proposal_type": "StatisticalCritiqueProposal",
+      "payload": {
+        "statistical_issues": [],
+        "approved_statistically": true
+      },
+      "supporting_evidence_ids": [],
+      "capability_warnings": [],
+      "provenance_origins": [
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:32Z"
+    },
+    {
+      "proposal_id": "PROP-SCIENT-930C1608",
+      "agent_name": "ScientificCriticAgent",
+      "proposal_type": "FalsificationCritiqueProposal",
+      "payload": {
+        "critiques": [],
+        "prior_failed_records_checked": 11,
+        "exploratory_separated": true
+      },
+      "supporting_evidence_ids": [
+        "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+        "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+        "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET",
+        "ATHENA::p4_h3_1_molecular_report",
+        "KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1",
+        "KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1"
+      ],
+      "capability_warnings": [],
+      "provenance_origins": [
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:32Z"
+    },
+    {
+      "proposal_id": "PROP-SYNTHE-FD806C7A",
+      "agent_name": "SynthesisAgent",
+      "proposal_type": "EvidenceGroundedReportProposal",
+      "payload": {
+        "grounded_summary": "Question: Audit PI3K_AKT_mTOR pathway harmonization biological preservation in LUAD Verified evidence records cited: 8 (ATHENA::p4_h3_1_molecular_report, KG::athena-kg-v4.4::009::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway, KG::athena-kg-v4.4::008::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling, KG::athena-kg-v4.4::056::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling, KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory). Hypothesis P5-HYP-2B0AA2A6: Addressing 'Audit PI3K_AKT_mTOR pathway harmonization biological preservation in LUAD': directional weighting and negative-control calibration explain cross-method pathway divergence (including PI3K_AKT_mTOR r=-0.255) without eroding biological mutation-expression contrasts. [status=READY_FOR_DESIGN]. Falsification verdict: PASSED (confirmatory_valid=True, review=PENDING_HUMAN_REVIEW). Active capabilities: ['LONGITUDINAL_STATE_FORECAST_VALIDATED', 'RESEARCH_ASSISTANT_RESTRICTED', 'SURVIVAL_TRANSPORT_VALIDATED']; Global WS5 unlocked: False.",
+        "cited_evidence_ids": [
+          "ATHENA::p4_h3_1_molecular_report",
+          "KG::athena-kg-v4.4::009::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+          "KG::athena-kg-v4.4::008::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+          "KG::athena-kg-v4.4::056::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+          "KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory",
+          "KG::athena-kg-v4.4::062::GENE::SMARCA4::PARTICIPATES_IN_PATHWAY::PATH::Chromatin_SWI_SNF_Remodeling",
+          "KG::athena-kg-v4.4::050::GENE::PIK3CA::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+          "KG::athena-kg-v4.4::057::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::Immune_Evasion_Microenvironment"
+        ],
+        "global_ws5_unlocked": false
+      },
+      "supporting_evidence_ids": [
+        "ATHENA::p4_h3_1_molecular_report",
+        "KG::athena-kg-v4.4::009::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+        "KG::athena-kg-v4.4::008::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+        "KG::athena-kg-v4.4::056::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::RTK_RAS_MAPK_Signaling",
+        "KG::athena-kg-v4.4::005::PATH::Immune_Evasion_Microenvironment::MODULATES_CELL_INFILTRATION::PHENO::Inflammatory",
+        "KG::athena-kg-v4.4::062::GENE::SMARCA4::PARTICIPATES_IN_PATHWAY::PATH::Chromatin_SWI_SNF_Remodeling",
+        "KG::athena-kg-v4.4::050::GENE::PIK3CA::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+        "KG::athena-kg-v4.4::057::GENE::MET::PARTICIPATES_IN_PATHWAY::PATH::Immune_Evasion_Microenvironment"
+      ],
+      "capability_warnings": [
+        "Advisory/research synthesis only; global WS5 autonomy remains locked and clinical decisions are prohibited."
+      ],
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "created_at_utc": "2027-01-01T07:24:32Z"
+    }
+  ],
+  "selected_hypothesis": {
+    "hypothesis_id": "P5-HYP-2B0AA2A6",
+    "question_id": "RQ-04A483C2",
+    "title": "Directional Pathway Concordance & Harmonization Preservation in LUAD",
+    "statement": "Addressing 'Audit PI3K_AKT_mTOR pathway harmonization biological preservation in LUAD': directional weighting and negative-control calibration explain cross-method pathway divergence (including PI3K_AKT_mTOR r=-0.255) without eroding biological mutation-expression contrasts.",
+    "trigger_source": "researcher",
+    "primary_mechanism": {
+      "explanation_id": "MECH-FACBBC74",
+      "mechanism_text": "Directional transcription-factor/downstream target weights in PI3K_AKT_mTOR and KEAP1/NRF2_Oxidative_Stress separate activating vs inhibitory transcripts that unsigned ssGSEA aggregates together.",
+      "pathway_or_feature_entities": [
+        "KEAP1",
+        "MET",
+        "PI3K_AKT_mTOR",
+        "NRF2_Oxidative_Stress"
+      ],
+      "supporting_evidence_ids": [
+        "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+        "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+        "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET",
+        "ATHENA::p4_h3_1_molecular_report",
+        "KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1",
+        "KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1"
+      ],
+      "kg_edge_ids": [
+        "KG::DRUG::Glutaminase Inhibitor->INHIBITS_OR_TARGETS->PROT::KEAP1",
+        "KG::DRUG::Metronomic Taxane->INHIBITS_OR_TARGETS->PROT::KEAP1",
+        "KG::GENE::KEAP1->PARTICIPATES_IN_PATHWAY->PATH::Apoptosis_Efflux_Resistance",
+        "KG::GENE::KEAP1->PARTICIPATES_IN_PATHWAY->PATH::NRF2_Oxidative_Stress_Resistance",
+        "KG::DRUG::Capmatinib->INHIBITS_OR_TARGETS->PROT::MET",
+        "KG::DRUG::Dabrafenib + Trametinib->INHIBITS_OR_TARGETS->PROT::BRAF",
+        "KG::DRUG::Erlotinib->INHIBITS_OR_TARGETS->PROT::EGFR",
+        "KG::DRUG::Gefitinib->INHIBITS_OR_TARGETS->PROT::EGFR"
+      ],
+      "biological_plausibility_score": 0.95,
+      "plausibility_rationale": "Grounded in 12 curated/observed KG edge(s) covering ['KEAP1', 'MET', 'PI3K_AKT_mTOR', 'NRF2_Oxidative_Stress'] and 6 verified P5.0 evidence record(s). Plausibility reflects biological grounding only \u2014 never experimental confirmation."
+    },
+    "alternatives": [
+      {
+        "explanation_id": "ALT-BIO-9D00D2E4",
+        "mechanism_text": "Competing biological explanation: observed signal among KEAP1, MET, PI3K_AKT_mTOR, NRF2_Oxidative_Stress may reflect downstream tumour proliferation/microenvironment composition rather than a direct causal driver.",
+        "pathway_or_feature_entities": [
+          "KEAP1",
+          "MET",
+          "PI3K_AKT_mTOR",
+          "NRF2_Oxidative_Stress"
+        ],
+        "supporting_evidence_ids": [
+          "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+          "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+          "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET"
+        ],
+        "confounder_type": "biological_alternative"
+      },
+      {
+        "explanation_id": "ALT-STAGE-9D00D2E4",
+        "mechanism_text": "Stage / baseline-risk confounder: apparent predictive or biological association may be driven primarily by clinical AJCC stage distribution or cohort baseline event-rate differences.",
+        "pathway_or_feature_entities": [
+          "Stage",
+          "TCGA-LUAD",
+          "CPTAC-LUAD"
+        ],
+        "supporting_evidence_ids": [
+          "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+          "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET"
+        ],
+        "confounder_type": "stage"
+      },
+      {
+        "explanation_id": "ALT-HARM-9D00D2E4",
+        "mechanism_text": "Harmonization / assay-artifact confounder: cross-cohort ComBat/quantile harmonization or gene-set sign mismatch between ssGSEA and directional PROGENy weights may induce technical variance or invert pathway scores.",
+        "pathway_or_feature_entities": [
+          "KEAP1",
+          "MET",
+          "PI3K_AKT_mTOR",
+          "NRF2_Oxidative_Stress"
+        ],
+        "supporting_evidence_ids": [
+          "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+          "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+          "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET"
+        ],
+        "confounder_type": "harmonization_leak"
+      }
+    ],
+    "predictions": [
+      {
+        "prediction_id": "PRED-MOL-01",
+        "observable": "Signed pathway concordance and mutation-expression preservation across TCGA-LUAD and CPTAC-LUAD",
+        "expected_direction": "increase",
+        "metric_name": "signed_pathway_concordance_r",
+        "expected_effect_size": ">= +0.25 improvement over unsigned ssGSEA on PI3K_AKT_mTOR",
+        "cohort_or_context": "TCGA-LUAD + CPTAC-LUAD multi-assay RNA-seq (n=505)",
+        "distinguishes_from_alternatives": "If harmonization leak causes divergence, raw within-cohort scores will disagree equally."
+      }
+    ],
+    "falsification_criteria": [
+      {
+        "criterion_id": "CRIT-MOL-01",
+        "metric_name": "biological_preservation_rate",
+        "comparator": "ge",
+        "threshold": 0.8,
+        "p_value_max": 0.05,
+        "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+        "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+        "description": "At least 80% of known driver-expression contrasts preserved after harmonization."
+      },
+      {
+        "criterion_id": "CRIT-MOL-02",
+        "metric_name": "negative_control_false_positive_rate",
+        "comparator": "le",
+        "threshold": 0.1,
+        "p_value_max": null,
+        "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+        "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+        "description": "Negative-control housekeeping gene-sets do not exhibit spurious differential shift."
+      }
+    ],
+    "required_evidence": [
+      {
+        "requirement_id": "REQ-MOL-01",
+        "required_dataset_role": "CALIBRATION_CV",
+        "min_sample_or_events": 200,
+        "required_modalities": [
+          "clinical",
+          "rna_expression",
+          "mutation"
+        ],
+        "required_capability_gates": [],
+        "notes": "Uses harmonized TCGA-LUAD + CPTAC-LUAD RNA/mutation assays without touching consumed external survival holdouts."
+      }
+    ],
+    "duplicate_similarity_max": 0.0858,
+    "most_similar_hypothesis_id": "MEM::MEM-HIST-P4-H3.1::P4-H3.1",
+    "duplicate_blocked": false,
+    "distinguishing_novelty_note": "",
+    "feasibility_score": 0.8025,
+    "info_gain_score": 0.7764,
+    "provenance_origins": [
+      "OBSERVED_EXTERNAL",
+      "DERIVED_FROM_OBSERVED"
+    ],
+    "status": "READY_FOR_DESIGN",
+    "registration_blocked_reasons": [],
+    "created_at_utc": "2027-01-01T07:24:30Z"
+  },
+  "experiment_spec": {
+    "spec_id": "SPEC-P5-HYP-2B0AA2A6-9BFAD3",
+    "hypothesis_id": "P5-HYP-2B0AA2A6",
+    "title": "Pre-Registered Protocol: Directional Pathway Concordance & Harmonization Preservation in LUAD",
+    "eligible_datasets": [
+      {
+        "dataset_id": "CBIOPORTAL-LUAD-MULTIASSAY-RNA-CNV",
+        "role": "CALIBRATION_CV",
+        "eligible": true,
+        "consumed_split_locked": false,
+        "patient_overlap_checked": true,
+        "overlapping_patient_count": 0,
+        "license_verified": true,
+        "license_name": "cBioPortal Public Research Data (TCGA-LUAD + CPTAC-3)",
+        "manifest_sha256_verified": true,
+        "manifest_sha256": "f843e7c9b4d3005348c0c4a397d7789474b41d28cb467f9638efe5f0b737eba7",
+        "sample_size": 505,
+        "event_count": 162,
+        "rejection_reasons": []
+      }
+    ],
+    "consumed_splits_checked": true,
+    "patient_overlap_verified": true,
+    "license_verified": true,
+    "protocol": {
+      "protocol_id": "PROT-P5-HYP-2B0AA2A6-42",
+      "runner_id": "molecular_pathway_disagreement_audit",
+      "seed": 42,
+      "train_split_rule": "Patient-disjoint 5-fold stratified CV on discovery cohort only.",
+      "calibration_split_rule": "Nested fold-internal calibration; zero leakage from evaluation patients.",
+      "evaluation_split_rule": "Single-read locked evaluation partition; consumed external splits excluded.",
+      "frozen_hyperparameters": {
+        "seed": 42,
+        "bootstrap_resamples": 1000,
+        "runner_id": "molecular_pathway_disagreement_audit"
+      },
+      "max_wall_sec": 120,
+      "requires_gpu": false,
+      "disallowed_operations": [
+        "hyperparameter_tuning_on_evaluation_split",
+        "post_hoc_threshold_relaxation",
+        "silent_missing_modality_imputation"
+      ]
+    },
+    "statistical_plan": {
+      "primary_metrics": [
+        "biological_preservation_rate",
+        "negative_control_false_positive_rate"
+      ],
+      "secondary_metrics": [
+        "bootstrap_95ci_width",
+        "subgroup_calibration_residual"
+      ],
+      "baselines": [
+        "stage_only_baseline",
+        "clinical_l0_baseline",
+        "null_permutation_control"
+      ],
+      "bootstrap_resamples": 1000,
+      "confidence_level": 0.95,
+      "multiple_testing_correction": "Benjamini-Hochberg FDR",
+      "missing_data_policy": "NO_SILENT_IMPUTATION_EXPLICIT_MISSINGNESS",
+      "power_analysis": "Effective n=162 provides power=0.989 (alpha=0.05) to detect effect>=0.050 at sd=0.150, with expected 95% CI half-width +/-0.0231.",
+      "min_detectable_effect": 0.05,
+      "achieved_power_estimate": 0.9888
+    },
+    "falsification_criteria": [
+      {
+        "criterion_id": "CRIT-MOL-01",
+        "metric_name": "biological_preservation_rate",
+        "comparator": "ge",
+        "threshold": 0.8,
+        "p_value_max": 0.05,
+        "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+        "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+        "description": "At least 80% of known driver-expression contrasts preserved after harmonization."
+      },
+      {
+        "criterion_id": "CRIT-MOL-02",
+        "metric_name": "negative_control_false_positive_rate",
+        "comparator": "le",
+        "threshold": 0.1,
+        "p_value_max": null,
+        "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+        "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+        "description": "Negative-control housekeeping gene-sets do not exhibit spurious differential shift."
+      }
+    ],
+    "config_sha256": "c1cdf1ab9707e9a5a2fd40c85794288d58317ef9847dc2e52a735f32c44ff6ff",
+    "requires_human_approval": false,
+    "human_approval_reasons": [],
+    "preregistration_valid": true,
+    "blocking_reasons": [],
+    "created_at_utc": "2027-01-01T07:24:30Z"
+  },
+  "approvals": [],
+  "receipts": [
+    {
+      "receipt_id": "RCPT-SPEC-P5-HYP-2B0AA2A6-9BFAD3-CCAD3FBA",
+      "session_id": "SESS-83A4267895",
+      "agent_name": "ExecutionAgent",
+      "action": "sandboxed_run:molecular_pathway_disagreement_audit",
+      "spec_id": "SPEC-P5-HYP-2B0AA2A6-9BFAD3",
+      "code_commit_sha": "e2fff49c023967123a26b75956c6b63f29446976",
+      "dataset_sha256s": {
+        "CBIOPORTAL-LUAD-MULTIASSAY-RNA-CNV": "f843e7c9b4d3005348c0c4a397d7789474b41d28cb467f9638efe5f0b737eba7"
+      },
+      "config_sha256": "c1cdf1ab9707e9a5a2fd40c85794288d58317ef9847dc2e52a735f32c44ff6ff",
+      "seed": 42,
+      "dependency_fingerprint": {
+        "python": "3.14.3",
+        "platform": "Windows",
+        "numpy": "2.4.2",
+        "scipy": "1.17.1",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.8.0",
+        "pydantic": "2.12.5",
+        "fastapi": "0.136.3",
+        "torch": "2.14.1+cu130",
+        "langgraph": "1.1.4"
+      },
+      "tool_calls": [
+        "deterministic_runner:molecular_pathway_disagreement_audit",
+        "evaluate_capability_gates"
+      ],
+      "capability_checks": [
+        {
+          "active_capabilities": [
+            "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+            "RESEARCH_ASSISTANT_RESTRICTED",
+            "SURVIVAL_TRANSPORT_VALIDATED"
+          ],
+          "global_ws5_unlocked": false
+        }
+      ],
+      "input_sha256": "de164c4e5df921ae55c4b220a7b24ad441827c1fce61a478258995a0b1ad4eba",
+      "output_sha256": "ccad3fba42667033e521c00c5c82bd335d24df53374853d3b4a5393abf50d3d2",
+      "wall_time_sec": 0.2858,
+      "status": "COMPLETED",
+      "created_at_utc": "2027-01-01T07:24:32Z"
+    }
+  ],
+  "falsification_report_id": "FALS-SPEC-P5-HYP-2B0AA2A6-9BFAD3-CCAD3FBA",
+  "memory_record_id": "MEM-FALS-SPEC-P5-HYP-2B0AA2A6-9BFAD3-CCAD3FBA",
+  "disagreements": [],
+  "audit_log": [
+    {
+      "step_index": 1,
+      "step": "evidence_and_domain_specialists",
+      "timestamp_utc": "2027-01-01T07:24:29Z",
+      "n_evidence": 8,
+      "n_conflicts": 2
+    },
+    {
+      "step_index": 2,
+      "step": "hypothesis_and_initial_critique",
+      "timestamp_utc": "2027-01-01T07:24:30Z",
+      "hypothesis_id": "P5-HYP-2B0AA2A6",
+      "status": "READY_FOR_DESIGN"
+    },
+    {
+      "step_index": 3,
+      "step": "experiment_design_and_audit",
+      "timestamp_utc": "2027-01-01T07:24:31Z",
+      "spec_id": "SPEC-P5-HYP-2B0AA2A6-9BFAD3",
+      "preregistration_valid": true,
+      "requires_approval": false
+    },
+    {
+      "step_index": 4,
+      "step": "sandboxed_execution_and_falsification",
+      "timestamp_utc": "2027-01-01T07:24:32Z",
+      "receipt_id": "RCPT-SPEC-P5-HYP-2B0AA2A6-9BFAD3-CCAD3FBA",
+      "report_id": "FALS-SPEC-P5-HYP-2B0AA2A6-9BFAD3-CCAD3FBA",
+      "verdict": "PASSED"
+    },
+    {
+      "step_index": 5,
+      "step": "synthesis_complete",
+      "timestamp_utc": "2027-01-01T07:24:32Z",
+      "final_status": "COMPLETED",
+      "n_disagreements": 0
+    }
+  ],
+  "budget_used": {
+    "steps": 5.0,
+    "wall_sec": 1.5162,
+    "proposals": 14.0
+  },
+  "budget_limits": {
+    "max_steps": 30.0,
+    "max_wall_sec": 180.0,
+    "max_proposals": 25.0
+  },
+  "replay_seed": 42,
+  "created_at_utc": "2027-01-01T07:24:27Z",
+  "updated_at_utc": "2027-01-01T07:24:32Z"
+}

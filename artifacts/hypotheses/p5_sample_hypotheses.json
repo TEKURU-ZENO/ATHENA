@@ -1,0 +1,593 @@
+{
+  "stage": "P5.1",
+  "hypotheses": [
+    {
+      "question": {
+        "question_id": "RQ-84B7FF1F",
+        "prompt": "Why does PI3K_AKT_mTOR pathway concordance disagree between ssGSEA and PROGENy after harmonization?",
+        "biological_scope": "LUAD",
+        "trigger_source": "researcher",
+        "parent_hypothesis_ids": [],
+        "trigger_artifact_ids": [],
+        "created_at_utc": "2027-01-01T07:24:16Z"
+      },
+      "hypothesis": {
+        "hypothesis_id": "P5-HYP-E5820B63",
+        "question_id": "RQ-84B7FF1F",
+        "title": "Directional Pathway Concordance & Harmonization Preservation in LUAD",
+        "statement": "Addressing 'Why does PI3K_AKT_mTOR pathway concordance disagree between ssGSEA and PROGENy after harmonization?': directional weighting and negative-control calibration explain cross-method pathway divergence (including PI3K_AKT_mTOR r=-0.255) without eroding biological mutation-expression contrasts.",
+        "trigger_source": "researcher",
+        "primary_mechanism": {
+          "explanation_id": "MECH-FACBBC74",
+          "mechanism_text": "Directional transcription-factor/downstream target weights in PI3K_AKT_mTOR and KEAP1/NRF2_Oxidative_Stress separate activating vs inhibitory transcripts that unsigned ssGSEA aggregates together.",
+          "pathway_or_feature_entities": [
+            "KEAP1",
+            "MET",
+            "PI3K_AKT_mTOR",
+            "NRF2_Oxidative_Stress"
+          ],
+          "supporting_evidence_ids": [
+            "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+            "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+            "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET",
+            "ATHENA::p4_h3_1_molecular_report",
+            "KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1",
+            "KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1"
+          ],
+          "kg_edge_ids": [
+            "KG::DRUG::Glutaminase Inhibitor->INHIBITS_OR_TARGETS->PROT::KEAP1",
+            "KG::DRUG::Metronomic Taxane->INHIBITS_OR_TARGETS->PROT::KEAP1",
+            "KG::GENE::KEAP1->PARTICIPATES_IN_PATHWAY->PATH::Apoptosis_Efflux_Resistance",
+            "KG::GENE::KEAP1->PARTICIPATES_IN_PATHWAY->PATH::NRF2_Oxidative_Stress_Resistance",
+            "KG::DRUG::Capmatinib->INHIBITS_OR_TARGETS->PROT::MET",
+            "KG::DRUG::Dabrafenib + Trametinib->INHIBITS_OR_TARGETS->PROT::BRAF",
+            "KG::DRUG::Erlotinib->INHIBITS_OR_TARGETS->PROT::EGFR",
+            "KG::DRUG::Gefitinib->INHIBITS_OR_TARGETS->PROT::EGFR"
+          ],
+          "biological_plausibility_score": 0.95,
+          "plausibility_rationale": "Grounded in 12 curated/observed KG edge(s) covering ['KEAP1', 'MET', 'PI3K_AKT_mTOR', 'NRF2_Oxidative_Stress'] and 6 verified P5.0 evidence record(s). Plausibility reflects biological grounding only \u2014 never experimental confirmation."
+        },
+        "alternatives": [
+          {
+            "explanation_id": "ALT-BIO-75625D74",
+            "mechanism_text": "Competing biological explanation: observed signal among KEAP1, MET, PI3K_AKT_mTOR, NRF2_Oxidative_Stress may reflect downstream tumour proliferation/microenvironment composition rather than a direct causal driver.",
+            "pathway_or_feature_entities": [
+              "KEAP1",
+              "MET",
+              "PI3K_AKT_mTOR",
+              "NRF2_Oxidative_Stress"
+            ],
+            "supporting_evidence_ids": [
+              "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+              "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+              "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET"
+            ],
+            "confounder_type": "biological_alternative"
+          },
+          {
+            "explanation_id": "ALT-STAGE-75625D74",
+            "mechanism_text": "Stage / baseline-risk confounder: apparent predictive or biological association may be driven primarily by clinical AJCC stage distribution or cohort baseline event-rate differences.",
+            "pathway_or_feature_entities": [
+              "Stage",
+              "TCGA-LUAD",
+              "CPTAC-LUAD"
+            ],
+            "supporting_evidence_ids": [
+              "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+              "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET"
+            ],
+            "confounder_type": "stage"
+          },
+          {
+            "explanation_id": "ALT-HARM-75625D74",
+            "mechanism_text": "Harmonization / assay-artifact confounder: cross-cohort ComBat/quantile harmonization or gene-set sign mismatch between ssGSEA and directional PROGENy weights may induce technical variance or invert pathway scores.",
+            "pathway_or_feature_entities": [
+              "KEAP1",
+              "MET",
+              "PI3K_AKT_mTOR",
+              "NRF2_Oxidative_Stress"
+            ],
+            "supporting_evidence_ids": [
+              "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+              "KG::athena-kg-v4.4::058::DRUG::Capmatinib::INHIBITS_OR_TARGETS::PROT::MET",
+              "KG::athena-kg-v4.4::059::DRUG::Tepotinib::INHIBITS_OR_TARGETS::PROT::MET"
+            ],
+            "confounder_type": "harmonization_leak"
+          }
+        ],
+        "predictions": [
+          {
+            "prediction_id": "PRED-MOL-01",
+            "observable": "Signed pathway concordance and mutation-expression preservation across TCGA-LUAD and CPTAC-LUAD",
+            "expected_direction": "increase",
+            "metric_name": "signed_pathway_concordance_r",
+            "expected_effect_size": ">= +0.25 improvement over unsigned ssGSEA on PI3K_AKT_mTOR",
+            "cohort_or_context": "TCGA-LUAD + CPTAC-LUAD multi-assay RNA-seq (n=505)",
+            "distinguishes_from_alternatives": "If harmonization leak causes divergence, raw within-cohort scores will disagree equally."
+          }
+        ],
+        "falsification_criteria": [
+          {
+            "criterion_id": "CRIT-MOL-01",
+            "metric_name": "biological_preservation_rate",
+            "comparator": "ge",
+            "threshold": 0.8,
+            "p_value_max": 0.05,
+            "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+            "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+            "description": "At least 80% of known driver-expression contrasts preserved after harmonization."
+          },
+          {
+            "criterion_id": "CRIT-MOL-02",
+            "metric_name": "negative_control_false_positive_rate",
+            "comparator": "le",
+            "threshold": 0.1,
+            "p_value_max": null,
+            "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+            "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+            "description": "Negative-control housekeeping gene-sets do not exhibit spurious differential shift."
+          }
+        ],
+        "required_evidence": [
+          {
+            "requirement_id": "REQ-MOL-01",
+            "required_dataset_role": "CALIBRATION_CV",
+            "min_sample_or_events": 200,
+            "required_modalities": [
+              "clinical",
+              "rna_expression",
+              "mutation"
+            ],
+            "required_capability_gates": [],
+            "notes": "Uses harmonized TCGA-LUAD + CPTAC-LUAD RNA/mutation assays without touching consumed external survival holdouts."
+          }
+        ],
+        "duplicate_similarity_max": 0.108,
+        "most_similar_hypothesis_id": "MEM::MEM-HIST-P4-H3.1::P4-H3.1",
+        "duplicate_blocked": false,
+        "distinguishing_novelty_note": "",
+        "feasibility_score": 0.8025,
+        "info_gain_score": 0.7664,
+        "provenance_origins": [
+          "OBSERVED_EXTERNAL",
+          "DERIVED_FROM_OBSERVED"
+        ],
+        "status": "READY_FOR_DESIGN",
+        "registration_blocked_reasons": [],
+        "created_at_utc": "2027-01-01T07:24:17Z"
+      }
+    },
+    {
+      "question": {
+        "question_id": "RQ-RES-53E425FA",
+        "prompt": "Explain unexplained model residual 'Stage III-IV discrimination drop': Pooled OOF C-index drops substantially inside Stage III-IV LUAD stratum.",
+        "biological_scope": "LUAD",
+        "trigger_source": "model_residual",
+        "parent_hypothesis_ids": [],
+        "trigger_artifact_ids": [
+          "ATHENA::ablation_benchmark_report"
+        ],
+        "created_at_utc": "2027-01-01T07:24:17Z"
+      },
+      "hypothesis": {
+        "hypothesis_id": "P5-HYP-62097323",
+        "question_id": "RQ-RES-53E425FA",
+        "title": "Residual Decomposition: Stage III-IV discrimination drop",
+        "statement": "The residual 'Stage III-IV discrimination drop' (Pooled OOF C-index drops substantially inside Stage III-IV LUAD stratum.) is explained by subgroup-specific biological/pathway heterogeneity rather than stage-invariant linear hazard proportionality.",
+        "trigger_source": "model_residual",
+        "primary_mechanism": {
+          "explanation_id": "MECH-AF598659",
+          "mechanism_text": "Within high-residual LUAD strata (Stage III-IV discrimination drop), pathway activation (KEAP1/NRF2_Oxidative_Stress, PI3K_AKT_mTOR, TP53) shifts hazard dynamics relative to clinical stage alone.",
+          "pathway_or_feature_entities": [
+            "TP53",
+            "KEAP1",
+            "PI3K_AKT_mTOR",
+            "NRF2_Oxidative_Stress",
+            "Stage"
+          ],
+          "supporting_evidence_ids": [
+            "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+            "ATHENA::p4_h3_1_molecular_report",
+            "KG::athena-kg-v4.4::022::GENE::TP53::PARTICIPATES_IN_PATHWAY::PATH::TP53_DNA_Damage_Repair",
+            "KG::athena-kg-v4.4::035::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::Apoptosis_Efflux_Resistance",
+            "KG::athena-kg-v4.4::023::GENE::TP53::PARTICIPATES_IN_PATHWAY::PATH::Apoptosis_Efflux_Resistance",
+            "KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1"
+          ],
+          "kg_edge_ids": [
+            "KG::DRUG::Platinum doublet->INHIBITS_OR_TARGETS->PROT::TP53",
+            "KG::DRUG::WEE1 Inhibitor->INHIBITS_OR_TARGETS->PROT::TP53",
+            "KG::GENE::TP53->PARTICIPATES_IN_PATHWAY->PATH::Apoptosis_Efflux_Resistance",
+            "KG::GENE::TP53->PARTICIPATES_IN_PATHWAY->PATH::TP53_DNA_Damage_Repair",
+            "KG::DRUG::Glutaminase Inhibitor->INHIBITS_OR_TARGETS->PROT::KEAP1",
+            "KG::DRUG::Metronomic Taxane->INHIBITS_OR_TARGETS->PROT::KEAP1",
+            "KG::GENE::KEAP1->PARTICIPATES_IN_PATHWAY->PATH::Apoptosis_Efflux_Resistance",
+            "KG::GENE::KEAP1->PARTICIPATES_IN_PATHWAY->PATH::NRF2_Oxidative_Stress_Resistance"
+          ],
+          "biological_plausibility_score": 0.95,
+          "plausibility_rationale": "Grounded in 12 curated/observed KG edge(s) covering ['TP53', 'KEAP1', 'PI3K_AKT_mTOR', 'NRF2_Oxidative_Stress'] and 6 verified P5.0 evidence record(s). Plausibility reflects biological grounding only \u2014 never experimental confirmation."
+        },
+        "alternatives": [
+          {
+            "explanation_id": "ALT-BIO-529B3EE9",
+            "mechanism_text": "Competing biological explanation: observed signal among TP53, KEAP1, PI3K_AKT_mTOR, NRF2_Oxidative_Stress, Stage may reflect downstream tumour proliferation/microenvironment composition rather than a direct causal driver.",
+            "pathway_or_feature_entities": [
+              "TP53",
+              "KEAP1",
+              "PI3K_AKT_mTOR",
+              "NRF2_Oxidative_Stress",
+              "Stage"
+            ],
+            "supporting_evidence_ids": [
+              "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+              "ATHENA::p4_h3_1_molecular_report",
+              "KG::athena-kg-v4.4::022::GENE::TP53::PARTICIPATES_IN_PATHWAY::PATH::TP53_DNA_Damage_Repair"
+            ],
+            "confounder_type": "biological_alternative"
+          },
+          {
+            "explanation_id": "ALT-STAGE-529B3EE9",
+            "mechanism_text": "Stage / baseline-risk confounder: apparent predictive or biological association may be driven primarily by clinical AJCC stage distribution or cohort baseline event-rate differences.",
+            "pathway_or_feature_entities": [
+              "Stage",
+              "TCGA-LUAD",
+              "CPTAC-LUAD"
+            ],
+            "supporting_evidence_ids": [
+              "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+              "ATHENA::p4_h3_1_molecular_report"
+            ],
+            "confounder_type": "stage"
+          },
+          {
+            "explanation_id": "ALT-HARM-529B3EE9",
+            "mechanism_text": "Harmonization / assay-artifact confounder: cross-cohort ComBat/quantile harmonization or gene-set sign mismatch between ssGSEA and directional PROGENy weights may induce technical variance or invert pathway scores.",
+            "pathway_or_feature_entities": [
+              "TP53",
+              "KEAP1",
+              "PI3K_AKT_mTOR",
+              "NRF2_Oxidative_Stress",
+              "Stage"
+            ],
+            "supporting_evidence_ids": [
+              "KG::athena-kg-v4.4::034::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::NRF2_Oxidative_Stress_Resistance",
+              "ATHENA::p4_h3_1_molecular_report",
+              "KG::athena-kg-v4.4::022::GENE::TP53::PARTICIPATES_IN_PATHWAY::PATH::TP53_DNA_Damage_Repair"
+            ],
+            "confounder_type": "harmonization_leak"
+          }
+        ],
+        "predictions": [
+          {
+            "prediction_id": "PRED-RES-01",
+            "observable": "Within-stratum discrimination / calibration residual reduction for Stage III-IV discrimination drop",
+            "expected_direction": "decrease",
+            "metric_name": "residual_ibs_reduction",
+            "expected_effect_size": ">= 0.01 IBS reduction in target residual stratum",
+            "cohort_or_context": "Discovery CV subgroup analysis",
+            "distinguishes_from_alternatives": "Null permutation of molecular covariates isolates genuine signal from regularization."
+          }
+        ],
+        "falsification_criteria": [
+          {
+            "criterion_id": "CRIT-RES-01",
+            "metric_name": "residual_ibs_reduction",
+            "comparator": "ge",
+            "threshold": 0.01,
+            "p_value_max": 0.05,
+            "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+            "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+            "description": "Paired IBS reduction in residual stratum >= 0.01 (p <= 0.05)."
+          }
+        ],
+        "required_evidence": [
+          {
+            "requirement_id": "REQ-RES-01",
+            "required_dataset_role": "CALIBRATION_CV",
+            "min_sample_or_events": 50,
+            "required_modalities": [
+              "clinical",
+              "rna_expression"
+            ],
+            "required_capability_gates": [],
+            "notes": ""
+          }
+        ],
+        "duplicate_similarity_max": 0.0587,
+        "most_similar_hypothesis_id": "MEM::MEM-HIST-H3.2::H3.2",
+        "duplicate_blocked": false,
+        "distinguishing_novelty_note": "Targets specific empirical residual 'Stage III-IV discrimination drop' with within-stratum null-permutation control.",
+        "feasibility_score": 0.8025,
+        "info_gain_score": 0.7886,
+        "provenance_origins": [
+          "OBSERVED_EXTERNAL",
+          "DERIVED_FROM_OBSERVED"
+        ],
+        "status": "READY_FOR_DESIGN",
+        "registration_blocked_reasons": [],
+        "created_at_utc": "2027-01-01T07:24:17Z"
+      }
+    },
+    {
+      "question": {
+        "question_id": "RQ-CONF-BFF41B5F",
+        "prompt": "Resolve evidence conflict CONF::METHOD::PI3K_AKT_mTOR_Pathway (method_disagreement): In P4-H3.1, overall median ssGSEA vs directional footprint agreement passed (>= 0.40), but PI3K_AKT_mTOR_Pathway showed negative correlation (Spearman r = -0.255), indicating opposing directionality between rank-enrichment and signed suppressor/activator footprint weights.",
+        "biological_scope": "LUAD",
+        "trigger_source": "evidence_conflict",
+        "parent_hypothesis_ids": [],
+        "trigger_artifact_ids": [
+          "ATHENA::p4_h3_1_molecular_report"
+        ],
+        "created_at_utc": "2027-01-01T07:24:17Z"
+      },
+      "hypothesis": {
+        "hypothesis_id": "P5-HYP-56334084",
+        "question_id": "RQ-CONF-BFF41B5F",
+        "title": "Conflict Resolution Hypothesis for CONF::METHOD::PI3K_AKT_mTOR_Pathway",
+        "statement": "Conflict 'CONF::METHOD::PI3K_AKT_mTOR_Pathway' (method_disagreement) arises from a measurable methodological or biological moderator; testing 'Benchmark PI3K_AKT_mTOR_Pathway ssGSEA vs footprint weights against RPPA phospho-AKT/mTOR protein activity and PIK3CA/PTEN/STK11 mutation status on TCGA-LUAD.' resolves the discrepancy.",
+        "trigger_source": "evidence_conflict",
+        "primary_mechanism": {
+          "explanation_id": "MECH-03AAAAB5",
+          "mechanism_text": "Divergence between CLAIM::P4-H3.1::MEDIAN_PATHWAY_AGREEMENT and CLAIM::P4-H3.1::PATHWAY_PI3K_AKT_mTOR_Pathway_DISAGREEMENT is driven by method_disagreement: In P4-H3.1, overall median ssGSEA vs directional footprint agreement passed (>= 0.40), but PI3K_AKT_mTOR_Pathway showed negative correlation (Spearman r = -0.255), indicating opposing directionality between rank-enrichment and signed suppressor/activator footprint weights.",
+          "pathway_or_feature_entities": [
+            "STK11",
+            "MET",
+            "PI3K_AKT_mTOR",
+            "TCGA-LUAD"
+          ],
+          "supporting_evidence_ids": [
+            "ATHENA::p4_h3_1_molecular_report",
+            "KG::athena-kg-v4.4::028::GENE::STK11::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+            "ATHENA::h4_1_causal_gating_report",
+            "HYPOTHESIS::P4-H3.1",
+            "KG::athena-kg-v4.4::009::GENE::EGFR::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+            "KG::athena-kg-v4.4::050::GENE::PIK3CA::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway"
+          ],
+          "kg_edge_ids": [
+            "KG::DRUG::Platinum doublet->INHIBITS_OR_TARGETS->PROT::STK11",
+            "KG::DRUG::mTOR/AMPK metabolic modulators->INHIBITS_OR_TARGETS->PROT::STK11",
+            "KG::GENE::STK11->PARTICIPATES_IN_PATHWAY->PATH::Immune_Evasion_Microenvironment",
+            "KG::GENE::STK11->PARTICIPATES_IN_PATHWAY->PATH::PI3K_AKT_mTOR_Pathway",
+            "KG::DRUG::Capmatinib->INHIBITS_OR_TARGETS->PROT::MET",
+            "KG::DRUG::Dabrafenib + Trametinib->INHIBITS_OR_TARGETS->PROT::BRAF",
+            "KG::DRUG::Erlotinib->INHIBITS_OR_TARGETS->PROT::EGFR",
+            "KG::DRUG::Gefitinib->INHIBITS_OR_TARGETS->PROT::EGFR"
+          ],
+          "biological_plausibility_score": 0.95,
+          "plausibility_rationale": "Grounded in 12 curated/observed KG edge(s) covering ['STK11', 'MET', 'PI3K_AKT_mTOR', 'TCGA-LUAD'] and 6 verified P5.0 evidence record(s). Plausibility reflects biological grounding only \u2014 never experimental confirmation."
+        },
+        "alternatives": [
+          {
+            "explanation_id": "ALT-BIO-067896EE",
+            "mechanism_text": "Competing biological explanation: observed signal among STK11, MET, PI3K_AKT_mTOR, TCGA-LUAD may reflect downstream tumour proliferation/microenvironment composition rather than a direct causal driver.",
+            "pathway_or_feature_entities": [
+              "STK11",
+              "MET",
+              "PI3K_AKT_mTOR",
+              "TCGA-LUAD"
+            ],
+            "supporting_evidence_ids": [
+              "ATHENA::p4_h3_1_molecular_report",
+              "KG::athena-kg-v4.4::028::GENE::STK11::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+              "ATHENA::h4_1_causal_gating_report"
+            ],
+            "confounder_type": "biological_alternative"
+          },
+          {
+            "explanation_id": "ALT-STAGE-067896EE",
+            "mechanism_text": "Stage / baseline-risk confounder: apparent predictive or biological association may be driven primarily by clinical AJCC stage distribution or cohort baseline event-rate differences.",
+            "pathway_or_feature_entities": [
+              "Stage",
+              "TCGA-LUAD",
+              "CPTAC-LUAD"
+            ],
+            "supporting_evidence_ids": [
+              "ATHENA::p4_h3_1_molecular_report",
+              "KG::athena-kg-v4.4::028::GENE::STK11::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway"
+            ],
+            "confounder_type": "stage"
+          },
+          {
+            "explanation_id": "ALT-HARM-067896EE",
+            "mechanism_text": "Harmonization / assay-artifact confounder: cross-cohort ComBat/quantile harmonization or gene-set sign mismatch between ssGSEA and directional PROGENy weights may induce technical variance or invert pathway scores.",
+            "pathway_or_feature_entities": [
+              "STK11",
+              "MET",
+              "PI3K_AKT_mTOR",
+              "TCGA-LUAD"
+            ],
+            "supporting_evidence_ids": [
+              "ATHENA::p4_h3_1_molecular_report",
+              "KG::athena-kg-v4.4::028::GENE::STK11::PARTICIPATES_IN_PATHWAY::PATH::PI3K_AKT_mTOR_Pathway",
+              "ATHENA::h4_1_causal_gating_report"
+            ],
+            "confounder_type": "harmonization_leak"
+          }
+        ],
+        "predictions": [
+          {
+            "prediction_id": "PRED-CONF-01",
+            "observable": "Concordance metric after controlled stratification for CONF::METHOD::PI3K_AKT_mTOR_Pathway",
+            "expected_direction": "increase",
+            "metric_name": "conflict_resolution_concordance",
+            "expected_effect_size": ">= +0.20 concordance gain or CI overlap restored",
+            "cohort_or_context": "Controlled paired diagnostic on conflict source records",
+            "distinguishes_from_alternatives": "Directly tests whether conflict is methodological artifact vs true biological heterogeneity."
+          }
+        ],
+        "falsification_criteria": [
+          {
+            "criterion_id": "CRIT-CONF-01",
+            "metric_name": "conflict_resolution_concordance",
+            "comparator": "ge",
+            "threshold": 0.2,
+            "p_value_max": 0.05,
+            "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+            "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+            "description": "Controlled stratification improves cross-method/cross-cohort concordance by >= 0.20."
+          }
+        ],
+        "required_evidence": [
+          {
+            "requirement_id": "REQ-CONF-01",
+            "required_dataset_role": "CALIBRATION_CV",
+            "min_sample_or_events": 60,
+            "required_modalities": [
+              "clinical",
+              "rna_expression"
+            ],
+            "required_capability_gates": [],
+            "notes": "Distinguishing experiment hint: Benchmark PI3K_AKT_mTOR_Pathway ssGSEA vs footprint weights against RPPA phospho-AKT/mTOR protein activity and PIK3CA/PTEN/STK11 mutation status on TCGA-LUAD."
+          }
+        ],
+        "duplicate_similarity_max": 0.1133,
+        "most_similar_hypothesis_id": "MEM::MEM-HIST-P4-H3.1::P4-H3.1",
+        "duplicate_blocked": false,
+        "distinguishing_novelty_note": "Specifically designed to adjudicate open P5.0 conflict CONF::METHOD::PI3K_AKT_mTOR_Pathway via: Benchmark PI3K_AKT_mTOR_Pathway ssGSEA vs footprint weights against RPPA phospho-AKT/mTOR protein activity and PIK3CA/PTEN/STK11 mutation status on TCGA-LUAD.",
+        "feasibility_score": 0.8025,
+        "info_gain_score": 0.964,
+        "provenance_origins": [
+          "OBSERVED_EXTERNAL",
+          "DERIVED_FROM_OBSERVED"
+        ],
+        "status": "READY_FOR_DESIGN",
+        "registration_blocked_reasons": [],
+        "created_at_utc": "2027-01-01T07:24:18Z"
+      }
+    },
+    {
+      "question": {
+        "question_id": "RQ-FAIL-8112BE50",
+        "prompt": "Address failure of H1.3 (SOTA-Anchored Multi-Class Nuclear Phenotyping with Adequately Powered Slide-Level Sampling) using new mechanism: Decouple nuclear instance separation from lung-specific stain-invariant phenotype classification with explicit Dead-class focal supervision on newly curated lung pathology annotations.",
+        "biological_scope": "LUAD",
+        "trigger_source": "failed_experiment",
+        "parent_hypothesis_ids": [
+          "H1.3"
+        ],
+        "trigger_artifact_ids": [],
+        "created_at_utc": "2027-01-01T07:24:18Z"
+      },
+      "hypothesis": {
+        "hypothesis_id": "P5-HYP-EAF2740E",
+        "question_id": "RQ-FAIL-8112BE50",
+        "title": "Post-Failure Diagnostic Successor to H1.3",
+        "statement": "To overcome the failure of H1.3 (Multi-class nuclear phenotyping trained on the published PanNuke protocol reaches mPQ non-inferior to published state of), Decouple nuclear instance separation from lung-specific stain-invariant phenotype classification with explicit Dead-class focal supervision on newly curated lung pathology annotations.",
+        "trigger_source": "failed_experiment",
+        "primary_mechanism": {
+          "explanation_id": "MECH-1E24B04B",
+          "mechanism_text": "Decouple nuclear instance separation from lung-specific stain-invariant phenotype classification with explicit Dead-class focal supervision on newly curated lung pathology annotations.",
+          "pathway_or_feature_entities": [
+            "PanNuke"
+          ],
+          "supporting_evidence_ids": [
+            "ATHENA::h1_2_report",
+            "ATHENA::h1_3_report",
+            "HYPOTHESIS::H1.3",
+            "KG::athena-kg-v4.4::003::PHENO::Dead::RESIDES_IN_COMPARTMENT::COMP::Necrosis",
+            "KG::athena-kg-v4.4::002::PHENO::Connective::RESIDES_IN_COMPARTMENT::COMP::Stroma",
+            "CAPABILITY::PATHOLOGY_PHENOTYPING_VALIDATED"
+          ],
+          "kg_edge_ids": [
+            "KG::PHENO::Connective->RESIDES_IN_COMPARTMENT->COMP::Stroma",
+            "KG::PHENO::Dead->RESIDES_IN_COMPARTMENT->COMP::Necrosis",
+            "KG::PHENO::Epithelial->RESIDES_IN_COMPARTMENT->COMP::Tumour",
+            "KG::PHENO::Inflammatory->RESIDES_IN_COMPARTMENT->COMP::Immune"
+          ],
+          "biological_plausibility_score": 0.95,
+          "plausibility_rationale": "Grounded in 4 curated/observed KG edge(s) covering ['PanNuke'] and 6 verified P5.0 evidence record(s). Plausibility reflects biological grounding only \u2014 never experimental confirmation."
+        },
+        "alternatives": [
+          {
+            "explanation_id": "ALT-BIO-6ED778F2",
+            "mechanism_text": "Competing biological explanation: observed signal among PanNuke may reflect downstream tumour proliferation/microenvironment composition rather than a direct causal driver.",
+            "pathway_or_feature_entities": [
+              "PanNuke"
+            ],
+            "supporting_evidence_ids": [
+              "ATHENA::h1_2_report",
+              "ATHENA::h1_3_report",
+              "HYPOTHESIS::H1.3"
+            ],
+            "confounder_type": "biological_alternative"
+          },
+          {
+            "explanation_id": "ALT-STAGE-6ED778F2",
+            "mechanism_text": "Stage / baseline-risk confounder: apparent predictive or biological association may be driven primarily by clinical AJCC stage distribution or cohort baseline event-rate differences.",
+            "pathway_or_feature_entities": [
+              "Stage",
+              "TCGA-LUAD",
+              "CPTAC-LUAD"
+            ],
+            "supporting_evidence_ids": [
+              "ATHENA::h1_2_report",
+              "ATHENA::h1_3_report"
+            ],
+            "confounder_type": "stage"
+          },
+          {
+            "explanation_id": "ALT-ASSAY-6ED778F2",
+            "mechanism_text": "Scanner / stain / cross-organ domain-shift confounder: performance shifts may arise from scanner magnification differences (uncalibrated MPP), stain protocols, or pan-organ label drift.",
+            "pathway_or_feature_entities": [
+              "MoNuSAC",
+              "PanNuke",
+              "TCGA-LUAD"
+            ],
+            "supporting_evidence_ids": [
+              "ATHENA::h1_2_report",
+              "ATHENA::h1_3_report",
+              "HYPOTHESIS::H1.3"
+            ],
+            "confounder_type": "assay_artifact"
+          }
+        ],
+        "predictions": [
+          {
+            "prediction_id": "PRED-FAIL-01",
+            "observable": "Primary failure bottleneck of H1.3 resolved under new mechanism",
+            "expected_direction": "increase",
+            "metric_name": "delta_over_prior_failed_baseline",
+            "expected_effect_size": "Strictly positive paired improvement meeting pre-registered margin",
+            "cohort_or_context": "Fresh non-consumed evaluation partition",
+            "distinguishes_from_alternatives": "Explicitly isolates failure mode of H1.3 rather than scaling the same recipe."
+          }
+        ],
+        "falsification_criteria": [
+          {
+            "criterion_id": "CRIT-FAIL-01",
+            "metric_name": "delta_over_prior_failed_baseline",
+            "comparator": "gt",
+            "threshold": 0.03,
+            "p_value_max": 0.05,
+            "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+            "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+            "description": "Must strictly outperform H1.3 by > +0.03 (p <= 0.05) on non-consumed data."
+          }
+        ],
+        "required_evidence": [
+          {
+            "requirement_id": "REQ-FAIL-01",
+            "required_dataset_role": "UNTOUCHED_EXTERNAL_HOLDOUT",
+            "min_sample_or_events": 50,
+            "required_modalities": [
+              "clinical"
+            ],
+            "required_capability_gates": [],
+            "notes": "Cannot reuse consumed splits from H1.3."
+          }
+        ],
+        "duplicate_similarity_max": 0.2709,
+        "most_similar_hypothesis_id": "H1.3",
+        "duplicate_blocked": false,
+        "distinguishing_novelty_note": "Decouple nuclear instance separation from lung-specific stain-invariant phenotype classification with explicit Dead-class focal supervision on newly curated lung pathology annotations.",
+        "feasibility_score": 0.8025,
+        "info_gain_score": 0.6931,
+        "provenance_origins": [
+          "OBSERVED_EXTERNAL",
+          "DERIVED_FROM_OBSERVED"
+        ],
+        "status": "READY_FOR_DESIGN",
+        "registration_blocked_reasons": [],
+        "created_at_utc": "2027-01-01T07:24:18Z"
+      }
+    }
+  ]
+}
