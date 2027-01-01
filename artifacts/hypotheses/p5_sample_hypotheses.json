@@ -9,7 +9,7 @@
         "trigger_source": "researcher",
         "parent_hypothesis_ids": [],
         "trigger_artifact_ids": [],
-        "created_at_utc": "2027-01-01T07:24:16Z"
+        "created_at_utc": "2027-01-01T11:28:29Z"
       },
       "hypothesis": {
         "hypothesis_id": "P5-HYP-E5820B63",
@@ -154,7 +154,7 @@
         ],
         "status": "READY_FOR_DESIGN",
         "registration_blocked_reasons": [],
-        "created_at_utc": "2027-01-01T07:24:17Z"
+        "created_at_utc": "2027-01-01T11:28:30Z"
       }
     },
     {
@@ -167,7 +167,7 @@
         "trigger_artifact_ids": [
           "ATHENA::ablation_benchmark_report"
         ],
-        "created_at_utc": "2027-01-01T07:24:17Z"
+        "created_at_utc": "2027-01-01T11:28:30Z"
       },
       "hypothesis": {
         "hypothesis_id": "P5-HYP-62097323",
@@ -191,7 +191,7 @@
             "KG::athena-kg-v4.4::022::GENE::TP53::PARTICIPATES_IN_PATHWAY::PATH::TP53_DNA_Damage_Repair",
             "KG::athena-kg-v4.4::035::GENE::KEAP1::PARTICIPATES_IN_PATHWAY::PATH::Apoptosis_Efflux_Resistance",
             "KG::athena-kg-v4.4::023::GENE::TP53::PARTICIPATES_IN_PATHWAY::PATH::Apoptosis_Efflux_Resistance",
-            "KG::athena-kg-v4.4::037::DRUG::Metronomic Taxane::INHIBITS_OR_TARGETS::PROT::KEAP1"
+            "KG::athena-kg-v4.4::036::DRUG::Glutaminase Inhibitor::INHIBITS_OR_TARGETS::PROT::KEAP1"
           ],
           "kg_edge_ids": [
             "KG::DRUG::Platinum doublet->INHIBITS_OR_TARGETS->PROT::TP53",
@@ -304,7 +304,7 @@
         ],
         "status": "READY_FOR_DESIGN",
         "registration_blocked_reasons": [],
-        "created_at_utc": "2027-01-01T07:24:17Z"
+        "created_at_utc": "2027-01-01T11:28:30Z"
       }
     },
     {
@@ -317,7 +317,7 @@
         "trigger_artifact_ids": [
           "ATHENA::p4_h3_1_molecular_report"
         ],
-        "created_at_utc": "2027-01-01T07:24:17Z"
+        "created_at_utc": "2027-01-01T11:28:30Z"
       },
       "hypothesis": {
         "hypothesis_id": "P5-HYP-56334084",
@@ -451,7 +451,7 @@
         ],
         "status": "READY_FOR_DESIGN",
         "registration_blocked_reasons": [],
-        "created_at_utc": "2027-01-01T07:24:18Z"
+        "created_at_utc": "2027-01-01T11:28:31Z"
       }
     },
     {
@@ -464,7 +464,7 @@
           "H1.3"
         ],
         "trigger_artifact_ids": [],
-        "created_at_utc": "2027-01-01T07:24:18Z"
+        "created_at_utc": "2027-01-01T11:28:31Z"
       },
       "hypothesis": {
         "hypothesis_id": "P5-HYP-EAF2740E",
@@ -482,9 +482,9 @@
             "ATHENA::h1_2_report",
             "ATHENA::h1_3_report",
             "HYPOTHESIS::H1.3",
+            "CAPABILITY::PATHOLOGY_PHENOTYPING_VALIDATED",
             "KG::athena-kg-v4.4::003::PHENO::Dead::RESIDES_IN_COMPARTMENT::COMP::Necrosis",
-            "KG::athena-kg-v4.4::002::PHENO::Connective::RESIDES_IN_COMPARTMENT::COMP::Stroma",
-            "CAPABILITY::PATHOLOGY_PHENOTYPING_VALIDATED"
+            "LIT::df3772979ffa"
           ],
           "kg_edge_ids": [
             "KG::PHENO::Connective->RESIDES_IN_COMPARTMENT->COMP::Stroma",
@@ -586,7 +586,7 @@
         ],
         "status": "READY_FOR_DESIGN",
         "registration_blocked_reasons": [],
-        "created_at_utc": "2027-01-01T07:24:18Z"
+        "created_at_utc": "2027-01-01T11:28:32Z"
       }
     }
   ]

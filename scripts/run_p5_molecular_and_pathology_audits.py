@@ -157,6 +157,7 @@ def run_pi3k_pathway_resolution() -> dict[str, Any]:
         "audit_id": "P5-H2.1-PI3K-PATHWAY-RESOLUTION",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "provenance_origin": "DERIVED_FROM_OBSERVED",
+        "biological_measurement_scope": "RNA_EXPRESSION_PATHWAY_PROXY_NOT_DIRECT_PHOSPHORYLATION",
         "dataset": "CBIOPORTAL_LUAD_MULTIASSAY_RNA_CNV",
         "n_rna_samples": int(len(expr_df)),
         "cohorts_included": meta_df["cohort"].value_counts().to_dict(),

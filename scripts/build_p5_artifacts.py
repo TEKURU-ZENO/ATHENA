@@ -109,9 +109,14 @@ def main() -> None:
     memory.record_experiment_outcome(hypothesis=h_surv, spec=spec_surv, receipt=rcpt_surv, report=rep_surv)
 
     mem_path = memory.save()
+    persisted_memory_integrity = memory.verify_memory_integrity()
 
-    # 4. Orchestrator 12-agent benchmark + deterministic replay (P5.3)
-    orch = ResearchOrchestrator(retriever=retriever, ledger=ledger, memory=memory)
+    # 4. Orchestrator 12-agent benchmark + deterministic replay using an isolated memory copy
+    #    so replay/benchmark runs never desync the persisted memory_ledger.json count (Finding H).
+    from athena_intelligence.scientific_memory import ScientificMemoryStore
+
+    isolated_mem = ScientificMemoryStore(records=list(memory.records))
+    orch = ResearchOrchestrator(retriever=retriever, ledger=ledger, memory=isolated_mem)
     bench = run_agent_benchmarks(orch)
     sess, _ = orch.run_session(
         "Audit PI3K_AKT_mTOR pathway harmonization biological preservation in LUAD",
@@ -129,9 +134,9 @@ def main() -> None:
     cap_gates = evaluate_capability_gates()
     exit_payload = {
         "hypothesis_id": "P5-H1.1",
-        "phase": "5.0-5.6",
+        "phase": "5.0-5.6-hardened",
         "evidence_ledger_integrity": ledger.verify_integrity(),
-        "scientific_memory_integrity": memory.verify_memory_integrity(),
+        "scientific_memory_integrity": persisted_memory_integrity,
         "sample_spec_path": str(spec_path.relative_to(ROOT)).replace("\\", "/"),
         "molecular_audit_verdict": rep_mol.verdict,
         "survival_audit_verdict": rep_surv.verdict,

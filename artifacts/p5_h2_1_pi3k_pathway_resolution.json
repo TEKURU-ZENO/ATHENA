@@ -1,7 +1,8 @@
 {
   "audit_id": "P5-H2.1-PI3K-PATHWAY-RESOLUTION",
-  "generated_at_utc": "2027-01-01T08:27:10Z",
+  "generated_at_utc": "2027-01-01T11:27:55Z",
   "provenance_origin": "DERIVED_FROM_OBSERVED",
+  "biological_measurement_scope": "RNA_EXPRESSION_PATHWAY_PROXY_NOT_DIRECT_PHOSPHORYLATION",
   "dataset": "CBIOPORTAL_LUAD_MULTIASSAY_RNA_CNV",
   "n_rna_samples": 740,
   "cohorts_included": {

@@ -1,0 +1,32 @@
+{
+  "benchmark_id": "P5.1-RETRIEVAL-QUALITY-BENCHMARK",
+  "generated_at_utc": "2027-01-01T11:29:42Z",
+  "n_indexed_records": 129,
+  "n_gold_queries": 8,
+  "embedding_backend": "tfidf_svd_dense",
+  "vector_index_backend": "numpy_inner_product",
+  "reranker_backend": "deterministic_cross_feature_reranker",
+  "indexed_vectors_unit_normalized": true,
+  "max_unit_norm_error": 1.2e-07,
+  "metrics": {
+    "mean_recall_at_5": 0.875,
+    "mean_precision_at_3": 0.5,
+    "mean_reciprocal_rank": 0.9375,
+    "citation_verification_precision": 1.0,
+    "contradictory_evidence_retrieval_rate": 1.0,
+    "paraphrase_top5_jaccard_mean": 0.75,
+    "source_types_retrieved": [
+      "athena_artifact",
+      "curated_db",
+      "hypothesis_registry",
+      "literature"
+    ],
+    "mean_latency_ms": 7.603,
+    "dense_matrix_bytes": 33024
+  },
+  "faiss_vs_numpy_parity": {
+    "tested": false,
+    "exact_top5_parity_rate": null,
+    "max_score_abs_diff": null
+  }
+}
