@@ -64,6 +64,74 @@
       "mean_interval_days": 29.99,
       "interval_cv": 0.0961,
       "irregularity_flag": false
+    },
+    "competing_events_count": 0
+  },
+  "competing_risk_irregular_benchmark": {
+    "exact_ground_truth_slope": 0.4304,
+    "msm_abs_error": 0.0204,
+    "irregularity_detected": true,
+    "competing_events_count": 54,
+    "msm_results": {
+      "n_patients": 900,
+      "n_intervals": 4,
+      "n_uncensored": 875,
+      "msm_slope_per_dose": 0.41,
+      "naive_conditioned_slope_per_dose": 0.3056,
+      "weight_truncation_sensitivity": {
+        "q95": {
+          "msm_slope_per_dose": 0.4018,
+          "ess": 691.7,
+          "max_weight": 2.0887
+        },
+        "q99": {
+          "msm_slope_per_dose": 0.41,
+          "ess": 643.18,
+          "max_weight": 3.3128
+        },
+        "q100": {
+          "msm_slope_per_dose": 0.4137,
+          "ess": 612.88,
+          "max_weight": 5.3882
+        }
+      },
+      "interval_diagnostics": [
+        {
+          "interval_index": 0,
+          "positivity_violations": 1,
+          "sequential_ess": 781.11,
+          "mean_weight": 1.0008,
+          "max_weight": 3.5471
+        },
+        {
+          "interval_index": 1,
+          "positivity_violations": 0,
+          "sequential_ess": 705.66,
+          "mean_weight": 0.9946,
+          "max_weight": 7.637
+        },
+        {
+          "interval_index": 2,
+          "positivity_violations": 1,
+          "sequential_ess": 659.92,
+          "mean_weight": 0.9813,
+          "max_weight": 4.8043
+        },
+        {
+          "interval_index": 3,
+          "positivity_violations": 0,
+          "sequential_ess": 612.88,
+          "mean_weight": 0.9785,
+          "max_weight": 5.3882
+        }
+      ],
+      "total_sequential_positivity_violations": 2,
+      "irregular_visit_diagnostics": {
+        "mean_interval_days": 39.96,
+        "interval_cv": 0.4318,
+        "irregularity_flag": true
+      },
+      "competing_events_count": 54
     }
   },
   "real_longitudinal_data_status": "UNSUPPORTED_MISSING_TIME_VARYING_DOSING: real GDC longitudinal follow-ups lack dated per-cycle drug dosing and quantitative tumour burden confounders; empirical longitudinal MSM remains gated.",

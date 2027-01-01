@@ -106,14 +106,29 @@ def test_p6_2_longitudinal_msm_recovers_time_varying_confounding() -> None:
 
 
 def test_p6_5_causal_api_and_xss_safe_workbench() -> None:
-    """P6.5: Causal API enforces capability gate & Phase 6 UI uses zero innerHTML."""
+    """P6.5: Causal API enforces capability gate & Phase 6 UI renders XSS-safe SVG/Canvas charts with zero innerHTML."""
     out = get_causal_target_trial_diagnostics()
     assert out["capability_gate_verified"] == "CAUSAL_ESTIMATION_RESEARCH_READY"
     assert out["causal_validated_gate_status"] == "PARTIAL_REFUSAL_ONLY"
     assert "RESEARCH USE ONLY" in out["research_only_warning"]
 
+    rep = out["target_trial_report"]
+    assert "ATT_AIPW" in rep["estimators"]
+    assert "RISK_RATIO_AIPW" in rep["estimators"]
+    assert "logistic_regression" in rep["transparent_baselines"]
+    assert "cox_proportional_hazards" in rep["transparent_baselines"]
+    assert rep["transparent_baselines"]["propensity_1to1_matching"]["n_matched_pairs"] > 100
+    assert rep["sensitivity_diagnostics"]["negative_control_exposure"]["passed"] is True
+    assert len(rep["sensitivity_diagnostics"]["tipping_point_curve"]) >= 1
+
+    msm_rep = out["longitudinal_msm_report"]
+    assert msm_rep["competing_risk_irregular_benchmark"]["irregularity_detected"] is True
+    assert msm_rep["competing_risk_irregular_benchmark"]["competing_events_count"] > 0
+
     html = serve_observatory_ui().body.decode("utf-8")
     p6_start = html.index("async function initPhase6Workbench()")
     assert "innerHTML" not in html[p6_start:]
+    for elem_id in ("p6DagSvg", "p6OverlapCanvas", "p6LoveCanvas", "p6GammaCanvas", "p6SupportCanvas"):
+        assert elem_id in html
     assert "Phase 6 Causal Inference &amp; Policy Research Workbench" in html
     assert "NO TREATMENT EXECUTION" in html

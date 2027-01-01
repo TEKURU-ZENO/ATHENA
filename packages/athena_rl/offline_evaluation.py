@@ -139,7 +139,7 @@ def evaluate_importance_sampling(
     ess = float((sum_w ** 2) / max(float(np.sum(rhos ** 2)), 1e-12)) if sum_w > 1e-12 else 0.0
     return {
         "is_estimate": round(is_est, 4),
-        "wis_estimate": round(wis_est, 4) if np.isfinite(wis_est) else float("nan"),
+        "wis_estimate": round(wis_est, 4) if np.isfinite(wis_est) else None,
         "effective_sample_size": round(ess, 2),
         "max_trajectory_weight": round(float(np.max(rhos)), 4) if len(rhos) else 0.0,
     }
@@ -199,3 +199,32 @@ def evaluate_fqe_and_doubly_robust_ope(
         "fqe_estimate": round(float(np.mean(fqe_vals)), 4),
         "dr_ope_estimate": round(float(np.mean(dr_vals)), 4),
     }
+
+
+def evaluate_subgroup_ess(
+    episodes: list[dict[str, Any]],
+    target_prob_fn: Callable[[np.ndarray], np.ndarray],
+) -> dict[str, dict[str, float | None]]:
+    """Compute trajectory effective sample size & WIS stratified by clinical risk subgroups (P6-405)."""
+    high_tox = [ep for ep in episodes if any(float(s[2]) >= 0.60 for s in ep["states"])]
+    low_tox = [ep for ep in episodes if all(float(s[2]) < 0.60 for s in ep["states"])]
+    prog_eps = [ep for ep in episodes if ep.get("progressed")]
+    pf_eps = [ep for ep in episodes if not ep.get("progressed")]
+
+    out: dict[str, dict[str, float | None]] = {}
+    for name, subset in (
+        ("high_toxicity_trajectories", high_tox),
+        ("low_toxicity_trajectories", low_tox),
+        ("progressed_trajectories", prog_eps),
+        ("progression_free_trajectories", pf_eps),
+    ):
+        if len(subset) < 3:
+            out[name] = {"n_trajectories": float(len(subset)), "effective_sample_size": 0.0, "wis_estimate": None}
+        else:
+            res = evaluate_importance_sampling(subset, target_prob_fn)
+            out[name] = {
+                "n_trajectories": float(len(subset)),
+                "effective_sample_size": res["effective_sample_size"],
+                "wis_estimate": res["wis_estimate"],
+            }
+    return out

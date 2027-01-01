@@ -212,14 +212,36 @@
       <div class="grid grid-cols-12 gap-5">
         <div class="col-span-12 lg:col-span-6 glass-panel rounded-xl p-4 space-y-3">
           <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Target-Trial Spec, Causal DAG, Overlap, SMD Balance &amp; Sensitivity</h3>
-          <div id="p6CausalPanel" class="bg-[#07090e] border border-slate-800 rounded p-3 text-xs space-y-2 max-h-80 overflow-y-auto font-mono text-slate-300">
+          <div id="p6CausalPanel" class="bg-[#07090e] border border-slate-800 rounded p-3 text-xs space-y-2 max-h-56 overflow-y-auto font-mono text-slate-300">
             Loading Phase 6 causal target-trial diagnostics...
+          </div>
+          <div class="grid grid-cols-12 gap-3">
+            <div class="col-span-12 md:col-span-6">
+              <div class="text-[10px] font-mono text-cyan-300 mb-1">Causal DAG Visualizer (P6-502)</div>
+              <svg id="p6DagSvg" viewBox="0 0 320 155" class="w-full h-36 bg-[#07090e] rounded border border-slate-800"></svg>
+            </div>
+            <div class="col-span-12 md:col-span-6">
+              <div class="text-[10px] font-mono text-emerald-300 mb-1">Propensity Overlap Histogram (P6-503)</div>
+              <canvas id="p6OverlapCanvas" width="320" height="145" class="w-full h-36 bg-[#07090e] rounded border border-slate-800"></canvas>
+            </div>
+            <div class="col-span-12 md:col-span-6">
+              <div class="text-[10px] font-mono text-violet-300 mb-1">Covariate Balance Love Plot |SMD| (P6-504)</div>
+              <canvas id="p6LoveCanvas" width="320" height="135" class="w-full h-32 bg-[#07090e] rounded border border-slate-800"></canvas>
+            </div>
+            <div class="col-span-12 md:col-span-6">
+              <div class="text-[10px] font-mono text-amber-300 mb-1">Unmeasured Confounding Γ* Curve (P6-506)</div>
+              <canvas id="p6GammaCanvas" width="320" height="135" class="w-full h-32 bg-[#07090e] rounded border border-slate-800"></canvas>
+            </div>
           </div>
         </div>
         <div class="col-span-12 lg:col-span-6 glass-panel rounded-xl p-4 space-y-3">
           <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Simulator Reward Decomposition, Support Coverage &amp; OPE Comparison</h3>
-          <div id="p6PolicyPanel" class="bg-[#07090e] border border-slate-800 rounded p-3 text-xs space-y-2 max-h-80 overflow-y-auto font-mono text-slate-300">
+          <div id="p6PolicyPanel" class="bg-[#07090e] border border-slate-800 rounded p-3 text-xs space-y-2 max-h-56 overflow-y-auto font-mono text-slate-300">
             Loading Phase 6 simulator reward and OPE diagnostics...
+          </div>
+          <div>
+            <div class="text-[10px] font-mono text-amber-300 mb-1">Simulator Policy Return &amp; OPE Uncertainty Comparison (P6-507..P6-509)</div>
+            <canvas id="p6SupportCanvas" width="640" height="260" class="w-full h-64 bg-[#07090e] rounded border border-slate-800"></canvas>
           </div>
         </div>
       </div>
@@ -588,9 +610,137 @@
           createSafeEl('div', 'text-rose-300', `Non-Degenerate Criteria Passed: ${Boolean(ope.passed_non_degenerate_criteria)} | Blockers: ${(ope.blocking_reasons || []).join(' ; ') || 'None'}`)
         ];
         replaceChildrenSafe(pBox, pNodes);
+
+        // Render XSS-safe SVG DAG & Canvas visualizers (P6-502..P6-509)
+        renderCausalDagSvg(document.getElementById('p6DagSvg'), spec.dag_edges || []);
+        renderOverlapHistogram(document.getElementById('p6OverlapCanvas'), (aipw.overlap_summary || {}).histogram || []);
+        renderLovePlot(document.getElementById('p6LoveCanvas'), aipw.covariate_balance_smd || {});
+        renderGammaCurve(document.getElementById('p6GammaCanvas'), ((causalRes.target_trial_report || {}).sensitivity_diagnostics || {}).tipping_point_curve || []);
+        renderPolicyOpeChart(document.getElementById('p6SupportCanvas'), sweep, ope);
       } catch (err) {
         console.warn('Phase 6 workbench init error:', err);
       }
+    }
+
+    function renderCausalDagSvg(svg, edges) {
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      const pos = {
+        stage_numeric: [48, 28], age_years: [48, 72], sex_male: [48, 114], cohort_indicator: [148, 22],
+        unmeasured_performance_status: [160, 134], treatment: [160, 76], outcome: [274, 76]
+      };
+      edges.forEach(([src, dst]) => {
+        const p1 = pos[src], p2 = pos[dst];
+        if (!p1 || !p2) return;
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', p1[0]); line.setAttribute('y1', p1[1]);
+        line.setAttribute('x2', p2[0]); line.setAttribute('y2', p2[1]);
+        line.setAttribute('stroke', src.includes('unmeasured') ? '#f43f5e' : '#38bdf8');
+        line.setAttribute('stroke-width', '1.4');
+        if (src.includes('unmeasured')) line.setAttribute('stroke-dasharray', '3,3');
+        svg.appendChild(line);
+      });
+      Object.entries(pos).forEach(([k, [x, y]]) => {
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 12);
+        c.setAttribute('fill', k === 'treatment' ? '#0e7490' : (k === 'outcome' ? '#047857' : (k.includes('unmeasured') ? '#881337' : '#1e293b')));
+        c.setAttribute('stroke', '#94a3b8'); c.setAttribute('stroke-width', '1');
+        svg.appendChild(c);
+        const t = document.createElementNS(NS, 'text');
+        t.setAttribute('x', x); t.setAttribute('y', y + 3);
+        t.setAttribute('text-anchor', 'middle'); t.setAttribute('fill', '#e2e8f0');
+        t.setAttribute('font-size', '7.5'); t.setAttribute('font-family', 'monospace');
+        t.textContent = k.replace('_numeric', '').replace('_indicator', '').replace('unmeasured_performance_status', 'U(PS)').slice(0, 7);
+        svg.appendChild(t);
+      });
+    }
+
+    function renderOverlapHistogram(canvas, bins) {
+      if (!canvas || !bins.length) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const maxC = Math.max(1, ...bins.map(b => Math.max(b.treated_count, b.comparator_count)));
+      const bw = (canvas.width - 30) / bins.length;
+      bins.forEach((b, i) => {
+        const x = 16 + i * bw;
+        const h1 = (b.treated_count / maxC) * (canvas.height - 32);
+        const h0 = (b.comparator_count / maxC) * (canvas.height - 32);
+        ctx.fillStyle = 'rgba(34,211,238,0.65)';
+        ctx.fillRect(x, canvas.height - 20 - h1, bw * 0.44, h1);
+        ctx.fillStyle = 'rgba(251,191,36,0.65)';
+        ctx.fillRect(x + bw * 0.46, canvas.height - 20 - h0, bw * 0.44, h0);
+      });
+      ctx.fillStyle = '#94a3b8'; ctx.font = '9px monospace';
+      ctx.fillText('Cyan=Treated  Amber=Comparator  (Propensity 0→1)', 14, 12);
+    }
+
+    function renderLovePlot(canvas, smdMap) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const items = Object.entries(smdMap).filter(([, v]) => Number.isFinite(v));
+      if (!items.length) return;
+      const maxS = Math.max(0.20, ...items.map(([, v]) => Math.abs(v)));
+      const xThresh = 105 + (0.10 / maxS) * (canvas.width - 125);
+      ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(xThresh, 14); ctx.lineTo(xThresh, canvas.height - 12); ctx.stroke();
+      ctx.setLineDash([]);
+      items.forEach(([k, v], i) => {
+        const y = 24 + i * 24;
+        const x = 105 + (Math.abs(v) / maxS) * (canvas.width - 125);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '9px monospace';
+        ctx.fillText(k.slice(0, 14), 8, y + 3);
+        ctx.fillStyle = Math.abs(v) <= 0.10 ? '#34d399' : '#f43f5e';
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#f59e0b'; ctx.font = '8.5px monospace';
+      ctx.fillText('0.10', xThresh - 10, 11);
+    }
+
+    function renderGammaCurve(canvas, curve) {
+      if (!canvas || !curve.length) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const ys = curve.flatMap(p => [p.ci_low, p.ci_high, 0]);
+      const yMin = Math.min(...ys) - 0.05, yMax = Math.max(...ys) + 0.05;
+      const mapX = i => 26 + (i / Math.max(curve.length - 1, 1)) * (canvas.width - 42);
+      const mapY = v => canvas.height - 18 - ((v - yMin) / Math.max(yMax - yMin, 1e-6)) * (canvas.height - 32);
+      ctx.strokeStyle = '#ef4444'; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(22, mapY(0)); ctx.lineTo(canvas.width - 12, mapY(0)); ctx.stroke();
+      ctx.setLineDash([]);
+      ['ci_low', 'ci_high'].forEach((key, idx) => {
+        ctx.strokeStyle = idx === 0 ? '#22d3ee' : '#a78bfa'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        curve.forEach((pt, i) => { const x = mapX(i), y = mapY(pt[key]); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+        ctx.stroke();
+      });
+      ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px monospace';
+      ctx.fillText(`Γ: ${curve[0].gamma.toFixed(1)}→${curve[curve.length - 1].gamma.toFixed(1)}  (Red=Null 0)`, 24, 11);
+    }
+
+    function renderPolicyOpeChart(canvas, sweep, ope) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const bars = Object.entries(sweep).map(([k, v]) => [k.replace('_0.00', '').replace('_1.00', ''), Number(v.mean_return || 0), '#38bdf8']);
+      if (Number.isFinite(ope.monte_carlo_true_return)) bars.push(['SC-CQL(MC)', ope.monte_carlo_true_return, '#34d399']);
+      if (Number.isFinite(ope.dr_ope_estimate)) bars.push(['DR-OPE', ope.dr_ope_estimate, '#a78bfa']);
+      if (Number.isFinite(ope.fqe_estimate)) bars.push(['FQE', ope.fqe_estimate, '#f59e0b']);
+      const maxV = Math.max(1, ...bars.map(b => b[1]));
+      const bw = (canvas.width - 40) / Math.max(bars.length, 1);
+      bars.forEach(([label, val, col], i) => {
+        const x = 22 + i * bw;
+        const h = (Math.max(val, 0) / maxV) * (canvas.height - 56);
+        ctx.fillStyle = col;
+        ctx.fillRect(x + 4, canvas.height - 34 - h, bw - 10, h);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '9px monospace';
+        ctx.fillText(val.toFixed(1), x + 6, canvas.height - 38 - h);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px monospace';
+        ctx.fillText(label.slice(0, 9), x + 2, canvas.height - 18);
+      });
+      ctx.fillStyle = '#fbbf24'; ctx.font = '9.5px monospace';
+      ctx.fillText('Mean Return Across Constant/AT50 Baselines vs Support-Constrained CQL & OPE Estimators (SIMULATED ONLY)', 14, 14);
     }
     window.addEventListener('DOMContentLoaded', initDashboard);
   </script>

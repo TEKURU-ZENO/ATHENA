@@ -9,11 +9,16 @@ import numpy as np
 
 from athena_contracts import OPEEvaluationReport, ProvenanceOrigin
 from athena_rl import ACTIONS, CQLAgent, rollout
-from athena_rl.conservative_policy import SupportConstrainedPolicy, compute_action_diagnostics
+from athena_rl.conservative_policy import (
+    SupportConstrainedEnsemblePolicy,
+    SupportConstrainedPolicy,
+    compute_action_diagnostics,
+)
 from athena_rl.offline_evaluation import (
     build_support_logged_episodes,
     evaluate_fqe_and_doubly_robust_ope,
     evaluate_importance_sampling,
+    evaluate_subgroup_ess,
 )
 from athena_rl.support import audit_state_action_support
 from athena_simulation import sample_prior_params
@@ -47,9 +52,11 @@ def run_p6_offline_policy_evaluation(
 
     primary = policies[0]
 
-    # 1. Offline Policy Evaluation: IS, WIS, DR-OPE, and terminal-consistent FQE (P6-405..P6-409)
+    # 1. Offline Policy Evaluation: IS, WIS, DR-OPE, subgroup ESS, and terminal-consistent FQE (P6-405..P6-409)
     is_wis = evaluate_importance_sampling(ds["episodes"], primary.action_probs)
+    subgroup_ess = evaluate_subgroup_ess(ds["episodes"], primary.action_probs)
     fqe_dr = evaluate_fqe_and_doubly_robust_ope(ds, primary, primary.action_probs, fqe_steps=500, seed=seeds[0] + 10)
+    lcb_ensemble = SupportConstrainedEnsemblePolicy(policies)
 
     # 2. Held-out patient-level Monte Carlo comparison vs CONST_0.25 and OBSERVATION (P6-410, P6-413)
     rng_eval = np.random.default_rng(seeds[0] + 999)
@@ -148,8 +155,20 @@ def run_p6_offline_policy_evaluation(
         created_at_utc=_utc_now(),
     )
 
+    ens_rets = [rollout(40.0, p, lambda s, _o: lcb_ensemble.act(s), "observable").ret for p in eval_params]
+    all_const_returns = {
+        f"CONST_{ACTIONS[idx]:.2f}": round(
+            float(np.mean([rollout(40.0, p, lambda _s, _o, i=idx: i, "observable").ret for p in eval_params])),
+            4,
+        )
+        for idx in range(len(ACTIONS))
+    }
+
     detail = {
         "support_coverage": cov_summary,
+        "subgroup_ess": subgroup_ess,
+        "lcb_ensemble_return": round(float(np.mean(ens_rets)), 4),
+        "all_constant_dose_comparators": all_const_returns,
         "observation_baseline_return": round(float(np.mean(obs_rets)), 4),
         "misspecification_policy_return": round(float(mis_pol), 4),
         "misspecification_comparator_return": round(float(mis_comp), 4),

@@ -33,7 +33,7 @@
       "INFERIOR_TO_CONST_0.25: paired delta 95% CI [-5.97, -2.34] fails non-inferiority (>= -0.50).",
       "CROSS_SEED_INSTABILITY: disagreement=0.281 > 0.25 across 3 seeds."
     ],
-    "created_at_utc": "2027-01-01T13:11:44Z"
+    "created_at_utc": "2027-01-01T13:47:56Z"
   },
   "details": {
     "support_coverage": {
@@ -119,6 +119,36 @@
           "count": 0
         }
       ]
+    },
+    "subgroup_ess": {
+      "high_toxicity_trajectories": {
+        "n_trajectories": 51.0,
+        "effective_sample_size": 3.17,
+        "wis_estimate": 8.9259
+      },
+      "low_toxicity_trajectories": {
+        "n_trajectories": 29.0,
+        "effective_sample_size": 1.89,
+        "wis_estimate": 6.372
+      },
+      "progressed_trajectories": {
+        "n_trajectories": 80.0,
+        "effective_sample_size": 3.29,
+        "wis_estimate": 8.8801
+      },
+      "progression_free_trajectories": {
+        "n_trajectories": 0.0,
+        "effective_sample_size": 0.0,
+        "wis_estimate": null
+      }
+    },
+    "lcb_ensemble_return": 11.1667,
+    "all_constant_dose_comparators": {
+      "CONST_0.00": 9.5667,
+      "CONST_0.25": 17.7333,
+      "CONST_0.50": 7.5667,
+      "CONST_0.75": 5.4898,
+      "CONST_1.00": 4.36
     },
     "observation_baseline_return": 9.5667,
     "misspecification_policy_return": 10.8333,

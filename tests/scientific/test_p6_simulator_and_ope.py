@@ -54,6 +54,9 @@ def test_p6_4_support_masks_ope_estimators_and_policy_gate_integrity() -> None:
     assert report.comparator_return is not None
     assert report.delta_ci_low is not None and report.delta_ci_high is not None
     assert "observation_baseline_return" in detail
+    assert "subgroup_ess" in detail
+    assert "lcb_ensemble_return" in detail
+    assert len(detail["all_constant_dose_comparators"]) == len(ACTIONS)
 
     # Capability gates: POLICY_EVALUATION_VALIDATED & global WS5 remain locked
     caps = evaluate_capability_gates()

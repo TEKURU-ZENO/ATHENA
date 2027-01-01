@@ -96,12 +96,32 @@ def run_p6_causal_benchmark_suite() -> tuple[dict[str, Any], dict[str, Any]]:
         design_type="SIMULATED_BENCHMARK",
     )
 
-    # 1. Known-ground-truth baseline confounding benchmark across AIPW, TMLE, IPTW, Overlap Weighting
+    from athena_causal.doubly_robust import estimate_cox_hazard_ratio_baseline, estimate_logistic_baseline
+    from athena_causal.marginal_structural import generate_competing_risk_irregular_longitudinal_benchmark
+    from athena_causal.propensity import fit_propensity_model
+    from athena_causal.sensitivity import run_negative_control_exposure_check, run_tipping_point_analysis
+    from athena_causal.weighting import compute_iptw_weights, compute_propensity_matching_indices
+
+    # 1. Known-ground-truth baseline confounding benchmark across AIPW, TMLE, IPTW, Overlap Weighting, ATT, RR, Matching & Logistic/Cox
     df_gt, exact_ate = generate_known_ground_truth_trial(n_patients=1200, true_ate=0.18, seed=6100)
     aipw_rep = run_target_trial_emulation(spec, df_gt, estimator="AIPW", origin=ProvenanceOrigin.SIMULATED_MECHANISTIC, n_boot=100, seed=6101)
     tmle_rep = run_target_trial_emulation(spec, df_gt, estimator="TMLE", origin=ProvenanceOrigin.SIMULATED_MECHANISTIC, n_boot=100, seed=6102)
     iptw_rep = run_target_trial_emulation(spec, df_gt, estimator="IPTW", origin=ProvenanceOrigin.SIMULATED_MECHANISTIC, n_boot=100, seed=6103)
     ow_rep = run_target_trial_emulation(spec, df_gt, estimator="OVERLAP_WEIGHTING", origin=ProvenanceOrigin.SIMULATED_MECHANISTIC, n_boot=100, seed=6104)
+
+    spec_att = build_default_luad_target_trial(
+        dataset_id="SYNTHETIC-GROUND-TRUTH-BENCHMARK",
+        estimand_type=CausalEstimandType.ATT,
+        design_type="SIMULATED_BENCHMARK",
+    )
+    att_rep = run_target_trial_emulation(spec_att, df_gt, estimator="AIPW", origin=ProvenanceOrigin.SIMULATED_MECHANISTIC, n_boot=80, seed=6106)
+
+    spec_rr = build_default_luad_target_trial(
+        dataset_id="SYNTHETIC-GROUND-TRUTH-BENCHMARK",
+        estimand_type=CausalEstimandType.RISK_RATIO,
+        design_type="SIMULATED_BENCHMARK",
+    )
+    rr_rep = run_target_trial_emulation(spec_rr, df_gt, estimator="AIPW", origin=ProvenanceOrigin.SIMULATED_MECHANISTIC, n_boot=80, seed=6107)
 
     # RMST difference estimand
     spec_rmst = build_default_luad_target_trial(
@@ -110,6 +130,25 @@ def run_p6_causal_benchmark_suite() -> tuple[dict[str, Any], dict[str, Any]]:
         design_type="SIMULATED_BENCHMARK",
     )
     rmst_rep = run_target_trial_emulation(spec_rmst, df_gt, estimator="IPTW", origin=ProvenanceOrigin.SIMULATED_MECHANISTIC, n_boot=80, seed=6105)
+
+    # Transparent Logistic/Cox baselines, 1:1 caliper matching, sensitivity curve & negative-control exposure
+    conf_cols = ["age_years", "stage_numeric", "sex_male", "cohort_indicator"]
+    X_gt = df_gt[conf_cols].to_numpy(dtype=float)
+    a_gt = df_gt["treatment"].to_numpy(dtype=int)
+    y_gt = df_gt["outcome"].to_numpy(dtype=float)
+    ps_gt = fit_propensity_model(X_gt, a_gt)["propensity"]
+    w_gt = compute_iptw_weights(a_gt, ps_gt, estimand="ATE", stabilized=True)
+    match_info = compute_propensity_matching_indices(a_gt, ps_gt)
+    mt, mc = match_info["matched_treated_indices"], match_info["matched_comparator_indices"]
+    matched_ate = round(float(np.mean(y_gt[mt] - y_gt[mc])), 4) if mt else None
+    logistic_base = estimate_logistic_baseline(X_gt, a_gt, y_gt)
+    cox_base = estimate_cox_hazard_ratio_baseline(
+        X_gt, a_gt, df_gt["follow_up_days"].to_numpy(dtype=float), df_gt["event"].to_numpy(dtype=int)
+    )
+    rng_nce = np.random.default_rng(6123)
+    nce_vec = rng_nce.binomial(1, 0.5, size=len(df_gt))
+    nce_check = run_negative_control_exposure_check(nce_vec, y_gt, w_gt, n_boot=100, seed=6123)
+    tip_curve = run_tipping_point_analysis(y_gt, a_gt, ps_gt, n_boot=80, seed=6122)
 
     # 2. Adversarial bias & positivity refusal probes (must ALL refuse!)
     df_itb, _ = generate_known_ground_truth_trial(n_patients=400, inject_immortal_time=True, seed=6110)
@@ -137,7 +176,24 @@ def run_p6_causal_benchmark_suite() -> tuple[dict[str, Any], dict[str, Any]]:
             "TMLE": tmle_rep.model_dump(mode="json"),
             "IPTW": iptw_rep.model_dump(mode="json"),
             "OVERLAP_WEIGHTING": ow_rep.model_dump(mode="json"),
+            "ATT_AIPW": att_rep.model_dump(mode="json"),
+            "RISK_RATIO_AIPW": rr_rep.model_dump(mode="json"),
             "RMST_DIFFERENCE": rmst_rep.model_dump(mode="json"),
+        },
+        "transparent_baselines": {
+            "logistic_regression": logistic_base,
+            "cox_proportional_hazards": cox_base,
+            "propensity_1to1_matching": {
+                "n_matched_pairs": match_info["n_matched_pairs"],
+                "match_rate_treated": match_info["match_rate_treated"],
+                "caliper_logit": match_info["caliper_logit"],
+                "matched_ate": matched_ate,
+            },
+        },
+        "sensitivity_diagnostics": {
+            "tipping_point_curve": tip_curve["sensitivity_curve"],
+            "gamma_star": tip_curve["gamma_star"],
+            "negative_control_exposure": nce_check,
         },
         "ground_truth_ate_abs_error": round(abs((aipw_rep.estimate or 0.0) - exact_ate), 4),
         "adversarial_refusal_probes": {
@@ -159,13 +215,19 @@ def run_p6_causal_benchmark_suite() -> tuple[dict[str, Any], dict[str, Any]]:
         ),
     }
 
-    # 4. Stage P6.2 Longitudinal MSM known-ground-truth benchmark
+    # 4. Stage P6.2 Longitudinal MSM known-ground-truth benchmarks (Benchmark 1: standard; Benchmark 2: competing-risk irregular visits)
     timelines, outcomes, exact_msm_slope = generate_known_ground_truth_longitudinal_msm(
         n_patients=1200, n_intervals=4, true_cumulative_effect_per_dose=0.40, seed=6201
     )
     msm_res = fit_longitudinal_msm(timelines, outcomes)
     msm_err = abs(msm_res["msm_slope_per_dose"] - exact_msm_slope)
     naive_err = abs(msm_res["naive_conditioned_slope_per_dose"] - exact_msm_slope)
+
+    tl_b2, out_b2, exact_b2 = generate_competing_risk_irregular_longitudinal_benchmark(
+        n_patients=900, n_intervals=4, true_cumulative_effect_per_dose=0.30, seed=6215
+    )
+    msm_b2 = fit_longitudinal_msm(tl_b2, out_b2)
+    b2_err = abs(msm_b2["msm_slope_per_dose"] - exact_b2)
 
     p6_2_report = {
         "hypothesis_id": "P6-H1.1",
@@ -176,10 +238,17 @@ def run_p6_causal_benchmark_suite() -> tuple[dict[str, Any], dict[str, Any]]:
         "naive_conditioned_abs_error": round(naive_err, 4),
         "msm_strictly_less_biased_than_naive": bool(msm_err < naive_err),
         "msm_results": msm_res,
+        "competing_risk_irregular_benchmark": {
+            "exact_ground_truth_slope": round(exact_b2, 4),
+            "msm_abs_error": round(b2_err, 4),
+            "irregularity_detected": msm_b2["irregular_visit_diagnostics"]["irregularity_flag"],
+            "competing_events_count": msm_b2["competing_events_count"],
+            "msm_results": msm_b2,
+        },
         "real_longitudinal_data_status": (
             "UNSUPPORTED_MISSING_TIME_VARYING_DOSING: real GDC longitudinal follow-ups lack dated per-cycle "
             "drug dosing and quantitative tumour burden confounders; empirical longitudinal MSM remains gated."
         ),
-        "verdict": "PASSED" if (msm_err <= 0.08 and msm_err < naive_err) else "FAILED",
+        "verdict": "PASSED" if (msm_err <= 0.08 and msm_err < naive_err and b2_err <= 0.09) else "FAILED",
     }
     return p6_1_report, p6_2_report

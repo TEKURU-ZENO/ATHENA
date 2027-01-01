@@ -244,4 +244,42 @@ def fit_longitudinal_msm(
             "interval_cv": round(dt_cv, 4),
             "irregularity_flag": bool(dt_cv > 0.35),
         },
+        "competing_events_count": int(sum(1 for tl in timelines for rec in tl.intervals if rec.competing_event)),
     }
+
+
+def generate_competing_risk_irregular_longitudinal_benchmark(
+    *,
+    n_patients: int = 900,
+    n_intervals: int = 4,
+    true_cumulative_effect_per_dose: float = 0.30,
+    seed: int = 6215,
+) -> tuple[list[LongitudinalCausalTimeline], np.ndarray, float]:
+    """Second independent longitudinal benchmark featuring irregular visits + competing events (P6-212, P6-213, P6-215)."""
+    timelines, outcomes, exact_slope = generate_known_ground_truth_longitudinal_msm(
+        n_patients=n_patients,
+        n_intervals=n_intervals,
+        true_cumulative_effect_per_dose=true_cumulative_effect_per_dose,
+        seed=seed,
+    )
+    rng = np.random.default_rng(seed + 7)
+    updated: list[LongitudinalCausalTimeline] = []
+    for tl in timelines:
+        day_cursor = 0.0
+        new_recs: list[LongitudinalCausalRecord] = []
+        for idx, rec in enumerate(tl.intervals):
+            # Wide irregular clinic visit spacing (10d to 70d) -> triggers irregular_visit_flag
+            dt = float(rng.uniform(10.0, 70.0))
+            comp_ev = bool(idx == n_intervals - 1 and not rec.censored and rng.random() < 0.06)
+            new_recs.append(
+                rec.model_copy(
+                    update={
+                        "start_day": round(day_cursor, 2),
+                        "end_day": round(day_cursor + dt, 2),
+                        "competing_event": comp_ev,
+                    }
+                )
+            )
+            day_cursor += dt
+        updated.append(tl.model_copy(update={"intervals": new_recs}))
+    return updated, outcomes, exact_slope
