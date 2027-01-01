@@ -1,0 +1,183 @@
+{
+  "attestation_schema": "athena-release-attestation-v2",
+  "generator_version": "6.0.0-complete",
+  "generated_at_utc": "2027-01-01T13:56:04Z",
+  "release_tag": "v6.0-phase6-complete",
+  "anchored_commit_sha": "ce24d6fc2f359659cb44a47909c2839f2c1a49e2",
+  "historical_attestations_preserved": [
+    "artifacts/reproducibility/v5_0_artifact_attestation.json",
+    "artifacts/reproducibility/v5_1_final_release_attestation.json"
+  ],
+  "environment_fingerprint": {
+    "python": "3.14.3",
+    "platform": "Windows",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.8.0",
+    "pydantic": "2.12.5",
+    "fastapi": "0.136.3",
+    "torch": "2.14.1+cu130",
+    "langgraph": "1.1.4"
+  },
+  "verification_scopes": {
+    "repository_ci_scope": "Hosted GitHub Actions runs repo-contained governance, capability-gate, Phase 5 hardening, Phase 6 causal/MSM/simulator/OPE, and API unit suites.",
+    "full_scientific_verification_scope": "Local full-data verification additionally runs WSI/PanNuke/MoNuSAC raw-binary suites."
+  },
+  "all_protected_files_present": true,
+  "missing_files": [],
+  "global_ws5_unlocked": false,
+  "active_capabilities": [
+    "CAUSAL_ESTIMATION_RESEARCH_READY",
+    "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+    "RESEARCH_ASSISTANT_RESTRICTED",
+    "SURVIVAL_TRANSPORT_VALIDATED"
+  ],
+  "locked_capabilities": [
+    "CAUSAL_ESTIMATION_VALIDATED",
+    "MECHANISTIC_INFERENCE_VALIDATED",
+    "PATHOLOGY_PHENOTYPING_VALIDATED",
+    "POLICY_EVALUATION_VALIDATED",
+    "SCIENTIFIC_AUTONOMY_ENABLED",
+    "SPATIAL_REPRESENTATION_VALIDATED"
+  ],
+  "signing_status": "unsigned_no_gpg_key_configured",
+  "attested_files": {
+    "data/manifests/raw_data_manifest.json": {
+      "sha256": "33dd5ac5115e2c69f6cf1d9f61a8572fa982c340a15bdecca5ff4ff5dd6b1b9b",
+      "size_bytes": 7528
+    },
+    "artifacts/reproducibility/v5_0_artifact_attestation.json": {
+      "sha256": "88fdd39b44235c6937095a1fc7ace8a3060b6187f6b466f7401a6871cfe989ac",
+      "size_bytes": 4806
+    },
+    "artifacts/reproducibility/v5_1_final_release_attestation.json": {
+      "sha256": "0d4cc57641060613d4202a8f03bf92408b417eb13d00e6b191766ec40f5b9561",
+      "size_bytes": 8814
+    },
+    "configs/hypotheses/P6-H1.1.yaml": {
+      "sha256": "57cdbaf0c987f091b4a5d9bd4f885e01c52fcffd5659a0d0833f4f721d349886",
+      "size_bytes": 3284
+    },
+    "configs/capabilities/CAUSAL_ESTIMATION_RESEARCH_READY.yaml": {
+      "sha256": "46d187010b071d21db42447b8cccd4d170e81edbd451a877caf13727ff63c0d3",
+      "size_bytes": 1164
+    },
+    "configs/capabilities/CAUSAL_ESTIMATION_VALIDATED.yaml": {
+      "sha256": "f04f00b575c4174f24b4d6d28aecf044f73f719cd195cf1421650dcba5b859c5",
+      "size_bytes": 907
+    },
+    "configs/capabilities/POLICY_EVALUATION_VALIDATED.yaml": {
+      "sha256": "5a4ecaf32c3cef645fb6b3aaa2924c3a6289019c41b8fe2a041462ca9c4fd197",
+      "size_bytes": 1005
+    },
+    "configs/capabilities/SCIENTIFIC_AUTONOMY_ENABLED.yaml": {
+      "sha256": "c8928e6cd9e1b405b2c29ff1014b059edda0bbf76d82be21c023acbc02318b87",
+      "size_bytes": 883
+    },
+    "packages/athena_contracts/__init__.py": {
+      "sha256": "d51f8db8457f9f728707ae65851a34816010f904b5c4ac34c7e969a1092a3670",
+      "size_bytes": 45454
+    },
+    "packages/athena_causal/estimands.py": {
+      "sha256": "b7553be925a254115560ec2ec6c0d0c932835cdada2f4be958c00c55919013f3",
+      "size_bytes": 6371
+    },
+    "packages/athena_causal/target_trial.py": {
+      "sha256": "7fe10fdd4383888f475e0b54ac65022e6bd6e19d4329a7001d338a91cfd990eb",
+      "size_bytes": 16665
+    },
+    "packages/athena_causal/propensity.py": {
+      "sha256": "5f22c0796ffee723c672158eafa8c504e3ffc10a76c697b03fbad9560b4a4be0",
+      "size_bytes": 4707
+    },
+    "packages/athena_causal/weighting.py": {
+      "sha256": "cc0da595d58963f637407c8da232b9aced191099827813f00a0f4ab53e35c9c8",
+      "size_bytes": 4368
+    },
+    "packages/athena_causal/doubly_robust.py": {
+      "sha256": "711b79f7080ab6627374b2864b95a19ab8cd67a920c53e3ff0d48e27dfa9f43c",
+      "size_bytes": 10992
+    },
+    "packages/athena_causal/sensitivity.py": {
+      "sha256": "29cab533d484aab6ec1f642e0257ee0870f4002e40e3b7f1aa7bef1f6f73a9d5",
+      "size_bytes": 4422
+    },
+    "packages/athena_causal/marginal_structural.py": {
+      "sha256": "8457bd2bdda9bc8fd8d3d305ca132729ad0a5816760f8fd1ecaf2f0e759ff075",
+      "size_bytes": 12644
+    },
+    "packages/athena_causal/diagnostics.py": {
+      "sha256": "a8a128079b58e9531b3d774ba9ca0b8594ac03d6a8120174a8085f653531f339",
+      "size_bytes": 13254
+    },
+    "packages/athena_rl/simulator_audit.py": {
+      "sha256": "3635960d367c3a3c7615f05d855a1d4f55b1f9d5da87760ea9b0c1ec3f3d7c41",
+      "size_bytes": 10065
+    },
+    "packages/athena_rl/support.py": {
+      "sha256": "f614c97d34404f991dcfda47a11cab9640079883de863116ae0c73771b7c6f1e",
+      "size_bytes": 4218
+    },
+    "packages/athena_rl/offline_evaluation.py": {
+      "sha256": "9782d35c77a29308b02e1f7b8dc055f5241ab4fb836930a20d967d15eea263b4",
+      "size_bytes": 9581
+    },
+    "packages/athena_rl/conservative_policy.py": {
+      "sha256": "9310d4f4422c37154d59688784be8f8503a210b5805a46312faf197fe5a46549",
+      "size_bytes": 5822
+    },
+    "packages/athena_rl/uncertainty.py": {
+      "sha256": "f8b92ea7cef7bd44027c1885aa1bc252a75a4289954ce7eee5bc7b9011567abc",
+      "size_bytes": 8223
+    },
+    "apps/api/athena_api/main.py": {
+      "sha256": "7acd9bd398dd995f289d32d44a57a1937a6232e2391622019d77745cf7c38c34",
+      "size_bytes": 33368
+    },
+    "apps/web/public/index.html": {
+      "sha256": "18e3c68955b0b9ce8c3b8491348803ed2b14d7c36196a21a9d9fc3563a00ca77",
+      "size_bytes": 49625
+    },
+    "artifacts/p6_h1_1_causal_target_trial_report.json": {
+      "sha256": "6a48b67fbc46a6bb448ca34a3ad23c4d9e9a336758ad96c632b9bf1b6dc24d18",
+      "size_bytes": 33970
+    },
+    "artifacts/p6_h2_1_longitudinal_msm_report.json": {
+      "sha256": "af74d58f3961d121ff075f353f7710569f8fae38cd1f4ee31ef4d4fec77b8146",
+      "size_bytes": 4026
+    },
+    "artifacts/p6_h3_1_simulator_audit.json": {
+      "sha256": "900f8f406481b19d2c29702c663db1bc46722bd8540e995448718c0ee929791a",
+      "size_bytes": 6453
+    },
+    "artifacts/p6_h4_1_ope_evaluation.json": {
+      "sha256": "ce053cb58e56c39edb1c15aa1455be2842d740de81553550ea05db816f2d3a42",
+      "size_bytes": 4341
+    },
+    "docs/PHASE6_RESEARCH_CHARTER.md": {
+      "sha256": "921f76bde785a05e67e789d44ac768dc7c56df3cdcd5a6c08c625263bc4f8cd2",
+      "size_bytes": 5047
+    },
+    "docs/PHASE6_MASTER_BLUEPRINT.md": {
+      "sha256": "0dc71a74476c7ef64f0a97febc1d740da4cc7ed400a6060baf5827aea37015d5",
+      "size_bytes": 9230
+    },
+    "docs/PHASE6_DATA_ACQUISITION_TRACKER.md": {
+      "sha256": "4adfd148438b34a1be84f0b997533eacb96ae34a96e36d6c67b00bf3b7a71224",
+      "size_bytes": 3369
+    },
+    "docs/PHASE6_CLOSEOUT.md": {
+      "sha256": "e90987567868853d0e146ce9b59418da941a73d665bc52542a3c046b71f9958d",
+      "size_bytes": 9292
+    },
+    "docs/PHASE7_RESEARCH_CHARTER.md": {
+      "sha256": "5006b321f290e486fcc0113af185777480476676887859579b9eac4c0cbc37b6",
+      "size_bytes": 3835
+    },
+    "docs/PHASE7_MASTER_BLUEPRINT.md": {
+      "sha256": "2d28ed7d05b31b9d6258691253b560cc0786bedfaa8e2e4d55e41f3440563e64",
+      "size_bytes": 9229
+    }
+  }
+}
