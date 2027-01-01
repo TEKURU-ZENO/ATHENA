@@ -1,0 +1,77 @@
+{
+  "hypothesis_id": "P5-H1.1",
+  "phase": "5.0-5.6",
+  "evidence_ledger_integrity": {
+    "ledger_version": "p5.0-evidence-ledger-v1",
+    "hash_chain_valid": true,
+    "n_revisions": 148,
+    "n_records": 114,
+    "n_verified_records": 114,
+    "n_claims": 6,
+    "n_conflicts": 27,
+    "unresolved_supported_claims": [],
+    "all_supported_claims_traced": true
+  },
+  "scientific_memory_integrity": {
+    "total_records": 28,
+    "negative_results_count": 11,
+    "passed_results_count": 13,
+    "inconclusive_or_blocked_count": 4,
+    "hash_chain_valid": true,
+    "broken_indices": [],
+    "head_hash": "2bad23c787275562f5de2ac74b3be10d8e18c5d7b75ad6e3f2aa6c11320d6075"
+  },
+  "sample_spec_path": "artifacts/experiments/SPEC-P5-HYP-E5820B63-AA59F3.json",
+  "molecular_audit_verdict": "PASSED",
+  "survival_audit_verdict": "FAILED",
+  "agent_benchmark": {
+    "uses_langgraph": true,
+    "total_agents_registered": 12,
+    "agents_participated_count": 12,
+    "agents_participated": [
+      "BiologyAgent",
+      "DataAuditorAgent",
+      "EvidenceAgent",
+      "ExecutionAgent",
+      "ExperimentDesignerAgent",
+      "HypothesisAgent",
+      "LongitudinalAgent",
+      "MechanisticAgent",
+      "PathologyAgent",
+      "ScientificCriticAgent",
+      "StatisticalCriticAgent",
+      "SynthesisAgent"
+    ],
+    "all_12_agents_verified": true,
+    "session_status": "COMPLETED",
+    "verdict": "PASSED",
+    "all_proposals_typed": true
+  },
+  "deterministic_replay": {
+    "session_id": "SESS-83A4267895",
+    "replay_deterministic_match": true,
+    "original_config_sha256": "c1cdf1ab9707e9a5a2fd40c85794288d58317ef9847dc2e52a735f32c44ff6ff",
+    "replayed_config_sha256": "c1cdf1ab9707e9a5a2fd40c85794288d58317ef9847dc2e52a735f32c44ff6ff",
+    "original_output_sha256s": [
+      "ccad3fba42667033e521c00c5c82bd335d24df53374853d3b4a5393abf50d3d2"
+    ],
+    "replayed_output_sha256s": [
+      "ccad3fba42667033e521c00c5c82bd335d24df53374853d3b4a5393abf50d3d2"
+    ],
+    "original_falsification_report_id": "FALS-SPEC-P5-HYP-2B0AA2A6-9BFAD3-CCAD3FBA",
+    "replayed_falsification_report_id": "FALS-SPEC-P5-HYP-2B0AA2A6-9BFAD3-CCAD3FBA",
+    "replayed_verdict": "PASSED"
+  },
+  "global_ws5_unlocked": false,
+  "global_ws5_gate_status": "BLOCKED",
+  "active_capabilities_snapshot": [
+    "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+    "RESEARCH_ASSISTANT_RESTRICTED",
+    "SURVIVAL_TRANSPORT_VALIDATED"
+  ],
+  "artifacts": {
+    "evidence_ledger": "artifacts/evidence/evidence_ledger.json",
+    "scientific_memory": "artifacts/scientific_memory/memory_ledger.json",
+    "sample_hypotheses": "artifacts/hypotheses/p5_sample_hypotheses.json"
+  }
+}

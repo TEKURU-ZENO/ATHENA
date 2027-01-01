@@ -1,0 +1,171 @@
+{
+  "spec": {
+    "spec_id": "SPEC-P5-HYP-D5203AC2-F2C323",
+    "hypothesis_id": "P5-HYP-D5203AC2",
+    "title": "Pre-Registered Protocol: Evidence-Grounded LUAD Hypothesis: Does omics improve LUAD survival C-index beyond clinical baselin",
+    "eligible_datasets": [
+      {
+        "dataset_id": "TCGA-CPTAC-LUAD-DISCOVERY",
+        "role": "CALIBRATION_CV",
+        "eligible": true,
+        "consumed_split_locked": false,
+        "patient_overlap_checked": true,
+        "overlapping_patient_count": 0,
+        "license_verified": true,
+        "license_name": "NIH/NCI GDC Open-Access Clinical & cBioPortal CC-BY",
+        "manifest_sha256_verified": true,
+        "manifest_sha256": "a9925603fc5c3c8be88a8c60fa29c6e257b6f93bdeaabf6b34bd5d0bf50e0f46",
+        "sample_size": 507,
+        "event_count": 162,
+        "rejection_reasons": []
+      }
+    ],
+    "consumed_splits_checked": true,
+    "patient_overlap_verified": true,
+    "license_verified": true,
+    "protocol": {
+      "protocol_id": "PROT-P5-HYP-D5203AC2-42",
+      "runner_id": "survival_clinical_vs_omics_bootstrap",
+      "seed": 42,
+      "train_split_rule": "Patient-disjoint 5-fold stratified CV on discovery cohort only.",
+      "calibration_split_rule": "Nested fold-internal calibration; zero leakage from evaluation patients.",
+      "evaluation_split_rule": "Single-read locked evaluation partition; consumed external splits excluded.",
+      "frozen_hyperparameters": {
+        "seed": 42,
+        "bootstrap_resamples": 1000,
+        "runner_id": "survival_clinical_vs_omics_bootstrap"
+      },
+      "max_wall_sec": 120,
+      "requires_gpu": false,
+      "disallowed_operations": [
+        "hyperparameter_tuning_on_evaluation_split",
+        "post_hoc_threshold_relaxation",
+        "silent_missing_modality_imputation"
+      ]
+    },
+    "statistical_plan": {
+      "primary_metrics": [
+        "paired_delta_c_index"
+      ],
+      "secondary_metrics": [
+        "bootstrap_95ci_width",
+        "subgroup_calibration_residual"
+      ],
+      "baselines": [
+        "stage_only_baseline",
+        "clinical_l0_baseline",
+        "null_permutation_control"
+      ],
+      "bootstrap_resamples": 1000,
+      "confidence_level": 0.95,
+      "multiple_testing_correction": "Benjamini-Hochberg FDR",
+      "missing_data_policy": "NO_SILENT_IMPUTATION_EXPLICIT_MISSINGNESS",
+      "power_analysis": "Effective n=162 provides power=0.989 (alpha=0.05) to detect effect>=0.050 at sd=0.150, with expected 95% CI half-width +/-0.0231.",
+      "min_detectable_effect": 0.05,
+      "achieved_power_estimate": 0.9888
+    },
+    "falsification_criteria": [
+      {
+        "criterion_id": "CRIT-GEN-01",
+        "metric_name": "paired_delta_c_index",
+        "comparator": "ge",
+        "threshold": 0.02,
+        "p_value_max": 0.05,
+        "uncertainty_requirement": "95% paired patient-level bootstrap CI",
+        "failure_verdict_rule": "If criterion fails, mark hypothesis FAILED and preserve negative result.",
+        "description": "Paired patient-level C-index improvement >= +0.02 with p <= 0.05 over clinical baseline."
+      }
+    ],
+    "config_sha256": "4dab18fef0527bf81ccb68fe09f1290a07419921dd406bee02d460a441471c1f",
+    "requires_human_approval": false,
+    "human_approval_reasons": [],
+    "preregistration_valid": true,
+    "blocking_reasons": [],
+    "created_at_utc": "2027-01-01T07:24:19Z"
+  },
+  "receipt": {
+    "receipt_id": "RCPT-SPEC-P5-HYP-D5203AC2-F2C323-10B1A334",
+    "session_id": "P5-BUILD-SURV",
+    "agent_name": "ExecutionAgent",
+    "action": "sandboxed_run:survival_clinical_vs_omics_bootstrap",
+    "spec_id": "SPEC-P5-HYP-D5203AC2-F2C323",
+    "code_commit_sha": "e2fff49c023967123a26b75956c6b63f29446976",
+    "dataset_sha256s": {
+      "TCGA-CPTAC-LUAD-DISCOVERY": "a9925603fc5c3c8be88a8c60fa29c6e257b6f93bdeaabf6b34bd5d0bf50e0f46"
+    },
+    "config_sha256": "4dab18fef0527bf81ccb68fe09f1290a07419921dd406bee02d460a441471c1f",
+    "seed": 42,
+    "dependency_fingerprint": {
+      "python": "3.14.3",
+      "platform": "Windows",
+      "numpy": "2.4.2",
+      "scipy": "1.17.1",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.8.0",
+      "pydantic": "2.12.5",
+      "fastapi": "0.136.3",
+      "torch": "2.14.1+cu130",
+      "langgraph": "1.1.4"
+    },
+    "tool_calls": [
+      "deterministic_runner:survival_clinical_vs_omics_bootstrap",
+      "evaluate_capability_gates"
+    ],
+    "capability_checks": [
+      {
+        "active_capabilities": [
+          "LONGITUDINAL_STATE_FORECAST_VALIDATED",
+          "RESEARCH_ASSISTANT_RESTRICTED",
+          "SURVIVAL_TRANSPORT_VALIDATED"
+        ],
+        "global_ws5_unlocked": false
+      }
+    ],
+    "input_sha256": "6c79112ba72ca7066aeb732a6f2eeabc039e4925c7258d47186a7cf50bb52a75",
+    "output_sha256": "10b1a334b5e4a9656928aae309c7b6ff7e54ba72149fc5e0c5fb608514b2614c",
+    "wall_time_sec": 0.3287,
+    "status": "COMPLETED",
+    "created_at_utc": "2027-01-01T07:24:20Z"
+  },
+  "falsification_report": {
+    "report_id": "FALS-SPEC-P5-HYP-D5203AC2-F2C323-10B1A334",
+    "spec_id": "SPEC-P5-HYP-D5203AC2-F2C323",
+    "hypothesis_id": "P5-HYP-D5203AC2",
+    "receipt_id": "RCPT-SPEC-P5-HYP-D5203AC2-F2C323-10B1A334",
+    "verdict": "FAILED",
+    "criterion_outcomes": [
+      {
+        "criterion_id": "CRIT-GEN-01",
+        "metric_name": "paired_delta_c_index",
+        "comparator": "ge",
+        "threshold": 0.02,
+        "observed_value": 0.0085,
+        "ci_low": -0.0078,
+        "ci_high": 0.0258,
+        "p_value": 0.303,
+        "passed": false,
+        "inconclusive": false,
+        "notes": "FAILED (0.0085 vs ge 0.02, p=0.303 vs max 0.05)"
+      }
+    ],
+    "baseline_comparisons": {
+      "stage_only_c_index": 0.6696,
+      "clinical_l0_c_index": 0.6875,
+      "clinical_plus_omics_l3_c_index": 0.6959
+    },
+    "protocol_deviations": [],
+    "unexpected_exploratory_findings": [
+      "Confounder-controlled ablation confirms omics adds no statistically significant C-index or IBS gain over regularized clinical baseline."
+    ],
+    "confirmatory_valid": true,
+    "negative_result_preserved": true,
+    "scientific_review_required": true,
+    "scientific_review_status": "PENDING_HUMAN_REVIEW",
+    "reproducibility_bundle_path": "artifacts/falsification/FALS-SPEC-P5-HYP-D5203AC2-F2C323-10B1A334_bundle.json",
+    "provenance_origins": [
+      "OBSERVED_EXTERNAL",
+      "DERIVED_FROM_OBSERVED"
+    ],
+    "created_at_utc": "2027-01-01T07:24:20Z"
+  }
+}

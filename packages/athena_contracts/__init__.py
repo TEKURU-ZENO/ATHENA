@@ -531,6 +531,427 @@ class ForecastVerificationRecord(BaseModel):
     drift_flag: bool = False
 
 
+# ------------------------------------------------------------------ Phase 5.0 Evidence & Knowledge Intelligence Contracts (P5-001, P5-002)
+
+class EvidenceQualityTier(str, Enum):
+    HIGH = "high"
+    MODERATE = "moderate"
+    EXPLORATORY = "exploratory"
+    UNVERIFIED = "unverified"
+
+
+class EvidenceSourceType(str, Enum):
+    LITERATURE = "literature"
+    ATHENA_ARTIFACT = "athena_artifact"
+    CURATED_DB = "curated_db"
+    COHORT_MANIFEST = "cohort_manifest"
+    HYPOTHESIS_REGISTRY = "hypothesis_registry"
+
+
+class EvidenceSource(BaseModel):
+    """Verified source descriptor for literature, curated DBs, manifests, or ATHENA artifacts (P5-002)."""
+
+    source_id: str
+    source_type: EvidenceSourceType
+    identifier: str  # DOI, PMID, Reactome ID, or relative repo artifact path
+    sha256_or_version: str = ""
+    title: str = ""
+    publication_date: str = ""
+    license: str = ""
+    verified: bool = False
+    verification_note: str = ""
+
+
+class EvidenceRecord(BaseModel):
+    """Unified source-linked scientific evidence record (P5-001)."""
+
+    record_id: str
+    source: EvidenceSource
+    title: str
+    excerpt: str
+    structured_facts: dict[str, Any] = Field(default_factory=dict)
+    provenance_origin: ProvenanceOrigin
+    quality_tier: EvidenceQualityTier = EvidenceQualityTier.EXPLORATORY
+    organism: str = "Homo sapiens"
+    tissue: str = "Lung"
+    disease: str = "LUAD"
+    assay_context: str = "unspecified"
+    entity_tags: list[str] = Field(default_factory=list)
+    retrieved_at_utc: str = ""
+
+
+class EvidenceClaim(BaseModel):
+    """Atomic scientific claim with mandatory evidence traceability and validation status (P5-002)."""
+
+    claim_id: str
+    statement: str
+    claim_type: str  # observed | derived | mechanistic_hypothesis | negative_finding | unsupported
+    supporting_record_ids: list[str] = Field(default_factory=list)
+    contradicting_record_ids: list[str] = Field(default_factory=list)
+    provenance_origin: ProvenanceOrigin
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    quality_tier: EvidenceQualityTier = EvidenceQualityTier.UNVERIFIED
+    uncertainty: str = ""
+    limitations: list[str] = Field(default_factory=list)
+    validation_status: str = "UNSUPPORTED_REFUSED"  # VERIFIED_SUPPORTED | CONFLICTED | QUALIFIED_EXPLORATORY | UNSUPPORTED_REFUSED
+
+
+class EvidenceRelationship(BaseModel):
+    """Typed semantic link between scientific claims (P5-002)."""
+
+    source_claim_id: str
+    target_claim_id: str
+    relation: str  # supports | contradicts | refines | supersedes
+    rationale: str = ""
+
+
+class EvidenceConflict(BaseModel):
+    """Explicit record of contradictory evidence across cohorts, methods, or studies (P5-002, P5-008)."""
+
+    conflict_id: str
+    claim_a_id: str
+    claim_b_id: str
+    conflict_type: str  # effect_direction | cohort_discrepancy | method_disagreement | power_mismatch
+    description: str
+    resolution_status: str = "OPEN"  # OPEN | RESOLVED
+    distinguishing_experiment_hint: str = ""
+    evidence_record_ids: list[str] = Field(default_factory=list)
+
+
+# ------------------------------------------------------------------ Phase 5.1 Hypothesis Generation & Scientific Criticism Contracts (P5-101..P5-107)
+
+class ResearchQuestion(BaseModel):
+    """Traceable scientific question triggering hypothesis generation (P5-101)."""
+
+    question_id: str
+    prompt: str
+    biological_scope: str = "LUAD"
+    trigger_source: str = "researcher"  # researcher | model_residual | failed_experiment | evidence_conflict
+    parent_hypothesis_ids: list[str] = Field(default_factory=list)
+    trigger_artifact_ids: list[str] = Field(default_factory=list)
+    created_at_utc: str = ""
+
+
+class MechanisticExplanation(BaseModel):
+    """Primary mechanistic explanation linked to KG and evidence records (P5-103)."""
+
+    explanation_id: str
+    mechanism_text: str
+    pathway_or_feature_entities: list[str] = Field(default_factory=list)
+    supporting_evidence_ids: list[str] = Field(default_factory=list)
+    kg_edge_ids: list[str] = Field(default_factory=list)
+    biological_plausibility_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    plausibility_rationale: str = ""
+
+
+class AlternativeExplanation(BaseModel):
+    """Competing biological or explicit confounder explanation (P5-104, P5-115, P5-116)."""
+
+    explanation_id: str
+    mechanism_text: str
+    pathway_or_feature_entities: list[str] = Field(default_factory=list)
+    supporting_evidence_ids: list[str] = Field(default_factory=list)
+    confounder_type: str  # stage | cohort_batch | assay_artifact | harmonization_leak | biological_alternative
+
+
+class PredictedObservation(BaseModel):
+    """Testable quantitative observation predicted by a hypothesis (P5-105)."""
+
+    prediction_id: str
+    observable: str
+    expected_direction: str  # increase | decrease | calibration_unity | non_inferior | separation
+    metric_name: str
+    expected_effect_size: str = ""
+    cohort_or_context: str = ""
+    distinguishes_from_alternatives: str = ""
+
+
+class FalsificationCriterion(BaseModel):
+    """Pre-committed falsification rule required before experiment registration (P5-106)."""
+
+    criterion_id: str
+    metric_name: str
+    comparator: str  # gt | ge | lt | le | eq | ci_contains_one | abs_le
+    threshold: float
+    p_value_max: float | None = None
+    uncertainty_requirement: str = "95% paired patient-level bootstrap CI"
+    failure_verdict_rule: str = "If criterion fails, mark hypothesis FAILED and preserve negative result."
+    description: str = ""
+
+
+class RequiredEvidence(BaseModel):
+    """Minimum evidence and governance prerequisites required to test a hypothesis (P5-107)."""
+
+    requirement_id: str
+    required_dataset_role: str
+    min_sample_or_events: int = Field(default=30, ge=1)
+    required_modalities: list[str] = Field(default_factory=list)
+    required_capability_gates: list[str] = Field(default_factory=list)
+    notes: str = ""
+
+
+class ScientificHypothesis(BaseModel):
+    """Falsifiable, confounder-checked Phase 5 scientific hypothesis (P5-102)."""
+
+    hypothesis_id: str
+    question_id: str
+    title: str
+    statement: str
+    trigger_source: str = "researcher"
+    primary_mechanism: MechanisticExplanation
+    alternatives: list[AlternativeExplanation] = Field(default_factory=list)
+    predictions: list[PredictedObservation] = Field(default_factory=list)
+    falsification_criteria: list[FalsificationCriterion] = Field(default_factory=list)
+    required_evidence: list[RequiredEvidence] = Field(default_factory=list)
+    duplicate_similarity_max: float = Field(default=0.0, ge=0.0, le=1.0)
+    most_similar_hypothesis_id: str = ""
+    duplicate_blocked: bool = False
+    distinguishing_novelty_note: str = ""
+    feasibility_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    info_gain_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    provenance_origins: list[ProvenanceOrigin] = Field(default_factory=list)
+    status: str = "PROPOSED"  # PROPOSED | READY_FOR_DESIGN | BLOCKED_DUPLICATE | BLOCKED_UNFALSIFIABLE
+    registration_blocked_reasons: list[str] = Field(default_factory=list)
+    created_at_utc: str = ""
+
+
+# ------------------------------------------------------------------ Phase 5.2 Experiment Design & Registration Contracts (P5-201..P5-204)
+
+class DatasetEligibility(BaseModel):
+    """Automated feasibility, overlap, license, SHA-256, and consumed-split audit for one dataset (P5-202)."""
+
+    dataset_id: str
+    role: str
+    eligible: bool
+    consumed_split_locked: bool = False
+    patient_overlap_checked: bool = False
+    overlapping_patient_count: int = 0
+    license_verified: bool = False
+    license_name: str = ""
+    manifest_sha256_verified: bool = False
+    manifest_sha256: str = ""
+    sample_size: int = 0
+    event_count: int | None = None
+    rejection_reasons: list[str] = Field(default_factory=list)
+
+
+class StatisticalAnalysisPlan(BaseModel):
+    """Pre-registered metrics, baselines, uncertainty, missing-data policy, and power estimate (P5-204)."""
+
+    primary_metrics: list[str] = Field(default_factory=list)
+    secondary_metrics: list[str] = Field(default_factory=list)
+    baselines: list[str] = Field(default_factory=list)
+    bootstrap_resamples: int = Field(default=1000, ge=100)
+    confidence_level: float = Field(default=0.95, gt=0.5, lt=1.0)
+    multiple_testing_correction: str = "Benjamini-Hochberg FDR"
+    missing_data_policy: str = "NO_SILENT_IMPUTATION_EXPLICIT_MISSINGNESS"
+    power_analysis: str = ""
+    min_detectable_effect: float = 0.05
+    achieved_power_estimate: float = Field(default=0.80, ge=0.0, le=1.0)
+
+
+class ExperimentProtocol(BaseModel):
+    """Locked execution protocol, split boundaries, seed, and safety constraints (P5-203)."""
+
+    protocol_id: str
+    runner_id: str
+    seed: int = 42
+    train_split_rule: str
+    calibration_split_rule: str
+    evaluation_split_rule: str
+    frozen_hyperparameters: dict[str, Any] = Field(default_factory=dict)
+    max_wall_sec: int = Field(default=120, ge=5, le=3600)
+    requires_gpu: bool = False
+    disallowed_operations: list[str] = Field(
+        default_factory=lambda: [
+            "hyperparameter_tuning_on_evaluation_split",
+            "post_hoc_threshold_relaxation",
+            "silent_missing_modality_imputation",
+        ]
+    )
+
+
+class ExperimentSpecification(BaseModel):
+    """Frozen, pre-registered Phase 5 experiment specification with canonical config SHA-256 (P5-201)."""
+
+    spec_id: str
+    hypothesis_id: str
+    title: str
+    eligible_datasets: list[DatasetEligibility] = Field(default_factory=list)
+    consumed_splits_checked: bool = False
+    patient_overlap_verified: bool = False
+    license_verified: bool = False
+    protocol: ExperimentProtocol
+    statistical_plan: StatisticalAnalysisPlan
+    falsification_criteria: list[FalsificationCriterion] = Field(default_factory=list)
+    config_sha256: str = ""
+    requires_human_approval: bool = False
+    human_approval_reasons: list[str] = Field(default_factory=list)
+    preregistration_valid: bool = False
+    blocking_reasons: list[str] = Field(default_factory=list)
+    created_at_utc: str = ""
+
+
+# ------------------------------------------------------------------ Phase 5.3 Multi-Agent Orchestration Contracts (P5-301..P5-305)
+
+class PermissionMode(str, Enum):
+    READ_ONLY_EXPLORATION = "READ_ONLY_EXPLORATION"
+    HYPOTHESIS_PROPOSAL = "HYPOTHESIS_PROPOSAL"
+    EXPERIMENT_DESIGN = "EXPERIMENT_DESIGN"
+    HUMAN_APPROVED_EXECUTION = "HUMAN_APPROVED_EXECUTION"
+
+
+class AgentProposal(BaseModel):
+    """Typed proposal emitted by a bounded specialist agent; agents never mutate core state directly (P5-303)."""
+
+    proposal_id: str
+    agent_name: str
+    proposal_type: str
+    payload: dict[str, Any] = Field(default_factory=dict)
+    supporting_evidence_ids: list[str] = Field(default_factory=list)
+    capability_warnings: list[str] = Field(default_factory=list)
+    provenance_origins: list[ProvenanceOrigin] = Field(default_factory=list)
+    created_at_utc: str = ""
+
+
+class HumanApprovalRecord(BaseModel):
+    """Explicit human approval or rejection checkpoint record (P5-216, P5-311)."""
+
+    approval_id: str
+    session_id: str
+    spec_id: str
+    approver_id: str
+    decision: str  # APPROVED | REJECTED
+    rationale: str = ""
+    scope: str = "single_registered_execution"
+    approved_at_utc: str = ""
+
+
+class AgentExecutionReceipt(BaseModel):
+    """Immutable cryptographic receipt for deterministic execution and replay (P5-304, P5-402..P5-405)."""
+
+    receipt_id: str
+    session_id: str
+    agent_name: str
+    action: str
+    spec_id: str = ""
+    code_commit_sha: str = "unknown"
+    dataset_sha256s: dict[str, str] = Field(default_factory=dict)
+    config_sha256: str = ""
+    seed: int = 42
+    dependency_fingerprint: dict[str, str] = Field(default_factory=dict)
+    tool_calls: list[str] = Field(default_factory=list)
+    capability_checks: list[dict[str, Any]] = Field(default_factory=list)
+    input_sha256: str = ""
+    output_sha256: str = ""
+    wall_time_sec: float = 0.0
+    status: str = "COMPLETED"  # COMPLETED | BLOCKED | FAILED | AWAITING_APPROVAL
+    created_at_utc: str = ""
+
+
+class ResearchSessionState(BaseModel):
+    """Persistent state of an orchestrated Phase 5 multi-agent research session (P5-302)."""
+
+    session_id: str
+    question: ResearchQuestion
+    permission_mode: PermissionMode = PermissionMode.READ_ONLY_EXPLORATION
+    step_index: int = 0
+    status: str = "INITIALIZED"  # INITIALIZED | AWAITING_HUMAN_APPROVAL | COMPLETED | REJECTED | BLOCKED
+    evidence_ids: list[str] = Field(default_factory=list)
+    conflict_ids: list[str] = Field(default_factory=list)
+    proposals: list[AgentProposal] = Field(default_factory=list)
+    selected_hypothesis: ScientificHypothesis | None = None
+    experiment_spec: ExperimentSpecification | None = None
+    approvals: list[HumanApprovalRecord] = Field(default_factory=list)
+    receipts: list[AgentExecutionReceipt] = Field(default_factory=list)
+    falsification_report_id: str = ""
+    memory_record_id: str = ""
+    disagreements: list[dict[str, Any]] = Field(default_factory=list)
+    audit_log: list[dict[str, Any]] = Field(default_factory=list)
+    budget_used: dict[str, float] = Field(default_factory=lambda: {"steps": 0.0, "wall_sec": 0.0, "proposals": 0.0})
+    budget_limits: dict[str, float] = Field(default_factory=lambda: {"max_steps": 30.0, "max_wall_sec": 180.0, "max_proposals": 25.0})
+    replay_seed: int = 42
+    created_at_utc: str = ""
+    updated_at_utc: str = ""
+
+
+# ------------------------------------------------------------------ Phase 5.4 Falsification Engine Contracts (P5-406..P5-415)
+
+class CriterionOutcome(BaseModel):
+    """Observed evaluation outcome for a single pre-registered FalsificationCriterion."""
+
+    criterion_id: str
+    metric_name: str
+    comparator: str
+    threshold: float
+    observed_value: float | None = None
+    ci_low: float | None = None
+    ci_high: float | None = None
+    p_value: float | None = None
+    passed: bool = False
+    inconclusive: bool = False
+    notes: str = ""
+
+
+class ProtocolDeviation(BaseModel):
+    """Detected deviation from a frozen ExperimentSpecification (P5-412)."""
+
+    deviation_id: str
+    severity: str  # CRITICAL | WARNING
+    field: str
+    expected: str
+    observed: str
+    invalidates_confirmatory: bool = True
+    description: str = ""
+
+
+class FalsificationReport(BaseModel):
+    """Audited falsification report separating confirmatory outcomes from exploratory findings (P5-409..P5-415)."""
+
+    report_id: str
+    spec_id: str
+    hypothesis_id: str
+    receipt_id: str
+    verdict: str  # PASSED | FAILED | INCONCLUSIVE
+    criterion_outcomes: list[CriterionOutcome] = Field(default_factory=list)
+    baseline_comparisons: dict[str, Any] = Field(default_factory=dict)
+    protocol_deviations: list[ProtocolDeviation] = Field(default_factory=list)
+    unexpected_exploratory_findings: list[str] = Field(default_factory=list)
+    confirmatory_valid: bool = True
+    negative_result_preserved: bool = True
+    scientific_review_required: bool = True
+    scientific_review_status: str = "PENDING_HUMAN_REVIEW"
+    reproducibility_bundle_path: str = ""
+    provenance_origins: list[ProvenanceOrigin] = Field(default_factory=list)
+    created_at_utc: str = ""
+
+
+# ------------------------------------------------------------------ Phase 5.5 Scientific Memory Contracts (P5-501..P5-512)
+
+class ScientificMemoryRecord(BaseModel):
+    """Hash-chained immutable record preserving positive, negative, and superseded scientific memory (P5-501)."""
+
+    memory_id: str
+    hypothesis_id: str
+    question_id: str = ""
+    lineage_parent_ids: list[str] = Field(default_factory=list)
+    supersedes_memory_ids: list[str] = Field(default_factory=list)
+    experiment_spec_id: str = ""
+    receipt_id: str = ""
+    falsification_report_id: str = ""
+    verdict: str  # PASSED | FAILED | INCONCLUSIVE | BLOCKED | SUPERSEDED
+    consumed_datasets: list[str] = Field(default_factory=list)
+    failed_architecture_or_method: str = ""
+    failure_diagnosis: str = ""
+    identified_confounders: list[str] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+    key_metrics: dict[str, Any] = Field(default_factory=dict)
+    provenance_origins: list[ProvenanceOrigin] = Field(default_factory=list)
+    prev_hash: str = ""
+    entry_hash: str = ""
+    created_at_utc: str = ""
+
+
 def to_jsonable(obj: Any) -> Any:
     if isinstance(obj, BaseModel):
         return obj.model_dump(mode="json")

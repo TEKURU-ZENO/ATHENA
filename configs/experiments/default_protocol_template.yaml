@@ -1,0 +1,20 @@
+# ATHENA Phase 5.2 Frozen Experiment Protocol Template (P5-203)
+protocol_template_version: "5.2.0"
+default_missing_data_policy: "NO_SILENT_IMPUTATION_EXPLICIT_MISSINGNESS"
+default_confidence_level: 0.95
+default_bootstrap_resamples: 1000
+default_multiple_testing_correction: "Benjamini-Hochberg FDR"
+consumed_test_splits_locked:
+  - PANNUKE-FOLD3
+  - ONCOSG-LUAD
+  - MSKCC-LUAD
+  - MONUSAC-2020-TEST
+  - UNTOUCHED-LUAD-EXTERNAL-2023::S_eval
+mandatory_disallowed_operations:
+  - hyperparameter_tuning_on_evaluation_split
+  - post_hoc_threshold_relaxation
+  - silent_missing_modality_imputation
+human_approval_required_triggers:
+  - new_external_dataset_ingestion
+  - gpu_or_long_running_training
+  - untouched_external_holdout_access

@@ -1,0 +1,804 @@
+{
+  "schema_version": "5.5.0",
+  "integrity": {
+    "total_records": 25,
+    "negative_results_count": 11,
+    "passed_results_count": 10,
+    "inconclusive_or_blocked_count": 4,
+    "hash_chain_valid": true,
+    "broken_indices": [],
+    "head_hash": "5af7ff75d5768350a8a942c5eeb5c70278060c0488f2f2cf73c09f712c4bcddd"
+  },
+  "records": [
+    {
+      "memory_id": "MEM-HIST-BASELINE-V2.4",
+      "hypothesis_id": "BASELINE-V2.4",
+      "question_id": "HIST-BASELINE",
+      "lineage_parent_ids": [],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-BASELINE-V2.4",
+      "receipt_id": "HIST-RCPT-BASELINE-V2.4",
+      "falsification_report_id": "HIST-FALS-BASELINE-V2.4",
+      "verdict": "PASSED",
+      "consumed_datasets": [
+        "TCGA-LUAD",
+        "CPTAC-LUAD",
+        "ONCOSG-LUAD",
+        "MSKCC-LUAD"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "Frozen reference baseline establishing clinical CoxRidge, confounder-controlled IBS ablations, external transfer baselines, MoNuSeg PQ/AJI, and finite-horizon CQL benchmarks.",
+      "identified_confounders": [],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED",
+        "PRIOR_HEURISTIC",
+        "SIMULATED_MECHANISTIC",
+        "SIMULATOR_TRAINED"
+      ],
+      "prev_hash": "GENESIS",
+      "entry_hash": "e2983e96b4750a03cd4ae6e0fca9373d27f4153e91d5a4004fbdcc733251704c",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H1.1",
+      "hypothesis_id": "H1.1",
+      "question_id": "HIST-WS1",
+      "lineage_parent_ids": [],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H1.1",
+      "receipt_id": "HIST-RCPT-H1.1",
+      "falsification_report_id": "HIST-FALS-H1.1",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "TCGA-LUAD-WSI-224"
+      ],
+      "failed_architecture_or_method": "Classical Macenko/Vahadane stain normalization for cross-stain survival transfer",
+      "failure_diagnosis": "Failed pre-registered cross-stain survival transfer threshold (C-index >= 0.60 or delta >= 0.05).",
+      "identified_confounders": [
+        "tissue_preparation_DX_BS_TS",
+        "scanner_magnification_uncalibrated_mpp"
+      ],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "e2983e96b4750a03cd4ae6e0fca9373d27f4153e91d5a4004fbdcc733251704c",
+      "entry_hash": "09b2fa5167ec269ab7cc4889a5cb1fc26372782c4712cb2a1e081d01c2048fc6",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H1.2",
+      "hypothesis_id": "H1.2",
+      "question_id": "HIST-WS1",
+      "lineage_parent_ids": [],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H1.2",
+      "receipt_id": "HIST-RCPT-H1.2",
+      "falsification_report_id": "HIST-FALS-H1.2",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "PANNUKE-FOLD3"
+      ],
+      "failed_architecture_or_method": "TinyNucleiUNet multi-class PanNuke phenotyping",
+      "failure_diagnosis": "Locked PanNuke Fold3 mPQ=0.4117 missed target; cross-tile spatial reliability failed.",
+      "identified_confounders": [
+        "instance_separation_oversegmentation",
+        "dead_class_rarity"
+      ],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "09b2fa5167ec269ab7cc4889a5cb1fc26372782c4712cb2a1e081d01c2048fc6",
+      "entry_hash": "2ff2eabe80529dc73abb7a6b2fb463d6fbb1aa74f3904f25f4be37026548de36",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H1.3",
+      "hypothesis_id": "H1.3",
+      "question_id": "HIST-WS1",
+      "lineage_parent_ids": [
+        "H1.2"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H1.3",
+      "receipt_id": "HIST-RCPT-H1.3",
+      "falsification_report_id": "HIST-FALS-H1.3",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "PANNUKE-FOLD3"
+      ],
+      "failed_architecture_or_method": "Expanded-data TinyNucleiUNet (+86% patches)",
+      "failure_diagnosis": "Data scaling plateau: Fold3 mPQ=0.4112 vs H1.2 0.4117; bottleneck is architecture/Dead-class not sample count.",
+      "identified_confounders": [
+        "instance_separation_bottleneck",
+        "dead_class_imbalance"
+      ],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "2ff2eabe80529dc73abb7a6b2fb463d6fbb1aa74f3904f25f4be37026548de36",
+      "entry_hash": "e2278d6d0501997d5a785f11d55e171dbea2dfe1a8e8e25c71852029c1509198",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H1.4",
+      "hypothesis_id": "H1.4",
+      "question_id": "HIST-WS1",
+      "lineage_parent_ids": [
+        "H1.1"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H1.4",
+      "receipt_id": "HIST-RCPT-H1.4",
+      "falsification_report_id": "HIST-FALS-H1.4",
+      "verdict": "BLOCKED",
+      "consumed_datasets": [
+        "TCGA-LUAD-WSI-DENSE",
+        "IMAGENET-1K-PRETRAIN"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "Nuclear phenotype descriptors produced by a learned segmentation-classification model are invariant to slide acquisition domain and to stain perturbation, to a degree the Phase 2 h",
+      "identified_confounders": [],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "e2278d6d0501997d5a785f11d55e171dbea2dfe1a8e8e25c71852029c1509198",
+      "entry_hash": "042ee69dcae1bc7197967b8b1b600ebd6a4aef1ef3bea166615d38df31e45eb1",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H2.1",
+      "hypothesis_id": "H2.1",
+      "question_id": "HIST-WS2",
+      "lineage_parent_ids": [],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H2.1",
+      "receipt_id": "HIST-RCPT-H2.1",
+      "falsification_report_id": "HIST-FALS-H2.1",
+      "verdict": "BLOCKED",
+      "consumed_datasets": [
+        "GDC-LONGITUDINAL-AUDIT"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "Calibrating the Lotka-Volterra + PK/PD ODE against empirical serial tumor-burden scans outperforms persistence and log-linear forecast baselines out-of-sample with calibrated confo",
+      "identified_confounders": [],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "INFERRED_MECHANISTIC",
+        "SIMULATED_MECHANISTIC"
+      ],
+      "prev_hash": "042ee69dcae1bc7197967b8b1b600ebd6a4aef1ef3bea166615d38df31e45eb1",
+      "entry_hash": "51884ec93c89e80b941199819c03817b51b0e8da59dabd6de524c9dfc6d921d8",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H2.2",
+      "hypothesis_id": "H2.2",
+      "question_id": "HIST-WS2",
+      "lineage_parent_ids": [],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H2.2",
+      "receipt_id": "HIST-RCPT-H2.2",
+      "falsification_report_id": "HIST-FALS-H2.2",
+      "verdict": "PASSED",
+      "consumed_datasets": [
+        "GDC-LONGITUDINAL-AUDIT"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "Separating structural identifiability, practical FIM/profile identifiability, and posterior uncertainty prevents non-identifiable mechanistic parameters from being emitted as biolo",
+      "identified_confounders": [],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "PRIOR_HEURISTIC",
+        "INFERRED_MECHANISTIC",
+        "SIMULATED_MECHANISTIC"
+      ],
+      "prev_hash": "51884ec93c89e80b941199819c03817b51b0e8da59dabd6de524c9dfc6d921d8",
+      "entry_hash": "bb25962236d336196ee540f03fc667feb0e91aa46c6df7fc178198c49f643c8b",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H2.3",
+      "hypothesis_id": "H2.3",
+      "question_id": "HIST-WS2",
+      "lineage_parent_ids": [
+        "H2.1"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H2.3",
+      "receipt_id": "HIST-RCPT-H2.3",
+      "falsification_report_id": "HIST-FALS-H2.3",
+      "verdict": "PASSED",
+      "consumed_datasets": [
+        "GDC-LONGITUDINAL-FOLLOWUPS",
+        "GDC-LONGITUDINAL-HELDOUT"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "Patient disease-response trajectories observed in GDC follow-up records support a calibrated multi-state transition model whose held-out next-state forecasts beat a persistence bas",
+      "identified_confounders": [],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "bb25962236d336196ee540f03fc667feb0e91aa46c6df7fc178198c49f643c8b",
+      "entry_hash": "500bd5f99cfcfb5adc69bc6e1785fc7ed10cc95e63aa08ac6d1ed5abd4877e7e",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H3.1",
+      "hypothesis_id": "H3.1",
+      "question_id": "HIST-WS3",
+      "lineage_parent_ids": [],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H3.1",
+      "receipt_id": "HIST-RCPT-H3.1",
+      "falsification_report_id": "HIST-FALS-H3.1",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "TCGA-LUAD",
+        "CPTAC-LUAD",
+        "ONCOSG-LUAD",
+        "MSKCC-LUAD"
+      ],
+      "failed_architecture_or_method": "Baseline-Hazard Transportability Across External Prevalence Shifts",
+      "failure_diagnosis": "Pre-specified target baseline-hazard adaptation resolves external event-rate miscalibration (achieving IBS < KM null) without target outcome leakage between calibration and evaluat",
+      "identified_confounders": [],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "500bd5f99cfcfb5adc69bc6e1785fc7ed10cc95e63aa08ac6d1ed5abd4877e7e",
+      "entry_hash": "96acee4f4ecf18e3c379eb60221b15ab2fe557e79f42761d4ba3693e65599948",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H3.2",
+      "hypothesis_id": "H3.2",
+      "question_id": "HIST-WS3",
+      "lineage_parent_ids": [],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H3.2",
+      "receipt_id": "HIST-RCPT-H3.2",
+      "falsification_report_id": "HIST-FALS-H3.2",
+      "verdict": "BLOCKED",
+      "consumed_datasets": [
+        "TCGA-LUAD",
+        "CPTAC-LUAD",
+        "ONCOSG-LUAD",
+        "MSKCC-LUAD"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "Continuous molecular pathway signatures and biological WSI compartment features improve survival discrimination beyond clinical-only meta-Cox across internal CV and at least one un",
+      "identified_confounders": [],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "96acee4f4ecf18e3c379eb60221b15ab2fe557e79f42761d4ba3693e65599948",
+      "entry_hash": "6ec9f0a5efd2a72ceb3b5233e91e4ac8a22580d599b99010eac1bba61fb841e4",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H3.3",
+      "hypothesis_id": "H3.3",
+      "question_id": "HIST-WS3",
+      "lineage_parent_ids": [
+        "H3.1"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H3.3",
+      "receipt_id": "HIST-RCPT-H3.3",
+      "falsification_report_id": "HIST-FALS-H3.3",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "ONCOSG-LUAD",
+        "MSKCC-LUAD"
+      ],
+      "failed_architecture_or_method": "Unshrunk baseline-hazard external survival transport",
+      "failure_diagnosis": "OncoSG van Houwelingen calibration slope CI [1.284, 2.976] excluded 1.0 despite IBS reduction.",
+      "identified_confounders": [
+        "cohort_baseline_event_rate_shift",
+        "small_target_slope_variance"
+      ],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "6ec9f0a5efd2a72ceb3b5233e91e4ac8a22580d599b99010eac1bba61fb841e4",
+      "entry_hash": "789e2d197c7e26904af3ee1c4436b558de6d7123c810e2ac3647559b4ef5f31d",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H4.1",
+      "hypothesis_id": "H4.1",
+      "question_id": "HIST-WS4",
+      "lineage_parent_ids": [],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H4.1",
+      "receipt_id": "HIST-RCPT-H4.1",
+      "falsification_report_id": "HIST-FALS-H4.1",
+      "verdict": "PASSED",
+      "consumed_datasets": [
+        "LV-PKPD-SIMULATOR"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "Explicit causal DAG overlap diagnostics and marginal sensitivity tipping points Gamma* bound counterfactual treatment-effect claims against unmeasured confounding.",
+      "identified_confounders": [],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "PRIOR_HEURISTIC",
+        "INFERRED_MECHANISTIC",
+        "SIMULATED_MECHANISTIC"
+      ],
+      "prev_hash": "789e2d197c7e26904af3ee1c4436b558de6d7123c810e2ac3647559b4ef5f31d",
+      "entry_hash": "d5cb53a26f7e2bffa5463efac8473965bb9bb5a0a7c7e238713ca2afb75fd8db",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H4.2",
+      "hypothesis_id": "H4.2",
+      "question_id": "HIST-WS4",
+      "lineage_parent_ids": [],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H4.2",
+      "receipt_id": "HIST-RCPT-H4.2",
+      "falsification_report_id": "HIST-FALS-H4.2",
+      "verdict": "PASSED",
+      "consumed_datasets": [
+        "LV-PKPD-SIMULATOR"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "Support-aware policy regularization and ESS-gated off-policy evaluation reduce cross-seed offline RL action disagreement below 0.25 on well-supported states while abstaining on uns",
+      "identified_confounders": [],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC",
+        "SIMULATOR_TRAINED"
+      ],
+      "prev_hash": "d5cb53a26f7e2bffa5463efac8473965bb9bb5a0a7c7e238713ca2afb75fd8db",
+      "entry_hash": "03d3f6ab2e83775a94d3264ec9e76c6c039448b97d0aef882664b720983e637c",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H4.3",
+      "hypothesis_id": "H4.3",
+      "question_id": "HIST-WS4",
+      "lineage_parent_ids": [
+        "H4.2"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H4.3",
+      "receipt_id": "HIST-RCPT-H4.3",
+      "falsification_report_id": "HIST-FALS-H4.3",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "SIMULATOR-TRAJECTORIES"
+      ],
+      "failed_architecture_or_method": "CQL offline RL policy across stability/return/abstention triad",
+      "failure_diagnosis": "0/6 settings passed all 3 criteria; stability collapsed toward degenerate MTD policy with negative return margin (-5.42).",
+      "identified_confounders": [
+        "simulator_reward_degeneracy",
+        "prior_assumption_sensitivity"
+      ],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC",
+        "SIMULATOR_TRAINED"
+      ],
+      "prev_hash": "03d3f6ab2e83775a94d3264ec9e76c6c039448b97d0aef882664b720983e637c",
+      "entry_hash": "bcd8fe7c2f4c4281cc2655af93f77d4e6827c0dbb047cf4819ac0c4b9b3b9876",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-H5.1",
+      "hypothesis_id": "H5.1",
+      "question_id": "HIST-WS5",
+      "lineage_parent_ids": [],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-H5.1",
+      "receipt_id": "HIST-RCPT-H5.1",
+      "falsification_report_id": "HIST-FALS-H5.1",
+      "verdict": "BLOCKED",
+      "consumed_datasets": [
+        "TCGA-LUAD"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "Once WS1-WS4 gates pass, automated scientific intelligence traces 100% of generated biological hypotheses and explanations to verified dataset hashes and statistical test records.",
+      "identified_confounders": [],
+      "limitations": [],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED",
+        "INFERRED_MECHANISTIC"
+      ],
+      "prev_hash": "bcd8fe7c2f4c4281cc2655af93f77d4e6827c0dbb047cf4819ac0c4b9b3b9876",
+      "entry_hash": "ef1ccfdfb26572893ac2ad6b61f7efb0c6ece622d397d893559cb1b6be49964a",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-P4-H1.1",
+      "hypothesis_id": "P4-H1.1",
+      "question_id": "HIST-WS-BIO",
+      "lineage_parent_ids": [
+        "H1.2",
+        "H1.3"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-P4-H1.1",
+      "receipt_id": "HIST-RCPT-P4-H1.1",
+      "falsification_report_id": "HIST-FALS-P4-H1.1",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "MONUSAC-2020-TEST",
+        "PANNUKE-FOLD3"
+      ],
+      "failed_architecture_or_method": "HoVerPhenotypeNet multi-class pathology on untouched MoNuSAC-2020-TEST",
+      "failure_diagnosis": "Improved over H1.3 (+0.0293 mPQ, p=0.025) but missed pre-registered >+0.03 margin and ECE<=0.05 (ECE=0.1504).",
+      "identified_confounders": [
+        "cross_organ_domain_shift",
+        "instance_vs_phenotype_coupling"
+      ],
+      "limitations": [
+        "If paired patient-level delta mPQ on MONUSAC-2020-TEST does not exceed +0.03 at p < 0.05, P4-H1.1 closes as FAILED and PATHOLOGY_PHENOTYPING_VALIDATED remains LOCKED_SCIENTIFIC_FAILURE."
+      ],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "ef1ccfdfb26572893ac2ad6b61f7efb0c6ece622d397d893559cb1b6be49964a",
+      "entry_hash": "5fef79e8052f163736b485b45c8165087e66e4c6ad5c04a82b6d7b39645312a4",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-P4-H1.2",
+      "hypothesis_id": "P4-H1.2",
+      "question_id": "HIST-WS-BIO",
+      "lineage_parent_ids": [
+        "H1.3",
+        "P4-H1.1"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-P4-H1.2",
+      "receipt_id": "HIST-RCPT-P4-H1.2",
+      "falsification_report_id": "HIST-FALS-P4-H1.2",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "MONUSAC-2020-TEST"
+      ],
+      "failed_architecture_or_method": "SlideGraph spatial descriptors from HoVerPhenotypeNet predictions",
+      "failure_diagnosis": "Mean predicted-vs-GT SlideGraph correlation r=0.3191 << 0.60 target; MPP remains uncalibrated PIXEL_SPACE_ONLY.",
+      "identified_confounders": [
+        "uncalibrated_mpp_pixel_space",
+        "upstream_phenotype_error_propagation"
+      ],
+      "limitations": [
+        "If spatial graph correlations fall below 0.60 or uncalibrated physical units leak, P4-H1.2 closes as FAILED and SPATIAL_REPRESENTATION_VALIDATED stays LOCKED_SCIENTIFIC_FAILURE."
+      ],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "5fef79e8052f163736b485b45c8165087e66e4c6ad5c04a82b6d7b39645312a4",
+      "entry_hash": "8d13b068c9d0417119692124a3144aab98b92267e1d1b0b97d992e5e6b42974b",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-P4-H2.1",
+      "hypothesis_id": "P4-H2.1",
+      "question_id": "HIST-WS-LONG",
+      "lineage_parent_ids": [
+        "H2.3"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-P4-H2.1",
+      "receipt_id": "HIST-RCPT-P4-H2.1",
+      "falsification_report_id": "HIST-FALS-P4-H2.1",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "GDC-LONGITUDINAL-FOLLOWUPS"
+      ],
+      "failed_architecture_or_method": "Covariate-conditioned / semi-Markov generalized longitudinal transition models",
+      "failure_diagnosis": "NLL 0.9133 vs H2.3 0.9231 (paired p=0.334); complexity did not beat homogeneous H2.3 CTMC.",
+      "identified_confounders": [
+        "sparse_categorical_followups",
+        "stage_baseline_dominance"
+      ],
+      "limitations": [
+        "If no generalized estimator achieves statistically significant paired NLL reduction over H2.3 (p < 0.05) with conformal coverage error <= 0.05, P4-H2.1 closes as FAILED and the homogeneous H2.3 CTMC remains the active LONGITUDINAL_STATE_FORECAST_VALIDATED baseline."
+      ],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "8d13b068c9d0417119692124a3144aab98b92267e1d1b0b97d992e5e6b42974b",
+      "entry_hash": "0b66aa3636f1e39814dcd335dcb10301ce14ececd1c078b191757d7397320623",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-P4-H2.2",
+      "hypothesis_id": "P4-H2.2",
+      "question_id": "HIST-WS-LONG",
+      "lineage_parent_ids": [
+        "H2.1",
+        "H2.2"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-P4-H2.2",
+      "receipt_id": "HIST-RCPT-P4-H2.2",
+      "falsification_report_id": "HIST-FALS-P4-H2.2",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "TCIA-NBIA-LUNG-AUDIT"
+      ],
+      "failed_architecture_or_method": "Reduced 2-parameter ODE identifiability & TCIA NBIA longitudinal data audit",
+      "failure_diagnosis": "Quarterly dosing aliasing leaves 1/2 identifiable; 0/6 public TCIA lung collections link RECIST diameters with dosing schedules.",
+      "identified_confounders": [
+        "data_unavailability_missing_recist_dosing",
+        "treatment_schedule_aliasing"
+      ],
+      "limitations": [
+        "If reduced ODEs achieve schedule identifiability but no publicly admissible quantitative cohort contains serial lesion measurements + dosing dates, P4-H2.2 reports schedule identifiability as a SIMULATED_MECHANISTIC design bound while keeping MECHANISTIC_INFERENCE_VALIDATED strictly UNAVAILABLE_MISSING_DATA."
+      ],
+      "key_metrics": {},
+      "provenance_origins": [
+        "SIMULATED_MECHANISTIC",
+        "OBSERVED_EXTERNAL"
+      ],
+      "prev_hash": "0b66aa3636f1e39814dcd335dcb10301ce14ececd1c078b191757d7397320623",
+      "entry_hash": "9942c57b05cfbee48839f633a7945c3522c21a1aeba5b45d95f343c8de2c5f3b",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-P4-H3.1",
+      "hypothesis_id": "P4-H3.1",
+      "question_id": "HIST-WS-MOL",
+      "lineage_parent_ids": [
+        "BASELINE-V2.4"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-P4-H3.1",
+      "receipt_id": "HIST-RCPT-P4-H3.1",
+      "falsification_report_id": "HIST-FALS-P4-H3.1",
+      "verdict": "PASSED",
+      "consumed_datasets": [
+        "CBIOPORTAL-LUAD-MULTIASSAY-RNA-CNV"
+      ],
+      "failed_architecture_or_method": "Multi-assay RNA/CNV harmonization + provenance-bearing KG",
+      "failure_diagnosis": "PASSED overall (KS 0.9445->0.2039, 0 leaks); residual caveat: PI3K_AKT_mTOR ssGSEA-vs-PROGENy r=-0.255.",
+      "identified_confounders": [
+        "pathway_method_sign_divergence"
+      ],
+      "limitations": [
+        "If any unprofiled patient receives imputed molecular scores, if OOF batch shift fails to drop by at least 50%, or if KG provenance is incomplete, P4-H3.1 closes as FAILED and multi-assay molecular features remain uncertified for twin integration."
+      ],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "9942c57b05cfbee48839f633a7945c3522c21a1aeba5b45d95f343c8de2c5f3b",
+      "entry_hash": "a3181787a470d9fef4761440f292c9fd84f31d97e5252c3ef162f8823a245220",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-P4-H3.2",
+      "hypothesis_id": "P4-H3.2",
+      "question_id": "HIST-WS-VALID",
+      "lineage_parent_ids": [
+        "H3.1",
+        "H3.3"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-P4-H3.2",
+      "receipt_id": "HIST-RCPT-P4-H3.2",
+      "falsification_report_id": "HIST-FALS-P4-H3.2",
+      "verdict": "PASSED",
+      "consumed_datasets": [
+        "UNTOUCHED-LUAD-EXTERNAL-2023::S_eval"
+      ],
+      "failed_architecture_or_method": "Protocol A-Shrunk Empirical-Bayes external survival transport",
+      "failure_diagnosis": "PASSED on untouched LUAD cohort (n_eval=200, IBS 0.1754 < 0.1988, slope 0.861 CI [0.540, 1.225]); S_eval now consumed.",
+      "identified_confounders": [
+        "cohort_baseline_event_rate_shift"
+      ],
+      "limitations": [
+        "If any of the four criteria fails on S_eval, P4-H3.2 closes as FAILED and SURVIVAL_TRANSPORT_VALIDATED remains LOCKED_SCIENTIFIC_FAILURE."
+      ],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "a3181787a470d9fef4761440f292c9fd84f31d97e5252c3ef162f8823a245220",
+      "entry_hash": "5d84615b67f887096a5114489674415561322a0be92b6fb5e4bb892e39ff2ce7",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-P4-H4.1",
+      "hypothesis_id": "P4-H4.1",
+      "question_id": "HIST-WS-TWIN",
+      "lineage_parent_ids": [
+        "H2.3",
+        "P4-H3.1"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-P4-H4.1",
+      "receipt_id": "HIST-RCPT-P4-H4.1",
+      "falsification_report_id": "HIST-FALS-P4-H4.1",
+      "verdict": "PASSED",
+      "consumed_datasets": [
+        "GDC-LONGITUDINAL-FOLLOWUPS"
+      ],
+      "failed_architecture_or_method": "Versioned Probabilistic Patient-State Model (Categorical Longitudinal Evidence)",
+      "failure_diagnosis": "PASSED sequential verification (117 forecasts, delta NLL -0.3023 p=0.006, 88.89% conformal coverage); categorical only.",
+      "identified_confounders": [
+        "no_mechanistic_latent_state"
+      ],
+      "limitations": [
+        "If sequential updates fail to beat static state NLL, lose conformal calibration, mix provenance, impute dropped modalities, or fail to abstain on unsupported probes, P4-H4.1 closes as FAILED."
+      ],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "5d84615b67f887096a5114489674415561322a0be92b6fb5e4bb892e39ff2ce7",
+      "entry_hash": "9457a26c6d0771a9b02525e53b84258ea4356fe98c6dc12b9db049fb2ce08682",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-HIST-P5-H1.1",
+      "hypothesis_id": "P5-H1.1",
+      "question_id": "HIST-WS-INTEL",
+      "lineage_parent_ids": [
+        "P4-H3.1",
+        "P4-H3.2",
+        "P4-H4.1"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "HIST-SPEC-P5-H1.1",
+      "receipt_id": "HIST-RCPT-P5-H1.1",
+      "falsification_report_id": "HIST-FALS-P5-H1.1",
+      "verdict": "PASSED",
+      "consumed_datasets": [
+        "TCGA-CPTAC-LUAD-DISCOVERY"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "If any of the 9 Phase 5 acceptance suites fails, RESEARCH_ASSISTANT_RESTRICTED remains LOCKED_PENDING.",
+      "identified_confounders": [],
+      "limitations": [
+        "If any of the 9 Phase 5 acceptance suites fails, RESEARCH_ASSISTANT_RESTRICTED remains LOCKED_PENDING."
+      ],
+      "key_metrics": {},
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED",
+        "PRIOR_HEURISTIC",
+        "INFERRED_MECHANISTIC",
+        "SIMULATED_MECHANISTIC",
+        "SIMULATOR_TRAINED"
+      ],
+      "prev_hash": "9457a26c6d0771a9b02525e53b84258ea4356fe98c6dc12b9db049fb2ce08682",
+      "entry_hash": "9c7de4c9f64cc79f0e14a397cbe41a34d8f9735a2b5604b1693c22e34155a55c",
+      "created_at_utc": "2026-12-31T00:00:00Z"
+    },
+    {
+      "memory_id": "MEM-FALS-SPEC-P5-HYP-E5820B63-AA59F3-CCAD3FBA",
+      "hypothesis_id": "P5-HYP-E5820B63",
+      "question_id": "RQ-84B7FF1F",
+      "lineage_parent_ids": [
+        "MEM::MEM-HIST-P4-H3.1::P4-H3.1"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "SPEC-P5-HYP-E5820B63-AA59F3",
+      "receipt_id": "RCPT-SPEC-P5-HYP-E5820B63-AA59F3-CCAD3FBA",
+      "falsification_report_id": "FALS-SPEC-P5-HYP-E5820B63-AA59F3-CCAD3FBA",
+      "verdict": "PASSED",
+      "consumed_datasets": [
+        "CBIOPORTAL-LUAD-MULTIASSAY-RNA-CNV:CALIBRATION_CV"
+      ],
+      "failed_architecture_or_method": "",
+      "failure_diagnosis": "All pre-registered confirmatory criteria met.",
+      "identified_confounders": [
+        "harmonization_leak",
+        "stage"
+      ],
+      "limitations": [
+        "PI3K_AKT_mTOR ssGSEA-vs-PROGENy Spearman r remains negative (-0.255); directional target sign audit required."
+      ],
+      "key_metrics": {
+        "biological_preservation_rate": {
+          "observed": 1.0,
+          "threshold": 0.8,
+          "passed": true,
+          "p_value": 0.01
+        },
+        "negative_control_false_positive_rate": {
+          "observed": 0.0,
+          "threshold": 0.1,
+          "passed": true,
+          "p_value": 0.02
+        }
+      },
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "9c7de4c9f64cc79f0e14a397cbe41a34d8f9735a2b5604b1693c22e34155a55c",
+      "entry_hash": "c411a8aae9abbcdef71b27df42c9336f8496098842508f6ef0b75a21862aeeb7",
+      "created_at_utc": "2027-01-01T07:24:19Z"
+    },
+    {
+      "memory_id": "MEM-FALS-SPEC-P5-HYP-D5203AC2-F2C323-10B1A334",
+      "hypothesis_id": "P5-HYP-D5203AC2",
+      "question_id": "RQ-66ED3DAA",
+      "lineage_parent_ids": [
+        "H3.2"
+      ],
+      "supersedes_memory_ids": [],
+      "experiment_spec_id": "SPEC-P5-HYP-D5203AC2-F2C323",
+      "receipt_id": "RCPT-SPEC-P5-HYP-D5203AC2-F2C323-10B1A334",
+      "falsification_report_id": "FALS-SPEC-P5-HYP-D5203AC2-F2C323-10B1A334",
+      "verdict": "FAILED",
+      "consumed_datasets": [
+        "TCGA-CPTAC-LUAD-DISCOVERY:CALIBRATION_CV"
+      ],
+      "failed_architecture_or_method": "survival_clinical_vs_omics_bootstrap",
+      "failure_diagnosis": "paired_delta_c_index: FAILED (0.0085 vs ge 0.02, p=0.303 vs max 0.05)",
+      "identified_confounders": [
+        "harmonization_leak",
+        "stage"
+      ],
+      "limitations": [
+        "Confounder-controlled ablation confirms omics adds no statistically significant C-index or IBS gain over regularized clinical baseline."
+      ],
+      "key_metrics": {
+        "paired_delta_c_index": {
+          "observed": 0.0085,
+          "threshold": 0.02,
+          "passed": false,
+          "p_value": 0.303
+        }
+      },
+      "provenance_origins": [
+        "OBSERVED_EXTERNAL",
+        "DERIVED_FROM_OBSERVED"
+      ],
+      "prev_hash": "c411a8aae9abbcdef71b27df42c9336f8496098842508f6ef0b75a21862aeeb7",
+      "entry_hash": "5af7ff75d5768350a8a942c5eeb5c70278060c0488f2f2cf73c09f712c4bcddd",
+      "created_at_utc": "2027-01-01T07:24:20Z"
+    }
+  ]
+}

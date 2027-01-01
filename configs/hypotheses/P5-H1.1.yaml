@@ -1,0 +1,66 @@
+hypothesis_id: P5-H1.1
+workstream: WS-INTEL
+stage: "5.6"
+programme_phase: 5
+title: Phase 5 Evidence-Grounded Restricted Research Assistant & Falsification Governance Verification
+statement: >-
+  An evidence-grounded, multi-agent research assistant (RESEARCH_ASSISTANT_RESTRICTED) constrained by
+  verified P5.0 evidence tracing, mandatory competing/confounder hypothesis checks, consumed-split locks,
+  hash-frozen experiment specifications, sandboxed falsification, immutable negative-result memory,
+  write-isolated specialist agents, deterministic replay, and permanent global WS5 lockout satisfies all
+  nine Phase 5 acceptance gates without bypassing clinical or autonomy boundaries.
+# Stage 5.0-5.6 outcome of record (artifacts/falsification/p5_exit_verification.json):
+#   All 9 Phase 5 acceptance gates verified (evidence correctness, hypothesis quality, registration integrity,
+#   execution integrity, falsification integrity, negative-result retention, agent governance, deterministic
+#   workflow replay, and global WS5 HTTP 423 preservation).
+# VERDICT: PASSED.
+status: PASSED
+builds_on:
+  - P4-H3.1
+  - P4-H3.2
+  - P4-H4.1
+uses_new_dataset: false
+consumed_splits_acknowledged:
+  - PANNUKE-FOLD3
+  - ONCOSG-LUAD
+  - MSKCC-LUAD
+  - MONUSAC-2020-TEST
+  - UNTOUCHED-LUAD-EXTERNAL-2023::S_eval
+power_or_precision_justification: >-
+  Deterministic governance, cryptographic SHA-256 chain integrity, protocol-tampering detection, and
+  12-agent workflow replay require exact 100% pass rates (zero tolerance for uncited claims, consumed-split
+  leakage, write-isolation breaches, or WS5 lockout bypass) across all 9 automated acceptance suites.
+locked_evaluation_protocol: >-
+  Execute all 9 pre-registered Phase 5 acceptance test suites (tests/intelligence/test_p5_0..test_p5_6 and
+  tests/orchestration/test_p5_3) plus full ATHENA regression suite; verify evidence ledger integrity,
+  scientific memory hash chain, and HTTP 423 global WS5 lockout without modifying Phase 3/4 verdicts.
+failure_interpretation: >-
+  If any of the 9 Phase 5 acceptance suites fails, RESEARCH_ASSISTANT_RESTRICTED remains LOCKED_PENDING.
+expected_provenance_origins:
+  - OBSERVED_EXTERNAL
+  - DERIVED_FROM_OBSERVED
+  - PRIOR_HEURISTIC
+  - INFERRED_MECHANISTIC
+  - SIMULATED_MECHANISTIC
+  - SIMULATOR_TRAINED
+prerequisite_hypotheses:
+  - P4-H3.1
+  - P4-H3.2
+  - P4-H4.1
+dataset_boundaries:
+  - dataset_id: TCGA-CPTAC-LUAD-DISCOVERY
+    role: CALIBRATION_CV
+    manifest_source_name: NCI_GDC_TCGA_LUAD_STRICT
+    allow_hyperparam_tuning: false
+    allow_evaluation: true
+acceptance_criteria:
+  - metric_name: phase5_nine_exit_gates_pass_rate
+    comparator: eq
+    threshold: 1.0
+    description: All 9 automated Phase 5 exit suites pass with zero uncited supported claims and zero governance bypasses.
+  - metric_name: global_ws5_remains_locked_http_423
+    comparator: eq
+    threshold: 1.0
+    description: SCIENTIFIC_AUTONOMY_ENABLED remains LOCKED_GLOBAL_WS5 and /api/v1/intelligence/synthesize returns HTTP 423.
+failure_criteria:
+  - Never unlock SCIENTIFIC_AUTONOMY_ENABLED or permit clinical treatment/dosing recommendations.

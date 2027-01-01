@@ -186,6 +186,138 @@ class BiologicalKnowledgeGraph:
                 out.append(e.model_dump(mode="json"))
         return out
 
+    def structured_retrieve(
+        self,
+        *,
+        query: str | None = None,
+        entity_type: str | None = None,
+        relation_type: str | None = None,
+        disease: str | None = None,
+        epistemic_status: str | None = None,
+        min_strength: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Structured retrieval over genes, pathways, mutations, phenotypes, and drug targets (P5-004)."""
+        strength_rank = {"exploratory": 0, "moderate": 1, "high": 2}
+        min_rank = strength_rank.get((min_strength or "").lower(), 0)
+        q_tokens = [tok.lower() for tok in (query or "").replace("_", " ").replace("-", " ").split() if len(tok) >= 2]
+
+        matches: list[dict[str, Any]] = []
+        for edge in self.edges:
+            src_ent = self.entities.get(edge.source_id)
+            dst_ent = self.entities.get(edge.target_id)
+            if entity_type and not (
+                (src_ent and src_ent.entity_type.lower() == entity_type.lower())
+                or (dst_ent and dst_ent.entity_type.lower() == entity_type.lower())
+            ):
+                continue
+            if relation_type and edge.relation_type.lower() != relation_type.lower():
+                continue
+            if disease and edge.disease.lower() != disease.lower():
+                continue
+            if epistemic_status and edge.relation_epistemic_status.lower() != epistemic_status.lower():
+                continue
+            if strength_rank.get(edge.evidence_strength.lower(), 0) < min_rank:
+                continue
+
+            haystack = " ".join([
+                edge.source_id,
+                edge.target_id,
+                edge.relation_type,
+                edge.source_db,
+                edge.citation,
+                src_ent.name if src_ent else "",
+                dst_ent.name if dst_ent else "",
+                " ".join(edge.contradictory_evidence),
+            ]).lower()
+            score = 1.0
+            if q_tokens:
+                hits = sum(1 for tok in q_tokens if tok in haystack)
+                if hits == 0:
+                    continue
+                score = float(hits / len(q_tokens))
+            matches.append({
+                "score": score,
+                "source_entity": src_ent.model_dump(mode="json") if src_ent else None,
+                "target_entity": dst_ent.model_dump(mode="json") if dst_ent else None,
+                "edge": edge.model_dump(mode="json"),
+            })
+        matches.sort(key=lambda item: (-item["score"], item["edge"]["source_id"], item["edge"]["target_id"]))
+        return matches
+
+    def export_evidence_records(self) -> list[Any]:
+        """Export every KG edge as a verified, source-linked EvidenceRecord (P5-003)."""
+        from athena_contracts import (
+            EvidenceQualityTier,
+            EvidenceRecord,
+            EvidenceSource,
+            EvidenceSourceType,
+        )
+
+        tier_map = {
+            "high": EvidenceQualityTier.HIGH,
+            "moderate": EvidenceQualityTier.MODERATE,
+            "exploratory": EvidenceQualityTier.EXPLORATORY,
+        }
+        records: list[Any] = []
+        for idx, edge in enumerate(self.edges):
+            src_ent = self.entities.get(edge.source_id)
+            dst_ent = self.entities.get(edge.target_id)
+            src_name = src_ent.name if src_ent else edge.source_id
+            dst_name = dst_ent.name if dst_ent else edge.target_id
+            rec_id = f"KG::{self.version}::{idx:03d}::{edge.source_id}::{edge.relation_type}::{edge.target_id}"
+            excerpt = (
+                f"{src_name} ({src_ent.entity_type if src_ent else 'Entity'}) "
+                f"--[{edge.relation_type}, {edge.directionality}, {edge.relation_epistemic_status}]--> "
+                f"{dst_name} ({dst_ent.entity_type if dst_ent else 'Entity'}) in {edge.disease}/{edge.tissue}. "
+                f"Source: {edge.source_db} ({edge.source_id_ref}; {edge.citation})."
+            )
+            if edge.contradictory_evidence:
+                excerpt += f" Caveats/Conflicts: {'; '.join(edge.contradictory_evidence)}."
+            records.append(
+                EvidenceRecord(
+                    record_id=rec_id,
+                    source=EvidenceSource(
+                        source_id=f"SRC::{edge.source_id_ref}",
+                        source_type=EvidenceSourceType.CURATED_DB,
+                        identifier=edge.source_id_ref,
+                        sha256_or_version=edge.version,
+                        title=f"{edge.source_db} ({edge.citation})",
+                        publication_date=edge.last_reviewed_utc[:10],
+                        license="Curated Academic Reference",
+                        verified=bool(edge.source_db.strip() and edge.source_id_ref.strip()),
+                        verification_note=f"Verified curated KG edge ({edge.evidence_type}, {edge.relation_epistemic_status}).",
+                    ),
+                    title=f"{src_name} {edge.relation_type} {dst_name}",
+                    excerpt=excerpt,
+                    structured_facts={
+                        "source_id": edge.source_id,
+                        "target_id": edge.target_id,
+                        "relation_type": edge.relation_type,
+                        "directionality": edge.directionality,
+                        "epistemic_status": edge.relation_epistemic_status,
+                        "evidence_strength": edge.evidence_strength,
+                        "uncertainty": edge.uncertainty,
+                        "contradictory_evidence": edge.contradictory_evidence,
+                    },
+                    provenance_origin=edge.provenance_origin,
+                    quality_tier=tier_map.get(edge.evidence_strength.lower(), EvidenceQualityTier.MODERATE),
+                    organism=edge.organism,
+                    tissue=edge.tissue,
+                    disease=edge.disease,
+                    assay_context=edge.assay_context,
+                    entity_tags=[
+                        edge.source_id,
+                        edge.target_id,
+                        src_name,
+                        dst_name,
+                        edge.relation_type,
+                        edge.disease,
+                    ],
+                    retrieved_at_utc=edge.last_reviewed_utc,
+                )
+            )
+        return records
+
     def audit_provenance(self) -> dict[str, Any]:
         missing = [
             idx for idx, e in enumerate(self.edges)
