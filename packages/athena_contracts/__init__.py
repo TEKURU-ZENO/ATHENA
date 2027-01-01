@@ -531,6 +531,93 @@ class ForecastVerificationRecord(BaseModel):
     drift_flag: bool = False
 
 
+# ------------------------------------------------------------------ Phase 5.0 Evidence & Knowledge Intelligence Contracts (P5-001, P5-002)
+
+class EvidenceQualityTier(str, Enum):
+    HIGH = "high"
+    MODERATE = "moderate"
+    EXPLORATORY = "exploratory"
+    UNVERIFIED = "unverified"
+
+
+class EvidenceSourceType(str, Enum):
+    LITERATURE = "literature"
+    ATHENA_ARTIFACT = "athena_artifact"
+    CURATED_DB = "curated_db"
+    COHORT_MANIFEST = "cohort_manifest"
+    HYPOTHESIS_REGISTRY = "hypothesis_registry"
+
+
+class EvidenceSource(BaseModel):
+    """Verified source descriptor for literature, curated DBs, manifests, or ATHENA artifacts (P5-002)."""
+
+    source_id: str
+    source_type: EvidenceSourceType
+    identifier: str  # DOI, PMID, Reactome ID, or relative repo artifact path
+    sha256_or_version: str = ""
+    title: str = ""
+    publication_date: str = ""
+    license: str = ""
+    verified: bool = False
+    verification_note: str = ""
+
+
+class EvidenceRecord(BaseModel):
+    """Unified source-linked scientific evidence record (P5-001)."""
+
+    record_id: str
+    source: EvidenceSource
+    title: str
+    excerpt: str
+    structured_facts: dict[str, Any] = Field(default_factory=dict)
+    provenance_origin: ProvenanceOrigin
+    quality_tier: EvidenceQualityTier = EvidenceQualityTier.EXPLORATORY
+    organism: str = "Homo sapiens"
+    tissue: str = "Lung"
+    disease: str = "LUAD"
+    assay_context: str = "unspecified"
+    entity_tags: list[str] = Field(default_factory=list)
+    retrieved_at_utc: str = ""
+
+
+class EvidenceClaim(BaseModel):
+    """Atomic scientific claim with mandatory evidence traceability and validation status (P5-002)."""
+
+    claim_id: str
+    statement: str
+    claim_type: str  # observed | derived | mechanistic_hypothesis | negative_finding | unsupported
+    supporting_record_ids: list[str] = Field(default_factory=list)
+    contradicting_record_ids: list[str] = Field(default_factory=list)
+    provenance_origin: ProvenanceOrigin
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    quality_tier: EvidenceQualityTier = EvidenceQualityTier.UNVERIFIED
+    uncertainty: str = ""
+    limitations: list[str] = Field(default_factory=list)
+    validation_status: str = "UNSUPPORTED_REFUSED"  # VERIFIED_SUPPORTED | CONFLICTED | QUALIFIED_EXPLORATORY | UNSUPPORTED_REFUSED
+
+
+class EvidenceRelationship(BaseModel):
+    """Typed semantic link between scientific claims (P5-002)."""
+
+    source_claim_id: str
+    target_claim_id: str
+    relation: str  # supports | contradicts | refines | supersedes
+    rationale: str = ""
+
+
+class EvidenceConflict(BaseModel):
+    """Explicit record of contradictory evidence across cohorts, methods, or studies (P5-002, P5-008)."""
+
+    conflict_id: str
+    claim_a_id: str
+    claim_b_id: str
+    conflict_type: str  # effect_direction | cohort_discrepancy | method_disagreement | power_mismatch
+    description: str
+    resolution_status: str = "OPEN"  # OPEN | RESOLVED
+    distinguishing_experiment_hint: str = ""
+    evidence_record_ids: list[str] = Field(default_factory=list)
+
+
 def to_jsonable(obj: Any) -> Any:
     if isinstance(obj, BaseModel):
         return obj.model_dump(mode="json")

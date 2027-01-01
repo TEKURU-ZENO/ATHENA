@@ -137,6 +137,14 @@ class PolicyRecommendRequest(BaseModel):
     resistant_fraction: float = Field(default=0.18, ge=0.0, le=1.0)
 
 
+class EvidenceQueryRequest(BaseModel):
+    query: str = Field(..., min_length=2)
+    top_k: int = Field(default=8, ge=1, le=25)
+    source_types: list[str] | None = None
+    origins: list[str] | None = None
+    verified_only: bool = False
+
+
 @app.get("/", response_class=HTMLResponse)
 def serve_observatory_ui() -> HTMLResponse:
     html_path = ROOT / "apps" / "web" / "public" / "index.html"
@@ -444,6 +452,67 @@ def get_probabilistic_twin_state(patient_key: str) -> dict[str, Any]:
         },
         "state_estimate": est.model_dump(mode="json"),
         "provenance_origins": [o.value for o in est.provenance_origins],
+    }
+
+
+@app.post("/api/v1/evidence/query")
+def query_scientific_evidence(req: EvidenceQueryRequest) -> dict[str, Any]:
+    """Read-only Phase 5.0 hybrid evidence retrieval over ATHENA artifacts, registry, and KG."""
+    from athena_intelligence.evidence_engine import build_default_evidence_engine
+
+    if "p5_evidence_engine" not in _STATE:
+        _STATE["p5_evidence_engine"] = build_default_evidence_engine()
+    retriever, _ = _STATE["p5_evidence_engine"]
+    out = retriever.retrieve(
+        req.query,
+        top_k=req.top_k,
+        source_types=req.source_types,
+        origins=req.origins,
+        verified_only=req.verified_only,
+    )
+    out["access_scope"] = "READ_ONLY_EVIDENCE_RETRIEVAL"
+    return out
+
+
+@app.get("/api/v1/evidence/ledger")
+def get_evidence_ledger_summary() -> dict[str, Any]:
+    """Return Phase 5.0 versioned evidence ledger integrity, claims, and open conflicts."""
+    from athena_intelligence.evidence_engine import build_default_evidence_engine
+
+    if "p5_evidence_engine" not in _STATE:
+        _STATE["p5_evidence_engine"] = build_default_evidence_engine()
+    _, ledger = _STATE["p5_evidence_engine"]
+    return {
+        "integrity": ledger.verify_integrity(),
+        "claims": [c.model_dump(mode="json") for c in ledger.claims.values()],
+        "conflicts": [c.model_dump(mode="json") for c in ledger.conflicts.values()],
+        "relationships": [r.model_dump(mode="json") for r in ledger.relationships],
+    }
+
+
+@app.get("/api/v1/evidence/ledger/{claim_id:path}")
+def get_evidence_claim_lineage(claim_id: str) -> dict[str, Any]:
+    """Trace one claim ID to its verified supporting and contradicting EvidenceRecords."""
+    from athena_intelligence.evidence_engine import build_default_evidence_engine
+
+    if "p5_evidence_engine" not in _STATE:
+        _STATE["p5_evidence_engine"] = build_default_evidence_engine()
+    _, ledger = _STATE["p5_evidence_engine"]
+    claim = ledger.claims.get(claim_id)
+    if claim is None:
+        raise HTTPException(status_code=404, detail=f"Claim '{claim_id}' not found in evidence ledger.")
+    return {
+        "claim": claim.model_dump(mode="json"),
+        "supporting_records": [
+            ledger.records[rid].model_dump(mode="json")
+            for rid in claim.supporting_record_ids
+            if rid in ledger.records
+        ],
+        "contradicting_records": [
+            ledger.records[rid].model_dump(mode="json")
+            for rid in claim.contradicting_record_ids
+            if rid in ledger.records
+        ],
     }
 
 

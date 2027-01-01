@@ -163,19 +163,19 @@ All contracts extend `pydantic.BaseModel`, enforce strict validation, and preser
 
 Execute strictly in stage order (`P5.0 -> P5.1 -> P5.2 -> P5.3 -> P5.4 -> P5.5 -> P5.6`).
 
-### Stage P5.0 — Evidence & Knowledge Intelligence *(First Priority — Blocks P5.1–P5.6)*
-- [ ] **`P5-001`**: Define unified `EvidenceRecord` contract in `packages/athena_contracts/`.
-- [ ] **`P5-002`**: Define `EvidenceSource`, `EvidenceClaim`, `EvidenceRelationship`, and `EvidenceConflict` contracts.
-- [ ] **`P5-003`**: Extend `athena_knowledge` with source-level evidence references and full epistemic metadata (building on Phase 4.1 hardening).
-- [ ] **`P5-004`**: Build structured retrieval for genes, pathways, mutations, phenotypes, and drug targets.
-- [ ] **`P5-005`**: Build scientific literature ingestion (PubMed/EuropePMC/CrossRef metadata) and normalization.
-- [ ] **`P5-006`**: Implement hybrid retrieval (BM25 keyword + `BGE-M3` vector + cross-encoder reranker + structured + KG traversal via RRF).
-- [ ] **`P5-007`**: Add source verification and publication metadata checks (DOI/PMID/artifact SHA-256).
-- [ ] **`P5-008`**: Implement contradictory-evidence detection (`EvidenceConflict` emission).
-- [ ] **`P5-009`**: Add evidence confidence and quality classification (`high`/`moderate`/`exploratory`/`unverified`).
-- [ ] **`P5-010`**: Implement end-to-end evidence-to-claim traceability (extending `athena_intelligence` verifier).
-- [ ] **`P5-011`**: Add dataset-specific evidence retrieval indexing ATHENA's own `artifacts/*.json` and `configs/hypotheses/*.yaml`.
-- [ ] **`P5-012`**: Implement a versioned, append-only evidence ledger under `artifacts/evidence/`.
+### Stage P5.0 — Evidence & Knowledge Intelligence *(Complete on `phase5-intelligence`)*
+- [x] **`P5-001`**: Define unified `EvidenceRecord` contract in `packages/athena_contracts/`.
+- [x] **`P5-002`**: Define `EvidenceSource`, `EvidenceClaim`, `EvidenceRelationship`, and `EvidenceConflict` contracts.
+- [x] **`P5-003`**: Extend `athena_knowledge` with source-level evidence references and full epistemic metadata (building on Phase 4.1 hardening).
+- [x] **`P5-004`**: Build structured retrieval for genes, pathways, mutations, phenotypes, and drug targets.
+- [x] **`P5-005`**: Build scientific literature ingestion (PubMed/EuropePMC/CrossRef metadata) and normalization.
+- [x] **`P5-006`**: Implement hybrid retrieval (BM25 keyword + `BGE-M3` vector + cross-encoder reranker + structured + KG traversal via RRF).
+- [x] **`P5-007`**: Add source verification and publication metadata checks (DOI/PMID/artifact SHA-256).
+- [x] **`P5-008`**: Implement contradictory-evidence detection (`EvidenceConflict` emission).
+- [x] **`P5-009`**: Add evidence confidence and quality classification (`high`/`moderate`/`exploratory`/`unverified`).
+- [x] **`P5-010`**: Implement end-to-end evidence-to-claim traceability (extending `athena_intelligence` verifier).
+- [x] **`P5-011`**: Add dataset-specific evidence retrieval indexing ATHENA's own `artifacts/*.json` and `configs/hypotheses/*.yaml`.
+- [x] **`P5-012`**: Implement a versioned, append-only evidence ledger under `artifacts/evidence/`.
 
 ### Stage P5.1 — Hypothesis Generation & Scientific Criticism *(Depends on P5.0)*
 - [ ] **`P5-101`–`P5-107`**: Define `ResearchQuestion`, `ScientificHypothesis`, `MechanisticExplanation`, `AlternativeExplanation`, `PredictedObservation`, `FalsificationCriterion`, and `RequiredEvidence` contracts.
