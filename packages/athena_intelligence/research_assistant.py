@@ -23,6 +23,7 @@ from athena_intelligence.evidence_engine import (
     build_default_evidence_engine,
     classify_evidence_quality,
 )
+from athena_intelligence.llm_provider import BaseStructuredLLMProvider, get_default_llm_provider
 from athena_intelligence.scientific_memory import ScientificMemoryStore, build_default_scientific_memory
 from athena_orchestration.graph import ResearchOrchestrator
 from athena_registry import evaluate_capability_gates, require_capability
@@ -49,6 +50,7 @@ class RestrictedResearchAssistant:
         ledger: VersionedEvidenceLedger | None = None,
         memory: ScientificMemoryStore | None = None,
         orchestrator: ResearchOrchestrator | None = None,
+        llm_provider: BaseStructuredLLMProvider | None = None,
     ) -> None:
         if retriever is None or ledger is None:
             retriever, ledger = build_default_evidence_engine()
@@ -60,6 +62,7 @@ class RestrictedResearchAssistant:
             ledger=self.ledger,
             memory=self.memory,
         )
+        self.llm_provider = llm_provider or get_default_llm_provider()
 
     def answer_query(
         self,
@@ -187,10 +190,16 @@ class RestrictedResearchAssistant:
         ][:4]
 
         synth_prop = next((p for p in reversed(session.proposals) if p.agent_name == "SynthesisAgent"), None)
+        llm_out = self.llm_provider.synthesize(
+            prompt,
+            hit_records,
+            conflicts=conflicts,
+            limitations=missing_flags,
+        )
         answer_text = (
             synth_prop.payload.get("grounded_summary", "")
             if synth_prop is not None
-            else f"Evidence-grounded summary citing {len(hit_records)} verified record(s)."
+            else llm_out.summary
         )
 
         experiment_block: dict[str, Any] | None = None
@@ -221,6 +230,7 @@ class RestrictedResearchAssistant:
             "assistant_capability_id": cap_gate["capability_id"],
             "permission_mode": permission_mode.value,
             "answer": answer_text,
+            "structured_synthesis": llm_out.model_dump(mode="json"),
             "cited_evidence_records": [
                 {
                     "record_id": r.record_id,

@@ -1,0 +1,251 @@
+{
+  "audit_id": "P5-H2.1-PI3K-PATHWAY-RESOLUTION",
+  "generated_at_utc": "2027-01-01T08:27:10Z",
+  "provenance_origin": "DERIVED_FROM_OBSERVED",
+  "dataset": "CBIOPORTAL_LUAD_MULTIASSAY_RNA_CNV",
+  "n_rna_samples": 740,
+  "cohorts_included": {
+    "TCGA-LUAD": 510,
+    "CPTAC-LUAD": 230
+  },
+  "root_cause_diagnosis": "PI3K_AKT_mTOR_Pathway contains 4 activating genes (PIK3CA, AKT1, MTOR, RPS6KB1) and 4 inhibitory tumour suppressors (PTEN, STK11, TSC1, TSC2; 50% negative signs). Unsigned ssGSEA aggregates all 8 genes positively, inverting sign relative to directional footprint scoring even BEFORE harmonization (raw unsigned r=0.2998, harmonized unsigned r=0.1899). Replacing unsigned ssGSEA with signed two-tailed ssGSEA (ES_pos - ES_neg) restores strong positive agreement (harmonized r=0.5276).",
+  "harmonization_was_root_cause": false,
+  "unsigned_sign_mixing_was_root_cause": true,
+  "pi3k_delta_spearman_r": 0.3377,
+  "pathway_agreement_comparison": {
+    "RTK_RAS_MAPK_Signaling": {
+      "n_activating_genes": 8,
+      "n_inhibitory_genes": 1,
+      "inhibitory_fraction": 0.1111,
+      "unsigned_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.2732,
+        "p_value": 3.918521687980135e-14,
+        "n": 740
+      },
+      "unsigned_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.6456,
+        "p_value": 1.7666615016465798e-88,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_raw": {
+        "spearman_r": -0.2005,
+        "p_value": 3.7882529569013104e-08,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.2484,
+        "p_value": 7.174758825373699e-12,
+        "n": 740
+      }
+    },
+    "PI3K_AKT_mTOR_Pathway": {
+      "n_activating_genes": 4,
+      "n_inhibitory_genes": 4,
+      "inhibitory_fraction": 0.5,
+      "unsigned_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.2998,
+        "p_value": 7.870844426371744e-17,
+        "n": 740
+      },
+      "unsigned_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.1899,
+        "p_value": 1.9556467638902945e-07,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_raw": {
+        "spearman_r": -0.0859,
+        "p_value": 0.019448237209955112,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.5276,
+        "p_value": 2.938574524897952e-54,
+        "n": 740
+      }
+    },
+    "TP53_DNA_Damage_Repair": {
+      "n_activating_genes": 7,
+      "n_inhibitory_genes": 1,
+      "inhibitory_fraction": 0.125,
+      "unsigned_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.3586,
+        "p_value": 7.138556744075096e-24,
+        "n": 740
+      },
+      "unsigned_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.7404,
+        "p_value": 1.8349575880700102e-129,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_raw": {
+        "spearman_r": -0.11,
+        "p_value": 0.002729226152819429,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.1386,
+        "p_value": 0.00015624732502774418,
+        "n": 740
+      }
+    },
+    "NRF2_Oxidative_Stress_Resistance": {
+      "n_activating_genes": 7,
+      "n_inhibitory_genes": 1,
+      "inhibitory_fraction": 0.125,
+      "unsigned_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.2271,
+        "p_value": 4.1244611823949443e-10,
+        "n": 740
+      },
+      "unsigned_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.2695,
+        "p_value": 8.75960905162763e-14,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.1301,
+        "p_value": 0.0003879258664887252,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.239,
+        "p_value": 4.527910595709492e-11,
+        "n": 740
+      }
+    },
+    "Cell_Cycle_Proliferation": {
+      "n_activating_genes": 6,
+      "n_inhibitory_genes": 2,
+      "inhibitory_fraction": 0.25,
+      "unsigned_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.2311,
+        "p_value": 2.0007554680552293e-10,
+        "n": 740
+      },
+      "unsigned_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.1233,
+        "p_value": 0.0007771665572756056,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.3062,
+        "p_value": 1.5980007720994124e-17,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.4271,
+        "p_value": 3.638704701262435e-34,
+        "n": 740
+      }
+    },
+    "Chromatin_SWI_SNF_Remodeling": {
+      "n_activating_genes": 6,
+      "n_inhibitory_genes": 2,
+      "inhibitory_fraction": 0.25,
+      "unsigned_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.8,
+        "p_value": 7.075506102143762e-166,
+        "n": 740
+      },
+      "unsigned_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.8079,
+        "p_value": 1.3064595531623248e-171,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.6215,
+        "p_value": 2.6733802514212053e-80,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.3478,
+        "p_value": 1.8342863641574718e-22,
+        "n": 740
+      }
+    },
+    "Immune_Evasion_Microenvironment": {
+      "n_activating_genes": 8,
+      "n_inhibitory_genes": 0,
+      "inhibitory_fraction": 0.0,
+      "unsigned_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.29,
+        "p_value": 8.391609664495426e-16,
+        "n": 740
+      },
+      "unsigned_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.8187,
+        "p_value": 5.208497387333872e-180,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_raw": {
+        "spearman_r": -0.2719,
+        "p_value": 5.188853273114664e-14,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": -0.0027,
+        "p_value": 0.9420675226570058,
+        "n": 740
+      }
+    },
+    "Apoptosis_Efflux_Resistance": {
+      "n_activating_genes": 6,
+      "n_inhibitory_genes": 2,
+      "inhibitory_fraction": 0.25,
+      "unsigned_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.4239,
+        "p_value": 1.247756966279663e-33,
+        "n": 740
+      },
+      "unsigned_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": 0.7515,
+        "p_value": 1.8913729526328162e-135,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_raw": {
+        "spearman_r": 0.5743,
+        "p_value": 3.803802507706908e-66,
+        "n": 740
+      },
+      "signed_two_tailed_ssgsea_vs_footprint_harmonized": {
+        "spearman_r": -0.0246,
+        "p_value": 0.5043904658915838,
+        "n": 740
+      }
+    }
+  },
+  "mutation_expression_contrasts": {
+    "STK11_mut_vs_PI3K_unsigned": {
+      "n_mut": 81,
+      "n_wt": 423,
+      "median_mut": -0.026,
+      "median_wt": 0.0918,
+      "delta_median": -0.1178,
+      "mann_whitney_p": 2.978997140431573e-09
+    },
+    "STK11_mut_vs_PI3K_signed_two_tailed": {
+      "n_mut": 81,
+      "n_wt": 423,
+      "median_mut": 0.0032,
+      "median_wt": -0.0197,
+      "delta_median": 0.0228,
+      "mann_whitney_p": 0.9820609486743608
+    },
+    "STK11_mut_vs_PI3K_footprint": {
+      "n_mut": 81,
+      "n_wt": 423,
+      "median_mut": -0.0942,
+      "median_wt": 0.0406,
+      "delta_median": -0.1348,
+      "mann_whitney_p": 0.1598016518329506
+    },
+    "KEAP1_mut_vs_NRF2_signed_two_tailed": {
+      "n_mut": 74,
+      "n_wt": 430,
+      "median_mut": 0.0954,
+      "median_wt": -0.0486,
+      "delta_median": 0.144,
+      "mann_whitney_p": 4.5853053528075116e-05
+    }
+  }
+}

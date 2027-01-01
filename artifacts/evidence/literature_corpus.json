@@ -1,0 +1,547 @@
+{
+  "synced_at_utc": "2027-01-01T08:17:36Z",
+  "source_api": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+  "n_verified_literature_records": 15,
+  "records": [
+    {
+      "record_id": "LIT::e1707064bb72",
+      "source": {
+        "source_id": "LIT::10.1155/ijog/8237477",
+        "source_type": "literature",
+        "identifier": "10.1155/ijog/8237477",
+        "sha256_or_version": "2026",
+        "title": "Prognostic Modeling of Lysosomal Cell Death Signatures in Lung Adenocarcinoma: A Machine Learning Framework for Survival Outcome Prediction.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1155/ijog/8237477) with metadata."
+      },
+      "title": "Prognostic Modeling of Lysosomal Cell Death Signatures in Lung Adenocarcinoma: A Machine Learning Framework for Survival Outcome Prediction.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <h4>Background</h4>Lung cancer remains a leading cause of cancer-related mortality worldwide. This study provides a comprehensive characterization of the transcriptomic landscape, cellular composition, and immune architecture of lung adenocarcinoma using multiomics approaches.<h4>Methods</h4>Gene expression data were obtained from GEO (GSE131907) and TCGA-LUAD (<i>n</i> = 526). LRCD gene sets were curated from GeneCards, MSigDB, and published literature. Analyses included differential expression profiling, single-cell RNA sequencing (GSE131907, <i>n</i> = 11,376 cells), GSEA, and cell-cell com (Wang R, Zhao Q, Liu S, Kong L, Ren D, Yan J, Yang S, Duan G.;  2026; 10.1155/ijog/8237477).",
+      "structured_facts": {
+        "pmid": "42964800",
+        "doi": "10.1155/ijog/8237477",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Wang R, Zhao Q, Liu S, Kong L, Ren D, Yan J, Yang S, Duan G.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42964800",
+        "10.1155/ijog/8237477"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:25Z"
+    },
+    {
+      "record_id": "LIT::5b20308b45e4",
+      "source": {
+        "source_id": "LIT::10.1186/s43556-026-00621-2",
+        "source_type": "literature",
+        "identifier": "10.1186/s43556-026-00621-2",
+        "sha256_or_version": "2026",
+        "title": "Multi-omics characterization of colon-like cancer of unknown primary defines molecular subtypes to guide disease classification and treatment.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1186/s43556-026-00621-2) with metadata."
+      },
+      "title": "Multi-omics characterization of colon-like cancer of unknown primary defines molecular subtypes to guide disease classification and treatment.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Colon-like cancer of unknown primary (CUP) constitutes a metastatic malignancy with an immunohistochemical profile resembling colorectal cancer (CRC), where the primary tumor remains elusive despite comprehensive diagnostic workup. Although only limited data is available, colon-like CUP is managed according to treatment protocols for metastatic CRC. We performed a multi-omics analysis of 71 patients with colon-like CUP, integrating clinicopathologic data with comprehensive genomic, transcriptomic, and DNA methylation profiling. For tissue-of-origin (ToO) prediction, a novel DNA methylation-bas (Pouyiourou M, Bieniara M, M\u00f6hrmann L, Zaun G, Hacker UT, Ernst T, Stahl M, Arni P, L\u00f6ffler H, Wohlfromm T, Teleanu MV, H\u00fcbschmann D, Glimm H, Fr\u00f6hling S, Pfarr N, Lange S, Boerries M, Miething C, von Deimling A, Schrimpf D, Scherer M, Kumar A, Brobeil A, Neumann O, Stenzinger A, Bochtler T, Kr\u00e4mer A.;  2026; 10.1186/s43556-026-00621-2).",
+      "structured_facts": {
+        "pmid": "43149908",
+        "doi": "10.1186/s43556-026-00621-2",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Pouyiourou M, Bieniara M, M\u00f6hrmann L, Zaun G, Hacker UT, Ernst T, Stahl M, Arni P, L\u00f6ffler H, Wohlfromm T, Teleanu MV, H\u00fcbschmann D, Glimm H, Fr\u00f6hling S, Pfarr N, Lange S, Boerries M, Miething C, von Deimling A, Schrimpf D, Scherer M, Kumar A, Brobeil A, Neumann O, Stenzinger A, Bochtler T, Kr\u00e4mer A.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "43149908",
+        "10.1186/s43556-026-00621-2"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:25Z"
+    },
+    {
+      "record_id": "LIT::223f68ac39af",
+      "source": {
+        "source_id": "LIT::10.3390/proteomes14040052",
+        "source_type": "literature",
+        "identifier": "10.3390/proteomes14040052",
+        "sha256_or_version": "2026",
+        "title": "Proteomic Profiling of Immune Cell Infiltration Reveals Prognostic Immune Subtypes in Lung Adenocarcinoma.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.3390/proteomes14040052) with metadata."
+      },
+      "title": "Proteomic Profiling of Immune Cell Infiltration Reveals Prognostic Immune Subtypes in Lung Adenocarcinoma.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <h4>Background</h4>Lung adenocarcinoma (LUAD) shows marked heterogeneity in its immune microenvironment, which may contribute to differences in disease-free survival (DFS) and clinical outcome. Although current LUAD classifications are largely based on genomic or transcriptomic features, immune subtypes defined directly from bulk proteomic data remain poorly characterized. Here, we used an immune-cell proteomic reference matrix to investigate proteome-defined immune states in LUAD and to identify prognostically relevant immune subtypes.<h4>Methods</h4>A quantitative human immune-cell proteomic (Zhang R, Guo H, Li X, Zhao H, Qin J.;  2026; 10.3390/proteomes14040052).",
+      "structured_facts": {
+        "pmid": "42924750",
+        "doi": "10.3390/proteomes14040052",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Zhang R, Guo H, Li X, Zhao H, Qin J.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42924750",
+        "10.3390/proteomes14040052"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:26Z"
+    },
+    {
+      "record_id": "LIT::8317ca2d709e",
+      "source": {
+        "source_id": "LIT::10.3389/fonc.2026.1727389",
+        "source_type": "literature",
+        "identifier": "10.3389/fonc.2026.1727389",
+        "sha256_or_version": "2026",
+        "title": "Pan-cancer molecular signatures connecting aspartate transaminase to cancer prognosis, metabolic and immune signatures.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.3389/fonc.2026.1727389) with metadata."
+      },
+      "title": "Pan-cancer molecular signatures connecting aspartate transaminase to cancer prognosis, metabolic and immune signatures.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Serum aspartate transaminase (sAST) level is used routinely in conjunction with other clinical assays to assess liver health and disease. Increasing evidence suggests that sAST is associated with all-cause mortality and has prognostic value in several cancers, including gastrointestinal and urothelial cancers. Here, we undertake a systems approach to unravel molecular connections between AST and cancer prognosis, metabolism, and immune signatures at the transcriptomic and proteomic levels. We find that GOT1 and GOT2 expression is reversed in tumors relative to normal tissues whereby tumors res (Siwo GH, Singal AG, Waljee AK.;  2026; 10.3389/fonc.2026.1727389).",
+      "structured_facts": {
+        "pmid": "42245720",
+        "doi": "10.3389/fonc.2026.1727389",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Siwo GH, Singal AG, Waljee AK.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42245720",
+        "10.3389/fonc.2026.1727389"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:26Z"
+    },
+    {
+      "record_id": "LIT::11bd5ff12e21",
+      "source": {
+        "source_id": "LIT::10.1007/s13402-026-01253-y",
+        "source_type": "literature",
+        "identifier": "10.1007/s13402-026-01253-y",
+        "sha256_or_version": "2026",
+        "title": "Genomic landscape of EGFR-TKI resistance: from known mechanisms to unknown resistance.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1007/s13402-026-01253-y) with metadata."
+      },
+      "title": "Genomic landscape of EGFR-TKI resistance: from known mechanisms to unknown resistance.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <h4>Purpose</h4>Epidermal growth factor receptor-tyrosine kinase inhibitors (EGFR-TKIs) serve as the standard first-line therapy for advanced EGFR-mutant non-small-cell lung cancer (NSCLC). However, resistance inevitably restricts their efficacy. Although well-documented acquired resistance mechanisms have been extensively characterized, approximately 30% of patients with EGFR-TKI resistance still present with unknown resistance (UR) mechanisms, and the driving factors behind primary resistance remain inadequately understood.<h4>Methods</h4>In this study, we conducted a large-scale, retrospect (Zhao S, Zhou F, Chen W, Wang S, Zhou C.;  2026; 10.1007/s13402-026-01253-y).",
+      "structured_facts": {
+        "pmid": "42957912",
+        "doi": "10.1007/s13402-026-01253-y",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Zhao S, Zhou F, Chen W, Wang S, Zhou C.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42957912",
+        "10.1007/s13402-026-01253-y"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:28Z"
+    },
+    {
+      "record_id": "LIT::cd3d319ecdbb",
+      "source": {
+        "source_id": "LIT::10.7554/elife.110662",
+        "source_type": "literature",
+        "identifier": "10.7554/elife.110662",
+        "sha256_or_version": "2026",
+        "title": "Molecular architecture of the tumor microenvironment caused by &lt;i&gt;BRCA1&lt;/i&gt; and &lt;i&gt;BRCA2&lt;/i&gt; somatic mutations in human lung adenocarcinoma.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.7554/elife.110662) with metadata."
+      },
+      "title": "Molecular architecture of the tumor microenvironment caused by &lt;i&gt;BRCA1&lt;/i&gt; and &lt;i&gt;BRCA2&lt;/i&gt; somatic mutations in human lung adenocarcinoma.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Homologous recombination repair (HRR) deficiency is associated with improved immunotherapy responses in non-small cell lung cancer (NSCLC) patients. The HRR genes <i>BRCA1</i>/<i>2</i> are key regulators of DNA repair, yet their impact on the tumor microenvironment (TME) in lung adenocarcinoma (LUAD) remains unclear. Using single-cell sequencing and multi-omics data, we characterized <i>BRCA1/2</i> mutation-associated transcriptional programs, immune cell composition, and functional alterations in T cells, investigating the molecular and immune architecture of BRCA-mutant LUAD patients. <i>BRC (Liao G, Yang X, Liu Q, Nan S, Liu Y, Li J, Huang S, Ning W, Qin X, Xu G.;  2026; 10.7554/elife.110662).",
+      "structured_facts": {
+        "pmid": "42189716",
+        "doi": "10.7554/elife.110662",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Liao G, Yang X, Liu Q, Nan S, Liu Y, Li J, Huang S, Ning W, Qin X, Xu G.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42189716",
+        "10.7554/elife.110662"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:28Z"
+    },
+    {
+      "record_id": "LIT::bafda77ee271",
+      "source": {
+        "source_id": "LIT::10.1093/bioinformatics/btag346",
+        "source_type": "literature",
+        "identifier": "10.1093/bioinformatics/btag346",
+        "sha256_or_version": "2026",
+        "title": "PathwayEmbed: a computational tool to quantify intracellular signaling transduction states from transcriptomic data.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1093/bioinformatics/btag346) with metadata."
+      },
+      "title": "PathwayEmbed: a computational tool to quantify intracellular signaling transduction states from transcriptomic data.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <h4>Motivation</h4>Intracellular signaling pathways regulate essential cellular functions and orchestrate complex biological processes, yet their dynamic activity remains challenging to quantify with precision. Advances in single-cell omics enable pathway activity inference at the transcriptional level; however, existing computational tools often overlook mechanistic features of signaling networks, failing to formally treat the expected directionality of transcriptional change due to signal transduction. To address this technological gap, we have engineered PathwayEmbed, an R-based computation (Huang Y, Gerecht S, Kyriakides T, Raredon MSB.;  2026; 10.1093/bioinformatics/btag346).",
+      "structured_facts": {
+        "pmid": "42209442",
+        "doi": "10.1093/bioinformatics/btag346",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Huang Y, Gerecht S, Kyriakides T, Raredon MSB.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42209442",
+        "10.1093/bioinformatics/btag346"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:29Z"
+    },
+    {
+      "record_id": "LIT::e1cdd31201fd",
+      "source": {
+        "source_id": "LIT::10.1126/sciadv.aef2143",
+        "source_type": "literature",
+        "identifier": "10.1126/sciadv.aef2143",
+        "sha256_or_version": "2026",
+        "title": "Aneuploidy impairs B cell development but accelerates their MYC-driven transformation.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1126/sciadv.aef2143) with metadata."
+      },
+      "title": "Aneuploidy impairs B cell development but accelerates their MYC-driven transformation.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Chromosomal instability (CIN) is an established driver of aneuploidy and cell death. Here, we investigate the role of apoptosis as a barrier against CIN-driven aneuploidy in B lymphocytes. We found that impairment of their spindle assembly checkpoint via deletion of Mitotic Arrest Deficient 2-Like 1 or mutation of Monopolar Spindle 1 kinase curtails B cell survival. A CRISPR screen identified intermediates of mitochondrial apoptosis as critical, which we confirmed in vivo by overexpression of a B cell-restricted <i>BCL2</i> transgene, outperforming loss of <i>P53</i>. Notably, cell death inhib (Weiss JG, Petermann PY, Rigato I, Lohm\u00fcller M, Honold F, Schapfl M, Sp\u00f6ck S, Kinz N, Tijhuis AE, Wardenaar R, Losito M, Foijer F, Rizzotto D, Schubert M, Herzog S, Riley JS, Labi V, Finotello F, Villunger A.;  2026; 10.1126/sciadv.aef2143).",
+      "structured_facts": {
+        "pmid": "43024719",
+        "doi": "10.1126/sciadv.aef2143",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Weiss JG, Petermann PY, Rigato I, Lohm\u00fcller M, Honold F, Schapfl M, Sp\u00f6ck S, Kinz N, Tijhuis AE, Wardenaar R, Losito M, Foijer F, Rizzotto D, Schubert M, Herzog S, Riley JS, Labi V, Finotello F, Villunger A.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "43024719",
+        "10.1126/sciadv.aef2143"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:29Z"
+    },
+    {
+      "record_id": "LIT::5a472b2eefdd",
+      "source": {
+        "source_id": "LIT::10.3390/bioengineering13080886",
+        "source_type": "literature",
+        "identifier": "10.3390/bioengineering13080886",
+        "sha256_or_version": "2026",
+        "title": "NucFuseRank: Dataset Fusion and Performance Ranking for Nuclei Instance Segmentation.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.3390/bioengineering13080886) with metadata."
+      },
+      "title": "NucFuseRank: Dataset Fusion and Performance Ranking for Nuclei Instance Segmentation.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Nuclei instance segmentation in hematoxylin and eosin (H&E)-stained images plays an important role in automated histological image analysis, with various applications in downstream tasks. While several machine learning and deep learning approaches have been proposed for nuclei instance segmentation, most research in this field focuses on developing new segmentation algorithms and benchmarking them on a limited number of arbitrarily selected public datasets. In this work, rather than focusing on model development, we focused on the datasets used for this task. Based on an extensive literature r (Torbati N, Meshcheryakova A, Woitek R, Hatamikia S, Mechtcheriakova D, Mahbod A.;  2026; 10.3390/bioengineering13080886).",
+      "structured_facts": {
+        "pmid": "42649775",
+        "doi": "10.3390/bioengineering13080886",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Torbati N, Meshcheryakova A, Woitek R, Hatamikia S, Mechtcheriakova D, Mahbod A.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42649775",
+        "10.3390/bioengineering13080886"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:31Z"
+    },
+    {
+      "record_id": "LIT::df3772979ffa",
+      "source": {
+        "source_id": "LIT::10.3389/fmed.2022.978146",
+        "source_type": "literature",
+        "identifier": "10.3389/fmed.2022.978146",
+        "sha256_or_version": "2022",
+        "title": "A dual decoder U-Net-based model for nuclei instance segmentation in hematoxylin and eosin-stained histological images.",
+        "publication_date": "2022",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.3389/fmed.2022.978146) with metadata."
+      },
+      "title": "A dual decoder U-Net-based model for nuclei instance segmentation in hematoxylin and eosin-stained histological images.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Even in the era of precision medicine, with various molecular tests based on omics technologies available to improve the diagnosis process, microscopic analysis of images derived from stained tissue sections remains crucial for diagnostic and treatment decisions. Among other cellular features, both nuclei number and shape provide essential diagnostic information. With the advent of digital pathology and emerging computerized methods to analyze the digitized images, nuclei detection, their instance segmentation and classification can be performed automatically. These computerized methods suppor (Mahbod A, Schaefer G, Dorffner G, Hatamikia S, Ecker R, Ellinger I.;  2022; 10.3389/fmed.2022.978146).",
+      "structured_facts": {
+        "pmid": "36438040",
+        "doi": "10.3389/fmed.2022.978146",
+        "journal": null,
+        "pub_year": "2022",
+        "authors": "Mahbod A, Schaefer G, Dorffner G, Hatamikia S, Ecker R, Ellinger I.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "36438040",
+        "10.3389/fmed.2022.978146"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:31Z"
+    },
+    {
+      "record_id": "LIT::e171d9c3e5e0",
+      "source": {
+        "source_id": "LIT::10.1016/j.jpi.2026.100696",
+        "source_type": "literature",
+        "identifier": "10.1016/j.jpi.2026.100696",
+        "sha256_or_version": "2026",
+        "title": "Toward comprehensive cellular characterization of H&amp;E slides.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1016/j.jpi.2026.100696) with metadata."
+      },
+      "title": "Toward comprehensive cellular characterization of H&amp;E slides.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Cell detection, segmentation, and classification are essential for analyzing tumor microenvironments (TME) on hematoxylin and eosin (H&E) slides. Existing methods suffer from poor performance on understudied cell types (rare or not present in public datasets) and limited cross-domain generalization. To address these shortcomings, we introduce HistoPLUS, a state-of-the-art model for cell analysis, trained on a novel curated pan-cancer dataset of 108,722 nuclei covering 13 cell types. In external validation across 4 independent cohorts, HistoPLUS outperforms current state-of-the-art models in de (Adjadj B, Bannier PA, Horent G, Mandela S, Klajer G, Lyon A, Schutte K, Marteau U, Gaury V, Dumont L, Mathieu T, Belbahri R, Schmauch B, Durand E, Von Loga K, Gillet L.;  2026; 10.1016/j.jpi.2026.100696).",
+      "structured_facts": {
+        "pmid": "42633338",
+        "doi": "10.1016/j.jpi.2026.100696",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Adjadj B, Bannier PA, Horent G, Mandela S, Klajer G, Lyon A, Schutte K, Marteau U, Gaury V, Dumont L, Mathieu T, Belbahri R, Schmauch B, Durand E, Von Loga K, Gillet L.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42633338",
+        "10.1016/j.jpi.2026.100696"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:33Z"
+    },
+    {
+      "record_id": "LIT::065cb24039aa",
+      "source": {
+        "source_id": "LIT::10.1093/bioinformatics/btag704",
+        "source_type": "literature",
+        "identifier": "10.1093/bioinformatics/btag704",
+        "sha256_or_version": "2026",
+        "title": "ShadoNet: a cell detection and classification framework for Ki-67 pathology images.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1093/bioinformatics/btag704) with metadata."
+      },
+      "title": "ShadoNet: a cell detection and classification framework for Ki-67 pathology images.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <h4>Motivation</h4>Accurate detection and classification of individual cells are essential for quantitative histopathology. In Ki-67-based tumor grading, the clinically relevant index is calculated from immunopositive and immunonegative tumor cells, while non-tumor cells should be excluded. This is challenging because Ki-67-stained tumor regions often contain a heterogeneous mixture of immunopositive tumor cells, immunonegative tumor cells, and non-tumor cells. Here, we study cell detection and classification in Ki-67-stained histopathology images to support grading of pancreatic neuroendocrin (Ghasemi M, Xing F, Cornish TC, Ghosh D, Bian J, Zhang X.;  2026; 10.1093/bioinformatics/btag704).",
+      "structured_facts": {
+        "pmid": "42803439",
+        "doi": "10.1093/bioinformatics/btag704",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Ghasemi M, Xing F, Cornish TC, Ghosh D, Bian J, Zhang X.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42803439",
+        "10.1093/bioinformatics/btag704"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:33Z"
+    },
+    {
+      "record_id": "LIT::8c1b89853805",
+      "source": {
+        "source_id": "LIT::10.1038/s44320-026-00215-8",
+        "source_type": "literature",
+        "identifier": "10.1038/s44320-026-00215-8",
+        "sha256_or_version": "2026",
+        "title": "Cross-species insights from ART-D to uncover evolutionarily conserved oncogenic mechanisms.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1038/s44320-026-00215-8) with metadata."
+      },
+      "title": "Cross-species insights from ART-D to uncover evolutionarily conserved oncogenic mechanisms.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Cancer arises from oncogenic clones, yet the dynamic mechanisms driving their stepwise evolution toward malignancy remain incompletely understood. Here, we establish the Atlas of Ras-driven Tumors in Drosophila (ART-D), a systematic, cross-species platform that dissects the molecular and phenotypic trajectories of tumorigenesis across ten genetically defined Ras<sup>V12</sup>-driven models. By integrating longitudinal phenotypic profiling, we define three conserved stages of tumor development-initiation, promotion, and progression-distinguished by distinct shifts in tumor burden and tumor-indu (Guo Y, Zheng J, Wu Y, Zhao K, Lv D, Liu W, Wang M, Lu JY, Xu W, Wang X, Ma X.;  2026; 10.1038/s44320-026-00215-8).",
+      "structured_facts": {
+        "pmid": "42135514",
+        "doi": "10.1038/s44320-026-00215-8",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Guo Y, Zheng J, Wu Y, Zhao K, Lv D, Liu W, Wang M, Lu JY, Xu W, Wang X, Ma X.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42135514",
+        "10.1038/s44320-026-00215-8"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:35Z"
+    },
+    {
+      "record_id": "LIT::2c6cc3974ccd",
+      "source": {
+        "source_id": "LIT::10.3390/biomedicines14112474",
+        "source_type": "literature",
+        "identifier": "10.3390/biomedicines14112474",
+        "sha256_or_version": "2026",
+        "title": "Clinically Relevant Genomic Findings in Routine Oncology Practice: A 31-Gene Pan-Cancer Analysis Benchmarked Against MSK-IMPACT 50K.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.3390/biomedicines14112474) with metadata."
+      },
+      "title": "Clinically Relevant Genomic Findings in Routine Oncology Practice: A 31-Gene Pan-Cancer Analysis Benchmarked Against MSK-IMPACT 50K.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] <b>Background/Objectives:</b> Real-world genomic profiling can identify clinically relevant alterations, but observed frequencies and therapeutic relevance depend on assay design, diagnostic resolution, and cohort composition. We characterized a routine-practice solid-tumor cohort and benchmarked genomic patterns against MSK-IMPACT 50K. <b>Methods:</b> This retrospective study included 3018 patients and 3187 sequencing sample identifiers analyzed by targeted panels or exome sequencing at the National Medical Research Radiological Centre in 2021-2026. Diagnoses were harmonized using OncoTree. T (Shatalov PA, Kirillova EA, Veselovsky EM, Traspov AA, Raygorodskaya MP, Revkova MA, Bagdasarova DV, Leukhina IA, Shinkarkina AP, Murzaeva AV, Surkova VS, Filimonov NM, Trukhanova MK, Kaprin AD, Shegai PV.;  2026; 10.3390/biomedicines14112474).",
+      "structured_facts": {
+        "pmid": "43087729",
+        "doi": "10.3390/biomedicines14112474",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Shatalov PA, Kirillova EA, Veselovsky EM, Traspov AA, Raygorodskaya MP, Revkova MA, Bagdasarova DV, Leukhina IA, Shinkarkina AP, Murzaeva AV, Surkova VS, Filimonov NM, Trukhanova MK, Kaprin AD, Shegai PV.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "43087729",
+        "10.3390/biomedicines14112474"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:36Z"
+    },
+    {
+      "record_id": "LIT::ffdcc250ce4c",
+      "source": {
+        "source_id": "LIT::10.1038/s41698-026-01566-z",
+        "source_type": "literature",
+        "identifier": "10.1038/s41698-026-01566-z",
+        "sha256_or_version": "2026",
+        "title": "PTCH1 mutations and tumor-agnostic clinical outcomes with hedgehog pathway inhibitors across cancer types.",
+        "publication_date": "2026",
+        "license": "Open Access",
+        "verified": true,
+        "verification_note": "Verified publication identifier (10.1038/s41698-026-01566-z) with metadata."
+      },
+      "title": "PTCH1 mutations and tumor-agnostic clinical outcomes with hedgehog pathway inhibitors across cancer types.",
+      "excerpt": "[External Literature \u2014 NOT independently reproduced by ATHENA] Loss-of-function (LOF) alterations in PTCH1 are a hallmark of basal cell carcinoma (BCC) and drive activation of the Hedgehog (Hh) signaling pathway. Hh inhibitors are approved to treat advanced BCC, but little is known about the frequency, biology, and treatment of PTCH1 alterations in other cancers. We analyzed PTCH1 LOF alterations across diverse solid tumors and evaluated outcomes of patients with non-BCC tumors who received Hh inhibitors. Among 121,490 tumor samples, 2064 (1.7%) harbored PTCH1 LOF alterations. Among 13 patients with non-BCC tumors treated with an Hh inhibitor, the respons (Desilets A, Repetto M, Yang SR, Chen MF, Novak B, Cocco E, Velilla C, Kemel Y, Selenica P, Richards A, Donoghue MTA, Liu D, Rosen E, Khurram A, Weigelt B, Li BT, Yaeger R, Ladanyi M, Bandlamudi C, Liu YL, Carlo MI, Banaszak LG, Latham A, Stadler ZK, Offit K, Mandelker D, Ho AL, Drilon A, Murciano-Goroff YR.;  2026; 10.1038/s41698-026-01566-z).",
+      "structured_facts": {
+        "pmid": "42469412",
+        "doi": "10.1038/s41698-026-01566-z",
+        "journal": null,
+        "pub_year": "2026",
+        "authors": "Desilets A, Repetto M, Yang SR, Chen MF, Novak B, Cocco E, Velilla C, Kemel Y, Selenica P, Richards A, Donoghue MTA, Liu D, Rosen E, Khurram A, Weigelt B, Li BT, Yaeger R, Ladanyi M, Bandlamudi C, Liu YL, Carlo MI, Banaszak LG, Latham A, Stadler ZK, Offit K, Mandelker D, Ho AL, Drilon A, Murciano-Goroff YR.",
+        "reproduced_by_athena": false
+      },
+      "provenance_origin": "OBSERVED_EXTERNAL",
+      "quality_tier": "moderate",
+      "organism": "Homo sapiens",
+      "tissue": "Lung",
+      "disease": "LUAD",
+      "assay_context": "published_literature",
+      "entity_tags": [
+        "LUAD",
+        "42469412",
+        "10.1038/s41698-026-01566-z"
+      ],
+      "retrieved_at_utc": "2027-01-01T08:17:36Z"
+    }
+  ]
+}

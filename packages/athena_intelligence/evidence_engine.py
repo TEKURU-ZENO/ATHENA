@@ -699,7 +699,7 @@ def build_verified_claim(
 # ------------------------------------------------------------------ P5-006 Hybrid Retrieval (BM25 + Dense + Structured + KG + Reranker)
 
 class HybridEvidenceRetriever:
-    """Four-channel hybrid retrieval (BM25 + Dense Vector + Structured + KG) with RRF & reranking (P5-006)."""
+    """Four-channel hybrid retrieval (BM25 + FAISS/Dense Vector + Structured + KG) with RRF & cross-encoder reranking (P5-006)."""
 
     def __init__(
         self,
@@ -708,10 +708,17 @@ class HybridEvidenceRetriever:
         *,
         use_neural_embeddings: bool = False,
         embedding_model_name: str = "BAAI/bge-m3",
+        use_faiss: bool = False,
+        use_cross_encoder: bool = False,
+        reranker_model_name: str = "BAAI/bge-reranker-v2-m3",
     ) -> None:
         self.records = list(records)
         self.kg = kg or build_typed_knowledge_graph()
         self.embedding_backend = "tfidf_svd_dense"
+        self.vector_index_backend = "numpy_inner_product"
+        self.reranker_backend = "deterministic_cross_feature_reranker"
+        self._faiss_index = None
+        self._cross_encoder = None
 
         self._corpus_texts = [
             f"{r.title} {r.excerpt} {' '.join(r.entity_tags)} {r.assay_context} {r.disease}"
@@ -756,7 +763,84 @@ class HybridEvidenceRetriever:
                 else:
                     dense = tfidf.toarray().astype(np.float32)
                 norms = np.linalg.norm(dense, axis=1, keepdims=True)
-                self._dense_mat = dense / np.maximum(norms, 1e-8)
+                self._dense_mat = np.ascontiguousarray(dense / np.maximum(norms, 1e-8), dtype=np.float32)
+
+            # Optional FAISS IndexFlatIP backend (opt-in via use_faiss=True; default NumPy IP is exact and fast on all OSes)
+            if use_faiss:
+                try:
+                    import faiss  # type: ignore
+
+                    dim = int(self._dense_mat.shape[1])
+                    idx_flat = faiss.IndexFlatIP(dim)
+                    idx_flat.add(self._dense_mat)
+                    self._faiss_index = idx_flat
+                    self.vector_index_backend = f"faiss_IndexFlatIP(dim={dim},ntotal={idx_flat.ntotal})"
+                except Exception:  # noqa: BLE001
+                    self._faiss_index = None
+
+        if use_cross_encoder:
+            try:
+                from sentence_transformers import CrossEncoder
+
+                self._cross_encoder = CrossEncoder(reranker_model_name)
+                self.reranker_backend = f"cross_encoder:{reranker_model_name}"
+            except Exception:  # noqa: BLE001
+                self._cross_encoder = None
+
+    def save_vector_index(self, output_dir: Path | None = None) -> dict[str, Any]:
+        """Persist FAISS vector index + record ID mapping & SHA-256 metadata to disk (P5-006)."""
+        out_dir = output_dir or EVIDENCE_DIR
+        out_dir.mkdir(parents=True, exist_ok=True)
+        meta_path = out_dir / "evidence_faiss_meta.json"
+        index_path = out_dir / "evidence_faiss.index"
+        saved_faiss = False
+        if self._faiss_index is not None:
+            try:
+                import faiss  # type: ignore
+
+                faiss.write_index(self._faiss_index, str(index_path))
+                saved_faiss = True
+            except Exception:  # noqa: BLE001
+                saved_faiss = False
+
+        meta = {
+            "embedding_backend": self.embedding_backend,
+            "vector_index_backend": self.vector_index_backend,
+            "reranker_backend": self.reranker_backend,
+            "n_vectors": int(self._dense_mat.shape[0]),
+            "dimension": int(self._dense_mat.shape[1]) if self._dense_mat.ndim == 2 else 0,
+            "faiss_index_saved": saved_faiss,
+            "faiss_index_sha256": _sha256_file(index_path) if saved_faiss and index_path.exists() else "",
+            "record_ids": [r.record_id for r in self.records],
+            "saved_at_utc": _utc_now(),
+        }
+        meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        return meta
+
+    def _dense_scores(self, query: str) -> np.ndarray:
+        if self._n_docs == 0:
+            return np.zeros(0, dtype=float)
+        if self._st_model is not None:
+            qv = np.asarray(self._st_model.encode([query], normalize_embeddings=True)[0], dtype=np.float32)
+        else:
+            assert self._vectorizer is not None
+            q_tfidf = self._vectorizer.transform([query])
+            qv = (
+                self._svd.transform(q_tfidf)[0].astype(np.float32)
+                if self._svd is not None
+                else q_tfidf.toarray()[0].astype(np.float32)
+            )
+            qv = qv / max(float(np.linalg.norm(qv)), 1e-8)
+
+        if self._faiss_index is not None:
+            q_mat = np.ascontiguousarray(qv.reshape(1, -1), dtype=np.float32)
+            sims, idxs = self._faiss_index.search(q_mat, self._n_docs)
+            out = np.zeros(self._n_docs, dtype=float)
+            for s, i in zip(sims[0], idxs[0]):
+                if 0 <= int(i) < self._n_docs:
+                    out[int(i)] = float(s)
+            return out
+        return (self._dense_mat @ qv).astype(float)
 
     def _bm25_scores(self, q_tokens: list[str], k1: float = 1.5, b: float = 0.75) -> np.ndarray:
         scores = np.zeros(self._n_docs, dtype=float)
@@ -775,22 +859,6 @@ class HybridEvidenceRetriever:
                 denom = tf + k1 * (1.0 - b + b * dl / max(self._avgdl, 1.0))
                 scores[idx] += idf * (tf * (k1 + 1.0)) / denom
         return scores
-
-    def _dense_scores(self, query: str) -> np.ndarray:
-        if self._n_docs == 0:
-            return np.zeros(0, dtype=float)
-        if self._st_model is not None:
-            qv = np.asarray(self._st_model.encode([query], normalize_embeddings=True)[0], dtype=np.float32)
-        else:
-            assert self._vectorizer is not None
-            q_tfidf = self._vectorizer.transform([query])
-            qv = (
-                self._svd.transform(q_tfidf)[0].astype(np.float32)
-                if self._svd is not None
-                else q_tfidf.toarray()[0].astype(np.float32)
-            )
-            qv = qv / max(float(np.linalg.norm(qv)), 1e-8)
-        return (self._dense_mat @ qv).astype(float)
 
     def _structured_scores(
         self,
@@ -887,7 +955,15 @@ class HybridEvidenceRetriever:
             ver_mult = 1.15 if rec.source.verified else 0.70
             fused[idx] = (rrf + phrase_bonus) * coverage_mult * source_mult * ver_mult
 
-        valid_idxs = [i for i in np.argsort(-fused) if fused[i] > 0.0][:top_k]
+        valid_idxs = [i for i in np.argsort(-fused) if fused[i] > 0.0][: max(top_k * 3, top_k)]
+        if self._cross_encoder is not None and valid_idxs:
+            pairs = [(query, self._corpus_texts[i][:512]) for i in valid_idxs]
+            ce_scores = np.asarray(self._cross_encoder.predict(pairs), dtype=float)
+            order = np.argsort(-ce_scores)
+            valid_idxs = [valid_idxs[int(k)] for k in order[:top_k]]
+        else:
+            valid_idxs = valid_idxs[:top_k]
+
         results: list[dict[str, Any]] = []
         retrieved_records: list[EvidenceRecord] = []
         for idx in valid_idxs:
@@ -916,6 +992,8 @@ class HybridEvidenceRetriever:
         return {
             "query": query,
             "embedding_backend": self.embedding_backend,
+            "vector_index_backend": self.vector_index_backend,
+            "reranker_backend": self.reranker_backend,
             "n_indexed_records": self._n_docs,
             "n_returned": len(results),
             "results": results,
@@ -1039,11 +1117,25 @@ class VersionedEvidenceLedger:
 
 
 def build_default_evidence_engine(repo_root: Path | None = None) -> tuple[HybridEvidenceRetriever, VersionedEvidenceLedger]:
-    """Assemble the live Phase 5.0 Evidence Engine indexing ATHENA artifacts, registry, and KG."""
+    """Assemble the live Phase 5.0 Evidence Engine indexing ATHENA artifacts, registry, KG, and synced literature."""
+    root = repo_root or ROOT
     kg = build_typed_knowledge_graph()
-    art_records = index_athena_artifacts(repo_root=repo_root)
+    art_records = index_athena_artifacts(repo_root=root)
     kg_records = kg.export_evidence_records()
-    all_records = art_records + kg_records
+
+    lit_records: list[EvidenceRecord] = []
+    lit_path = root / "artifacts" / "evidence" / "literature_corpus.json"
+    if lit_path.exists():
+        try:
+            raw_lit = json.loads(lit_path.read_text(encoding="utf-8"))
+            for item in raw_lit.get("records", []):
+                rec = EvidenceRecord.model_validate(item)
+                if rec.source.verified:
+                    lit_records.append(rec)
+        except Exception:  # noqa: BLE001
+            lit_records = []
+
+    all_records = art_records + kg_records + lit_records
 
     ledger = VersionedEvidenceLedger()
     for rec in all_records:

@@ -133,6 +133,14 @@
       "sha256": "beca9e43dad6e59a3980d3ee20402fd5841cee6330b384d65960d17e0a3bbaf2",
       "record_count": 209,
       "provenance_note": "Phase 4.1D MoNuSAC train split."
+    },
+    {
+      "name": "CBIOPORTAL_LUNG_NCI_2022",
+      "endpoint": "https://www.cbioportal.org/api/studies/lung_nci_2022",
+      "file": "data/raw/cbioportal_lung_nci_2022.json",
+      "sha256": "7e863879b9de5e5bb23b9479cc800e54de3c39fd11e61e3069143a19f22c3a11",
+      "record_count": 232,
+      "provenance_note": "Phase 5 WS-VALID second independent external lung cohort (NCI Sherlock-Lung, Nature Genetics); verified 0 overlap with TCGA/CPTAC/OncoSG/MSKCC-2020/MSKCC-2023."
     }
   ]
 }
