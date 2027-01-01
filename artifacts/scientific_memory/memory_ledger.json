@@ -7,7 +7,7 @@
     "inconclusive_or_blocked_count": 4,
     "hash_chain_valid": true,
     "broken_indices": [],
-    "head_hash": "5af7ff75d5768350a8a942c5eeb5c70278060c0488f2f2cf73c09f712c4bcddd"
+    "head_hash": "777cb2ff013b50d4b7226f9245b92d61160be737772633422c960e9cfd7be90b"
   },
   "records": [
     {
@@ -715,7 +715,7 @@
       "created_at_utc": "2026-12-31T00:00:00Z"
     },
     {
-      "memory_id": "MEM-FALS-SPEC-P5-HYP-E5820B63-AA59F3-CCAD3FBA",
+      "memory_id": "MEM-FALS-SPEC-P5-HYP-E5820B63-AA59F3-C4069AC3",
       "hypothesis_id": "P5-HYP-E5820B63",
       "question_id": "RQ-84B7FF1F",
       "lineage_parent_ids": [
@@ -723,8 +723,8 @@
       ],
       "supersedes_memory_ids": [],
       "experiment_spec_id": "SPEC-P5-HYP-E5820B63-AA59F3",
-      "receipt_id": "RCPT-SPEC-P5-HYP-E5820B63-AA59F3-CCAD3FBA",
-      "falsification_report_id": "FALS-SPEC-P5-HYP-E5820B63-AA59F3-CCAD3FBA",
+      "receipt_id": "RCPT-SPEC-P5-HYP-E5820B63-AA59F3-C4069AC3",
+      "falsification_report_id": "FALS-SPEC-P5-HYP-E5820B63-AA59F3-C4069AC3",
       "verdict": "PASSED",
       "consumed_datasets": [
         "CBIOPORTAL-LUAD-MULTIASSAY-RNA-CNV:CALIBRATION_CV"
@@ -736,20 +736,20 @@
         "stage"
       ],
       "limitations": [
-        "PI3K_AKT_mTOR ssGSEA-vs-PROGENy Spearman r remains negative (-0.255); directional target sign audit required."
+        "Signed PI3K_AKT_mTOR score is an expression-derived DERIVED_FROM_OBSERVED pathway proxy, NOT a direct measurement of protein phosphorylation or signalling flux."
       ],
       "key_metrics": {
         "biological_preservation_rate": {
           "observed": 1.0,
           "threshold": 0.8,
           "passed": true,
-          "p_value": 0.01
+          "p_value": 0.0
         },
         "negative_control_false_positive_rate": {
           "observed": 0.0,
           "threshold": 0.1,
           "passed": true,
-          "p_value": 0.02
+          "p_value": 1.0
         }
       },
       "provenance_origins": [
@@ -757,11 +757,11 @@
         "DERIVED_FROM_OBSERVED"
       ],
       "prev_hash": "9c7de4c9f64cc79f0e14a397cbe41a34d8f9735a2b5604b1693c22e34155a55c",
-      "entry_hash": "c411a8aae9abbcdef71b27df42c9336f8496098842508f6ef0b75a21862aeeb7",
-      "created_at_utc": "2027-01-01T07:24:19Z"
+      "entry_hash": "4187a10d997e0bfba74c73cd4eab2a15e3696e75b4fc8709abcb044884a3ae41",
+      "created_at_utc": "2027-01-01T11:28:34Z"
     },
     {
-      "memory_id": "MEM-FALS-SPEC-P5-HYP-D5203AC2-F2C323-10B1A334",
+      "memory_id": "MEM-FALS-SPEC-P5-HYP-D5203AC2-F2C323-9ABB9B36",
       "hypothesis_id": "P5-HYP-D5203AC2",
       "question_id": "RQ-66ED3DAA",
       "lineage_parent_ids": [
@@ -769,36 +769,36 @@
       ],
       "supersedes_memory_ids": [],
       "experiment_spec_id": "SPEC-P5-HYP-D5203AC2-F2C323",
-      "receipt_id": "RCPT-SPEC-P5-HYP-D5203AC2-F2C323-10B1A334",
-      "falsification_report_id": "FALS-SPEC-P5-HYP-D5203AC2-F2C323-10B1A334",
+      "receipt_id": "RCPT-SPEC-P5-HYP-D5203AC2-F2C323-9ABB9B36",
+      "falsification_report_id": "FALS-SPEC-P5-HYP-D5203AC2-F2C323-9ABB9B36",
       "verdict": "FAILED",
       "consumed_datasets": [
         "TCGA-CPTAC-LUAD-DISCOVERY:CALIBRATION_CV"
       ],
       "failed_architecture_or_method": "survival_clinical_vs_omics_bootstrap",
-      "failure_diagnosis": "paired_delta_c_index: FAILED (0.0085 vs ge 0.02, p=0.303 vs max 0.05)",
+      "failure_diagnosis": "paired_delta_c_index: FAILED (-0.0086 vs ge 0.02, p=0.4933 vs max 0.05)",
       "identified_confounders": [
         "harmonization_leak",
         "stage"
       ],
       "limitations": [
-        "Confounder-controlled ablation confirms omics adds no statistically significant C-index or IBS gain over regularized clinical baseline."
+        "Recomputed directly from raw harmonized_real_oncology_cohort.csv via 5-fold patient-disjoint CV."
       ],
       "key_metrics": {
         "paired_delta_c_index": {
-          "observed": 0.0085,
+          "observed": -0.0086,
           "threshold": 0.02,
           "passed": false,
-          "p_value": 0.303
+          "p_value": 0.4933
         }
       },
       "provenance_origins": [
         "OBSERVED_EXTERNAL",
         "DERIVED_FROM_OBSERVED"
       ],
-      "prev_hash": "c411a8aae9abbcdef71b27df42c9336f8496098842508f6ef0b75a21862aeeb7",
-      "entry_hash": "5af7ff75d5768350a8a942c5eeb5c70278060c0488f2f2cf73c09f712c4bcddd",
-      "created_at_utc": "2027-01-01T07:24:20Z"
+      "prev_hash": "4187a10d997e0bfba74c73cd4eab2a15e3696e75b4fc8709abcb044884a3ae41",
+      "entry_hash": "777cb2ff013b50d4b7226f9245b92d61160be737772633422c960e9cfd7be90b",
+      "created_at_utc": "2027-01-01T11:28:39Z"
     }
   ]
 }

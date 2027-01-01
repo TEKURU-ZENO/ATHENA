@@ -25,6 +25,7 @@
   "protocol": {
     "protocol_id": "PROT-P5-HYP-2B0AA2A6-42",
     "runner_id": "molecular_pathway_disagreement_audit",
+    "execution_class": "CONFIRMATORY_ANALYSIS",
     "seed": 42,
     "train_split_rule": "Patient-disjoint 5-fold stratified CV on discovery cohort only.",
     "calibration_split_rule": "Nested fold-internal calibration; zero leakage from evaluation patients.",
@@ -86,10 +87,10 @@
       "description": "Negative-control housekeeping gene-sets do not exhibit spurious differential shift."
     }
   ],
-  "config_sha256": "c1cdf1ab9707e9a5a2fd40c85794288d58317ef9847dc2e52a735f32c44ff6ff",
+  "config_sha256": "d8095a8edc9b66b7b1705158a01405a36cd858dfde2fedf7d6c83cd1f27a45ef",
   "requires_human_approval": false,
   "human_approval_reasons": [],
   "preregistration_valid": true,
   "blocking_reasons": [],
-  "created_at_utc": "2027-01-01T07:24:36Z"
+  "created_at_utc": "2027-01-01T11:29:07Z"
 }

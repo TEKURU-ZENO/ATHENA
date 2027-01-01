@@ -548,6 +548,23 @@ class EvidenceSourceType(str, Enum):
     HYPOTHESIS_REGISTRY = "hypothesis_registry"
 
 
+class LiteratureVerificationTier(str, Enum):
+    """Explicit 3-tier verification separation (Phase 5.1 Finding B)."""
+
+    UNVERIFIED = "UNVERIFIED"
+    IDENTIFIER_FORMAT_VALID = "IDENTIFIER_FORMAT_VALID"
+    METADATA_MATCHED = "METADATA_MATCHED"
+    CLAIM_SUPPORT_VERIFIED = "CLAIM_SUPPORT_VERIFIED"
+
+
+class ExecutionClass(str, Enum):
+    """Separates frozen replays and derived audits from raw-data confirmatory analyses (Phase 5.1 Finding C)."""
+
+    REPLAY_EXISTING_RESULT = "REPLAY_EXISTING_RESULT"
+    DERIVED_ARTIFACT_AUDIT = "DERIVED_ARTIFACT_AUDIT"
+    CONFIRMATORY_ANALYSIS = "CONFIRMATORY_ANALYSIS"
+
+
 class EvidenceSource(BaseModel):
     """Verified source descriptor for literature, curated DBs, manifests, or ATHENA artifacts (P5-002)."""
 
@@ -559,7 +576,10 @@ class EvidenceSource(BaseModel):
     publication_date: str = ""
     license: str = ""
     verified: bool = False
+    verification_tier: LiteratureVerificationTier = LiteratureVerificationTier.UNVERIFIED
     verification_note: str = ""
+    upstream_snapshot: dict[str, Any] = Field(default_factory=dict)
+    claim_evidence_span: str = ""
 
 
 class EvidenceRecord(BaseModel):
@@ -755,6 +775,7 @@ class ExperimentProtocol(BaseModel):
 
     protocol_id: str
     runner_id: str
+    execution_class: ExecutionClass = ExecutionClass.CONFIRMATORY_ANALYSIS
     seed: int = 42
     train_split_rule: str
     calibration_split_rule: str
@@ -845,6 +866,7 @@ class AgentExecutionReceipt(BaseModel):
     input_sha256: str = ""
     output_sha256: str = ""
     wall_time_sec: float = 0.0
+    sandbox_isolation_metadata: dict[str, Any] = Field(default_factory=dict)
     status: str = "COMPLETED"  # COMPLETED | BLOCKED | FAILED | AWAITING_APPROVAL
     created_at_utc: str = ""
 
@@ -912,6 +934,7 @@ class FalsificationReport(BaseModel):
     spec_id: str
     hypothesis_id: str
     receipt_id: str
+    execution_class: ExecutionClass = ExecutionClass.CONFIRMATORY_ANALYSIS
     verdict: str  # PASSED | FAILED | INCONCLUSIVE
     criterion_outcomes: list[CriterionOutcome] = Field(default_factory=list)
     baseline_comparisons: dict[str, Any] = Field(default_factory=dict)

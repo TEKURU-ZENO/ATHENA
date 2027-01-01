@@ -1,11 +1,11 @@
 {
   "embedding_backend": "tfidf_svd_dense",
-  "vector_index_backend": "faiss_IndexFlatIP(dim=64,ntotal=129)",
+  "vector_index_backend": "numpy_inner_product",
   "reranker_backend": "deterministic_cross_feature_reranker",
   "n_vectors": 129,
   "dimension": 64,
-  "faiss_index_saved": true,
-  "faiss_index_sha256": "46be494b675686a4d4d4ec6a1ba232b8602da56315e7b27751636a2190473f3b",
+  "faiss_index_saved": false,
+  "faiss_index_sha256": "",
   "record_ids": [
     "ATHENA::h1_1_report",
     "ATHENA::h1_2_report",
@@ -137,5 +137,5 @@
     "LIT::2c6cc3974ccd",
     "LIT::ffdcc250ce4c"
   ],
-  "saved_at_utc": "2027-01-01T10:27:32Z"
+  "saved_at_utc": "2027-01-01T11:25:52Z"
 }

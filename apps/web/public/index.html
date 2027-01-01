@@ -115,8 +115,9 @@
       <div class="glass-panel rounded-xl p-4">
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Pathway Driver Alterations</h2>
-          <span class="text-[10px] px-2 py-0.5 rounded badge-obs font-mono">cBioPortal</span>
+          <span class="text-[10px] px-2 py-0.5 rounded badge-der font-mono">DERIVED_FROM_OBSERVED</span>
         </div>
+        <p class="text-[10px] text-slate-400 mb-2">RNA expression / driver pathway proxy only — NOT direct protein phosphorylation or signalling flux.</p>
         <div id="pathwayPanel" class="space-y-1.5 text-xs"></div>
       </div>
     </section>
@@ -387,6 +388,17 @@
 
     let pendingApprovalSessionId = null;
 
+    function createSafeEl(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function replaceChildrenSafe(container, nodes) {
+      container.replaceChildren(...nodes);
+    }
+
     async function initPhase5Workbench() {
       try {
         const [caps, ledger, mem] = await Promise.all([
@@ -395,34 +407,59 @@
           fetch(`${API_BASE}/api/v1/memory/lineage`).then(r => r.json())
         ]);
         const strip = document.getElementById('capabilityGateStrip');
-        strip.innerHTML = Object.entries(caps.capabilities || {}).map(([k, v]) => {
+        const capNodes = Object.entries(caps.capabilities || {}).map(([k, v]) => {
           const cls = v.active ? 'badge-obs' : 'bg-slate-900 border border-slate-700 text-slate-400';
-          return `<span class="px-2 py-0.5 rounded ${cls}" title="${v.reason || ''}">${k.replace(/_VALIDATED|_ENABLED|_RESTRICTED/g, '')}: ${v.status}</span>`;
-        }).join('');
+          const badge = createSafeEl(
+            'span',
+            `px-2 py-0.5 rounded ${cls}`,
+            `${k.replace(/_VALIDATED|_ENABLED|_RESTRICTED/g, '')}: ${v.status}`
+          );
+          if (v.reason) badge.title = String(v.reason);
+          return badge;
+        });
+        replaceChildrenSafe(strip, capNodes);
+
+        const outBox = document.getElementById('p5LedgerMemoryOutput');
+        const banner = document.getElementById('p5IntegrityBanner');
 
         const renderEvidence = () => {
           const ig = ledger.integrity || {};
-          document.getElementById('p5IntegrityBanner').textContent =
+          banner.textContent =
             `Evidence Ledger: ${ig.n_verified_records}/${ig.n_records} verified | chain=${ig.hash_chain_valid} | conflicts=${ig.n_conflicts} | claims=${ig.n_claims}`;
-          document.getElementById('p5LedgerMemoryOutput').innerHTML = (ledger.conflicts || []).slice(0, 12).map(c => `
-            <div class="p-2 rounded bg-amber-950/25 border border-amber-800/40">
-              <div class="text-amber-300 font-bold">${c.conflict_id} (${c.conflict_type})</div>
-              <div class="text-slate-300 text-[11px]">${c.description}</div>
-            </div>`).join('');
+          const cards = (ledger.conflicts || []).slice(0, 12).map(c => {
+            const card = createSafeEl('div', 'p-2 rounded bg-amber-950/25 border border-amber-800/40');
+            card.appendChild(createSafeEl('div', 'text-amber-300 font-bold', `${c.conflict_id} (${c.conflict_type})`));
+            card.appendChild(createSafeEl('div', 'text-slate-300 text-[11px]', c.description || ''));
+            return card;
+          });
+          replaceChildrenSafe(outBox, cards);
         };
+
         const renderMemory = () => {
           const ig = mem.integrity || {};
-          document.getElementById('p5IntegrityBanner').textContent =
+          banner.textContent =
             `Scientific Memory: ${ig.total_records} records (PASS=${ig.passed_results_count}, FAIL=${ig.negative_results_count}) | chain=${ig.hash_chain_valid}`;
-          document.getElementById('p5LedgerMemoryOutput').innerHTML = (mem.records || []).slice(-15).reverse().map(r => `
-            <div class="p-2 rounded border ${r.verdict === 'FAILED' ? 'bg-rose-950/25 border-rose-800/40' : 'bg-emerald-950/20 border-emerald-800/40'}">
-              <div class="flex justify-between"><span class="text-white font-bold">${r.hypothesis_id}</span><span class="${r.verdict === 'FAILED' ? 'text-rose-400' : 'text-emerald-300'}">${r.verdict}</span></div>
-              <div class="text-slate-400 text-[11px]">${r.failure_diagnosis || ''}</div>
-            </div>`).join('');
+          const cards = (mem.records || []).slice(-15).reverse().map(r => {
+            const failed = r.verdict === 'FAILED';
+            const card = createSafeEl(
+              'div',
+              `p-2 rounded border ${failed ? 'bg-rose-950/25 border-rose-800/40' : 'bg-emerald-950/20 border-emerald-800/40'}`
+            );
+            const row = createSafeEl('div', 'flex justify-between');
+            row.appendChild(createSafeEl('span', 'text-white font-bold', r.hypothesis_id || ''));
+            row.appendChild(createSafeEl('span', failed ? 'text-rose-400' : 'text-emerald-300', r.verdict || ''));
+            card.appendChild(row);
+            card.appendChild(createSafeEl('div', 'text-slate-400 text-[11px]', r.failure_diagnosis || ''));
+            return card;
+          });
+          replaceChildrenSafe(outBox, cards);
         };
+
         document.getElementById('p5TabEvidence').addEventListener('click', renderEvidence);
         document.getElementById('p5TabMemory').addEventListener('click', renderMemory);
         renderEvidence();
+
+        const asstOut = document.getElementById('p5AssistantOutput');
 
         document.getElementById('p5AskBtn').addEventListener('click', async () => {
           const prompt = document.getElementById('p5QueryInput').value;
@@ -431,13 +468,16 @@
             method: 'POST', headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({ prompt, permission_mode })
           }).then(r => r.json());
-          document.getElementById('p5AssistantOutput').innerHTML = `
-            <div class="text-cyan-300 font-bold">Status: ${res.status || res.detail} | Mode: ${res.permission_mode || permission_mode} | Confidence: ${res.confidence ?? 'n/a'}</div>
-            <div class="text-white">${res.answer || res.detail || ''}</div>
-            <div class="text-[11px] text-emerald-300">Citations: ${(res.cited_evidence_records || []).map(x => x.record_id).join(', ') || 'None'}</div>
-            <div class="text-[11px] text-amber-300">Provenance: ${(res.provenance_origins || []).join(', ')}</div>
-            <div class="text-[10px] text-slate-400">Limitations: ${(res.scientific_limitations || []).join(' | ')}</div>
-          `;
+          const cites = (res.cited_evidence_records || []).map(x => x.record_id).join(', ') || 'None';
+          const provs = (res.provenance_origins || []).join(', ');
+          const lims = (res.scientific_limitations || []).join(' | ');
+          replaceChildrenSafe(asstOut, [
+            createSafeEl('div', 'text-cyan-300 font-bold', `Status: ${res.status || res.detail} | Mode: ${res.permission_mode || permission_mode} | Confidence: ${res.confidence ?? 'n/a'}`),
+            createSafeEl('div', 'text-white', res.answer || res.detail || ''),
+            createSafeEl('div', 'text-[11px] text-emerald-300', `Citations: ${cites}`),
+            createSafeEl('div', 'text-[11px] text-amber-300', `Provenance: ${provs}`),
+            createSafeEl('div', 'text-[10px] text-slate-400', `Limitations: ${lims}`)
+          ]);
         });
 
         document.getElementById('p5SessionBtn').addEventListener('click', async () => {
@@ -448,10 +488,10 @@
             body: JSON.stringify({ prompt, permission_mode, requires_gpu: permission_mode === 'HUMAN_APPROVED_EXECUTION' })
           }).then(r => r.json());
           const s = res.session || {};
-          document.getElementById('p5AssistantOutput').innerHTML = `
-            <div class="text-violet-300 font-bold">Session ${s.session_id} • Status: ${s.status} • LangGraph: ${res.uses_langgraph}</div>
-            <div>Proposals: ${(s.proposals || []).length} | Receipts: ${(s.receipts || []).length} | Verdict: ${res.falsification_report ? res.falsification_report.verdict : 'pending/none'}</div>
-          `;
+          replaceChildrenSafe(asstOut, [
+            createSafeEl('div', 'text-violet-300 font-bold', `Session ${s.session_id || ''} • Status: ${s.status || ''} • LangGraph: ${Boolean(res.uses_langgraph)}`),
+            createSafeEl('div', 'text-slate-200', `Proposals: ${(s.proposals || []).length} | Receipts: ${(s.receipts || []).length} | Verdict: ${res.falsification_report ? res.falsification_report.verdict : 'pending/none'}`)
+          ]);
           if (s.status === 'AWAITING_HUMAN_APPROVAL') {
             pendingApprovalSessionId = s.session_id;
             document.getElementById('p5ApprovalLabel').textContent = `Human approval required for ${s.session_id}`;
@@ -468,10 +508,10 @@
             body: JSON.stringify({ approver_id: 'web-researcher', decision, rationale: `Web UI ${decision}` })
           }).then(r => r.json());
           document.getElementById('p5ApprovalBar').classList.add('hidden');
-          document.getElementById('p5AssistantOutput').innerHTML = `
-            <div class="text-emerald-300 font-bold">Approval recorded (${decision}) → Session ${res.session.session_id} Status: ${res.session.status}</div>
-            <div>Falsification Verdict: ${res.falsification_report ? res.falsification_report.verdict : 'none'}</div>
-          `;
+          replaceChildrenSafe(asstOut, [
+            createSafeEl('div', 'text-emerald-300 font-bold', `Approval recorded (${decision}) → Session ${res.session.session_id} Status: ${res.session.status}`),
+            createSafeEl('div', 'text-slate-200', `Falsification Verdict: ${res.falsification_report ? res.falsification_report.verdict : 'none'}`)
+          ]);
         };
         document.getElementById('p5ApproveBtn').addEventListener('click', () => handleApproval('APPROVED'));
         document.getElementById('p5RejectBtn').addEventListener('click', () => handleApproval('REJECTED'));

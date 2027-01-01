@@ -1,6 +1,6 @@
 {
   "audit_id": "P5-H3.1-PATHOLOGY-FAILURE-DECOMPOSITION",
-  "generated_at_utc": "2027-01-01T08:27:14Z",
+  "generated_at_utc": "2027-01-01T11:27:56Z",
   "dataset_role": "HISTORICAL_FROZEN_REFERENCE_DIAGNOSTIC_ONLY",
   "unlocks_pathology_or_spatial_gates": false,
   "capability_gate_status": {

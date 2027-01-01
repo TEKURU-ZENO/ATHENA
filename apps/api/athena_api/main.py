@@ -185,7 +185,24 @@ def serve_observatory_ui() -> HTMLResponse:
     html_path = ROOT / "apps" / "web" / "public" / "index.html"
     if not html_path.exists():
         raise HTTPException(status_code=404, detail="Observatory UI not found")
-    return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
+    csp = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; "
+        "connect-src 'self'; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "frame-ancestors 'none'"
+    )
+    return HTMLResponse(
+        content=html_path.read_text(encoding="utf-8"),
+        headers={
+            "Content-Security-Policy": csp,
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+        },
+    )
 
 
 @app.get("/api/v1/health")

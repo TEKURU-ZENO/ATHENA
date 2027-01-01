@@ -39,6 +39,7 @@ from athena_contracts import (
     EvidenceRelationship,
     EvidenceSource,
     EvidenceSourceType,
+    LiteratureVerificationTier,
     ProvenanceOrigin,
 )
 from athena_knowledge import BiologicalKnowledgeGraph, build_typed_knowledge_graph
@@ -73,17 +74,31 @@ def _tokenize(text: str) -> list[str]:
 # ------------------------------------------------------------------ P5-007 Source Verification
 
 def verify_evidence_source(source: EvidenceSource, *, repo_root: Path | None = None) -> EvidenceSource:
-    """Verify SHA-256 hash for ATHENA artifacts/manifests or DOI/PMID metadata for literature (P5-007)."""
+    """Verify SHA-256 hash for ATHENA artifacts/manifests or DOI/PMID format for literature (P5-007, Finding B).
+
+    Explicitly separates:
+    - UNVERIFIED: missing/invalid identifier or hash mismatch
+    - IDENTIFIER_FORMAT_VALID: DOI/PMID syntax + local metadata present (NOT upstream-reconciled)
+    - METADATA_MATCHED: artifact SHA-256 verified on disk, curated DB matched, or upstream EuropePMC reconciled
+    - CLAIM_SUPPORT_VERIFIED: upstream metadata matched AND claim-level text span verified
+    """
     root = repo_root or ROOT
     if source.source_type in {EvidenceSourceType.ATHENA_ARTIFACT, EvidenceSourceType.COHORT_MANIFEST, EvidenceSourceType.HYPOTHESIS_REGISTRY}:
         target = root / source.identifier
         if not target.exists():
-            return source.model_copy(update={"verified": False, "verification_note": f"File missing on disk: {source.identifier}"})
+            return source.model_copy(
+                update={
+                    "verified": False,
+                    "verification_tier": LiteratureVerificationTier.UNVERIFIED,
+                    "verification_note": f"File missing on disk: {source.identifier}",
+                }
+            )
         actual_sha = _sha256_file(target)
         if source.sha256_or_version and len(source.sha256_or_version) == 64 and source.sha256_or_version != actual_sha:
             return source.model_copy(
                 update={
                     "verified": False,
+                    "verification_tier": LiteratureVerificationTier.UNVERIFIED,
                     "verification_note": f"SHA-256 mismatch: expected {source.sha256_or_version}, got {actual_sha}",
                 }
             )
@@ -91,6 +106,7 @@ def verify_evidence_source(source: EvidenceSource, *, repo_root: Path | None = N
             update={
                 "sha256_or_version": actual_sha,
                 "verified": True,
+                "verification_tier": LiteratureVerificationTier.METADATA_MATCHED,
                 "verification_note": f"SHA-256 verified on disk ({actual_sha[:12]}...).",
             }
         )
@@ -100,8 +116,21 @@ def verify_evidence_source(source: EvidenceSource, *, repo_root: Path | None = N
         valid_id = bool(_DOI_RE.match(ident) or _PMID_RE.match(ident))
         has_meta = bool(source.title.strip() and source.publication_date.strip())
         if valid_id and has_meta:
+            # Preserve higher tier only if already upstream-reconciled with snapshot
+            if source.verification_tier in {
+                LiteratureVerificationTier.METADATA_MATCHED,
+                LiteratureVerificationTier.CLAIM_SUPPORT_VERIFIED,
+            } and source.upstream_snapshot:
+                return source.model_copy(update={"verified": True})
             return source.model_copy(
-                update={"verified": True, "verification_note": f"Verified publication identifier ({ident}) with metadata."}
+                update={
+                    "verified": True,
+                    "verification_tier": LiteratureVerificationTier.IDENTIFIER_FORMAT_VALID,
+                    "verification_note": (
+                        f"Identifier format valid ({ident}) with title/date present; "
+                        f"upstream registry reconciliation not yet performed (IDENTIFIER_FORMAT_VALID)."
+                    ),
+                }
             )
         reasons = []
         if not valid_id:
@@ -109,7 +138,11 @@ def verify_evidence_source(source: EvidenceSource, *, repo_root: Path | None = N
         if not has_meta:
             reasons.append("missing title or publication_date")
         return source.model_copy(
-            update={"verified": False, "verification_note": f"Literature verification failed: {'; '.join(reasons)}."}
+            update={
+                "verified": False,
+                "verification_tier": LiteratureVerificationTier.UNVERIFIED,
+                "verification_note": f"Literature verification failed: {'; '.join(reasons)}.",
+            }
         )
 
     if source.source_type == EvidenceSourceType.CURATED_DB:
@@ -117,10 +150,145 @@ def verify_evidence_source(source: EvidenceSource, *, repo_root: Path | None = N
         return source.model_copy(
             update={
                 "verified": ok,
+                "verification_tier": LiteratureVerificationTier.METADATA_MATCHED if ok else LiteratureVerificationTier.UNVERIFIED,
                 "verification_note": "Curated DB reference & version present." if ok else "Missing curated DB identifier or version.",
             }
         )
     return source
+
+
+def reconcile_literature_metadata(
+    source: EvidenceSource,
+    *,
+    live_lookup: bool = True,
+    upstream_item: dict[str, Any] | None = None,
+    timeout: int = 15,
+) -> EvidenceSource:
+    """Reconcile a literature EvidenceSource against upstream Europe PMC metadata (Phase 5.1 Finding B).
+
+    Verifies that the claimed DOI/PMID actually resolves to the claimed title and publication year.
+    Only promotes `verification_tier` to `METADATA_MATCHED` when upstream title token overlap >= 0.70
+    and publication year matches. Mismatched title/ID pairs are explicitly downgraded to `UNVERIFIED`.
+    """
+    base = verify_evidence_source(source)
+    if base.source_type != EvidenceSourceType.LITERATURE or base.verification_tier == LiteratureVerificationTier.UNVERIFIED:
+        return base
+
+    ident = base.identifier.strip()
+    hit = upstream_item
+    if hit is None and live_lookup:
+        if _DOI_RE.match(ident):
+            q = f'DOI:"{ident}"'
+        else:
+            raw_pmid = ident.upper().replace("PMID:", "").strip()
+            q = f"EXT_ID:{raw_pmid} AND SRC:MED"
+        resp = requests.get(
+            "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+            params={"query": q, "format": "json", "resultType": "core", "pageSize": 1},
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        hits = resp.json().get("resultList", {}).get("result", [])
+        if not hits:
+            return base.model_copy(
+                update={
+                    "verified": False,
+                    "verification_tier": LiteratureVerificationTier.UNVERIFIED,
+                    "verification_note": f"Upstream EuropePMC reconciliation failed: identifier '{ident}' did not resolve.",
+                }
+            )
+        hit = hits[0]
+
+    if hit is None:
+        return base
+
+    up_title = str(hit.get("title") or "").strip()
+    up_year = str(hit.get("pubYear") or "").strip()
+    up_doi = str(hit.get("doi") or "").strip()
+    up_pmid = str(hit.get("pmid") or "").strip()
+
+    claimed_tokens = {t.strip(".-_") for t in _tokenize(base.title) if t.strip(".-_")}
+    upstream_tokens = {t.strip(".-_") for t in _tokenize(up_title) if t.strip(".-_")}
+    title_jaccard = len(claimed_tokens & upstream_tokens) / max(len(claimed_tokens | upstream_tokens), 1)
+    claimed_year = base.publication_date.strip()[:4]
+    year_ok = (not up_year) or (not claimed_year) or (claimed_year == up_year[:4])
+
+    snapshot = {
+        "registry": "EuropePMC",
+        "reconciled_at_utc": _utc_now(),
+        "upstream_pmid": up_pmid or None,
+        "upstream_doi": up_doi or None,
+        "upstream_title": up_title,
+        "upstream_pub_year": up_year,
+        "upstream_journal": str(hit.get("journalTitle") or ""),
+        "title_token_jaccard": round(float(title_jaccard), 4),
+        "year_matched": year_ok,
+    }
+
+    if title_jaccard >= 0.70 and year_ok:
+        return base.model_copy(
+            update={
+                "verified": True,
+                "verification_tier": LiteratureVerificationTier.METADATA_MATCHED,
+                "upstream_snapshot": snapshot,
+                "verification_note": (
+                    f"Upstream EuropePMC metadata matched (title Jaccard={title_jaccard:.3f}, year={up_year})."
+                ),
+            }
+        )
+    return base.model_copy(
+        update={
+            "verified": False,
+            "verification_tier": LiteratureVerificationTier.UNVERIFIED,
+            "upstream_snapshot": snapshot,
+            "verification_note": (
+                f"Upstream metadata mismatch for '{ident}': title Jaccard={title_jaccard:.3f} (<0.70) "
+                f"or year mismatch ({claimed_year} vs {up_year})."
+            ),
+        }
+    )
+
+
+def verify_claim_support_span(
+    record: EvidenceRecord,
+    claim_statement: str,
+    *,
+    min_token_coverage: float = 0.35,
+) -> EvidenceRecord:
+    """Check whether a METADATA_MATCHED record's excerpt contains a direct textual support span (Finding B)."""
+    if record.source.verification_tier not in {
+        LiteratureVerificationTier.METADATA_MATCHED,
+        LiteratureVerificationTier.CLAIM_SUPPORT_VERIFIED,
+    }:
+        return record
+
+    stop = {"the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "into", "over", "than"}
+    claim_toks = {t for t in _tokenize(claim_statement) if len(t) >= 3 and t not in stop}
+    if not claim_toks:
+        return record
+
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", f"{record.title}. {record.excerpt}") if s.strip()]
+    best_span = ""
+    best_cov = 0.0
+    for sent in sentences:
+        s_toks = set(_tokenize(sent))
+        cov = len(claim_toks & s_toks) / max(len(claim_toks), 1)
+        if cov > best_cov:
+            best_cov = cov
+            best_span = sent
+
+    if best_cov >= min_token_coverage and best_span:
+        new_src = record.source.model_copy(
+            update={
+                "verification_tier": LiteratureVerificationTier.CLAIM_SUPPORT_VERIFIED,
+                "claim_evidence_span": best_span[:400],
+                "verification_note": (
+                    f"{record.source.verification_note} Claim support span verified (coverage={best_cov:.2f})."
+                ),
+            }
+        )
+        return record.model_copy(update={"source": new_src})
+    return record
 
 
 # ------------------------------------------------------------------ P5-005 Literature Normalization
@@ -747,8 +915,12 @@ class HybridEvidenceRetriever:
                     from sentence_transformers import SentenceTransformer
 
                     self._st_model = SentenceTransformer(embedding_model_name)
-                    vecs = self._st_model.encode(self._corpus_texts, normalize_embeddings=True)
-                    self._dense_mat = np.asarray(vecs, dtype=np.float32)
+                    vecs = np.asarray(
+                        self._st_model.encode(self._corpus_texts, normalize_embeddings=True),
+                        dtype=np.float32,
+                    )
+                    norms = np.linalg.norm(vecs, axis=1, keepdims=True)
+                    self._dense_mat = np.ascontiguousarray(vecs / np.maximum(norms, 1e-8), dtype=np.float32)
                     self.embedding_backend = f"sentence_transformers:{embedding_model_name}"
                 except Exception:  # noqa: BLE001
                     self._st_model = None
@@ -822,6 +994,7 @@ class HybridEvidenceRetriever:
             return np.zeros(0, dtype=float)
         if self._st_model is not None:
             qv = np.asarray(self._st_model.encode([query], normalize_embeddings=True)[0], dtype=np.float32)
+            qv = qv / max(float(np.linalg.norm(qv)), 1e-8)
         else:
             assert self._vectorizer is not None
             q_tfidf = self._vectorizer.transform([query])
