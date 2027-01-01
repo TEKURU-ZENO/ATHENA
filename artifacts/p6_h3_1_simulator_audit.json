@@ -1,0 +1,215 @@
+{
+  "audit_id": "P6.3-SIMULATOR-REWARD-AND-SUPPORT-AUDIT",
+  "simulator_version": "LV-PKPD-2comp-v2.4-audited",
+  "reward_components": {
+    "efficacy_pf": "+1.0 per 14-day cycle without RECIST-like progression (vol >= 1.2 * nadir)",
+    "toxicity_penalty": "-0.5 * max(0, cumulative_toxicity - 0.80) per cycle",
+    "burden_penalty": "0.0 in legacy reward; ablated at -0.5 * max(0, burden_ratio - 1.0)",
+    "action_semantics": "Discrete dose intensity u in {0.00, 0.25, 0.50, 0.75, 1.00} held across 14-day cycle"
+  },
+  "discount_gamma": 0.99,
+  "cycle_days": 14,
+  "horizon_cycles": 26,
+  "baseline_policy_sweep": {
+    "OBSERVATION_0.00": {
+      "mean_return": 8.8571,
+      "sd_return": 11.0302,
+      "mean_efficacy_component": 8.8571,
+      "mean_toxicity_component": 0.0,
+      "mean_burden_component": 0.0,
+      "mean_ttp_days": 134.0,
+      "progression_rate": 0.7143
+    },
+    "CONST_0.25": {
+      "mean_return": 19.7429,
+      "sd_return": 5.1898,
+      "mean_efficacy_component": 19.7429,
+      "mean_toxicity_component": 0.0,
+      "mean_burden_component": 0.0,
+      "mean_ttp_days": 286.0,
+      "progression_rate": 0.6857
+    },
+    "CONST_0.50": {
+      "mean_return": 8.6,
+      "sd_return": 2.2065,
+      "mean_efficacy_component": 8.6,
+      "mean_toxicity_component": 0.0,
+      "mean_burden_component": 0.0,
+      "mean_ttp_days": 134.4,
+      "progression_rate": 1.0
+    },
+    "CONST_0.75": {
+      "mean_return": 6.0189,
+      "sd_return": 1.1563,
+      "mean_efficacy_component": 6.4857,
+      "mean_toxicity_component": -0.4668,
+      "mean_burden_component": 0.0,
+      "mean_ttp_days": 104.8,
+      "progression_rate": 1.0
+    },
+    "MTD_1.00": {
+      "mean_return": 4.6441,
+      "sd_return": 0.8239,
+      "mean_efficacy_component": 5.6857,
+      "mean_toxicity_component": -1.0416,
+      "mean_burden_component": 0.0,
+      "mean_ttp_days": 93.6,
+      "progression_rate": 1.0
+    },
+    "AT50": {
+      "mean_return": 3.8306,
+      "sd_return": 0.6617,
+      "mean_efficacy_component": 4.0286,
+      "mean_toxicity_component": -0.198,
+      "mean_burden_component": 0.0,
+      "mean_ttp_days": 70.4,
+      "progression_rate": 1.0
+    },
+    "ADAPTIVE_LOW_DOSE": {
+      "mean_return": 16.2,
+      "sd_return": 8.5316,
+      "mean_efficacy_component": 16.2,
+      "mean_toxicity_component": 0.0,
+      "mean_burden_component": 0.0,
+      "mean_ttp_days": 235.6,
+      "progression_rate": 0.6286
+    }
+  },
+  "reward_ablations": {
+    "default_pf_tox": {
+      "policy_returns": {
+        "OBSERVATION_0.00": 8.8571,
+        "CONST_0.25": 19.7429,
+        "MTD_1.00": 4.6441,
+        "AT50": 3.8306,
+        "ADAPTIVE_LOW_DOSE": 16.2
+      },
+      "top_ranked_policy": "CONST_0.25"
+    },
+    "high_toxicity_aversion": {
+      "policy_returns": {
+        "OBSERVATION_0.00": 8.8571,
+        "CONST_0.25": 19.7429,
+        "MTD_1.00": 2.5608,
+        "AT50": 3.4346,
+        "ADAPTIVE_LOW_DOSE": 16.2
+      },
+      "top_ranked_policy": "CONST_0.25"
+    },
+    "burden_control_weighted": {
+      "policy_returns": {
+        "OBSERVATION_0.00": 9.0999,
+        "CONST_0.25": 20.2726,
+        "MTD_1.00": 4.6441,
+        "AT50": 3.8306,
+        "ADAPTIVE_LOW_DOSE": 16.8429
+      },
+      "top_ranked_policy": "CONST_0.25"
+    }
+  },
+  "dynamics_ablations": {
+    "high_initial_resistance_2x": {
+      "CONST_0.25": 18.6,
+      "MTD_1.00": 4.5276,
+      "AT50": 4.0155,
+      "ADAPTIVE_LOW_DOSE": 17.9429
+    },
+    "low_initial_resistance_0.35x": {
+      "CONST_0.25": 22.2,
+      "MTD_1.00": 5.146,
+      "AT50": 3.4689,
+      "ADAPTIVE_LOW_DOSE": 14.8286
+    }
+  },
+  "parameter_sensitivity": {
+    "ranking_shifts_across_reward_ablations": false,
+    "dominant_baseline_under_legacy_reward": "CONST_0.25",
+    "explanation_of_h4_3_collapse": "Legacy behaviour data (MTD + AT50 + 15% random) concentrates support on u=0.0 and u=1.0 while intermediate u=0.25 dominates legacy return; conservative Q-penalties push CQL away from sparse intermediate actions and collapse onto high-support MTD."
+  },
+  "support_coverage_summary": {
+    "n_transitions": 829,
+    "occupied_state_bins": 7,
+    "supported_state_action_cells": 27,
+    "total_occupied_state_action_cells": 35,
+    "state_action_coverage_rate": 0.7714,
+    "action_counts": {
+      "u=0.00": 178,
+      "u=0.25": 99,
+      "u=0.50": 65,
+      "u=0.75": 79,
+      "u=1.00": 408
+    },
+    "action_shares": {
+      "u=0.00": 0.2147,
+      "u=0.25": 0.1194,
+      "u=0.50": 0.0784,
+      "u=0.75": 0.0953,
+      "u=1.00": 0.4922
+    },
+    "n_unsupported_cells": 8,
+    "unsupported_cells_sample": [
+      {
+        "burden_bin": 0,
+        "toxicity_bin": 2,
+        "action_dose": 0.5,
+        "count": 3
+      },
+      {
+        "burden_bin": 0,
+        "toxicity_bin": 2,
+        "action_dose": 0.75,
+        "count": 4
+      },
+      {
+        "burden_bin": 1,
+        "toxicity_bin": 1,
+        "action_dose": 0.5,
+        "count": 4
+      },
+      {
+        "burden_bin": 1,
+        "toxicity_bin": 1,
+        "action_dose": 0.75,
+        "count": 3
+      },
+      {
+        "burden_bin": 1,
+        "toxicity_bin": 2,
+        "action_dose": 0.0,
+        "count": 1
+      },
+      {
+        "burden_bin": 1,
+        "toxicity_bin": 2,
+        "action_dose": 0.25,
+        "count": 0
+      },
+      {
+        "burden_bin": 1,
+        "toxicity_bin": 2,
+        "action_dose": 0.5,
+        "count": 0
+      },
+      {
+        "burden_bin": 1,
+        "toxicity_bin": 2,
+        "action_dose": 0.75,
+        "count": 0
+      }
+    ]
+  },
+  "non_degenerate_criteria": [
+    "Action entropy >= 0.45 nats (cannot collapse onto single constant dose)",
+    "Low-support abstention rate <= 0.35 while abstaining on unsupported state-action cells",
+    "Paired patient-level bootstrap lower 95% CI vs best constant-dose comparator >= -0.50 (non-inferiority) or > 0.0 (superiority)",
+    "Cross-seed exact action disagreement <= 0.25 on supported states across >= 3 seeds",
+    "Policy value validated via WIS, Doubly Robust OPE, and finite-horizon FQE within bounded OPE error"
+  ],
+  "historical_failures_preserved": [
+    "H4.2",
+    "H4.3",
+    "P5-H5.1"
+  ],
+  "origin": "SIMULATED_MECHANISTIC",
+  "created_at_utc": "2027-01-01T13:11:18Z"
+}

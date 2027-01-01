@@ -139,6 +139,7 @@ def test_p4_003_capability_gates_and_api_surface() -> None:
     """Nine capability gates separate scientific failure from data unavailability while keeping WS5 locked."""
     cap_reg = load_capability_registry()
     expected_caps = {
+        "CAUSAL_ESTIMATION_RESEARCH_READY",
         "LONGITUDINAL_STATE_FORECAST_VALIDATED",
         "PATHOLOGY_PHENOTYPING_VALIDATED",
         "SPATIAL_REPRESENTATION_VALIDATED",
@@ -154,6 +155,7 @@ def test_p4_003_capability_gates_and_api_surface() -> None:
     report = evaluate_capability_gates()
     assert report["global_ws5_unlocked"] is False
     assert report["active_capabilities"] == [
+        "CAUSAL_ESTIMATION_RESEARCH_READY",
         "LONGITUDINAL_STATE_FORECAST_VALIDATED",
         "RESEARCH_ASSISTANT_RESTRICTED",
         "SURVIVAL_TRANSPORT_VALIDATED",
@@ -193,6 +195,7 @@ def test_p4_003_capability_gates_and_api_surface() -> None:
 
     api_resp = get_capability_gates()
     assert api_resp["active_capabilities"] == [
+        "CAUSAL_ESTIMATION_RESEARCH_READY",
         "LONGITUDINAL_STATE_FORECAST_VALIDATED",
         "RESEARCH_ASSISTANT_RESTRICTED",
         "SURVIVAL_TRANSPORT_VALIDATED",

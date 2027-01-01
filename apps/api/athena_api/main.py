@@ -753,6 +753,52 @@ def query_restricted_research_assistant(req: AssistantQueryRequest) -> dict[str,
         raise HTTPException(status_code=423, detail=str(exc)) from exc
 
 
+@app.get("/api/v1/causal/target-trial")
+def get_causal_target_trial_diagnostics() -> dict[str, Any]:
+    """Phase 6.5 (P6-501..P6-506): Capability-gated Target-Trial, DAG, Overlap, SMD, ESS & Sensitivity view."""
+    try:
+        cap = require_capability(
+            "CAUSAL_ESTIMATION_RESEARCH_READY",
+            action="Phase 6 Causal Target-Trial Diagnostics",
+        )
+    except CapabilityGateLockedError as exc:
+        raise HTTPException(status_code=423, detail=str(exc)) from exc
+
+    from athena_causal.estimands import build_default_luad_target_trial
+
+    spec = build_default_luad_target_trial()
+    p61_path = ARTIFACTS_DIR / "p6_h1_1_causal_target_trial_report.json"
+    p62_path = ARTIFACTS_DIR / "p6_h2_1_longitudinal_msm_report.json"
+    p61 = json.loads(p61_path.read_text(encoding="utf-8")) if p61_path.exists() else {}
+    p62 = json.loads(p62_path.read_text(encoding="utf-8")) if p62_path.exists() else {}
+    caps = evaluate_capability_gates()
+    return {
+        "capability_gate_verified": cap["capability_id"],
+        "research_only_warning": "RESEARCH USE ONLY — NO CLINICAL TREATMENT RECOMMENDATIONS OR PRESCRIBING.",
+        "causal_validated_gate_status": caps["capabilities"]["CAUSAL_ESTIMATION_VALIDATED"]["status"],
+        "target_trial_spec": spec.model_dump(mode="json"),
+        "target_trial_report": p61,
+        "longitudinal_msm_report": p62,
+    }
+
+
+@app.get("/api/v1/policy/simulator-audit")
+def get_policy_simulator_and_ope_audit() -> dict[str, Any]:
+    """Phase 6.5 (P6-507..P6-512): Simulator Reward Decomposition, State-Action Support & OPE Comparison."""
+    p63_path = ARTIFACTS_DIR / "p6_h3_1_simulator_audit.json"
+    p64_path = ARTIFACTS_DIR / "p6_h4_1_ope_evaluation.json"
+    p63 = json.loads(p63_path.read_text(encoding="utf-8")) if p63_path.exists() else {}
+    p64 = json.loads(p64_path.read_text(encoding="utf-8")) if p64_path.exists() else {}
+    caps = evaluate_capability_gates()
+    return {
+        "research_only_warning": "SIMULATOR_TRAINED / SIMULATED_MECHANISTIC RESEARCH ONLY — ZERO CLINICAL TREATMENT AUTHORITY.",
+        "policy_capability_status": caps["capabilities"]["POLICY_EVALUATION_VALIDATED"]["status"],
+        "global_ws5_unlocked": caps["global_ws5_unlocked"],
+        "simulator_reward_audit": p63,
+        "ope_evaluation": p64,
+    }
+
+
 @app.post("/api/v1/intelligence/synthesize")
 def invoke_scientific_intelligence() -> dict[str, Any]:
     try:

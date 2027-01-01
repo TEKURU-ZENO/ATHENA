@@ -2,7 +2,7 @@ name: ATHENA Scientific Governance & Unit CI
 
 on:
   push:
-    branches: [main, "phase5-*", "phase4-*", "phase3-*"]
+    branches: [main, "phase6-*", "phase5-*", "phase4-*", "phase3-*"]
   pull_request:
     branches: [main]
 
@@ -63,6 +63,8 @@ jobs:
             tests/intelligence/test_p5_hardening.py \
             tests/orchestration/test_p5_3_orchestrator.py \
             tests/scientific/test_causal_and_transport.py \
+            tests/scientific/test_p6_causal_engine.py \
+            tests/scientific/test_p6_simulator_and_ope.py \
             tests/scientific/test_phenotype_metrics.py \
             tests/scientific/test_phase4_workstreams.py \
             tests/scientific/test_reliability_statistics.py \
